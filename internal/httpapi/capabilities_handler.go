@@ -130,7 +130,13 @@ import (
 // `fields` gains `note`, `translation`, `language`, `tags` and `context`; and
 // PUT /anthologies/{id}/entries/{kind}/{item}/display sets an entry's `fields` and
 // `edits` without touching the quote. An older client reads the new names as absent.
-const apiRevision = 12
+//
+// Revision 13: a book's audiobook has its own shelf state (ADR-0936). Book JSON carries
+// `audio_status` and `audio_progress` (list rows and detail), every read carries `format`
+// (`text` or `audio`), PUT /books/{id}/status takes `format`, and POST /books/{id}/reads
+// and PUT /reads/{id} take `format`. Existing data is the text form. An older client reads
+// the new names as absent and sends no format, which means text.
+const apiRevision = 13
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -225,6 +231,7 @@ var apiFeatures = []string{
 	"anthology-poster",        // poster_path and description on an anthology; POST/DELETE /anthologies/{id}/poster
 	"idempotency-key",         // a repeated Idempotency-Key on a create route answers the first answer and changes nothing
 	"voice-source",            // a quote's source may be "voice"
+	"audiobook-state",         // a book's audio_status / audio_progress, and a `format` on reads and on PUT /books/{id}/status
 }
 
 // minClientRevision is the oldest client API revision this server still serves

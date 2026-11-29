@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A book keeps separate shelf state for its audiobook.** Book JSON gains `audio_status` and
+  `audio_progress`, each read gains `format` (`text` or `audio`), and `PUT /books/{id}/status`,
+  `POST /books/{id}/reads` and `PUT /reads/{id}` take `format`. The audiobook opens, pauses,
+  finishes and abandons its own reads, apart from the text. Everything already on the shelf
+  stays the text form. Export and import carry it as `audio_status`, `audio_progress` and
+  `audio_reads` (API revision 13, ADR-0936).
+
 ## [3.10.1] - 2026-11-15
 
 ### Fixed

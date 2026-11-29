@@ -215,17 +215,21 @@ type bookDetail struct {
 	// never saw the id. They are also what makes the strip's editor safe: PUT
 	// re-states the record, so a field the form can edit and the GET cannot return
 	// is a field the next save writes back as empty.
-	GoogleID      string    `json:"google_id"`
-	OpenLibraryID string    `json:"openlibrary_id"`
-	CoverPath     string    `json:"cover_path"`
-	Genres        []string  `json:"genres"`
-	Series        string    `json:"series"`
-	SeriesIndex   float64   `json:"series_index"`
-	Favorite      bool      `json:"favorite"`
-	Status        string    `json:"status"`   // "" | reading | paused | abandoned | completed
-	Progress      int       `json:"progress"` // 0-100, derived from the position when one is set
-	position                // pos_unit ('' | page) · pos · pos_total
-	Reads         []readRow `json:"reads"` // oldest first
+	GoogleID      string   `json:"google_id"`
+	OpenLibraryID string   `json:"openlibrary_id"`
+	CoverPath     string   `json:"cover_path"`
+	Genres        []string `json:"genres"`
+	Series        string   `json:"series"`
+	SeriesIndex   float64  `json:"series_index"`
+	Favorite      bool     `json:"favorite"`
+	Status        string   `json:"status"`   // "" | reading | paused | abandoned | completed
+	Progress      int      `json:"progress"` // 0-100, derived from the position when one is set
+	position               // pos_unit ('' | page) · pos · pos_total
+	// The audiobook's own state (0095), same vocabulary as status/progress and
+	// owned by the same endpoint (PUT /books/:id/status with format "audio").
+	AudioStatus   string    `json:"audio_status"`
+	AudioProgress int       `json:"audio_progress"`
+	Reads         []readRow `json:"reads"` // oldest first; each carries its format
 	CreatedAt     string    `json:"created_at"`
 }
 
@@ -237,7 +241,7 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 		       language, orig_language, subtitle, publisher, pages, links,
 		       COALESCE(google_id, ''), COALESCE(openlibrary_id, ''), COALESCE(cover_path, ''),
 		       COALESCE(series, ''), COALESCE(series_index, 0), favorite, status, progress,
-		       pos_unit, pos, pos_total, created_at, text_order
+		       pos_unit, pos, pos_total, created_at, text_order, audio_status, audio_progress
 		FROM books WHERE id = ? AND user_id = ?`, id, uid).
 		Scan(&b.ID, &b.Title, &b.Author, &b.Translator, &b.Editor, &b.ISBN, &b.ASIN,
 			&b.Description, &b.PublishedYear, &b.PublishedCirca,
@@ -245,7 +249,7 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 			&b.Language, &b.OrigLanguage, &b.Subtitle, &b.Publisher, &b.Pages, &b.Links,
 			&b.GoogleID, &b.OpenLibraryID, &b.CoverPath,
 			&b.Series, &b.SeriesIndex, &b.Favorite, &b.Status, &b.Progress,
-			&b.Unit, &b.Pos, &b.PosTotal, &b.CreatedAt, &b.TextOrder)
+			&b.Unit, &b.Pos, &b.PosTotal, &b.CreatedAt, &b.TextOrder, &b.AudioStatus, &b.AudioProgress)
 	if err != nil {
 		return nil, err
 	}
@@ -460,9 +464,13 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 		Series         string   `json:"series"`
 		SeriesIndex    float64  `json:"series_index"`
 		Favorite       bool     `json:"favorite"`
-		Status         string   `json:"status"`     // "" | reading | paused | abandoned | completed
-		Progress       int      `json:"progress"`   // 0-100; fills the status bar under the cover
-		ReadCount      int      `json:"read_count"` // finished reads, for the "×2" chip
+		Status         string   `json:"status"`   // "" | reading | paused | abandoned | completed
+		Progress       int      `json:"progress"` // 0-100; fills the status bar under the cover
+		// The audiobook's state (0095). read_count and last_read_at below stay the
+		// text form's.
+		AudioStatus   string `json:"audio_status"`
+		AudioProgress int    `json:"audio_progress"`
+		ReadCount     int    `json:"read_count"` // finished TEXT reads, for the "×2" chip
 		// The most recent date this was read, for the "Last read" sort. Empty
 		// when it has never been read or the reads carry no dates — which is a
 		// real and common state, and the reason the sort has to say where those
@@ -493,6 +501,7 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 		SELECT b.id, b.title, COALESCE(b.author, ''), COALESCE(b.isbn, ''),
 		       COALESCE(b.published_year, 0), b.published_circa, COALESCE(b.cover_path, ''),
 		       COALESCE(b.series, ''), COALESCE(b.series_index, 0), b.favorite, b.status, b.progress,
+		       b.audio_status, b.audio_progress,
 		       (SELECT count(*) FROM annotations a WHERE a.book_id = b.id),
 		       (SELECT count(*) FROM annotations a WHERE a.book_id = b.id AND a.favorite = 1),
 		       (SELECT count(*) FROM annotations a WHERE a.book_id = b.id
@@ -519,7 +528,7 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 		it := item{Genres: []string{}}
 		if err := rows.Scan(&it.ID, &it.Title, &it.Author, &it.ISBN,
 			&it.PublishedYear, &it.PublishedCirca, &it.CoverPath, &it.Series, &it.SeriesIndex,
-			&it.Favorite, &it.Status, &it.Progress, &it.AnnotationCount, &it.FavouriteCount,
+			&it.Favorite, &it.Status, &it.Progress, &it.AudioStatus, &it.AudioProgress, &it.AnnotationCount, &it.FavouriteCount,
 			&it.TaggedCount, &it.NotedCount,
 			&it.ReviewExcluded); err != nil {
 			olog.Warnf(olog.CodeBookRowScan, "[book] list book row scan failed: %v", err)

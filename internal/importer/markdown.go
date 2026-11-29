@@ -181,7 +181,17 @@ func parseFrontmatter(lines []string) (*Result, error) {
 		case "page", "pages":
 			res.Book.Pos, res.Book.PosTotal = parseOutOf(val)
 		case "reads":
-			res.Book.Reads = parseReads(val)
+			res.Book.Reads = append(res.Book.Reads, parseReads(val)...)
+		// The audiobook's own state (0095).
+		case "audio_status", "audio status":
+			res.Book.AudioStatus = strings.ToLower(val)
+		case "audio_progress", "audio progress":
+			res.Book.AudioProgress = parseProgress(val)
+		case "audio_reads", "audio reads":
+			for _, rd := range parseReads(val) {
+				rd.Format = "audio"
+				res.Book.Reads = append(res.Book.Reads, rd)
+			}
 		// A book's list is written under "characters:" because that is what it is —
 		// a novel has speakers, not a cast (0047, 0048). "cast" is accepted anyway:
 		// both parsers take both keys, so a file retargeted from one shelf to the
