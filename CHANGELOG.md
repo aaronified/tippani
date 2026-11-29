@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-11-29
+
 ### Added
 
 - **The server handles your Audiobookshelf itself.** `PUT /api/integrations/abs` signs in (the
