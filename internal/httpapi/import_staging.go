@@ -332,6 +332,8 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 			                         links = CASE WHEN links = '' THEN ? ELSE links END,
 			                         status = CASE WHEN status = '' THEN ? ELSE status END,
 			                         progress = max(progress, ?),
+			                         audio_status = CASE WHEN audio_status = '' THEN ? ELSE audio_status END,
+			                         audio_progress = max(audio_progress, ?),
 			                         pos_json = CASE WHEN pos_json = '' THEN ? ELSE pos_json END,
 			                         reads_json = CASE WHEN reads_json = '[]' THEN ? ELSE reads_json END,
 			                         cast_json = CASE WHEN cast_json = '[]' THEN ? ELSE cast_json END
@@ -342,7 +344,8 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 			// rather than COALESCE — the same reason spelled out at enrichStagedQuote.
 			b.Language, b.OrigLanguage,
 			b.Subtitle, b.Publisher, b.Pages, b.Links, // 0061 and 0062, fill-empty-only
-			b.Status, b.Progress, encodePos(bookShelf(b).Pos), encodeReads(b.Reads),
+			b.Status, b.Progress, b.AudioStatus, b.AudioProgress,
+			encodePos(bookShelf(b).Pos), encodeReads(b.Reads),
 			encodeCast(b.Cast), id); err != nil {
 			return 0, err
 		}
@@ -355,14 +358,16 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 		`INSERT INTO staged_works (batch_id, kind, title, author, translator, editor,
 		                           language, orig_language, subtitle, publisher, pages, links,
 		                           isbn, asin, series, series_index,
-		                           status, progress, pos_json, reads_json, cast_json)
-		 VALUES (?, 'book', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		                           status, progress, audio_status, audio_progress,
+		                           pos_json, reads_json, cast_json)
+		 VALUES (?, 'book', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		batchID, b.Title, nullable(b.Author), nullable(b.Translator), nullable(b.Editor),
 		b.Language, b.OrigLanguage, // plain strings: NOT NULL DEFAULT '' (0047)
 		b.Subtitle, b.Publisher, b.Pages, b.Links, // and 0061's and 0062's
 		nullable(b.ISBN), nullable(b.ASIN),
 		nullable(b.Series), nullableFloat(b.SeriesIndex),
-		b.Status, b.Progress, encodePos(bookShelf(b).Pos), encodeReads(b.Reads),
+		b.Status, b.Progress, b.AudioStatus, b.AudioProgress,
+		encodePos(bookShelf(b).Pos), encodeReads(b.Reads),
 		encodeCast(b.Cast))
 	if err != nil {
 		return 0, err
@@ -1608,8 +1613,11 @@ type stagedWorkForApproval struct {
 	Genres      []string
 	Status      string // shelf state as parsed; validated per side at approval
 	Progress    int
-	Pos         position
-	Reads       []importer.Read
+	// A book's audiobook state (0095); its reads are in Reads, marked audio.
+	AudioStatus   string
+	AudioProgress int
+	Pos           position
+	Reads         []importer.Read
 	// The work's cast (0048), carried across the queue for the reason the
 	// translator note above gives at length: staging sits in the MIDDLE of the
 	// export/import round trip, and a field parsed out of a file and not carried
@@ -1628,6 +1636,7 @@ func (w stagedWorkForApproval) book() importer.Book {
 		ISBN: w.ISBN, ASIN: w.ASIN,
 		Series: w.Series, SeriesIndex: w.SeriesIndex,
 		Status: w.Status, Progress: w.Progress, Reads: w.Reads, Cast: w.Cast,
+		AudioStatus: w.AudioStatus, AudioProgress: w.AudioProgress,
 		Pos: w.Pos.Pos, PosTotal: w.Pos.PosTotal,
 	}
 }
@@ -1663,7 +1672,7 @@ func loadStagedForApproval(tx *sql.Tx, picked stagedSelection) ([]stagedWorkForA
 			       COALESCE(w.isbn, ''),
 			       COALESCE(w.asin, ''), COALESCE(w.series, ''), COALESCE(w.series_index, 0),
 			       COALESCE(w.release_year, 0), COALESCE(w.imdb_id, ''), COALESCE(w.director, ''),
-			       COALESCE(w.genres, ''), w.status, w.progress, w.pos_json, w.reads_json,
+			       COALESCE(w.genres, ''), w.status, w.progress, w.audio_status, w.audio_progress, w.pos_json, w.reads_json,
 			       w.cast_json, COALESCE(w.target_kind, ''), COALESCE(w.target_id, 0), b.source
 			  FROM staged_works w
 			  JOIN import_batches b ON b.id = w.batch_id
@@ -1680,7 +1689,7 @@ func loadStagedForApproval(tx *sql.Tx, picked stagedSelection) ([]stagedWorkForA
 				&wk.Translator, &wk.Editor, &wk.Language, &wk.OrigLanguage,
 				&wk.Subtitle, &wk.Publisher, &wk.Pages, &wk.Links, &wk.ISBN, &wk.ASIN,
 				&wk.Series, &wk.SeriesIndex, &wk.ReleaseYear, &wk.IMDbID, &wk.Director,
-				&genres, &wk.Status, &wk.Progress, &posJSON, &readsJSON, &castJSON,
+				&genres, &wk.Status, &wk.Progress, &wk.AudioStatus, &wk.AudioProgress, &posJSON, &readsJSON, &castJSON,
 				&wk.TargetKind, &wk.TargetID, &wk.Source); err != nil {
 				return err
 			}

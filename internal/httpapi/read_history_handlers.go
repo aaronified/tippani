@@ -37,6 +37,9 @@ type readEdit struct {
 	StartedAt  string `json:"started_at"`
 	FinishedAt string `json:"finished_at"`
 	Outcome    string `json:"outcome"`
+	// text | audio. On POST "" means text; on PUT "" leaves the read's format as it
+	// is. Only a book has an audio form.
+	Format string `json:"format"`
 }
 
 func (e *readEdit) validate() string {
@@ -69,10 +72,10 @@ func (e *readEdit) validate() string {
 // readOwner reports the kind and work a read belongs to, scoped to the caller.
 // A read that is not theirs is not found — 404, never 403, per the house rule
 // that one account cannot learn another's row ids exist.
-func (s *Server) readOwner(uid, readID int64) (kind string, workID int64, outcome string, err error) {
+func (s *Server) readOwner(uid, readID int64) (kind string, workID int64, outcome, format string, err error) {
 	err = s.Store.DB.QueryRow(
-		`SELECT kind, work_id, outcome FROM work_reads WHERE id = ? AND user_id = ?`,
-		readID, uid).Scan(&kind, &workID, &outcome)
+		`SELECT kind, work_id, outcome, format FROM work_reads WHERE id = ? AND user_id = ?`,
+		readID, uid).Scan(&kind, &workID, &outcome, &format)
 	return
 }
 
@@ -93,6 +96,10 @@ func (s *Server) handleAddRead(kind string) http.HandlerFunc {
 			writeErr(w, http.StatusBadRequest, msg)
 			return
 		}
+		if msg := normalizeFormat(kind, &req.Format); msg != "" {
+			writeErr(w, http.StatusBadRequest, msg)
+			return
+		}
 		uid := userID(r)
 		olog.Tracef("[shelf] handleAddRead uid=%v kind=%s work=%v", uid, kind, workID)
 		// The work has to be the caller's, and the ownership check is the same
@@ -104,9 +111,9 @@ func (s *Server) handleAddRead(kind string) http.HandlerFunc {
 			return
 		}
 		res, err := s.Store.DB.Exec(
-			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			uid, kind, workID, req.StartedAt, req.FinishedAt, req.Outcome)
+			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome, format)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			uid, kind, workID, req.StartedAt, req.FinishedAt, req.Outcome, req.Format)
 		if err != nil {
 			internalError(w, r, "add read", err)
 			return
@@ -114,6 +121,7 @@ func (s *Server) handleAddRead(kind string) http.HandlerFunc {
 		id, _ := res.LastInsertId()
 		writeJSON(w, http.StatusCreated, readRow{
 			ID: id, StartedAt: req.StartedAt, FinishedAt: req.FinishedAt, Outcome: req.Outcome,
+			Format: req.Format,
 		})
 	}
 }
@@ -134,7 +142,7 @@ func (s *Server) handleUpdateRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	uid := userID(r)
-	_, _, outcome, err := s.readOwner(uid, readID)
+	kind, _, outcome, format, err := s.readOwner(uid, readID)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		writeErr(w, http.StatusNotFound, "read not found")
@@ -146,15 +154,24 @@ func (s *Server) handleUpdateRead(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusConflict, "finish or abandon this read from the shelf first")
 		return
 	}
+	// A format sent on PUT moves the read between forms; none leaves it where it is.
+	if req.Format != "" {
+		if msg := normalizeFormat(kind, &req.Format); msg != "" {
+			writeErr(w, http.StatusBadRequest, msg)
+			return
+		}
+		format = req.Format
+	}
 	if _, err := s.Store.DB.Exec(
-		`UPDATE work_reads SET started_at = ?, finished_at = ?, outcome = ?
+		`UPDATE work_reads SET started_at = ?, finished_at = ?, outcome = ?, format = ?
 		 WHERE id = ? AND user_id = ?`,
-		req.StartedAt, req.FinishedAt, req.Outcome, readID, uid); err != nil {
+		req.StartedAt, req.FinishedAt, req.Outcome, format, readID, uid); err != nil {
 		internalError(w, r, "update read", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, readRow{
 		ID: readID, StartedAt: req.StartedAt, FinishedAt: req.FinishedAt, Outcome: req.Outcome,
+		Format: format,
 	})
 }
 
@@ -166,7 +183,7 @@ func (s *Server) handleDeleteRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	uid := userID(r)
-	_, _, outcome, err := s.readOwner(uid, readID)
+	_, _, outcome, _, err := s.readOwner(uid, readID)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		writeErr(w, http.StatusNotFound, "read not found")

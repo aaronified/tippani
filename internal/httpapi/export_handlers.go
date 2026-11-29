@@ -307,7 +307,12 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 		kv{"status", b.Status},
 		kv{"progress", progressFrontmatter(b.Status, b.Progress)},
 		kv{"page", posFrontmatter(b.Status, b.position)},
-		kv{"reads", readsFrontmatter(b.Reads)},
+		kv{"reads", readsFrontmatter(readsOfFormat(b.Reads, FormatText))},
+		// The audiobook's own state (0095), in its own keys so a file written before it
+		// reads back exactly as it did. All three are dropped while empty.
+		kv{"audio_status", b.AudioStatus},
+		kv{"audio_progress", progressFrontmatter(b.AudioStatus, b.AudioProgress)},
+		kv{"audio_reads", readsFrontmatter(readsOfFormat(b.Reads, FormatAudio))},
 		// "characters" and not "cast", because a novel has speakers (0047's words,
 		// and the API refuses an actor on a book row for the same reason). The
 		// importer accepts either key on either side, so retargeting a file from one
@@ -426,7 +431,7 @@ func (s *Server) renderMovieExport(m *movieDetail) (string, error) {
 		kv{"progress", progressFrontmatter(m.Status, m.Progress)},
 		kv{"season", seasonFrontmatter(m.Status, m.position)},
 		kv{"episode", posFrontmatter(m.Status, m.position)},
-		kv{"reads", readsFrontmatter(m.Reads)},
+		kv{"reads", readsFrontmatter(readsOfFormat(m.Reads, FormatText))},
 		// A GAME'S LINE HERE IS ITS VOICE CAST, which is the only place most games'
 		// voice credits exist at all — nothing else in the file, and nothing in any
 		// provider, has them. The key is the same word for all three media types; the
@@ -635,6 +640,17 @@ func seasonFrontmatter(status string, p position) string {
 // on the go, or set down part-way through.
 func inFlight(status string) bool {
 	return status == StatusReading || status == StatusWatching || status == StatusPaused
+}
+
+// readsOfFormat is the reads of one form (text or audio), in order.
+func readsOfFormat(reads []readRow, format string) []readRow {
+	out := make([]readRow, 0, len(reads))
+	for _, r := range reads {
+		if r.Format == format {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // readsFrontmatter renders the read log as one value: semicolon-separated reads,
