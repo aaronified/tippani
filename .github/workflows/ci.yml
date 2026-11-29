@@ -197,6 +197,7 @@ jobs:
       matrix:
         pkg:
           - ./cmd/tippani
+          - ./internal/abs
           - ./internal/auth
           - ./internal/changelog
           - ./internal/ebook

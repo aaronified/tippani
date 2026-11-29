@@ -1,9 +1,11 @@
 package httpapi
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -326,11 +328,36 @@ func (s *Server) handleCreateBook(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	uid := userID(r)
+	id, err := s.insertBook(r.Context(), uid, &req, raw)
+	switch {
+	case errors.Is(err, errBookExists):
+		writeErr(w, http.StatusConflict, err.Error())
+		return
+	case err != nil:
+		internalError(w, r, "create book", err)
+		return
+	}
+	b, err := s.fetchBook(uid, id)
+	if err != nil {
+		internalError(w, r, "reload book", err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, b)
+}
+
+// errBookExists is a (user_id, isbn) or (user_id, asin) collision on insert.
+var errBookExists = errors.New("book already in your library")
+
+// insertBook is the write half of POST /books: the cover fetch, the row, its credits, where each field came from and
+// its genres, as one transaction after the cover. The Audiobookshelf sync makes books through it as well, so a book
+// made there is exactly a book made by hand. raw is the request body, kept as source_metadata for a book with a source.
+func (s *Server) insertBook(ctx context.Context, uid int64, req *bookReq, raw []byte) (int64, error) {
 	// Cover fetch runs before the write tx (it can take up to 10 s) and is
 	// non-fatal: on failure the book is saved without a cover.
 	var coverPath string
 	if req.CoverURL != "" {
-		if name, err := s.fetchImage(r.Context(), req.CoverURL, s.coversDir()); err != nil {
+		if name, err := s.fetchImage(ctx, req.CoverURL, s.coversDir()); err != nil {
 			olog.Warnf(olog.CodeBookCover, "[book] cover fetch failed: %v", err)
 		} else {
 			coverPath = name
@@ -357,13 +384,11 @@ func (s *Server) handleCreateBook(w http.ResponseWriter, r *http.Request) {
 		openlibraryID = strOrEmpty(req.OpenLibraryID)
 	}
 
-	uid := userID(r)
-	olog.Tracef("[book] handleCreateBook uid=%v title=%q", uid, req.Title)
+	olog.Tracef("[book] insertBook uid=%v title=%q", uid, req.Title)
 	tx, err := s.Store.DB.Begin()
 	if err != nil {
 		s.removeCoverFile(coverPath)
-		internalError(w, r, "begin tx", err)
-		return
+		return 0, fmt.Errorf("begin tx: %w", err)
 	}
 	defer tx.Rollback()
 	// Allocated, not left to SQLite: a deleted book's id must never be reused
@@ -371,8 +396,7 @@ func (s *Server) handleCreateBook(w http.ResponseWriter, r *http.Request) {
 	id, err := nextID(tx, "books")
 	if err != nil {
 		s.removeCoverFile(coverPath)
-		internalError(w, r, "reserve book id", err)
-		return
+		return 0, fmt.Errorf("reserve book id: %w", err)
 	}
 	res, err := tx.Exec(`
 		INSERT INTO books (id, updated_at, user_id, title, author, translator, editor, isbn, asin, cover_path,
@@ -392,29 +416,26 @@ func (s *Server) handleCreateBook(w http.ResponseWriter, r *http.Request) {
 		req.Subtitle, req.Publisher, req.Pages, req.Links, req.TextOrder)
 	if err != nil {
 		s.removeCoverFile(coverPath)
-		internalError(w, r, "insert book", err)
-		return
+		return 0, fmt.Errorf("insert book: %w", err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 { // (user_id, isbn) or (user_id, asin) collision
 		s.removeCoverFile(coverPath)
-		writeErr(w, http.StatusConflict, "book already in your library")
-		return
+		return 0, errBookExists
 	}
 	// WHO THE CREDITS ARE (0056), in this transaction for the same reason: link
 	// rows that outlived a rolled-back insert would credit a book nobody has.
 	if cerr := s.syncBookCredits(tx, uid, id, req.Author, req.Translator, req.Editor); cerr != nil {
 		s.removeCoverFile(coverPath)
-		internalError(w, r, "create book: credits", cerr)
-		return
+		return 0, fmt.Errorf("create book: credits: %w", cerr)
 	}
 	// WHERE EACH FIELD CAME FROM (0054), in this transaction: provenance that
 	// outlived a rolled-back insert would describe a row that does not exist.
 	// A merged candidate names, per field, a supplier other than its primary
 	// (`sources`); those fields are credited to it, the rest to the primary.
-	if src, srcID := bookCreateSource(&req); true {
+	if src, srcID := bookCreateSource(req); true {
 		var own []string
 		taken := map[string][]string{}
-		for _, f := range bookFieldsFrom(&req, coverPath) {
+		for _, f := range bookFieldsFrom(req, coverPath) {
 			if o := fieldSupplier("book", f, req.Sources[f]); o != "" && o != src {
 				taken[o] = append(taken[o], f)
 			} else {
@@ -429,26 +450,18 @@ func (s *Server) handleCreateBook(w http.ResponseWriter, r *http.Request) {
 		}
 		if perr != nil {
 			s.removeCoverFile(coverPath)
-			internalError(w, r, "create book: record field sources", perr)
-			return
+			return 0, fmt.Errorf("create book: record field sources: %w", perr)
 		}
 	}
 	if err := setGenres(tx, "book", uid, id, req.Genres); err != nil {
 		s.removeCoverFile(coverPath)
-		internalError(w, r, "set genres", err)
-		return
+		return 0, fmt.Errorf("set genres: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
 		s.removeCoverFile(coverPath)
-		internalError(w, r, "commit tx", err)
-		return
+		return 0, fmt.Errorf("commit tx: %w", err)
 	}
-	b, err := s.fetchBook(uid, id)
-	if err != nil {
-		internalError(w, r, "reload book", err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, b)
+	return id, nil
 }
 
 func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {

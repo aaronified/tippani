@@ -17,6 +17,7 @@ import (
 
 	"golang.org/x/time/rate"
 
+	"tippani/internal/abs"
 	"tippani/internal/auth"
 	"tippani/internal/i18n"
 	"tippani/internal/jobs"
@@ -173,6 +174,13 @@ type Server struct {
 
 	// scanSlice shortens a scan's slice in a test; 0 is the default (library_scan.go).
 	scanSlice time.Duration
+
+	// absHTTP is the one client every Audiobookshelf call goes through (internal/abs), and absRunning is the readers
+	// whose sync is running now, so a manual run and the 15-minute run never overlap (abs_sync.go).
+	absHTTP    *http.Client
+	absMu      sync.Mutex
+	absRunning map[int64]bool
+	absClients map[int64]*abs.Client
 }
 
 func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedProxy bool) *Server {
@@ -204,6 +212,7 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		},
 		resolveAuthor: metadata.ResolveAuthor,
 		GitHubAPI:     updater.DefaultGitHubAPI,
+		absHTTP:       abs.NewHTTPClient(),
 		newDocker:     func() UpdateDocker { return updater.NewDocker(updater.DockerEndpoint()) },
 	}
 }
@@ -304,6 +313,13 @@ func (s *Server) Handler() http.Handler {
 	// The release history is READ-ONLY and public knowledge, so it is behind
 	// requireAuth rather than requireAdmin even though the button that opens it
 	// sits on the admin-only Updates card. See handleChangelog.
+	// The reader's own Audiobookshelf (abs_handlers.go, ADR-0937).
+	mux.Handle("GET /integrations/abs", s.requireAuth(s.handleABSStatus))
+	mux.Handle("PUT /integrations/abs", s.requireAuth(s.handleABSConnect))
+	mux.Handle("DELETE /integrations/abs", s.requireAuth(s.handleABSDisconnect))
+	mux.Handle("GET /integrations/abs/libraries", s.requireAuth(s.handleABSLibraries))
+	mux.Handle("PUT /integrations/abs/libraries", s.requireAuth(s.handleABSChooseLibraries))
+	mux.Handle("POST /integrations/abs/sync", s.requireAuth(s.handleABSSync))
 	mux.Handle("GET /changelog", s.requireAuth(s.handleChangelog))
 	mux.Handle("GET /admin/update/check", s.requireAdmin(s.handleUpdateCheck))
 	mux.Handle("POST /admin/update/apply", s.requireAdmin(s.handleUpdateApply))

@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The server handles your Audiobookshelf itself.** `PUT /api/integrations/abs` signs in (the
+  password is used once and never kept), `GET`/`PUT /api/integrations/abs/libraries` chooses the
+  libraries, and `POST /api/integrations/abs/sync` runs a sync as a job in Settings > Jobs. A
+  sync makes a book of every item (with its cover, description, genres, publisher, ISBN, series
+  and narrator, never over what a book already has), joins an item to a book you already have by
+  title and first author, marks what Audiobookshelf no longer lists as missing, and keeps
+  listening progress the same both ways, Audiobookshelf winning a conflict. It also runs every
+  fifteen minutes for a connected reader. The app still does its own Audiobookshelf work until
+  it is switched (API revision 14, ADR-0937).
+
 - **A book keeps separate shelf state for its audiobook.** Book JSON gains `audio_status` and
   `audio_progress`, each read gains `format` (`text` or `audio`), and `PUT /books/{id}/status`,
   `POST /books/{id}/reads` and `PUT /reads/{id}` take `format`. The audiobook opens, pauses,
