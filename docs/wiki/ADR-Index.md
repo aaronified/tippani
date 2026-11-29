@@ -1135,5 +1135,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0934](ADR-0934-A-Passage-Shows-And-Says-Its-Own-Parts-In-Its-Anthology.md): A passage shows and says its own parts in its anthology
 - [ADR-0935](ADR-0935-The-AI-Census-Is-Retired-For-A-Plain-Disclosure.md): The AI census is retired for a plain disclosure
 - [ADR-0936](ADR-0936-A-Book-Has-Separate-Shelf-State-For-Its-Audiobook.md): A book has separate shelf state for its audiobook
+- [ADR-0937](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md): The server handles the reader's Audiobookshelf itself
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
