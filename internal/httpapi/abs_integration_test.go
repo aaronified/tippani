@@ -779,3 +779,40 @@ func TestADeletedAccountComesBackWithItsLinkedBooksButNotItsSignIn(t *testing.T)
 		t.Fatalf("after reconnecting: %v, %d books (the link should have come back with the account)", job.Counts, n)
 	}
 }
+
+func TestABookStartedOnTheShelfAtZeroIsStillStartedAfterManySyncs(t *testing.T) {
+	w := newABSWorld(t)
+	w.addSapiens()
+	w.connect()
+	w.sync()
+	id := w.books()["Sapiens"].ID
+	w.setShelf(id, map[string]any{"status": "reading", "progress": 0})
+	for i := 0; i < 4; i++ {
+		w.sync()
+	}
+	if got := w.books()["Sapiens"]; got.AudioStatus != "reading" {
+		t.Fatalf("a book started at 0%% was cleared by a later sync: %q %d", got.AudioStatus, got.AudioProgress)
+	}
+}
+
+func TestConnectingToAnotherServerJoinsMyBooksInsteadOfCopyingThem(t *testing.T) {
+	w := newABSWorld(t)
+	w.addSapiens()
+	w.connect()
+	w.sync()
+	if n := w.bookCount(); n != 1 {
+		t.Fatalf("books before: %d", n)
+	}
+
+	// A second server with the same book under another id.
+	other := absfake.New()
+	t.Cleanup(other.Close)
+	other.Password = absPassword
+	other.Add(absfake.Item{ID: "elsewhere-9", Title: "Sapiens", Author: "Yuval Noah Harari"})
+	w.c.mustDo("PUT", "/integrations/abs", map[string]any{"address": other.URL, "username": "test", "password": absPassword}, http.StatusOK)
+	w.c.mustDo("PUT", "/integrations/abs/libraries", map[string]any{"libraries": []string{"lib-1"}}, http.StatusOK)
+	job := w.sync()
+	if n := w.bookCount(); n != 1 {
+		t.Fatalf("connecting to another server copied my books: %d books, %v", n, job.Counts)
+	}
+}

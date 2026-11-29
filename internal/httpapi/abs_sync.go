@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"tippani/internal/abs"
@@ -71,11 +72,20 @@ func (s *Server) absConnOf(uid int64) (*absConn, error) {
 }
 
 // absSaveTokens keeps a token pair as it rotates. The client calls it before the call that needed the new pair goes on.
-func (s *Server) absSaveTokens(uid int64, t abs.Tokens) error {
-	_, err := s.Store.DB.Exec(`UPDATE abs_connections SET access_token = ?, refresh_token = ?, needs_login = 0,
-		abs_user_id = CASE WHEN ? <> '' THEN ? ELSE abs_user_id END WHERE user_id = ?`,
-		t.Access, t.Refresh, t.UserID, t.UserID, uid)
-	return err
+//
+// It writes only over the pair the client last held (`was`): a reader who signed in again while a run was going has
+// stored a newer pair, and the old client's refresh must not put its own over it.
+func (s *Server) absSaveTokens(uid int64, was string, t abs.Tokens) error {
+	res, err := s.Store.DB.Exec(`UPDATE abs_connections SET access_token = ?, refresh_token = ?, needs_login = 0,
+		abs_user_id = CASE WHEN ? <> '' THEN ? ELSE abs_user_id END WHERE user_id = ? AND refresh_token = ?`,
+		t.Access, t.Refresh, t.UserID, t.UserID, uid, was)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return errors.New("the sign-in was replaced while this ran")
+	}
+	return nil
 }
 
 // absClientFor is the client for a reader's connection. One client per connection, kept between calls: ABS refresh
@@ -92,7 +102,17 @@ func (s *Server) absClientFor(c *absConn) *abs.Client {
 	}
 	cl := abs.New(c.Address, s.absHTTP, &abs.Tokens{Access: c.Access, Refresh: c.Refresh, UserID: c.ABSUserID, Username: c.Username})
 	uid := c.UserID
-	cl.OnTokens = func(t abs.Tokens) error { return s.absSaveTokens(uid, t) }
+	var heldMu sync.Mutex
+	held := c.Refresh
+	cl.OnTokens = func(t abs.Tokens) error {
+		heldMu.Lock()
+		defer heldMu.Unlock()
+		if err := s.absSaveTokens(uid, held, t); err != nil {
+			return err
+		}
+		held = t.Refresh
+		return nil
+	}
 	if s.absClients == nil {
 		s.absClients = map[int64]*abs.Client{}
 	}
@@ -312,7 +332,9 @@ func (r *absRun) mirror(ctx context.Context, libraryIDs []string) error {
 	}
 	for _, e := range editions {
 		known[e.ItemID] = e
-		if e.State != "dismissed" {
+		// Only a live link holds its book: a missing edition (another server, or ids ABS issued again) must not
+		// keep its book from being joined to the item that took its place.
+		if e.State == "linked" {
 			taken[e.BookID] = true
 		}
 	}

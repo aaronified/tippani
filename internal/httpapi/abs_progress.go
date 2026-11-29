@@ -244,6 +244,11 @@ func (r *absRun) toABS(ctx context.Context, itemID string, p *abs.Progress, shel
 		if duration <= 0 {
 			return false, nil
 		}
+		// Started at 0% is nothing to send: ABS would keep a record with currentTime 0, which it reads back as not
+		// started, and the next run would take that as ABS clearing the shelf's reading status.
+		if shelf.Percent <= 0 {
+			return false, nil
+		}
 		no, at := false, duration*float64(shelf.Percent)/100
 		return true, r.cl.SetProgress(ctx, itemID, abs.ProgressPatch{Finished: &no, CurrentTime: &at, Duration: &duration})
 	}

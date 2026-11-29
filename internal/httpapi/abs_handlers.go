@@ -169,6 +169,13 @@ func (s *Server) handleABSConnect(w http.ResponseWriter, r *http.Request) {
 		internalError(w, r, "abs connect: save", err)
 		return
 	}
+	// Another server's item ids mean nothing here: what was linked to the old one is missing until the new one lists it.
+	if prev != nil && prev.Address != addr {
+		if _, err := s.Store.DB.Exec(`UPDATE abs_editions SET state = 'missing' WHERE user_id = ? AND state = 'linked'`, uid); err != nil {
+			internalError(w, r, "abs connect: unlink", err)
+			return
+		}
+	}
 	s.absForget(uid)
 	s.handleABSStatus(w, r)
 }

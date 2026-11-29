@@ -242,13 +242,18 @@ func (c *Client) adopt(data []byte, previous *Tokens) (Tokens, error) {
 	if !ok {
 		return Tokens{}, &Error{Kind: BadResponse, Detail: "no token in the answer"}
 	}
+	// Kept first, then held: memory must never run ahead of what is stored, or a second client built from the stored
+	// pair would spend a refresh token that has already been spent. When keeping fails the pair is still held, so
+	// this client can finish its call, and the failure is returned.
+	var keepErr error
+	if c.OnTokens != nil {
+		keepErr = c.OnTokens(t)
+	}
 	c.mu.Lock()
 	c.tokens = &t
 	c.mu.Unlock()
-	if c.OnTokens != nil {
-		if err := c.OnTokens(t); err != nil {
-			return Tokens{}, fmt.Errorf("the new sign-in could not be kept: %w", err)
-		}
+	if keepErr != nil {
+		return Tokens{}, fmt.Errorf("the new sign-in could not be kept: %w", keepErr)
 	}
 	return t, nil
 }
