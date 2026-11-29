@@ -5917,6 +5917,7 @@ settings.jobs.kind.import = ইমপোর্ট
 # bn: মেনে নেওয়া, the staging screen's verb (সব মেনে নিন) as a noun phrase; ইমপোর্ট করা উদ্ধৃতি মেনে নেওয়া was the other, a word longer
 settings.jobs.kind.import-approve = ইমপোর্টের উদ্ধৃতি মেনে নেওয়া
 settings.jobs.kind.library-scan = লাইব্রেরি খোঁজা
+settings.jobs.kind.abs-sync = অডিওবুকশেল্ফ সিঙ্ক
 settings.jobs.kind.restore = ফিরিয়ে আনা
 settings.jobs.kind.reset = সব ডেটা মুছে ফেলা
 settings.jobs.kind.notify-daily = দৈনিক অনুশীলনী
