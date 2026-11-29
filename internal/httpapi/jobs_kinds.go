@@ -178,6 +178,13 @@ var builtinJobKinds = []queuedKind{
 	// unclaimed, complete}; counts {scanned, found}. Can be run again after success: an
 	// unchanged folder reads nothing, and a grown one finds the new files.
 	{name: libraryScanKind, rerunnable: true, againAfterSuccess: true, counts: countsNamed("scanned", "found"), run: runLibraryScan},
+	//
+	// {}: sync the reader's Audiobookshelf (abs_sync.go). Queued by POST /integrations/abs/sync and by the 15-minute run,
+	// never through POST /jobs. Result {created, linked, already, missing, covers, details, to_shelf, to_abs, failed, stopped,
+	// possible_duplicates}; counts {created, linked, missing, to_shelf, to_abs, failed}. Run again after success: ABS has
+	// moved on.
+	{name: absSyncKind, rerunnable: true, againAfterSuccess: true,
+		counts: countsNamed("created", "linked", "missing", "to_shelf", "to_abs", "failed"), run: runABSSync},
 }
 
 // countsNamed counts a result that is an object by keeping the members named,

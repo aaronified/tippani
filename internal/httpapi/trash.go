@@ -962,6 +962,10 @@ var accountTables = []string{
 	"genres", "tags", "stickers", "people", "person_kinds", "characters",
 	"person_alias", "character_alias",
 	"books", "movies",
+	// abs_editions (0096) after the books they point at. The reader's Audiobookshelf connection is NOT here, it is in
+	// accountSkipTables below: a restored account keeps which items were linked to which books, so connecting again
+	// resumes with no duplicate books, but not a sign-in.
+	"abs_editions",
 	// work_cast BEFORE the quote tables, and this moved. It used to sit with
 	// work_reads on the ground that "nothing walks to them" — true of both when
 	// that was written, and no longer true of this one: a quote's speaker points at
@@ -1076,6 +1080,9 @@ var accountSkipTables = map[string]bool{
 	// Idempotency keys (0093) remember, for a day, the answer to a request a queued client may repeat. They
 	// are about requests, not about the library, and an account restored later must not answer a stale key.
 	"idempotency_keys": true,
+	// The reader's Audiobookshelf sign-in (0096): a token pair, a credential like device_tokens. A restored account
+	// connects again by choice; its abs_editions come back, so nothing is made twice when it does.
+	"abs_connections": true,
 }
 
 // binAccount snapshots an entire account and its library into ONE bin entry,

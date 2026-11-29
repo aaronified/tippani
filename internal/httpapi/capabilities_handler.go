@@ -136,7 +136,11 @@ import (
 // (`text` or `audio`), PUT /books/{id}/status takes `format`, and POST /books/{id}/reads
 // and PUT /reads/{id} take `format`. Existing data is the text form. An older client reads
 // the new names as absent and sends no format, which means text.
-const apiRevision = 13
+//
+// Revision 14: the server handles the reader's Audiobookshelf itself (ADR-0937). GET, PUT and DELETE /integrations/abs,
+// GET and PUT /integrations/abs/libraries and POST /integrations/abs/sync; a job of kind abs.sync, which also runs every
+// fifteen minutes for a connected reader. Nothing an older client reads changed.
+const apiRevision = 14
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -232,6 +236,7 @@ var apiFeatures = []string{
 	"idempotency-key",         // a repeated Idempotency-Key on a create route answers the first answer and changes nothing
 	"voice-source",            // a quote's source may be "voice"
 	"audiobook-state",         // a book's audio_status / audio_progress, and a `format` on reads and on PUT /books/{id}/status
+	"abs-integration",         // /integrations/abs: connect, libraries, sync now; the server mirrors and syncs Audiobookshelf itself
 }
 
 // minClientRevision is the oldest client API revision this server still serves

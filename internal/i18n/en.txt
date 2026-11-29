@@ -6107,6 +6107,7 @@ settings.jobs.kind.import = Import
 # library: a job of its own since 3.1.0, beside the import that staged them.
 settings.jobs.kind.import-approve = Approve imported quotes
 settings.jobs.kind.library-scan = Library scan
+settings.jobs.kind.abs-sync = Audiobookshelf sync
 settings.jobs.kind.restore = Restore
 settings.jobs.kind.reset = Reset all data
 settings.jobs.kind.notify-daily = Daily deck
