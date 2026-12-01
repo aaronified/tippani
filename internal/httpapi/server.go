@@ -320,6 +320,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /integrations/abs/libraries", s.requireAuth(s.handleABSLibraries))
 	mux.Handle("PUT /integrations/abs/libraries", s.requireAuth(s.handleABSChooseLibraries))
 	mux.Handle("POST /integrations/abs/sync", s.requireAuth(s.handleABSSync))
+	// The gateway to it (abs_gateway.go, ADR-0938): the calls the phone makes to browse, play, bookmark, and a token for the rest.
+	mux.Handle("GET /integrations/abs/token", s.requireAuth(s.handleABSToken))
+	mux.Handle("/integrations/abs/api/{path...}", s.requireAuth(s.handleABSGateway))
 	mux.Handle("GET /changelog", s.requireAuth(s.handleChangelog))
 	mux.Handle("GET /admin/update/check", s.requireAdmin(s.handleUpdateCheck))
 	mux.Handle("POST /admin/update/apply", s.requireAdmin(s.handleUpdateApply))

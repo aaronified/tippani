@@ -10,6 +10,8 @@ what it reads. The decision is [ADR-0937](../../docs/wiki/ADR-0937-The-Server-Ha
   a `Kind`, and `Words` says it plainly.
 - `models.go`: the small, forgiving shapes (`Status`, `Tokens`, `Library`, `Book`, `Detail`, `Progress`). A missing or null field becomes an empty value. Read
   from ABS 2.37.2.
+- `relay.go`: `Relay` passes one allowed call on as the reader (refreshing once on a 401) and `AccessToken` gives a token with time left, read from its
+  JWT expiry; the gateway in `internal/httpapi/abs_gateway.go` uses both (ADR-0939). The refresh token never leaves the server.
 - `match.go`: how an item is matched to a book that already exists. Titles compare without case, punctuation, accents or a leading article; authors by first
   author with the words in any order. Same title and author is `Strong`, same title with no author on one side is `Weak`, anything else is `None`. These are
   the Android app's rules (`match.dart`), so the two agree.

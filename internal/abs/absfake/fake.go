@@ -64,6 +64,9 @@ type Server struct {
 	Calls []string
 	// Patches is every body sent to PATCH /api/me/progress/{id}, with the item id under "_item".
 	Patches []map[string]any
+	// Sessions counts playback sessions started; Bookmarks is every body sent to create one.
+	Sessions  int
+	Bookmarks []map[string]any
 	// ExpireAccess makes the next authenticated request answer 401 once, as if the access token had just expired.
 	ExpireAccess bool
 	// Down makes every request answer 503.
@@ -319,7 +322,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		http.NotFound(w, r)
-	case strings.HasPrefix(path, "/api/items/"):
+	case strings.HasPrefix(path, "/api/items/") && !strings.HasSuffix(path, "/play"):
 		id := strings.TrimPrefix(path, "/api/items/")
 		for _, it := range s.items {
 			if it.ID == id {
@@ -372,7 +375,26 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		_, _ = w.Write([]byte("OK"))
+	case strings.HasPrefix(path, "/api/items/") && strings.HasSuffix(path, "/play") && r.Method == http.MethodPost:
+		id := strings.TrimSuffix(strings.TrimPrefix(path, "/api/items/"), "/play")
+		s.Sessions++
+		writeJSON(w, map[string]any{"id": "ses-" + id, "libraryItemId": id, "audioTracks": []any{map[string]any{
+			"index": 1, "startOffset": 0, "duration": 3600, "contentUrl": "/audiobooks/" + id + "/1.m4b"}}})
+	case strings.HasPrefix(path, "/api/session/") && r.Method == http.MethodPost:
+		_, _ = w.Write([]byte("OK"))
+	case strings.HasPrefix(path, "/api/me/item/") && strings.HasSuffix(path, "/bookmark") && r.Method == http.MethodPost:
+		var b map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&b)
+		s.Bookmarks = append(s.Bookmarks, b)
+		writeJSON(w, b)
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+// CurrentAccess is the access token the fake accepts now.
+func (s *Server) CurrentAccess() string {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	return s.access
 }
