@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Decision record for the Audiobookshelf split (ADR-0938).** Control calls (connection, progress, browse, bookmarks, sessions) go through
+  the server; audio, downloads and covers stay direct from the phone. No code change yet.
+
 ## [3.11.0] - 2026-11-29
 
 ### Added
