@@ -50,7 +50,7 @@ var absAllowed = []absRoute{
 	absAllow("GET", `series/{id}`),
 	absAllow("GET", `collections/{id}`),
 	absAllow("GET", `me`),
-	absAllow("GET", `me/(items-in-progress|listening-stats)`),
+	absAllow("GET", `me/(items-in-progress|listening-stats|listening-sessions)`),
 	// Playback sessions: start one, keep it, close it, and hand in what was heard offline.
 	absAllow("POST", `items/{id}/play`),
 	absAllow("POST", `session/{id}/(sync|close)`),
@@ -59,7 +59,7 @@ var absAllowed = []absRoute{
 	// Progress.
 	absAllow("PATCH", `me/progress/{id}`),
 	absAllow("DELETE", `me/progress/{id}`),
-	absAllow("POST", `me/progress/{id}/remove`),
+	absAllow("GET", `me/progress/{id}/remove-from-continue-listening`),
 	// Bookmarks.
 	absAllow("POST", `me/item/{id}/bookmark`),
 	absAllow("PATCH", `me/item/{id}/bookmark`),

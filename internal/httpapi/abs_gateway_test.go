@@ -15,7 +15,8 @@ func TestTheAllowListHoldsWhatThePhoneNeedsAndNothingElse(t *testing.T) {
 		{"GET", "libraries"}, {"GET", "libraries/lib-1/items"}, {"GET", "libraries/lib-1/series"}, {"GET", "items/li-1"},
 		{"GET", "me"}, {"GET", "me/items-in-progress"}, {"POST", "items/li-1/play"}, {"POST", "session/ses-1/sync"},
 		{"POST", "session/ses-1/close"}, {"POST", "session/local"}, {"PATCH", "me/progress/li-1"},
-		{"POST", "me/item/li-1/bookmark"}, {"DELETE", "me/item/li-1/bookmark/120"},
+		{"POST", "me/item/li-1/bookmark"}, {"DELETE", "me/item/li-1/bookmark/120"}, {"GET", "me/listening-sessions"},
+		{"GET", "me/progress/pr-1/remove-from-continue-listening"},
 	}
 	no := [][2]string{
 		{"GET", "users"}, {"GET", "items/li-1/cover"}, {"GET", "items/li-1/file/123"}, {"GET", "items/li-1/download"},
