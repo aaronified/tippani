@@ -120,6 +120,7 @@ import { usePersonOpener } from './personOpen.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { JobsCurrentCard, JobsPastCard, SystemLogsCard } from './jobsSection.jsx'
 import { CommonJobsCard } from './commonJobs.jsx'
+import { AudiobookshelfCard } from './absCard.jsx'
 import { jobWaitingText, queueNotice, readJobsSummary, useKindJob } from './jobs.js'
 
 // Settings (§8.11): Appearance, Metadata sources, review/credits prefs, and
@@ -190,7 +191,7 @@ function useColumnCount() {
 // THE FOUR JOBS CARDS ARE THE LAST FOUR, and 'logs' is built for an admin only,
 // exactly as 'server' is: registering it is what draws it, and a reader has no
 // business with the server's own log.
-export const SETTINGS_CARDS = ['features', 'sr', 'server', 'devices', 'jobs-current', 'jobs-common', 'jobs-past', 'logs']
+export const SETTINGS_CARDS = ['features', 'sr', 'server', 'devices', 'abs', 'jobs-current', 'jobs-common', 'jobs-past', 'logs']
 
 // ---- THE SIX SECTIONS -------------------------------------------------------
 //
@@ -252,7 +253,8 @@ export const SECTION_CARDS = {
   sections: ['features'],
   // DEVICES AFTER THE ADMIN CARD, and drawn for everyone: a reader who is not an admin has no Server
   // card, so for them this section is the pairing card alone.
-  server: ['server', 'devices'],
+  // AUDIOBOOKSHELF IS EVERY READER'S TOO: the connection is the signed-in account's own (ADR-0937).
+  server: ['server', 'devices', 'abs'],
   // COMMON JOBS SECOND, under what is running now: it is where a reader starts
   // the jobs they run most, and what they start there appears in the card above.
   jobs: ['jobs-current', 'jobs-common', 'jobs-past', 'logs'],
@@ -453,6 +455,7 @@ const SETTINGS_PREFIX = {
   // missing the moment somebody typed "backup".
   server: ['settings.updates.', 'settings.backup.', 'settings.changelog.'],
   devices: 'settings.devices.',
+  abs: 'settings.abs.',
   // One root per jobs card, so typing "stop" finds the card whose Stop all it is
   // and "export" the two that export.
   'jobs-current': 'settings.jobs.current.',
@@ -598,6 +601,7 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
     // PAIRING IS EVERY READER'S: the code is minted for the signed-in account, and revoking a phone is the
     // account's own act. See SETTINGS_CARDS.
     devices: <DevicesCard />,
+    abs: <AudiobookshelfCard onJobs={() => setSection('jobs')} />,
     'jobs-current': <JobsCurrentCard user={user} />,
     // The four a reader runs most, each in a place of its own; Back up now asks
     // for its credential through the same prompt the Server card uses.
