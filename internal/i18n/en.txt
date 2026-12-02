@@ -5807,6 +5807,48 @@ settings.devices.toast.unpaired = device unpaired
 settings.devices.toast.all-unpaired = all devices unpaired
 
 # ---------------------------------------------------------------------------
+# AUDIOBOOKSHELF — connect the reader's own Audiobookshelf; the server keeps the books and the progress the same.
+# ---------------------------------------------------------------------------
+settings.abs.title = Audiobookshelf
+settings.abs.intro = Your books and listening progress are kept the same here and in Audiobookshelf. To listen, use Audiobookshelf's own web player or app, or the Tippani Android app.
+settings.abs.pill.connected = Connected
+settings.abs.pill.needs-login = Needs signing in again
+settings.abs.pill.off = Not connected
+settings.abs.offline = The server is in offline mode, so it will not contact Audiobookshelf until that is turned off.
+settings.abs.needs-login = Audiobookshelf no longer accepts the saved sign-in. Enter your password to sign in again.
+settings.abs.address.label = Server address
+settings.abs.address.placeholder = https://audiobookshelf.example.com
+settings.abs.username.label = Username
+settings.abs.password.label = Password
+settings.abs.password.placeholder = Only needed to connect or sign in again
+settings.abs.connect.action = Connect
+settings.abs.signin.action = Sign in
+settings.abs.connected-as = Connected to {address} as {username}.
+# A checkbox per book library; a library that holds something other than books cannot be chosen.
+settings.abs.libraries.label = Libraries to keep the same
+settings.abs.libraries.loading = Asking Audiobookshelf for its libraries…
+settings.abs.libraries.none = Audiobookshelf has no library of books.
+settings.abs.libraries.not-books = not books
+settings.abs.libraries.save.action = Save
+settings.abs.libraries.saved = Libraries saved.
+settings.abs.sync.action = Sync now
+settings.abs.sync.started = Sync started
+settings.abs.disconnect.action = Disconnect
+settings.abs.disconnected = Disconnected. Your books stay.
+# {when} is one of the settings.abs.ago.* strings.
+settings.abs.last = Last sync {when}: {linked}, {missing} missing. Runs every 15 minutes.
+settings.abs.never = Not synced yet. Runs every 15 minutes.
+settings.abs.linked.one = 1 book linked
+settings.abs.linked.other = {n} books linked
+settings.abs.syncing = Syncing now.
+settings.abs.job.link = See it in Jobs
+settings.abs.last.failed = The last sync did not finish: {message}
+settings.abs.ago.now = just now
+settings.abs.ago.minutes = {n} min ago
+settings.abs.ago.hours = {n} h ago
+settings.abs.ago.days = {n} d ago
+
+# ---------------------------------------------------------------------------
 # THE BIN, AS A TILE. The list is a page of its own (bin.*), and the tile draws
 # the page's own name and its two states from there — one bin, one vocabulary.
 # Only the dot and the count line belong to Settings.

@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Connect your Audiobookshelf from Settings.** Settings > Server has a new Audiobookshelf
+  card. Enter your server address, username and password to connect; choose which book libraries
+  to keep the same; press Sync now to bring them in at once; Disconnect when you are done, and
+  your books stay. The card shows when the last sync ran and how many books are linked or
+  missing, tells you when Audiobookshelf needs you to sign in again, and warns you when the
+  server is in offline mode. Your password is used once and is not kept. Listening still happens
+  in Audiobookshelf or the Tippani Android app.
+
 - **A gateway to your Audiobookshelf.** `ANY /api/integrations/abs/api/...` passes the calls the phone needs (browse, playback sessions, bookmarks,
   progress) to your Audiobookshelf as you, and `GET /api/integrations/abs/token` gives a short-lived token for the audio, downloads and covers, which
   stay direct. Only a fixed list of calls goes through. API revision 15, capability `abs-gateway` (ADR-0939).
