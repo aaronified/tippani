@@ -176,6 +176,11 @@ func (c *Client) send(ctx context.Context, method, path string, query url.Values
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
+	return c.do(ctx, req)
+}
+
+// do sends a built request and reads the answer, capped, with every failure put in the words of a Kind.
+func (c *Client) do(ctx context.Context, req *http.Request) (*http.Response, []byte, error) {
 	resp, err := c.http.Do(req)
 	if err != nil {
 		switch {

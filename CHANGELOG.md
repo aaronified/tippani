@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A gateway to your Audiobookshelf.** `ANY /api/integrations/abs/api/...` passes the calls the phone needs (browse, playback sessions, bookmarks,
+  progress) to your Audiobookshelf as you, and `GET /api/integrations/abs/token` gives a short-lived token for the audio, downloads and covers, which
+  stay direct. Only a fixed list of calls goes through. API revision 15, capability `abs-gateway` (ADR-0939).
 - **Decision record for the Audiobookshelf split (ADR-0938).** Control calls (connection, progress, browse, bookmarks, sessions) go through
   the server; audio, downloads and covers stay direct from the phone. No code change yet.
 
