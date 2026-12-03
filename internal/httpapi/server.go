@@ -23,6 +23,7 @@ import (
 	"tippani/internal/jobs"
 	"tippani/internal/metadata"
 	"tippani/internal/olog"
+	"tippani/internal/speechmodels"
 	"tippani/internal/store"
 	"tippani/internal/updater"
 )
@@ -181,6 +182,18 @@ type Server struct {
 	absMu      sync.Mutex
 	absRunning map[int64]bool
 	absClients map[int64]*abs.Client
+
+	// The speech models phones download (speech_models.go, ADR-0941). speechStore is the folder they live in;
+	// speechBase, speechCatalog and speechWait are what a test replaces (the address Hugging Face is asked at, the models
+	// on offer, the pause between tries), and are zero in the real server.
+	speechStore   *speechmodels.Store
+	speechClient  *http.Client
+	speechBase    string
+	speechCatalog []speechmodels.Model
+	speechWait    time.Duration
+	speechMu      sync.Mutex
+	speechRunning map[string]bool
+	speechFailed  map[string]string
 }
 
 func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedProxy bool) *Server {
@@ -213,6 +226,8 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		resolveAuthor: metadata.ResolveAuthor,
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
+		speechStore:   speechmodels.NewStore(dataDir),
+		speechClient:  speechmodels.NewClient(),
 		newDocker:     func() UpdateDocker { return updater.NewDocker(updater.DockerEndpoint()) },
 	}
 }
@@ -323,6 +338,11 @@ func (s *Server) Handler() http.Handler {
 	// The gateway to it (abs_gateway.go, ADR-0938): the calls the phone makes to browse, play, bookmark, and a token for the rest.
 	mux.Handle("GET /integrations/abs/token", s.requireAuth(s.handleABSToken))
 	mux.Handle("/integrations/abs/api/{path...}", s.requireAuth(s.handleABSGateway))
+	// The speech models a phone downloads once and then runs itself (speech_models.go, ADR-0941).
+	mux.Handle("GET /models/speech", s.requireAuth(s.handleSpeechModels))
+	mux.Handle("GET /models/speech/{id}/files/{name}", s.requireAuth(s.handleSpeechFile))
+	mux.Handle("POST /admin/models/speech/{id}/fetch", s.requireAdmin(s.handleSpeechFetch))
+	mux.Handle("DELETE /admin/models/speech/{id}", s.requireAdmin(s.handleSpeechDelete))
 	mux.Handle("GET /changelog", s.requireAuth(s.handleChangelog))
 	mux.Handle("GET /admin/update/check", s.requireAdmin(s.handleUpdateCheck))
 	mux.Handle("POST /admin/update/apply", s.requireAdmin(s.handleUpdateApply))
