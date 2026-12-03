@@ -6,22 +6,35 @@ package speechmodels
 
 import "strings"
 
-// HuggingFace is where the files come from. A test points the fetch at its own server instead.
+// HuggingFace is where the model files come from. A test points the fetch at its own server instead.
 const HuggingFace = "https://huggingface.co"
+
+// GitHub is where the voice-activity file comes from: the sherpa-onnx project's own release assets.
+const GitHub = "https://github.com"
 
 // File is one file of a model. Its size and sha256 are pinned here, so a file that is not exactly this one is
 // never kept, whatever the server it came from said.
 type File struct {
 	Name string
 	// Repo is the Hugging Face repository that holds it, as owner/name.
-	Repo   string
-	Size   int64
-	SHA256 string
+	Repo string
+	// Release, when set, is a GitHub release path (owner/name/releases/download/tag) that holds it instead of a
+	// Hugging Face repository.
+	Release string
+	Size    int64
+	SHA256  string
 }
 
 // URL is where the file is fetched from, under base (HuggingFace in production).
 func (f File) URL(base string) string {
-	return strings.TrimRight(base, "/") + "/" + f.Repo + "/resolve/main/" + f.Name
+	base = strings.TrimRight(base, "/")
+	if f.Release != "" {
+		if base == HuggingFace {
+			base = GitHub
+		}
+		return base + "/" + f.Release + "/" + f.Name
+	}
+	return base + "/" + f.Repo + "/resolve/main/" + f.Name
 }
 
 // Model is one downloadable speech model.
@@ -58,16 +71,15 @@ func (m Model) File(name string) (File, bool) {
 	return File{}, false
 }
 
-// The Silero voice-activity file is the same bytes for every model. Hugging Face has no official copy of this
-// 643,854-byte build (the sherpa-onnx project ships it as a GitHub release asset). The one repository found holding
-// exactly these bytes is below, so the checksum is what makes it safe to take from there.
-const sileroRepo = "R4kSo1997/sherpa-onnx-silero-vad-v5"
+// The Silero voice-activity file is the same bytes for every model. It is taken from the sherpa-onnx project's own
+// GitHub release (the "asr-models" release), and the checksum pins exactly this 643,854-byte build.
+const sileroRelease = "k2-fsa/sherpa-onnx/releases/download/asr-models"
 
 var sileroVAD = File{
-	Name:   "silero_vad.onnx",
-	Repo:   sileroRepo,
-	Size:   643854,
-	SHA256: "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+	Name:    "silero_vad.onnx",
+	Release: sileroRelease,
+	Size:    643854,
+	SHA256:  "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
 }
 
 const licence = "Whisper model: Apache-2.0 (OpenAI). Silero voice-activity model: MIT."

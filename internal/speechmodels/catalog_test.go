@@ -33,7 +33,13 @@ func TestTheCatalogueOffersTheTwoModelsTheAppAsksFor(t *testing.T) {
 			if !hex64.MatchString(f.SHA256) || f.Size <= 0 {
 				t.Errorf("%s/%s: size %d, sha256 %q", m.ID, f.Name, f.Size, f.SHA256)
 			}
-			if u := f.URL(HuggingFace); !strings.HasPrefix(u, "https://huggingface.co/") || !strings.HasSuffix(u, "/resolve/main/"+f.Name) {
+			u := f.URL(HuggingFace)
+			if f.Release != "" {
+				// The voice-activity file comes from the sherpa-onnx project's own GitHub release.
+				if want := "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/" + f.Name; u != want {
+					t.Errorf("%s/%s fetches from %q, want %q", m.ID, f.Name, u, want)
+				}
+			} else if !strings.HasPrefix(u, "https://huggingface.co/") || !strings.HasSuffix(u, "/resolve/main/"+f.Name) {
 				t.Errorf("%s/%s fetches from %q", m.ID, f.Name, u)
 			}
 		}
