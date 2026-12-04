@@ -44,7 +44,21 @@ kosync cannot carry them, so they travel the way the books do: through the Local
 - **The PIN matters.** The receiver is on the LAN and the plugin sends to any device it can see. Without a PIN anyone on the network could drop files into Tippani's inbox. The plugin asks for the PIN when the receiver answers with a 401, so it is typed on the device at the first send.
 - **Away from home.** LocalSend needs the device and the receiver on the same network with multicast, so notes are sent when the device is home on Wi-Fi. They are not lost: each book's file stays on the device and is overwritten when the book is closed again. Progress (part A) is the part that works from anywhere, because it is plain HTTPS.
 
-Two alternatives were set aside: a folder sync tool (Syncthing, WebDAV) that moves the same files to the NAS, which needs a second tool on every reader, and a Tippani-owned KOReader plugin that posts JSON, which Tippani would have to maintain.
+A folder sync tool (Syncthing, WebDAV) that moves the same files to the NAS was set aside: it needs a second tool on every reader. A Tippani-owned plugin was set aside at first because Tippani would have to maintain it, and was then chosen by the owner after the overwrite limit was found; see part D.
+
+### D. Tippani's own KOReader plugin
+
+Chosen by the owner on 4 December 2026, as the answer to the LocalSend plugin never overwriting a file. It is a small KOReader plugin written in Lua and kept in its own repository, installed by copying its folder onto the device, like any plugin.
+
+What it fixes that the LocalSend plugin cannot:
+
+- It can **replace** a notes file, so updated notes reach a device that already has an export file for the book.
+- It can **post notes to Tippani over HTTPS** with the same KOReader credential as progress sync, so notes work from anywhere, not only on the home network, and without a tap per send.
+- It can read the export folder and the `.sdr` folders, so nobody has to choose files by hand, and it can send only what changed.
+
+What it costs, and the owner has accepted the first two by choosing it: Tippani now maintains Lua code on devices it cannot test (Kindle, Kobo, Android, PocketBook behave differently); KOReader's internal API changes under it; and it must be released and installed by copying a folder. The licence has to be AGPL-3.0 (KOReader's), which is compatible with Tippani's GPL-3.0, to be confirmed.
+
+**Scope is open and is the next question.** It can be small (notes only, in both directions, leaving books to the LocalSend plugin) or large (notes and books, over HTTPS, with no LocalSend at all). The small one keeps the plan's promise that the LocalSend plugin does the book delivery; the large one removes the host-network requirement and the accept tap, and turns this plugin into a full Tippani client.
 
 ### C. Books to the devices
 
@@ -64,7 +78,7 @@ The owner also wants a book to arrive with its notes, in a form KOReader reads. 
 
 Three limits, none of which Tippani can remove alone:
 
-1. **Only the first delivery is reliable.** The plugin never overwrites. If a file of that name is already in the folder, the new one is saved as `Name (1).lua`, which KOReader ignores. A device that has exported a book's notes before (every close, with export on) keeps that file, so later updates collide. Ways out: the reader deletes the old file; or the plugin gets an "overwrite" option, which has to be asked of its maintainer (Tippani cannot fork it, it has no licence); or notes are sent to a device only with a book's first delivery.
+1. **Only the first delivery is reliable, with the LocalSend plugin.** It never overwrites. If a file of that name is already in the folder, the new one is saved as `Name (1).lua`, which KOReader ignores. A device that has exported a book's notes before (every close, with export on) keeps that file, so later updates collide. The owner's answer (4 December 2026): write Tippani's own small plugin instead (part D), which replaces files and does not depend on the LocalSend plugin for notes.
 2. **Notes need KOReader positions.** The import matches on xpointers. A note that came from KOReader already has them, so KOReader to Tippani to another KOReader works. A note from anywhere else (a Kindle, the web page, typed by hand) has only text, and Tippani would have to find the text in the book's HTML and build a valid xpointer. That is possible but fragile, and it is a spike before it is promised.
 3. **PDF and comic files** match by page and rectangle, not xpointer; they follow the same rule with other fields, and are lower priority.
 - **Bytes stay as they were.** The bytes sent are the bytes on the NAS, so the device's partial MD5 matches what Tippani computed at scan. That is the fix for Grimmory's naming and hash failures: Tippani is the only source of the file, and nothing rewrites it. A book changed by Calibre after delivery will not match, and Tippani says so.
@@ -100,8 +114,9 @@ Each is its own release, in this order, and each is useful alone.
 3. **Notes inbox and import** (part B): Tippani's LocalSend receiver with a PIN, the inbox folder, and the §8 importer for `.annotations.lua` and `.sdr` metadata. This is the release that moves Tippani to the host network.
 4. **Send books to a device** (part C): saved devices.
 5. **Books with their notes** (part C): first deliveries with a notes file for notes that came from KOReader; later updates wait on the plugin maintainer's overwrite option or on the reader deleting the old file.
-6. **A spike on xpointers:** can Tippani turn a text-only note into a valid KOReader position for an EPUB? Nothing is promised until it is answered.
-7. **The "Set up a KOReader" page**, with its ticks, once the parts it checks exist. A first version can come with part 1.
+6. **Tippani's own KOReader plugin** (part D), once its scope is settled: replaces files, posts notes over HTTPS.
+7. **A spike on xpointers:** can Tippani turn a text-only note into a valid KOReader position for an EPUB? Nothing is promised until it is answered.
+8. **The "Set up a KOReader" page**, with its ticks, once the parts it checks exist. A first version can come with part 1.
 
 ## What the owner has to decide
 
@@ -109,7 +124,7 @@ Asked one at a time before anything is built.
 
 - Settled by the owner: Tippani itself is on the host network, as receiver and sender.
 - Whether notes sent only when the device is home on Wi-Fi is acceptable. Progress works from anywhere.
-- Whether to ask the plugin's maintainer for an overwrite option, so updated notes can reach a device that already has an export file for the book.
+- The scope of Tippani's own plugin (part D): notes only, or notes and books.
 - Whether notes that did not come from KOReader should be sent to devices at all, which depends on the xpointer spike.
 - Whether pushing books with a tap to accept on the device is enough. The plugin cannot be unattended.
 - Which devices matter first (Kindle, Kobo, Android, PocketBook): the plugin is only confirmed on Linux and an early Kindle build.
