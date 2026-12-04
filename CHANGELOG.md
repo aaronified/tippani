@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The server can hold the speech model for the Android app.** An admin can ask it to fetch
+  once, and it fetches the offline speech model (Whisper tiny.en, or the larger base.en) from
+  Hugging Face, checks it against a checksum built into Tippani, and keeps it; the fetch is a
+  job in Settings > Jobs with a log, and it is refused when the server is in offline mode. After
+  that your phones download the model from your own server and never from Hugging Face, and a
+  download that is cut off carries on where it stopped. Both models take about 265 MB of disk,
+  and they are left out of backups because they can be fetched again. Tippani on the server
+  never transcribes anything. The button for this on the web page comes in a later update.
 - A plan for KOReader sync and delivery (ADR-0942, Plan-KOReader-Sync). A Tippani-owned KOReader
   plugin, in its own repository (tippani.koreader), that syncs reading progress and notes and
   fetches books over HTTPS, with a device API on the server. Plan only: nothing is built.
@@ -27,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Decision record for the Audiobookshelf screens (ADR-0940).** The connection is set up in the app and on the web page; the web page has no player.
 - **Decision record for the Audiobookshelf split (ADR-0938).** Control calls (connection, progress, browse, bookmarks, sessions) go through
   the server; audio, downloads and covers stay direct from the phone. No code change yet.
+
+### Fixed
+
+- The development scripts for performance checks and screenshots use ws 8.23.1, which fixes
+  CVE-2026-140009 (memory exhaustion on unbounded pongs). They are not part of the server or the
+  app.
 
 ## [3.11.0] - 2026-11-29
 

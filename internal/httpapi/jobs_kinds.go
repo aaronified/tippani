@@ -185,6 +185,13 @@ var builtinJobKinds = []queuedKind{
 	// moved on.
 	{name: absSyncKind, rerunnable: true, againAfterSuccess: true,
 		counts: countsNamed("created", "linked", "missing", "to_shelf", "to_abs", "failed"), run: runABSSync},
+	//
+	// {id}: fetch one speech model's files from Hugging Face, once, and keep each only when its sha256 is the pinned one
+	// (speech_models.go, ADR-0941). Queued by POST /admin/models/speech/{id}/fetch, never through POST /jobs. Result
+	// {files, fetched, stopped}; counts {files, fetched}. Run again after a failure or a stop, which resumes the partial
+	// download; after success there is nothing to fetch.
+	{name: speechFetchKind, adminOnly: true, rerunnable: true,
+		counts: countsNamed("files", "fetched"), run: runSpeechFetch},
 }
 
 // countsNamed counts a result that is an object by keeping the members named,

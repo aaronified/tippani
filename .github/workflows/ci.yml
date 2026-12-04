@@ -210,6 +210,7 @@ jobs:
           - ./internal/outbound
           - ./internal/search
           - ./internal/signature
+          - ./internal/speechmodels
           - ./internal/srcmatch
           - ./internal/store
           - ./internal/subs
