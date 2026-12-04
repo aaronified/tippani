@@ -35,20 +35,47 @@ The protocol is small and written down in a third-party, CC0 specification with 
 
 ### B. Highlights, bookmarks and notes
 
-kosync cannot carry them. Options, in order of preference:
+kosync cannot carry them, so they travel the way the books do: through the LocalSend plugin, in the other direction. The owner's decision (4 December 2026): KOReader writes the notes file anyway, and the LocalSend plugin syncs everything.
 
-1. **KOReader's own annotation export, moved by a folder sync you already run.** Turn on export on closing and set the export folder. A folder sync tool (Syncthing, WebDAV, a Nextcloud folder) moves the files to a folder on the NAS. Tippani reads that folder, parses `*.annotations.lua` and the older `metadata.*.lua` (the §8 importer), and folds the result into the same idempotent dedupe as the other importers. Nothing is installed on the device and Tippani maintains no Lua. This is the plan.
-2. A small Tippani-owned KOReader plugin that posts the annotations as JSON. It works without a folder sync tool, but Tippani then maintains Lua code on devices Tippani cannot test.
-3. Sending sidecar files by LocalSend from the device. Rejected: every send is manual, the plugin writes flat and cannot target `.sdr`, and its sender only reaches devices it discovers by multicast.
+- **On the device.** KOReader writes `<book>.annotations.lua` when a book is closed, if its export setting is on. Pointing the export at one ordinary, visible folder (the setting is `annotations_export_folder`) means the plugin's file picker can reach the files; the hidden `.sdr` folders are not needed, and that was the open question about the picker.
+- **To Tippani.** On the plugin's Send screen, select the files in that folder, pick Tippani from the discovered devices, and send. Tippani is then a LocalSend **receiver**.
+- **Receiving.** The receiver runs in a small separate container beside Tippani (a LocalSend receiver such as [bethropolis/localgo](https://github.com/bethropolis/localgo), MIT, which has a Docker image), on the host network, with a PIN, writing into an inbox folder that Tippani reads. Tippani itself stays on its normal network, so nothing about how Tippani is deployed changes. The plugin offers only devices it finds by multicast, and a bridge network does not carry multicast, so the receiver is the one container that needs the host network. Whether localgo's receiver runs unattended and takes a PIN was not checked and is the first thing to test.
+- **Folding in.** Tippani reads the inbox, parses `*.annotations.lua` (and the older `metadata.*.lua`, the §8 importer), and merges into the same idempotent dedupe as the other importers. Sending the same file twice changes nothing, so a device can always "select all and send" without anyone tracking what was sent. The file is matched to a book by its name and by the partial MD5 Tippani computed for the book it delivered.
+- **The PIN matters.** The receiver is on the LAN and the plugin sends to any device it can see. Without a PIN anyone on the network could drop files into Tippani's inbox. The plugin asks for the PIN when the receiver answers with a 401, so it is typed on the device at the first send.
+- **Away from home.** LocalSend needs the device and the receiver on the same network with multicast, so notes are sent when the device is home on Wi-Fi. They are not lost: each book's file stays on the device and is overwritten when the book is closed again. Progress (part A) is the part that works from anywhere, because it is plain HTTPS.
+
+Two alternatives were set aside: a folder sync tool (Syncthing, WebDAV) that moves the same files to the NAS, which needs a second tool on every reader, and a Tippani-owned KOReader plugin that posts JSON, which Tippani would have to maintain.
 
 ### C. Books to the devices
 
 Tippani is the LocalSend **sender**; the device is the receiver.
 
 - The book list comes from the NAS library folder Tippani already mounts read-only for its library scan ([ADR-0907](ADR-0907-Library-Folders-Are-Mounted-Read-Only-And-Only-Propose.md), [ADR-0917-A](ADR-0917-A-Library-Scan-Is-One-Press-And-A-Job.md)). Tippani keeps no copy: it reads the file and streams it, and writes nothing under the mount.
-- A reader picks books in Tippani, then a device, then presses Send. The device must be on Receive and must accept. A device is found by multicast (`224.0.0.167:53317`, LocalSend 2.2) or saved as an address. Tippani speaks LocalSend through an MIT-licensed Go library ([bethropolis/localgo](https://github.com/bethropolis/localgo) or one of its peers), not its own copy of the protocol, so the plugin is the only KOReader-side software and nobody maintains a client.
-- **Networking.** Multicast discovery needs the Tippani container on the host network or a macvlan, because a Docker bridge does not carry it. A saved address needs neither. A VPN or a second subnet needs the saved address. The plan makes the saved address the default and discovery an extra.
+- A reader picks books in Tippani, then a device, then presses Send. The device must be on Receive and must accept. A device is saved as an address (sending to a known address needs no discovery, so Tippani can stay on its normal network). Tippani speaks LocalSend through an MIT-licensed Go library ([bethropolis/localgo](https://github.com/bethropolis/localgo) or one of its peers), not its own copy of the protocol, so the plugin is the only KOReader-side software and nobody maintains a client.
+- **Networking.** Sending to a saved address works from a bridge network and over a VPN. Only the receiving side (part B) needs the host network, because the plugin finds Tippani by multicast, and that is why it lives in its own container.
 - **Bytes stay as they were.** The bytes sent are the bytes on the NAS, so the device's partial MD5 matches what Tippani computed at scan. That is the fix for Grimmory's naming and hash failures: Tippani is the only source of the file, and nothing rewrites it. A book changed by Calibre after delivery will not match, and Tippani says so.
+
+## Setting up a device, and keeping it small
+
+What a reader does once per device, and what Tippani does to shrink it.
+
+1. **Install the plugin.** Copy `localsend-lite.koplugin` into KOReader's plugins folder and restart. Tippani cannot do this for the reader (the plugin cannot write there), so it only shows the steps.
+2. **Progress sync.** In KOReader's Progress sync, set a custom server (the Tippani address), the username and the password, and set document matching to Binary.
+3. **Notes export.** Turn on export on closing and name one visible export folder.
+4. **First note send.** Pick Tippani on the Send screen and type the PIN once.
+
+Once on the Tippani side: add the receiver container to the compose file and create the reader's KOReader credential.
+
+How the setup shrinks:
+
+- **A "Set up a KOReader" page** in the web page and the app shows the address, the generated KOReader password and the PIN together, ready to copy, with the exact menu path for each step. It ticks a step when it hears from the device: the first progress write proves steps 1 to 2, the first file in the inbox proves steps 3 to 4.
+- **The compose block** comes from the same page with the inbox path already filled in, so the Tippani side is one paste.
+- **One export folder** means the routine for notes is "select all, send". The importer ignores repeats, so nobody tracks what was sent.
+- **One saved address per device** makes sending books a single press after the first time.
+
+What cannot shrink: copying the plugin onto the device, and the accept tap on the device each time Tippani sends a book.
+
+After setup, each use is: progress syncs by itself; for books, open Receive on the device, press Send in Tippani and accept; for notes, open Send on the device, select all in the export folder, pick Tippani. Whether the plugin remembers the PIN after the first send is not known.
 
 ## Order
 
@@ -56,15 +83,16 @@ Each is its own release, in this order, and each is useful alone.
 
 1. **kosync server** (part A) with the conformance verifier in CI and a test against KOReader's Linux emulator.
 2. **Hashing and linking.** The library scan records each book's partial MD5 (about 12 KiB read per book) so progress records link to books.
-3. **Annotation import from the folder** (part B, option 1): the §8 importer for `.annotations.lua` and `.sdr` metadata, plus a settings entry that names the folder.
-4. **Send to a device** (part C): saved devices first, discovery after.
+3. **Notes inbox and import** (part B): the receiver container with a PIN, the inbox folder, and the §8 importer for `.annotations.lua` and `.sdr` metadata, with a settings entry that names the inbox.
+4. **Send to a device** (part C): saved devices.
+5. **The "Set up a KOReader" page**, with its ticks, once the parts it checks exist. A first version can come with part 1.
 
 ## What the owner has to decide
 
 Asked one at a time before anything is built.
 
-- Which route for notes: the folder sync (recommended), a Tippani plugin, or both.
-- Whether a folder sync tool (Syncthing or similar) is already running on the e-readers, or is acceptable.
+- Whether the receiver may be a second, small container on the host network beside Tippani (the plan's answer), since the plugin only finds receivers by multicast.
+- Whether notes sent only when the device is home on Wi-Fi is acceptable. Progress works from anywhere.
 - Whether pushing books with a tap to accept on the device is enough. The plugin cannot be unattended.
 - Which devices matter first (Kindle, Kobo, Android, PocketBook): the plugin is only confirmed on Linux and an early Kindle build.
 - Whether Roadmap §19 (the Grimmory database pull) stays.
@@ -75,7 +103,7 @@ The standing concern is that the server's load does not rise. kosync requests ar
 
 ## Not verified
 
-Nothing here was run. The kosync specification is third party and was read, not tested against KOReader. `localsend-lite.koplugin` was read, not run; Kobo and Android are unconfirmed, and whether a device's file picker shows hidden `.sdr` folders is unknown. The rule that multicast does not cross Docker bridges, VLANs or VPNs comes from a tool author's guide, not from Docker. The Grimmory failure causes are from its public issues, not reproduced. The plugin is three weeks old with one maintainer, so it may change or stop.
+Nothing here was run. Whether localgo's receiver runs unattended, takes a PIN and writes into a chosen folder was not checked. Whether the plugin lets a person select a whole folder of files at once, and whether it remembers a PIN, was not checked. The kosync specification is third party and was read, not tested against KOReader. `localsend-lite.koplugin` was read, not run; Kobo and Android are unconfirmed, and whether a device's file picker shows hidden `.sdr` folders is unknown. The rule that multicast does not cross Docker bridges, VLANs or VPNs comes from a tool author's guide, not from Docker. The Grimmory failure causes are from its public issues, not reproduced. The plugin is three weeks old with one maintainer, so it may change or stop.
 
 ## What this does not do
 
