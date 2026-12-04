@@ -31,6 +31,10 @@ builds.
 - [Locators from files](Plan-Locators-From-Files.md): a position for a quote, from the file. Times for film lines and chapter
   and percent for book quotes shipped in 3.4.0; this page holds only what remains: EPUB page-list publisher pages.
 
+## Proposed, not yet in the queue
+
+- [KOReader sync and delivery](Plan-KOReader-Sync.md): Tippani as a KOReader progress sync server, notes from KOReader's own annotation export, and books sent to devices through the LocalSend plugin. Asked for on 4 December 2026; the owner has questions to answer before it is queued.
+
 ## Left out of the queue by the owner
 
 - [Atrium, the glass material set](Plan-Atrium-Liquid-Glass.md): partly built; the opt-in True glass lens and saving the set

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A plan for KOReader sync and delivery (ADR-0942, Plan-KOReader-Sync). Tippani as a KOReader
+  progress sync server, notes from KOReader's own annotation export, and books sent to devices
+  through the LocalSend plugin. Plan only: nothing is built.
+
 - **Connect your Audiobookshelf from Settings.** Settings > Server has a new Audiobookshelf
   card. Enter your server address, username and password to connect; choose which book libraries
   to keep the same; press Sync now to bring them in at once; Disconnect when you are done, and
