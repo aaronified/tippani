@@ -39,9 +39,10 @@ KOReader's built-in progress sync speaks the kosync protocol, and the research f
 
 New routes under `/api/koreader/v1/`, used only by Tippani's plugin, signed by the same per-device credential.
 
-- **Books.** `GET .../shelf` lists the books chosen for this device (a reader picks "send to this device" in Tippani; the device sees its shelf). `GET .../books/{id}/file` serves the file from the read-only NAS library mount ([ADR-0907](ADR-0907-Library-Folders-Are-Mounted-Read-Only-And-Only-Propose.md)) with `Range`, a checksum and resume, streamed with no processing. Tippani keeps no copy and writes nothing under the mount. The bytes sent are the bytes on the NAS, so the partial MD5 the device computes equals the one Tippani computed at scan: that is the fix for Grimmory's naming and hash failures.
+- **Books.** `GET .../shelf` lists the books assigned to this device (a reader assigns books to a named device's shelf in Tippani; the device sees its shelf). `GET .../books/{id}/file` serves the file from the read-only NAS library mount ([ADR-0907](ADR-0907-Library-Folders-Are-Mounted-Read-Only-And-Only-Propose.md)) with `Range`, a checksum and resume, streamed with no processing. Tippani keeps no copy and writes nothing under the mount. The bytes sent are the bytes on the NAS, so the partial MD5 the device computes equals the one Tippani computed at scan: that is the fix for Grimmory's naming and hash failures.
 - **Notes up.** `PUT .../books/{document}/annotations` takes the book's annotations as KOReader holds them (text, note, chapter, page, position fields, drawer, colour, datetimes), is idempotent, and folds into the same dedupe as the other importers (the §8 importer, built on the same code). Only changed books are sent.
 - **Notes down.** `GET .../books/{document}/annotations?since=` returns annotations Tippani holds that the device lacks, including notes that came from elsewhere (a Kindle, the web page).
+- **An OPDS feed.** Tippani also serves a standard OPDS 1.2 catalogue (outside `/api`, at `/opds/`): this device's shelf, all books, authors, series and search, with acquisition links to the same ranged download route. It uses HTTP basic auth with the per-device credential, because KOReader's built-in catalogue browser supports that. This is how a reader **browses** the library from a device: KOReader's own catalogue browser, and any other reader app that speaks OPDS, with no plugin involved. The owner's words, 4 December 2026: "A shelf to assign books and a browse via opds type system", then "A real OPDS feed from Tippani". It reverses ADR-0010's "no OPDS".
 - **Progress.** `PUT .../books/{document}/progress` and `GET .../books/{document}/progress` carry position (KOReader's position string, and the percentage), device, device id and a server timestamp, keyed by the book's partial MD5 and linked to the book when Tippani knows it. Same last-write-wins rule as kosync, but with a per-device credential and JSON, so there is no unsalted MD5 key and no filename-versus-hash mix-up: the plugin always uses the file's content hash.
 - The library scan computes each book's partial MD5 (about 12 KiB read per book), and later scans skip unchanged files.
 
@@ -49,7 +50,7 @@ New routes under `/api/koreader/v1/`, used only by Tippani's plugin, signed by t
 
 A small plugin in Lua, in its own repository ([aaronified/tippani.koreader](https://github.com/aaronified/tippani.koreader), created on 4 December 2026, private for now), installed by copying its `tippani.koplugin` folder onto the device. It does four things and nothing else.
 
-1. **Sync progress.** When a book opens it asks Tippani for the furthest position another device or the app recorded and offers to jump there; as the book is read and when it closes it sends the position, with a delay so a page turn does not make a request. It uses KOReader's own way of moving to a position, as the built-in sync plugin does.
+1. **Sync progress.** Runs by itself when Wi-Fi connects, when a book opens or closes, and on a Sync now press (the owner's answer). When a book opens it asks Tippani for the furthest position another device or the app recorded and offers to jump there; as the book is read and when it closes it sends the position, with a delay so a page turn does not make a request. It uses KOReader's own way of moving to a position, as the built-in sync plugin does.
 2. **Get books.** A menu entry lists this device's shelf and downloads the books into a chosen folder, with resume and a checksum. It can run when Wi-Fi comes up, or on a press.
 3. **Send notes.** When a book is closed, it sends that book's annotations to Tippani, and it can send all changed books on a press.
 4. **Take notes.** When a book is opened, it asks Tippani for annotations the device lacks and adds them **through KOReader's own annotation API**, with the book open. Because the plugin runs inside KOReader with the document loaded, it can find a text-only note's passage in the book and create the highlight itself. That removes the xpointer problem that a file written by Tippani would have (a KOReader import file must carry valid positions). It is feasible but unproven, and is the first spike.
@@ -64,6 +65,7 @@ Once per device, and what Tippani does to shrink it:
 
 1. Copy the plugin folder into KOReader's plugins folder and restart. Tippani cannot do this for the reader, so it shows the steps and the download.
 2. Enter the Tippani address and the device credential in the plugin. Nothing else needs setting: the plugin keeps KOReader's own Progress sync off for the books it manages.
+3. Add Tippani's OPDS address to KOReader's catalogue list, with the same credential, to browse. Whether the plugin can add that entry itself is unverified.
 
 A **"Set up a KOReader" page** in the web page and the app generates the credential, shows it with the address, gives the exact menu path for each step (and a QR of the address and credential if the plugin can read one), and ticks a step when it hears from the device: the first progress write, then the first notes upload. Nothing else is needed on the Tippani side: no compose change, no port, no firewall.
 
@@ -73,19 +75,26 @@ Each is its own release, in this order, and each is useful alone.
 
 1. **Hashing and linking.** The library scan records each book's partial MD5, so progress and notes link to books.
 2. **The device API** (part B): progress, shelf, book download, notes up and down, plus the §8 importer.
-3. **The plugin** (part C), first on KOReader's Linux emulator and then on the devices the owner has, one device at a time. Progress first, then books, then notes.
-4. **The "Set up a KOReader" page**, with its ticks. A first version can come with part 2.
-5. **The spike on placing text-only notes into a book** from the plugin, before notes from elsewhere are promised to a device.
+3. **The OPDS feed**, over the same book download route.
+4. **The plugin** (part C), first on KOReader's Linux emulator and then on the devices the owner has, one device at a time. Progress first, then books, then notes.
+5. **The "Set up a KOReader" page**, with its ticks. A first version can come with part 2.
+6. **The spike on placing text-only notes into a book** from the plugin, before notes from elsewhere are promised to a device.
 
-## What the owner has to decide
+## What the owner has decided, and what is still open
 
-Asked one at a time before anything is built.
+Decided on 4 December 2026, each by an answer to a question:
 
-- Which devices matter first (Kindle, Kobo, Android, PocketBook), since the plugin can only claim what has been run.
-- Whether the plugin pulls books and notes on its own when Wi-Fi comes up, or only on a press.
-- How a reader chooses what goes to a device: a per-device shelf in Tippani (the plan's answer), or the whole library.
-- The licence of the plugin (AGPL-3.0, the plan's answer) and where its repository lives.
+- Devices to test first: Kindle, Kobo and Android. The plugin claims only what has been run on each, with the KOReader version.
+- Sync: when Wi-Fi connects, when a book opens or closes, and on a press.
+- Books: a shelf per device assigned in Tippani, and browse through a real OPDS feed.
+- Licence: AGPL-3.0 (KOReader's own). The plugin repository stays private until the first version works, then goes public.
+- No kosync server; no LocalSend.
+
+Still open:
+
 - Whether Roadmap §19 (the Grimmory database pull) stays.
+- Whether the plugin can add Tippani's OPDS catalogue to KOReader's list itself.
+- The first spike's result: can the plugin place a text-only note into an open book.
 
 ## Load and I/O
 
@@ -97,6 +106,6 @@ Nothing here was run. The kosync specification is third party and was read, not 
 
 ## What this does not do
 
-No reader, no OPDS catalogue, no sync with a Kobo or Kindle store, no format conversion, no LocalSend, and no copies of books kept by Tippani.
+No reader, no sync with a Kobo or Kindle store, no format conversion, no LocalSend, and no copies of books kept by Tippani. (A real OPDS feed is in the plan; ADR-0010's "no OPDS" no longer holds.)
 
 See also: [Plans index](Plans-Index.md) · [Roadmap](Roadmap.md) · [ADR-0010](ADR-0010-No-Built-In-Reader-No-OPDS-No-File-Sync-Annotations-Are-Wanted.md)
