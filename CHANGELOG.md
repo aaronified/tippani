@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An audiobook bookmark can keep the time and chapter you picked.** When the phone app saves a
+  clip from an audiobook, the quote on the server now remembers where the part you chose starts
+  and ends (in seconds), the chapter it starts in, and the chapter it ends in when that is a
+  different one. That is what lets Play from here jump to the exact moment. Old quotes are not
+  changed, and an older app that does not send these never wipes them. The web page does not
+  show them yet.
+
 - **The server can hold the speech model for the Android app.** An admin can ask it to fetch
   once, and it fetches the offline speech model (Whisper tiny.en, or the larger base.en) from
   Hugging Face, checks it against a checksum built into Tippani, and keeps it; the fetch is a

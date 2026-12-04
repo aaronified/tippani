@@ -29,6 +29,9 @@ type annotationReq struct {
 	// column the screen side already uses, so `character:Ahab` is one facet and one
 	// vocabulary rather than two that have to be kept in step.
 	Character string `json:"character"`
+	// Where in the audiobook it was said (ADR-0943). A pointer so that "not sent"
+	// leaves what is stored alone: see quote_audio.go for the three states.
+	Audio *audioReq `json:"audio"`
 }
 
 func (a *annotationReq) validate() string {
@@ -59,6 +62,9 @@ func (a *annotationReq) validate() string {
 	// chapters, and the point is to catch a page number, a year or a whole locator
 	// pasted into the number box and say so.
 	if msg := chapterNoProblem(strconv.FormatFloat(a.ChapterNo, 'f', -1, 64)); msg != "" {
+		return msg
+	}
+	if _, _, msg := a.Audio.plan(); msg != "" {
 		return msg
 	}
 	return ""
@@ -97,6 +103,9 @@ type annotationRow struct {
 	ChapterNo float64 `json:"chapter_no"`
 	Location  string  `json:"location"`
 	Character string  `json:"character"` // 0047; see annotationReq.Character
+	// Present only when the highlight has a position in an audiobook (0097); an
+	// older client reads its absence, which is what it always saw.
+	Audio *quoteAudio `json:"audio,omitempty"`
 	// The stored picture for each character named on this line (0050). It rides
 	// BESIDE Character rather than in quoteRow for the identical reason Character
 	// does: the third kind has no characters at all — a standalone quote has a
@@ -125,22 +134,25 @@ func (s *Server) fetchAnnotation(uid, id int64) (*annotationRow, error) {
 	// Scanned into a local rather than onto the row: the column is the LINK and
 	// what ships is the resolved chip, so annotationRow never carries the raw id.
 	var castID int64
+	var au audioScan
 	err := s.Store.DB.QueryRow(`
 		SELECT a.id, a.book_id, b.title, COALESCE(b.author, ''), COALESCE(b.cover_path, ''),
 		       COALESCE(a.quote, ''), COALESCE(a.note, ''), a.translation, a.language, a.color,
 		       COALESCE(a.chapter, ''), COALESCE(a.chapter_no, 0), COALESCE(a.location, ''),
 		       a.character, a.favorite,
 		       COALESCE(a.noted_at, ''), a.sticker_id, a.sticker_x, a.sticker_y, a.created_at, a.updated_at,
-		       a.review_excluded, b.review_excluded, COALESCE(a.speaker_cast_id, 0)
+		       a.review_excluded, b.review_excluded, COALESCE(a.speaker_cast_id, 0),
+		       `+audioSelect+`
 		FROM annotations a JOIN books b ON b.id = a.book_id
 		WHERE a.id = ? AND b.user_id = ?`, id, uid).
-		Scan(&a.ID, &a.BookID, &a.BookTitle, &a.BookAuthor, &a.BookCover, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color,
+		Scan(append([]any{&a.ID, &a.BookID, &a.BookTitle, &a.BookAuthor, &a.BookCover, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color,
 			&a.Chapter, &a.ChapterNo, &a.Location, &a.Character,
 			&a.Favorite, &a.NotedAt, &a.StickerID, &a.StickerX, &a.StickerY, &a.CreatedAt, &a.UpdatedAt,
-			&a.ReviewExcluded, &a.WorkReviewExcluded, &castID)
+			&a.ReviewExcluded, &a.WorkReviewExcluded, &castID}, au.dest()...)...)
 	if err != nil {
 		return nil, err
 	}
+	a.Audio = au.value()
 	a.SpeakerCast = speakerFor(s.loadQuoteSpeakers(uid, []int64{castID}), castID)
 	a.Tags = []string{}
 	rows, err := s.Store.DB.Query(`
@@ -278,6 +290,12 @@ func (s *Server) handleCreateAnnotation(w http.ResponseWriter, r *http.Request) 
 		writeConflictExisting(w, "duplicate annotation", existing)
 		return
 	}
+	if cols, write, _ := req.Audio.plan(); write {
+		if _, err := tx.Exec(`UPDATE annotations SET `+audioSetSQL+` WHERE id = ?`, append(cols.args(), id)...); err != nil {
+			internalError(w, r, "save audio position", err)
+			return
+		}
+	}
 	if err := setTags(tx, "annotation", uid, id, req.Tags); err != nil {
 		internalError(w, r, "set tags", err)
 		return
@@ -313,7 +331,8 @@ func (s *Server) handleListAnnotations(w http.ResponseWriter, r *http.Request) {
 		       a.character, a.favorite,
 		       COALESCE(a.noted_at, ''), a.sticker_id, a.sticker_x, a.sticker_y, a.created_at, a.updated_at,
 		       r.item_id IS NOT NULL, COALESCE(r.stability, 0), COALESCE(r.last_reviewed_at, ''), COALESCE(r.last_result, ''),
-		       a.review_excluded, b.review_excluded, COALESCE(a.speaker_cast_id, 0)
+		       a.review_excluded, b.review_excluded, COALESCE(a.speaker_cast_id, 0),
+		       ` + audioSelect + `
 		FROM annotations a JOIN books b ON b.id = a.book_id
 		LEFT JOIN item_reviews r ON r.kind = 'book' AND r.item_id = a.id
 		WHERE b.user_id = ?`
@@ -363,12 +382,13 @@ func (s *Server) handleListAnnotations(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var a annotationRow
 		var castID int64
+		var au audioScan
 		a.Tags = []string{}
-		if err := rows.Scan(&a.ID, &a.BookID, &a.BookTitle, &a.BookAuthor, &a.BookCover, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color,
+		if err := rows.Scan(append([]any{&a.ID, &a.BookID, &a.BookTitle, &a.BookAuthor, &a.BookCover, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color,
 			&a.Chapter, &a.ChapterNo, &a.Location, &a.Character,
 			&a.Favorite, &a.NotedAt, &a.StickerID, &a.StickerX, &a.StickerY, &a.CreatedAt, &a.UpdatedAt,
 			&a.Reviewed, &a.Stability, &a.LastReviewedAt, &a.LastResult,
-			&a.ReviewExcluded, &a.WorkReviewExcluded, &castID); err != nil {
+			&a.ReviewExcluded, &a.WorkReviewExcluded, &castID}, au.dest()...)...); err != nil {
 			// Never silently drop a row: a scan error means the SELECT and the
 			// annotationRow struct drifted apart (e.g. a migration added a column),
 			// which would otherwise show up as a mysteriously short/empty list with a
@@ -377,6 +397,7 @@ func (s *Server) handleListAnnotations(w http.ResponseWriter, r *http.Request) {
 			olog.Warnf(olog.CodeAnnoRowScan, "[annotations] list row scan failed (schema/query drift?): %v", err)
 			continue
 		}
+		a.Audio = au.value()
 		items = append(items, a)
 		castIDs = append(castIDs, castID)
 	}
@@ -498,6 +519,13 @@ func (s *Server) handleUpdateAnnotation(w http.ResponseWriter, r *http.Request) 
 		req.Favorite, hash, req.StickerID, req.StickerX, req.StickerY, id); err != nil {
 		internalError(w, r, "update annotation", err)
 		return
+	}
+	// Only when the client sent `audio`: an absent one leaves the stored position alone.
+	if cols, write, _ := req.Audio.plan(); write {
+		if _, err := tx.Exec(`UPDATE annotations SET `+audioSetSQL+` WHERE id = ?`, append(cols.args(), id)...); err != nil {
+			internalError(w, r, "save audio position", err)
+			return
+		}
 	}
 	if err := setTags(tx, "annotation", uid, id, req.Tags); err != nil {
 		internalError(w, r, "set tags", err)

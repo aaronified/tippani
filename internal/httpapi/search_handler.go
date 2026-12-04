@@ -77,6 +77,8 @@ type annotationHit struct {
 
 	ReviewExcluded     bool `json:"review_excluded"`
 	WorkReviewExcluded bool `json:"work_review_excluded"` // the book's; see quoteRow
+	// Where in the audiobook it was said (0097); absent when it has no position.
+	Audio *quoteAudio `json:"audio,omitempty"`
 }
 
 type movieHit struct {
@@ -309,7 +311,7 @@ const (
 	annotationHitCols = `a.id, a.book_id, b.title, COALESCE(b.cover_path, ''),
 		COALESCE(a.quote, ''), COALESCE(a.note, ''), a.color, a.character, COALESCE(a.language, ''), a.translation,
 		COALESCE(b.author, ''), COALESCE(b.published_year, 0), COALESCE(b.series, ''),
-		a.review_excluded, b.review_excluded`
+		a.review_excluded, b.review_excluded, ` + audioSelect
 	movieHitCols = `m.id, m.title, COALESCE(m.director, ''), COALESCE(m.release_year, 0),
 		COALESCE(m.poster_path, ''), COALESCE(m.series, ''), COALESCE(m.series_index, 0),
 		COALESCE(m.media_type, 'movie'),
@@ -338,9 +340,11 @@ func scanBookHit(rows *sql.Rows) (bookHit, error) {
 
 func scanAnnotationHit(rows *sql.Rows) (annotationHit, error) {
 	h := annotationHit{BookGenres: []string{}}
-	err := rows.Scan(&h.ID, &h.BookID, &h.BookTitle, &h.BookCoverPath, &h.Quote, &h.Note, &h.Color, &h.Character, &h.Language, &h.Translation,
+	var au audioScan
+	err := rows.Scan(append([]any{&h.ID, &h.BookID, &h.BookTitle, &h.BookCoverPath, &h.Quote, &h.Note, &h.Color, &h.Character, &h.Language, &h.Translation,
 		&h.BookAuthor, &h.BookYear, &h.BookSeries,
-		&h.ReviewExcluded, &h.WorkReviewExcluded)
+		&h.ReviewExcluded, &h.WorkReviewExcluded}, au.dest()...)...)
+	h.Audio = au.value()
 	return h, err
 }
 

@@ -225,8 +225,9 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 	rows, err := s.Store.DB.Query(`
 		SELECT id, COALESCE(quote, ''), COALESCE(note, ''), translation, language, color, COALESCE(chapter, ''),
 		       COALESCE(chapter_no, 0), COALESCE(location, ''), character, favorite,
-		       COALESCE(noted_at, '')
-		FROM annotations WHERE book_id = ? ORDER BY id`, b.ID)
+		       COALESCE(noted_at, ''),
+		       `+audioSelect+`
+		FROM annotations a WHERE book_id = ? ORDER BY id`, b.ID)
 	if err != nil {
 		return "", err
 	}
@@ -234,15 +235,17 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 	var anns []annotationRow
 	for rows.Next() {
 		var a annotationRow
+		var au audioScan
 		// `character` and `translation` carry no COALESCE: both are NOT NULL DEFAULT
 		// '' (0047, 0051), so the empty string is what a row predating the column
 		// actually holds and there is no NULL for a COALESCE to catch. Same rule as
 		// dialogueCols.
-		if err := rows.Scan(&a.ID, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color, &a.Chapter,
-			&a.ChapterNo, &a.Location, &a.Character, &a.Favorite, &a.NotedAt); err != nil {
+		if err := rows.Scan(append([]any{&a.ID, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color, &a.Chapter,
+			&a.ChapterNo, &a.Location, &a.Character, &a.Favorite, &a.NotedAt}, au.dest()...)...); err != nil {
 			olog.Warnf(olog.CodeExportRowScan, "[export] book annotation row scan failed: %v", err)
 			continue
 		}
+		a.Audio = au.value()
 		anns = append(anns, a)
 	}
 	if err := rows.Err(); err != nil {
@@ -363,6 +366,7 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 				}
 				writeBinding(&sb, "tags", strings.Join(tags[a.ID], ", "))
 				writeBinding(&sb, "loc", a.Location)
+				writeAudioBindings(&sb, a.Audio)
 				writeBinding(&sb, "date", dateOnly(a.NotedAt))
 				writeFavorite(&sb, a.Favorite)
 			})
@@ -848,4 +852,30 @@ func chapterHeading(no float64, name string) string {
 // whitespace either way, so a hand-written file may use whichever it likes.
 func linksFrontmatter(links string) string {
 	return strings.Join(strings.Fields(links), " ")
+}
+
+// writeAudioBindings writes a highlight's audiobook position as keys of its own, each dropped while empty, so a
+// highlight with no position exports the bytes it did before (ADR-0943). Seconds are plain numbers, not clock text, so
+// the file keeps the exact value. The importer ignores keys it does not know; reading these back is not done yet.
+func writeAudioBindings(sb *strings.Builder, a *quoteAudio) {
+	if a == nil {
+		return
+	}
+	num := func(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
+	writeBinding(sb, "audio_start", num(a.Start))
+	if a.End != nil {
+		writeBinding(sb, "audio_end", num(*a.End))
+	}
+	chap := func(c *audioChapterOut) string {
+		if c == nil {
+			return ""
+		}
+		if c.Title == "" {
+			return strconv.Itoa(c.Index)
+		}
+		return strconv.Itoa(c.Index) + " " + c.Title
+	}
+	writeBinding(sb, "audio_chapter", chap(a.Chapter))
+	writeBinding(sb, "audio_end_chapter", chap(a.EndChapter))
+	writeBinding(sb, "audio_item", a.ItemID)
 }
