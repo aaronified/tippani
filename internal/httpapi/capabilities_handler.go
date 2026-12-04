@@ -144,7 +144,13 @@ import (
 // Revision 15: the gateway to the reader's Audiobookshelf (ADR-0938). ANY /integrations/abs/api/{path...} passes one allowed
 // ABS call (browse, playback sessions, bookmarks, progress) and GET /integrations/abs/token gives a short-lived access token
 // for the audio, downloads and covers, which stay direct. Nothing an older client reads changed.
-const apiRevision = 15
+//
+// Revision 16: the speech models a phone runs itself are delivered by this server (ADR-0941). GET /models/speech lists them with
+// their state (absent, fetching, ready, failed), GET /models/speech/{id}/files/{name} serves a ready file with Range and an ETag
+// that is its sha256, and an admin fetches a model once from Hugging Face with POST /admin/models/speech/{id}/fetch (a job of kind
+// models.fetch) or removes it with DELETE /admin/models/speech/{id}. The server never transcribes. Nothing an older client reads
+// changed.
+const apiRevision = 16
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -242,6 +248,7 @@ var apiFeatures = []string{
 	"audiobook-state",         // a book's audio_status / audio_progress, and a `format` on reads and on PUT /books/{id}/status
 	"abs-integration",         // /integrations/abs: connect, libraries, sync now; the server mirrors and syncs Audiobookshelf itself
 	"abs-gateway",             // /integrations/abs/api/... passes browse, session, bookmark and progress calls; /integrations/abs/token
+	"speech-models",           // GET /models/speech and /models/speech/{id}/files/{name}; admin POST .../fetch and DELETE
 }
 
 // minClientRevision is the oldest client API revision this server still serves

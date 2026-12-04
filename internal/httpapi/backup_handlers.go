@@ -207,8 +207,12 @@ func (s *Server) backupsDir() string { return filepath.Join(s.DataDir, backupsDi
 // archive. Never SWAPPED, so a restore rearranges the whole data directory around
 // it and the key survives — which is the entire reason it is a file and not a
 // column (see backup_recovery.go).
+//
+// The speech models are listed for another reason: they are large (a
+// couple of hundred megabytes), are not the reader's data, and can be fetched again, so an archive
+// does not carry them and a restore leaves them where they are (ADR-0941).
 func (s *Server) controlEntry(name string) bool {
-	if name == backupsDirName || name == recoveryKeyFile {
+	if name == backupsDirName || name == recoveryKeyFile || name == speechModelsDirName {
 		return true
 	}
 	// The import spool (spoolDirName) is one too: an upload waiting for its job is

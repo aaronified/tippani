@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The server can hold the speech model for the Android app.** An admin can ask it to fetch
+  once, and it fetches the offline speech model (Whisper tiny.en, or the larger base.en) from
+  Hugging Face, checks it against a checksum built into Tippani, and keeps it; the fetch is a
+  job in Settings > Jobs with a log, and it is refused when the server is in offline mode. After
+  that your phones download the model from your own server and never from Hugging Face, and a
+  download that is cut off carries on where it stopped. Both models take about 265 MB of disk,
+  and they are left out of backups because they can be fetched again. Tippani on the server
+  never transcribes anything. The button for this on the web page comes in a later update.
+
 - **Connect your Audiobookshelf from Settings.** Settings > Server has a new Audiobookshelf
   card. Enter your server address, username and password to connect; choose which book libraries
   to keep the same; press Sync now to bring them in at once; Disconnect when you are done, and

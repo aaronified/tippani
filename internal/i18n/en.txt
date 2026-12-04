@@ -6150,6 +6150,7 @@ settings.jobs.kind.import = Import
 settings.jobs.kind.import-approve = Approve imported quotes
 settings.jobs.kind.library-scan = Library scan
 settings.jobs.kind.abs-sync = Audiobookshelf sync
+settings.jobs.kind.models-fetch = Speech model download
 settings.jobs.kind.restore = Restore
 settings.jobs.kind.reset = Reset all data
 settings.jobs.kind.notify-daily = Daily deck
