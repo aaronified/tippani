@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An audiobook bookmark can keep the time and chapter you picked.** When the phone app saves a
+  clip from an audiobook, the quote on the server now remembers where the part you chose starts
+  and ends (in seconds), the chapter it starts in, and the chapter it ends in when that is a
+  different one. That is what lets Play from here jump to the exact moment. Old quotes are not
+  changed, and an older app that does not send these never wipes them. The web page does not
+  show them yet.
 - **A Speech models card on Settings > Server, for admins.** It lists the two speech models the
   Android app can download from your server, says which are on the server, and has Fetch to
   server and Remove from server for each. While one is being fetched it says so and links to the
@@ -24,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that your phones download the model from your own server and never from Hugging Face, and a
   download that is cut off carries on where it stopped. Both models take about 265 MB of disk,
   and they are left out of backups because they can be fetched again. Tippani on the server
+  never transcribes anything. The button for this on the web page comes in a later update.
+- A plan for KOReader sync and delivery (ADR-0942, Plan-KOReader-Sync). A Tippani-owned KOReader
+  plugin, in its own repository (tippani.koreader), that syncs reading progress and notes and
+  fetches books over HTTPS, with a device API on the server. Plan only: nothing is built.
   never transcribes anything. The Speech models card on Settings > Server fetches and removes them.
 
 - **Connect your Audiobookshelf from Settings.** Settings > Server has a new Audiobookshelf
