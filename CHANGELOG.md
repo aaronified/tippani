@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-04
+
 ### Added
 
 - **An audiobook bookmark can keep the time and chapter you picked.** When the phone app saves a
