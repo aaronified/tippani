@@ -5847,6 +5847,22 @@ settings.abs.ago.now = just now
 settings.abs.ago.minutes = {n} min ago
 settings.abs.ago.hours = {n} h ago
 settings.abs.ago.days = {n} d ago
+settings.speech.title = Speech models
+settings.speech.count = {ready} of {total} ready
+settings.speech.intro = The Tippani app on a phone downloads its own speech model from this server. Fetch each model here once; the server checks its checksum and keeps it. Nothing is transcribed on the server. Admin only.
+settings.speech.model.tiny = English, small (tiny.en)
+settings.speech.model.base = English, larger (base.en)
+settings.speech.size = about {n} MB
+settings.speech.detail = {size} · from Hugging Face, {licence}
+settings.speech.state.absent = Not on the server
+settings.speech.state.fetching = Fetching
+settings.speech.state.ready = Ready
+settings.speech.state.failed = Failed
+settings.speech.job.link = View job
+settings.speech.fetch.action = Fetch to server
+settings.speech.remove.action = Remove from server
+settings.speech.removed = Removed from the server. Phones that already downloaded it keep it.
+settings.speech.disk = Disk used: {n} MB. Models are not included in backups.
 
 # ---------------------------------------------------------------------------
 # THE BIN, AS A TILE. The list is a page of its own (bin.*), and the tile draws
