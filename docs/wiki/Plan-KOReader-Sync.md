@@ -31,15 +31,9 @@ The result is simpler on the server: no multicast, no host network, no PIN, no r
 
 ## Shape
 
-### A. Tippani as a kosync server (progress for devices without the plugin)
+### A. A kosync server: not planned
 
-The owner added that the plugin syncs progress itself (part C), through the device API (part B), so the kosync server is no longer needed for a device that has the plugin. It stays in the plan as the stock route, for a device that cannot or does not run the plugin, and building it is an open question (see the decisions). KOReader's built-in progress sync is what it serves. The protocol is small and written down in a third-party, CC0 specification with a conformance verifier ([pid1/kosync-conformance](https://github.com/pid1/kosync-conformance)). The reference server is AGPL, so Tippani implements from the specification and never copies it.
-
-- Routes: `POST /users/create`, `GET /users/auth`, `PUT /syncs/progress`, `GET /syncs/progress/{document}`, `GET /healthcheck`, with the `application/vnd.koreader.v1+json` accept type.
-- A document is a 32-character hex id that Tippani treats as opaque: the partial MD5 of the file's bytes (the default) or the MD5 of the file name, chosen on the device. One record per (user, document): position string, percentage, device, device id, server timestamp. Last write wins. An unknown document answers `200 {}`, not 404.
-- **Sign-in.** KOReader sends `x-auth-user` and an unsalted MD5 of the password as `x-auth-key`. That is weak, so the KOReader credential is its own random value per device, never the Tippani password, shown once and revocable. Registration over the sync route is off.
-- **Linking to books.** A record links to a book only when Tippani knows the file's partial MD5 (part B computes it). Without a link the progress is still kept and served, so a device never fails because Tippani has not seen the book.
-- The kosync routes sit outside the web app's login and must not redirect.
+KOReader's built-in progress sync speaks the kosync protocol, and the research found it small and well specified ([pid1/kosync-conformance](https://github.com/pid1/kosync-conformance), CC0). The owner decided on 4 December 2026 that Tippani will **not** serve it: the plugin syncs progress itself through the device API, with a per-device credential and the file's content hash, so there is one progress path to build and test. A device without the plugin has no progress sync with Tippani. If that changes, the notes from the research are: implement from the specification, never copy the AGPL reference server, answer an unknown document with `200 {}`, and treat the document id as opaque.
 
 ### B. The device API (books and notes)
 
@@ -82,14 +76,12 @@ Each is its own release, in this order, and each is useful alone.
 3. **The plugin** (part C), first on KOReader's Linux emulator and then on the devices the owner has, one device at a time. Progress first, then books, then notes.
 4. **The "Set up a KOReader" page**, with its ticks. A first version can come with part 2.
 5. **The spike on placing text-only notes into a book** from the plugin, before notes from elsewhere are promised to a device.
-6. **The kosync server** (part A), only if the owner wants the stock route as well, with the conformance verifier in CI.
 
 ## What the owner has to decide
 
 Asked one at a time before anything is built.
 
 - Which devices matter first (Kindle, Kobo, Android, PocketBook), since the plugin can only claim what has been run.
-- Whether to build the kosync-protocol server as well (part A), now that the plugin syncs progress itself. It serves devices without the plugin, and it is what Grimmory's users already know.
 - Whether the plugin pulls books and notes on its own when Wi-Fi comes up, or only on a press.
 - How a reader chooses what goes to a device: a per-device shelf in Tippani (the plan's answer), or the whole library.
 - The licence of the plugin (AGPL-3.0, the plan's answer) and where its repository lives.

@@ -10,6 +10,7 @@ Source of truth: this wiki page.
   - Asked how to handle the LocalSend plugin never overwriting a file: "Write our own small plugin instead".
   - Asked how much that plugin does: "Notes and books, no LocalSend".
   - Then: "Create a separate repo for the plugin", "Tippani.koreader", and "It will also sync progress".
+  - Asked whether to also serve the stock kosync protocol: "No, the plugin only".
 
   It changes [ADR-0010](ADR-0010-No-Built-In-Reader-No-OPDS-No-File-Sync-Annotations-Are-Wanted.md) in part.
 
@@ -18,7 +19,7 @@ Source of truth: this wiki page.
 1. Tippani ships its own KOReader plugin, in its own repository, [aaronified/tippani.koreader](https://github.com/aaronified/tippani.koreader) (private for now, plugin folder `tippani.koplugin`). It syncs reading progress, sends and takes notes, and fetches books, all over HTTPS to Tippani.
 2. Tippani adds a device API under `/api/koreader/v1/` for the plugin: progress, a per-device shelf of books, ranged book download from the NAS library mount, and notes up and down, with a per-device revocable credential.
 3. **LocalSend is not used.** The first request was to use the existing LocalSend plugin so that Tippani maintains no KOReader-side software. The owner's own later answers reversed that, for reasons found on the way: the plugin never overwrites a file (a clash is saved as `Name (1).lua`, which KOReader ignores), it receives only while a person holds its screen open and accepts each batch, it finds peers by multicast (which forced Tippani onto the host network), and it has no licence, so it could not be forked. Tippani therefore now maintains Lua code on devices it cannot test.
-4. Whether to also serve the stock kosync protocol, for devices without the plugin, is left open.
+4. Tippani does **not** serve the stock kosync protocol. The owner, asked whether to as well, chose "No, the plugin only": one progress path, with a per-device credential. A device without the plugin has no progress sync with Tippani.
 5. Notes that did not come from KOReader are placed into the open book by the plugin through KOReader's own annotation API, which avoids writing KOReader position data from the server. This is unproven and is the first spike.
 
 **What changes in ADR-0010.** ADR-0010 said Tippani holds no book files and does not sync to a Kobo or Kindle. Now: Tippani still **keeps no copy** of any book; it reads files from the read-only library mount ([ADR-0907](ADR-0907-Library-Folders-Are-Mounted-Read-Only-And-Only-Propose.md)) and streams them to a device the reader chose. Still out: a built-in reader, an OPDS catalogue, format conversion, and sync with a Kobo or Kindle store.
