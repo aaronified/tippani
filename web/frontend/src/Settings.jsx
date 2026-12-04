@@ -121,6 +121,7 @@ import { SectionRail } from './sectionRail.jsx'
 import { JobsCurrentCard, JobsPastCard, SystemLogsCard } from './jobsSection.jsx'
 import { CommonJobsCard } from './commonJobs.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
+import { SpeechModelsCard } from './speechModelsCard.jsx'
 import { jobWaitingText, queueNotice, readJobsSummary, useKindJob } from './jobs.js'
 
 // Settings (§8.11): Appearance, Metadata sources, review/credits prefs, and
@@ -191,7 +192,7 @@ function useColumnCount() {
 // THE FOUR JOBS CARDS ARE THE LAST FOUR, and 'logs' is built for an admin only,
 // exactly as 'server' is: registering it is what draws it, and a reader has no
 // business with the server's own log.
-export const SETTINGS_CARDS = ['features', 'sr', 'server', 'devices', 'abs', 'jobs-current', 'jobs-common', 'jobs-past', 'logs']
+export const SETTINGS_CARDS = ['features', 'sr', 'server', 'devices', 'abs', 'speech', 'jobs-current', 'jobs-common', 'jobs-past', 'logs']
 
 // ---- THE SIX SECTIONS -------------------------------------------------------
 //
@@ -254,7 +255,9 @@ export const SECTION_CARDS = {
   // DEVICES AFTER THE ADMIN CARD, and drawn for everyone: a reader who is not an admin has no Server
   // card, so for them this section is the pairing card alone.
   // AUDIOBOOKSHELF IS EVERY READER'S TOO: the connection is the signed-in account's own (ADR-0937).
-  server: ['server', 'devices', 'abs'],
+  // SPEECH MODELS ARE THE ADMIN'S: the server holds one copy for every phone (ADR-0944), so a reader who is not an admin
+  // has no card, like the Server card above.
+  server: ['server', 'devices', 'abs', 'speech'],
   // COMMON JOBS SECOND, under what is running now: it is where a reader starts
   // the jobs they run most, and what they start there appears in the card above.
   jobs: ['jobs-current', 'jobs-common', 'jobs-past', 'logs'],
@@ -456,6 +459,7 @@ const SETTINGS_PREFIX = {
   server: ['settings.updates.', 'settings.backup.', 'settings.changelog.'],
   devices: 'settings.devices.',
   abs: 'settings.abs.',
+  speech: 'settings.speech.',
   // One root per jobs card, so typing "stop" finds the card whose Stop all it is
   // and "export" the two that export.
   'jobs-current': 'settings.jobs.current.',
@@ -620,6 +624,7 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
               onBackupAsking={setBackupNow}
             />
           ),
+          speech: <SpeechModelsCard onJobs={() => setSection('jobs')} />,
           logs: <SystemLogsCard q={logsQ} onQuery={setLogsQ} />,
         }
       : {}),

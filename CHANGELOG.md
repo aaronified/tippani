@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   different one. That is what lets Play from here jump to the exact moment. Old quotes are not
   changed, and an older app that does not send these never wipes them. The web page does not
   show them yet.
+- **A Speech models card on Settings > Server, for admins.** It lists the two speech models the
+  Android app can download from your server, says which are on the server, and has Fetch to
+  server and Remove from server for each. While one is being fetched it says so and links to the
+  job in Settings > Jobs, and it checks again by itself until the fetch is done. Anything the
+  server refuses, such as offline mode, stays on the card in the server's own words. Removing a
+  model asks nothing first; phones that already downloaded it keep it. Readers who are not
+  admins do not see the card.
 
 - **The server can hold the speech model for the Android app.** An admin can ask it to fetch
   once, and it fetches the offline speech model (Whisper tiny.en, or the larger base.en) from
@@ -27,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A plan for KOReader sync and delivery (ADR-0942, Plan-KOReader-Sync). A Tippani-owned KOReader
   plugin, in its own repository (tippani.koreader), that syncs reading progress and notes and
   fetches books over HTTPS, with a device API on the server. Plan only: nothing is built.
+  never transcribes anything. The Speech models card on Settings > Server fetches and removes them.
 
 - **Connect your Audiobookshelf from Settings.** Settings > Server has a new Audiobookshelf
   card. Enter your server address, username and password to connect; choose which book libraries

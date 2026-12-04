@@ -5692,6 +5692,22 @@ settings.abs.ago.now = এইমাত্র
 settings.abs.ago.minutes = {n} মিনিট আগে
 settings.abs.ago.hours = {n} ঘণ্টা আগে
 settings.abs.ago.days = {n} দিন আগে
+settings.speech.title = স্পিচ মডেল
+settings.speech.count = {total}টির মধ্যে {ready}টি প্রস্তুত
+settings.speech.intro = ফোনের টিপ্পনি অ্যাপ নিজের স্পিচ মডেল এই সার্ভার থেকে নামায়। প্রতিটি মডেল এখানে একবার আনুন; সার্ভার তার চেকসাম মিলিয়ে দেখে এবং রেখে দেয়। সার্ভারে কিছু ট্রান্সক্রাইব হয় না। শুধু অ্যাডমিনের জন্য।
+settings.speech.model.tiny = ইংরেজি, ছোট (tiny.en)
+settings.speech.model.base = ইংরেজি, বড় (base.en)
+settings.speech.size = প্রায় {n} এমবি
+settings.speech.detail = {size} · হাগিং ফেস থেকে, {licence}
+settings.speech.state.absent = সার্ভারে নেই
+settings.speech.state.fetching = আনা হচ্ছে
+settings.speech.state.ready = প্রস্তুত
+settings.speech.state.failed = ব্যর্থ
+settings.speech.job.link = কাজটি দেখুন
+settings.speech.fetch.action = সার্ভারে আনুন
+settings.speech.remove.action = সার্ভার থেকে সরান
+settings.speech.removed = সার্ভার থেকে সরানো হল। যে ফোন আগেই নামিয়েছে তাতে থেকে যায়।
+settings.speech.disk = ডিস্কে লাগছে: {n} এমবি। মডেল ব্যাকআপে ধরা হয় না।
 
 
 

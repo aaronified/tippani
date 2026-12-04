@@ -1142,5 +1142,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0941](ADR-0941-The-Server-Holds-The-Speech-Models-And-Phones-Download-Them-From-It.md): The server holds the speech models, fetched once with a checksum, and phones download them from it
 - [ADR-0942](ADR-0942-Tippani-Syncs-KOReader-Progress-And-Delivers-Books-To-KOReader-Devices.md): Tippani syncs KOReader progress and delivers books to KOReader devices
 - [ADR-0943](ADR-0943-A-Book-Highlight-Keeps-Where-In-The-Audiobook-It-Was-Said.md): A book highlight keeps where in the audiobook it was said: start and end seconds, chapter, end chapter and the Audiobookshelf item
+- [ADR-0944](ADR-0944-The-Speech-Models-Are-Fetched-And-Removed-From-A-Card-On-The-Web-Page.md): The speech models are fetched and removed from an admin-only card on the web page
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
