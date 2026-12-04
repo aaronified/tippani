@@ -33,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Decision record for the Audiobookshelf split (ADR-0938).** Control calls (connection, progress, browse, bookmarks, sessions) go through
   the server; audio, downloads and covers stay direct from the phone. No code change yet.
 
+### Fixed
+
+- The development scripts for performance checks and screenshots use ws 8.23.1, which fixes
+  CVE-2026-140009 (memory exhaustion on unbounded pongs). They are not part of the server or the
+  app.
+
 ## [3.11.0] - 2026-11-29
 
 ### Added
