@@ -143,7 +143,11 @@ func TestQuoteKindsDifferOnlyByLocator(t *testing.T) {
 	// something already in hand, and an utterance has no work to have a cover of.
 	// The book side has no such lookup, and one column on a JOIN this query
 	// already makes is cheaper than a third round trip for one thumbnail.
-	wantAnn := []string{"BookAuthor", "BookCover", "BookID", "BookTitle", "Chapter", "ChapterNo", "Character", "CharacterImages", "Location", "SpeakerCast"}
+	// Audio (ADR-0943) is the position of a highlight inside an AUDIOBOOK: seconds, the item it is in, and the
+	// chapter it starts in (and ends in when different). It stays off quoteRow for the locator argument above: a
+	// film line is placed by its own Timestamp and TimestampEnd, and a proverb has no runtime, so promoting Audio
+	// would put a permanently null field on both.
+	wantAnn := []string{"Audio", "BookAuthor", "BookCover", "BookID", "BookTitle", "Chapter", "ChapterNo", "Character", "CharacterImages", "Location", "SpeakerCast"}
 	// Season/Episode are locators too: which episode of a show the line is from
 	// (0025). A film leaves them null — its timestamp is the whole locator. Act,
 	// Quest and EpisodeName (0047) are the same argument for the other two media: a
