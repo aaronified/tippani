@@ -754,6 +754,15 @@ func wantShapes() []tableShape {
 				// 0051 — so for two releases the second text existed here and the fact
 				// that decides which of the two leads did not.
 				{Name: "language", Type: "TEXT", NotNull: true, Default: "''", HasDflt: true},
+				// 0097. Where in the audiobook it was said. start/end are seconds, NULL while there is no position; the
+				// chapter numbers are nullable because index 0 is a real chapter; titles and the item are NOT NULL DEFAULT ''.
+				{Name: "audio_start", Type: "REAL"},
+				{Name: "audio_end", Type: "REAL"},
+				{Name: "audio_chapter_no", Type: "INTEGER"},
+				{Name: "audio_chapter", Type: "TEXT", NotNull: true, Default: "''", HasDflt: true},
+				{Name: "audio_end_chapter_no", Type: "INTEGER"},
+				{Name: "audio_end_chapter", Type: "TEXT", NotNull: true, Default: "''", HasDflt: true},
+				{Name: "audio_item_id", Type: "TEXT", NotNull: true, Default: "''", HasDflt: true},
 			},
 			Checks: []string{
 				"color IN ('yellow','blue','pink','orange','green','purple')",

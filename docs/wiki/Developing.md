@@ -1,3 +1,4 @@
+| `quote_audio.go` | A book highlight's `audio` object (ADR-0943): where in the audiobook it was said. Validates the request, tells "not sent" (leave it) from `clear` and from a replacement, and scans it for every read. |
 # Developing Tippani, and forking it
 
 Two things shape everything else, so they come before the setup commands:

@@ -150,7 +150,12 @@ import (
 // that is its sha256, and an admin fetches a model once from Hugging Face with POST /admin/models/speech/{id}/fetch (a job of kind
 // models.fetch) or removes it with DELETE /admin/models/speech/{id}. The server never transcribes. Nothing an older client reads
 // changed.
-const apiRevision = 16
+//
+// Revision 17: a book highlight keeps where in the audiobook it was said (ADR-0943). Annotation create, update, list, detail and
+// search hits carry an `audio` object (`start`, `end`, `item_id`, `chapter`, `end_chapter`); the Markdown export writes it as
+// `audio_*` keys. A request that omits `audio` LEAVES the stored position alone, unlike the other full-state fields (see revisions
+// 5, 7 and 8), and `{"clear": true}` removes it. Nothing an older client reads changed.
+const apiRevision = 17
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -249,6 +254,7 @@ var apiFeatures = []string{
 	"abs-integration",         // /integrations/abs: connect, libraries, sync now; the server mirrors and syncs Audiobookshelf itself
 	"abs-gateway",             // /integrations/abs/api/... passes browse, session, bookmark and progress calls; /integrations/abs/token
 	"speech-models",           // GET /models/speech and /models/speech/{id}/files/{name}; admin POST .../fetch and DELETE
+	"quote-audio-time",        // an annotation's `audio` object: start/end seconds, chapter, end_chapter, item_id; absent leaves it alone
 }
 
 // minClientRevision is the oldest client API revision this server still serves
