@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   download that is cut off carries on where it stopped. Both models take about 265 MB of disk,
   and they are left out of backups because they can be fetched again. Tippani on the server
   never transcribes anything. The button for this on the web page comes in a later update.
+- A plan for KOReader sync and delivery (ADR-0942, Plan-KOReader-Sync). A Tippani-owned KOReader
+  plugin, in its own repository (tippani.koreader), that syncs reading progress and notes and
+  fetches books over HTTPS, with a device API on the server. Plan only: nothing is built.
 
 - **Connect your Audiobookshelf from Settings.** Settings > Server has a new Audiobookshelf
   card. Enter your server address, username and password to connect; choose which book libraries
