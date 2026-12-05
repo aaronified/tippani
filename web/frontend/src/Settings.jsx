@@ -160,11 +160,11 @@ export const SECTION_PREFS = {
 // - `defaultBoardId` is chosen on the board, not here.
 // - `creditSeparators` is a Metadata-screen decision about how credits are written.
 // - the `cat*` triples are the colour categories. Their card was cut from the web
-//   app (ADR-0936); the server still stores them, and counting them under Theme
+//   app (ADR-0945); the server still stores them, and counting them under Theme
 //   would put a number on a tab that has nothing to do with the screen.
 export const UNCOUNTED_PREFS = [
   // THE LANGUAGE FACES, TYPE SIZES, VOICES, MARKS AND READING FIELDS ARE STORED BUT NOT DRAWN. The web app is
-  // cut to the iPhone's jobs (ADR-0936), so no Settings section sets these any more. The server keeps them and
+  // cut to the iPhone's jobs (ADR-0945), so no Settings section sets these any more. The server keeps them and
   // the app still applies what is stored; they are excused here rather than counted on a tab that cannot show them.
   'textOrder', 'readLanguages', 'languageMarks', 'fontsByLanguage', 'fontsByLocale', 'voicesByLanguage',
   'fontDisplay', 'fontUi', 'fontMono', 'fontHand', 'fontBengali', 'fontDevanagari',
