@@ -49,6 +49,11 @@ type Book struct {
 	Pos      int    // "page: 128/320" — the page you are on
 	PosTotal int    // …out of this many
 	Reads    []Read // read history, oldest first
+	// The audiobook's own state (0095): "audio_status:", "audio_progress:" and
+	// "audio_reads:" in Tippani's frontmatter. The reads are appended to Reads with
+	// Format "audio".
+	AudioStatus   string
+	AudioProgress int // 0-100
 	// The work's own list of characters (0048), read from Tippani's own
 	// frontmatter only — like the two credits and the two languages above, no
 	// third-party importer has a source for it. A BOOK'S ENTRIES CARRY NO ACTOR:
@@ -64,6 +69,7 @@ type Read struct {
 	StartedAt  string
 	FinishedAt string
 	Outcome    string // "open" | "finished" | "abandoned"
+	Format     string // "text" (also "") | "audio"; a book's audiobook has its own reads
 }
 
 // CastEntry is one row of a work's cast as a file states it: the two names, and

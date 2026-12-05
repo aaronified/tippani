@@ -12,6 +12,8 @@ import { fullKeys, t, tNodes } from './i18n.js'
 import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconDevice, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
+import { AudiobookshelfCard } from './absCard.jsx'
+import { SpeechModelsCard } from './speechModelsCard.jsx'
 
 // Settings: Theme, Language, and (admin only) Server — the update control and the
 // system logs. Appearance applies instantly via applyTheme and persists via
@@ -55,7 +57,9 @@ const WIKI_BASE = 'https://github.com/aaronified/tippani/wiki/'
 // two ids with nowhere to look them up.
 // 'logs' is built for an admin only, exactly as 'server' is: registering it is
 // what draws it, and a reader has no business with the server's own log.
-export const SETTINGS_CARDS = ['server', 'logs']
+// 'abs' is every reader's (the connection is the signed-in account's own, ADR-0937) and
+// 'speech' the admin's (the server holds one copy for every phone, ADR-0944).
+export const SETTINGS_CARDS = ['server', 'abs', 'speech', 'logs']
 
 // ---- THE SIX SECTIONS -------------------------------------------------------
 //
@@ -105,9 +109,9 @@ export const SECTION_GLYPH = {
 export const SECTION_CARDS = {
   theme: ['appearance'],
   lang: ['language'],
-  // Admin only: both cards are built for an admin, so a reader who is not one has
-  // no Server section at all.
-  server: ['server', 'logs'],
+  // The server card and the log are the admin's; Audiobookshelf is every reader's, so a reader who is not an
+  // admin has this section with that card alone. Speech models are the admin's.
+  server: ['server', 'abs', 'speech', 'logs'],
 }
 
 // ── WHICH PREFERENCES EACH SECTION OWNS, and why this table exists at all.
@@ -285,7 +289,11 @@ export function sectionOfCard(cardKey) {
 // the reader nothing.
 const SETTINGS_PREFIX = {
   appearance: 'settings.appearance.',
-  server: 'settings.updates.',
+  // THREE PREFIXES FOR ONE CARD. Server is a single tile holding Updates, Backup
+  // and What changed, so the words a reader might search for live under three roots.
+  server: ['settings.updates.', 'settings.backup.', 'settings.changelog.'],
+  abs: 'settings.abs.',
+  speech: 'settings.speech.',
   logs: 'settings.logs.',
 }
 
@@ -406,6 +414,8 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
     },
   })
   const cards = {
+    // AUDIOBOOKSHELF IS EVERY READER'S. The Jobs section is gone from the web app (ADR-0945), so the card has no link to it.
+    abs: <AudiobookshelfCard />,
     ...(user.is_admin
       ? {
           server: (
@@ -417,6 +427,7 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
               onUpdateAsking={setUpdateNow}
             />
           ),
+          speech: <SpeechModelsCard />,
           logs: <SystemLogsCard q={logsQ} onQuery={setLogsQ} />,
         }
       : {}),

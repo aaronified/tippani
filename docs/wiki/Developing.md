@@ -1,3 +1,4 @@
+| `quote_audio.go` | A book highlight's `audio` object (ADR-0943): where in the audiobook it was said. Validates the request, tells "not sent" (leave it) from `clear` and from a replacement, and scans it for every read. |
 # Developing Tippani, and forking it
 
 Two things shape everything else, so they come before the setup commands:
@@ -171,7 +172,9 @@ browser ──▶ web/dist (embedded SPA)          ← everything not under /api
 | `internal/mount/` | Reads files from a folder the operator mounted, and nothing else: read-only (the package holds no write call, and a test keeps it so), every path contained after symlink resolution, regular files only, walks bounded with a resumable cursor. Also reads what a subtitle path says about its work. Pure. |
 | `internal/metadata/` | Every outbound call to a metadata provider: Google Books, Open Library, TMDB, TheTVDB, Wikidata, Amazon, the two picture searches (`image_search.go`), plus the SSRF-guarded image fetcher. It used to be described as every outbound call in the app and was one short — `internal/updater/` asks GitHub for the latest release. |
 | `internal/auth/` | Password hashing, cookie sessions, bearer device tokens, and the login rate limiter. |
-| `internal/outbound/` | The one answer to "may this request leave the machine?". A `http.RoundTripper` that refuses everything while `TIPPANI_OFFLINE` is set, wrapped around the four real clients — the shared provider client, the SSRF-guarded image fetcher, the GitHub release check and Pushover's — and telling one observer of every call that leaves, refusals included. The OIDC client carries the observer without the gate. `Redact` is the one list of what a URL may not show in a log. A test names every `&http.Client{}` in the tree so a fifth cannot appear ungated. |
+| `internal/outbound/` | The one answer to "may this request leave the machine?". A `http.RoundTripper` that refuses everything while `TIPPANI_OFFLINE` is set, wrapped around the six real clients — the shared provider client, the SSRF-guarded image fetcher, the GitHub release check, Pushover's, the Audiobookshelf client (`internal/abs`) and the speech-model fetch (`internal/speechmodels`) — and telling one observer of every call that leaves, refusals included. The OIDC client carries the observer without the gate. `Redact` is the one list of what a URL may not show in a log. A test names every `&http.Client{}` in the tree so another cannot appear ungated. |
+| `internal/abs/` | The client for one Audiobookshelf server as one signed-in user: sign-in by password, token refresh with the rotated pair kept before the next call, libraries, items, progress, covers; the matching rules (`match.go`) and the address rules (`address.go`). It knows nothing about the library: `internal/httpapi/abs_*.go` mirrors books and syncs progress with it ([ADR-0937](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md)). `absfake/` is an ABS in memory for tests. |
+| `internal/speechmodels/` | The speech models the Android app downloads and runs itself: the catalogue compiled into the server (`catalog.go`: ids, files, sizes, pinned sha256, licences), the folder they live in under the data directory with the rule that a file is ready only when whole and checksummed (`store.go`), and the one-time fetch from Hugging Face that resumes and verifies (`fetch.go`). The server never transcribes. `internal/httpapi/speech_models.go` has the routes and the `models.fetch` job ([ADR-0941](ADR-0941-The-Server-Holds-The-Speech-Models-And-Phones-Download-Them-From-It.md)). |
 | `internal/jobs/` | The routines a reader starts, run on the server, and the logs. `runner.go` is the queue — one job at a time across the server, the rest waiting in the order started; `logbook.go` is the one writer of the system log and every job's lines, onto the store's log connection; `clean.go` is the door every line passes, which strips control characters and secrets; `recorder.go` is how a line finds its job, including the job a request becomes when it looks outward. The kinds a person can start are registered from `internal/httpapi/jobs_kinds.go`. Two environment variables here are **test seams, not settings**, and both are ignored unless `TIPPANI_OFFLINE` is set: `TIPPANI_JOBS_HOLD=1` keeps the queue from starting any job, so a test can see one waiting on a server whose jobs otherwise end in milliseconds (`TIPPANI_JOBS_HOLD=running` starts the first and holds it running until it is stopped, so a test can see one run), and `TIPPANI_LOG_HOLD=1` keeps the log from writing until shutdown, so the serve test can see shutdown's order. |
 | `internal/olog/` | Operational logging, the registry of stable `TIP-*` operator codes, and the sink every line is also handed to, which is how the system log is kept. |
 | `internal/updater/` | The in-app self-update: the GitHub release check, and the Docker Engine calls that pull and recreate. |
@@ -209,7 +212,7 @@ The route groups themselves, so you can find the noun you want:
 | `search_handler.go` | The FTS5 search across all five content tables, with facets and the zero-hit fuzzy pass. |
 | `review_handlers.go` | The spaced-repetition engine: both decks, the grading path, the interval ladder. |
 | `names.go` | A record's name and every other spelling of it, as ONE field whose first line prints — so promoting an alias is a line move rather than a two-box dance that can fail halfway. Whole-list in one transaction; 0063's `seq` is what makes the order the reader's. |
-| `review_questions.go` | The one place the deck repertoire rules live: which question types a deck may ask, and the three that stop a reader configuring it into something that can ask them nothing. Mirrored client-side in `web/frontend/src/quiz.js`, which a test keeps in step by reading this file. |
+| `review_questions.go` | The one place the deck repertoire rules live: which question types a deck may ask, and the three that stop a reader configuring it into something that can ask them nothing. |
 | `shelf.go` · `read_history_handlers.go` | Shelf status, the legal transitions, and the read log. |
 | `stats_handlers.go` | Everything the Stats page draws. |
 | `export_handlers.go` · `export_quotes.go` | Markdown export per work and for the whole library, and the standalone-quote `type:`. |
@@ -317,18 +320,15 @@ The shared modules do:
 | `i18n.js` | **Every user-facing string, by key.** `t('some.key')` and nothing else — no English literal at a call site and no fallback argument. Holds the parser (agreeing with Go's, over one shared fixture), the §8 fallback chain, coverage, and the pseudo-locale. Shaped like `theme.js`: frozen tables, one applier, pure readers — plus one subscription, because `GET /locales` lands after the first paint. |
 | `locale.jsx` | The one control that changes the language, used twice: the first-run screen and a Settings row. Applies the choice itself; the caller supplies the save. |
 | `help.jsx` | The per-screen copy registry behind every `?`. A test asserts every reachable screen has an entry. |
-| `tour.jsx` | The first-launch guided tour, replayable from Settings. |
 | `share.jsx` · `quoteImage.js` | The share sheet, and rendering a quote to PNG on a 2D canvas in the current styling. |
 | `stickers.jsx` · `flow.jsx` | The sticker library, and the layer that flows quote text around a dragged sticker while keeping it real selectable DOM. |
 | `undo.jsx` | One delete-with-Undo helper, so the seven screens that delete something cannot each forget the offer. |
 | `update.js` | Waiting for the box to come back after an in-app update: poll the server's own record of the apply until the version changes or it says it stopped. Bounded three ways, because a `fetch` with no timeout is what left the page stuck. |
 | `actions.jsx` | The one list of what can be done to a quote, per kind, and where each action sits. Read by the card row, the ⋯ overflow and the bulk bar, so they cannot offer different sets. |
-| `selection.jsx` · `SelectionBar.jsx` | Which cards are picked, and the sticky bar that acts on them. The hook drops ids that leave the visible list, so the count it reports is a count it can act on. |
-| `greetings.js` · `epigraphs.js` | The two pools of bundled copy — Home’s greeting and the login screen’s epigraph — each with a rule about what may go in it. |
+| `epigraphs.js` | The pool of bundled copy for the login screen's epigraph, with a rule about what may go in it. |
 | `secret.js` | Password and passphrase rules, plus the backup header layout — **parsed by fixed byte offset against a Go-defined struct**, so the two must change together. |
-| `greetings.js` | The date line and greeting on Home, from the device's own clock and zone. |
 | `index.css` | The whole stylesheet: tokens, the paper/film material system, every component recipe the JSX names by class, and the mobile layout. |
-| `textures/` | Six grayscale WebP tiles that are live (paper, wood, metal, glass, fabric, rubber), plus ten PNG tiles that are not: a pack landed ahead of the UI overhaul, referenced by nothing and therefore bundled into nothing. `textures/README.md` says which is which, what the `sd` figure beside each tile is for, and why `rubber.webp` is now a different image under the same name. |
+| `textures/` | The grayscale WebP tiles that are live, plus ten PNG tiles that are not: a pack landed ahead of the UI overhaul, referenced by nothing and therefore bundled into nothing. `textures/README.md` says which is which, what the `sd` figure beside each tile is for. |
 | `demo/install.js` | **The demo shim.** Replaces `window.fetch` with a router over in-memory fixtures so the Pages build runs with no backend. It must mirror real handler response shapes; when it drifts, the demo renders nonsense rather than failing. |
 
 ### The test tree
@@ -479,10 +479,8 @@ markdown variant → add the upload branch in `import_handlers.go` → give it a
 slug and a signature in `detect.go`, and an entry in `importSources`, `importProbeOrder`
 and `importProbes` in `import_auto.go`, because the one drop target is dispatched from
 those three tables and a format missing from them can only be reached by its own route →
-add its how-to to `SOURCES` in `importSources.js` (which the import screen and the
-`import` help section both read, so the list cannot drift from the parsers) and its slug to
-`READ_AS` in `ImportPage.jsx` (the `as` slugs are the importer's constants, not the
-hyphenated route names).
+(the web import screen was cut, ADR-0945, so there is no web how-to to add; the Android app
+reads the importer's slugs).
 
 **Add a migration.** Create `internal/store/migrations/NNNN_what_it_does.sql`, the next
 number → it is embedded automatically → never edit it again → if it adds a column an

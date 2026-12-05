@@ -17,11 +17,13 @@ import (
 
 	"golang.org/x/time/rate"
 
+	"tippani/internal/abs"
 	"tippani/internal/auth"
 	"tippani/internal/i18n"
 	"tippani/internal/jobs"
 	"tippani/internal/metadata"
 	"tippani/internal/olog"
+	"tippani/internal/speechmodels"
 	"tippani/internal/store"
 	"tippani/internal/updater"
 )
@@ -173,6 +175,25 @@ type Server struct {
 
 	// scanSlice shortens a scan's slice in a test; 0 is the default (library_scan.go).
 	scanSlice time.Duration
+
+	// absHTTP is the one client every Audiobookshelf call goes through (internal/abs), and absRunning is the readers
+	// whose sync is running now, so a manual run and the 15-minute run never overlap (abs_sync.go).
+	absHTTP    *http.Client
+	absMu      sync.Mutex
+	absRunning map[int64]bool
+	absClients map[int64]*abs.Client
+
+	// The speech models phones download (speech_models.go, ADR-0941). speechStore is the folder they live in;
+	// speechBase, speechCatalog and speechWait are what a test replaces (the address Hugging Face is asked at, the models
+	// on offer, the pause between tries), and are zero in the real server.
+	speechStore   *speechmodels.Store
+	speechClient  *http.Client
+	speechBase    string
+	speechCatalog []speechmodels.Model
+	speechWait    time.Duration
+	speechMu      sync.Mutex
+	speechRunning map[string]bool
+	speechFailed  map[string]string
 }
 
 func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedProxy bool) *Server {
@@ -204,6 +225,9 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		},
 		resolveAuthor: metadata.ResolveAuthor,
 		GitHubAPI:     updater.DefaultGitHubAPI,
+		absHTTP:       abs.NewHTTPClient(),
+		speechStore:   speechmodels.NewStore(dataDir),
+		speechClient:  speechmodels.NewClient(),
 		newDocker:     func() UpdateDocker { return updater.NewDocker(updater.DockerEndpoint()) },
 	}
 }
@@ -304,6 +328,21 @@ func (s *Server) Handler() http.Handler {
 	// The release history is READ-ONLY and public knowledge, so it is behind
 	// requireAuth rather than requireAdmin even though the button that opens it
 	// sits on the admin-only Updates card. See handleChangelog.
+	// The reader's own Audiobookshelf (abs_handlers.go, ADR-0937).
+	mux.Handle("GET /integrations/abs", s.requireAuth(s.handleABSStatus))
+	mux.Handle("PUT /integrations/abs", s.requireAuth(s.handleABSConnect))
+	mux.Handle("DELETE /integrations/abs", s.requireAuth(s.handleABSDisconnect))
+	mux.Handle("GET /integrations/abs/libraries", s.requireAuth(s.handleABSLibraries))
+	mux.Handle("PUT /integrations/abs/libraries", s.requireAuth(s.handleABSChooseLibraries))
+	mux.Handle("POST /integrations/abs/sync", s.requireAuth(s.handleABSSync))
+	// The gateway to it (abs_gateway.go, ADR-0938): the calls the phone makes to browse, play, bookmark, and a token for the rest.
+	mux.Handle("GET /integrations/abs/token", s.requireAuth(s.handleABSToken))
+	mux.Handle("/integrations/abs/api/{path...}", s.requireAuth(s.handleABSGateway))
+	// The speech models a phone downloads once and then runs itself (speech_models.go, ADR-0941).
+	mux.Handle("GET /models/speech", s.requireAuth(s.handleSpeechModels))
+	mux.Handle("GET /models/speech/{id}/files/{name}", s.requireAuth(s.handleSpeechFile))
+	mux.Handle("POST /admin/models/speech/{id}/fetch", s.requireAdmin(s.handleSpeechFetch))
+	mux.Handle("DELETE /admin/models/speech/{id}", s.requireAdmin(s.handleSpeechDelete))
 	mux.Handle("GET /changelog", s.requireAuth(s.handleChangelog))
 	mux.Handle("GET /admin/update/check", s.requireAdmin(s.handleUpdateCheck))
 	mux.Handle("POST /admin/update/apply", s.requireAdmin(s.handleUpdateApply))

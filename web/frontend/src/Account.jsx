@@ -240,7 +240,7 @@ function SwitchAccount({ me }) {
 
 // MaintenanceCard (admin only) — the search-index rebuild, the fix for "search
 // failed / internal error" from a corrupt full-text index. Non-destructive. The
-// factory reset that used to sit beside it is cut from the web app (ADR-0936).
+// factory reset that used to sit beside it is cut from the web app (ADR-0945).
 function MaintenanceCard() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')

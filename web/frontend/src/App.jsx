@@ -2456,7 +2456,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
           </div>
         )}
         </Suspense>
-        {/* THE WEB APP IS THE iPHONE CLIENT AND HAS BEEN CUT DOWN (ADR-0936). Every
+        {/* THE WEB APP IS THE iPHONE CLIENT AND HAS BEEN CUT DOWN (ADR-0945). Every
             screen that lost something says where it went, once, at its foot. */}
         {CUT_DOWN_TABS.includes(tab) && (
           <p className="microcopy" style={{ marginTop: 24, textAlign: 'center' }}>{t('shell.fullfeatures.note')}</p>

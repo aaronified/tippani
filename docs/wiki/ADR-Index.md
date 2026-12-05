@@ -1134,8 +1134,17 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0933](ADR-0933-A-Write-Sent-Twice-Is-Made-Once.md): A write sent twice is made once
 - [ADR-0934](ADR-0934-A-Passage-Shows-And-Says-Its-Own-Parts-In-Its-Anthology.md): A passage shows and says its own parts in its anthology
 - [ADR-0935](ADR-0935-The-AI-Census-Is-Retired-For-A-Plain-Disclosure.md): The AI census is retired for a plain disclosure
-- [ADR-0936](ADR-0936-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md): The web app is the iPhone client and is stripped to eight jobs
-- [ADR-0937](ADR-0937-A-Staged-Quotes-Words-Can-Be-Edited-One-Row-At-A-Time.md): A staged quote's words can be edited, one row at a time
-- [ADR-0938](ADR-0938-Astryx-Is-Dropped-The-Spike-Was-Not-Worth-What-It-Cost.md): Astryx is dropped; the spike was not worth what it cost
+- [ADR-0936](ADR-0936-A-Book-Has-Separate-Shelf-State-For-Its-Audiobook.md): A book has separate shelf state for its audiobook
+- [ADR-0937](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md): The server handles the reader's Audiobookshelf itself
+- [ADR-0938](ADR-0938-Audiobookshelf-Control-Goes-Through-The-Server-Audio-Stays-Direct.md): Audiobookshelf control goes through the server; audio, downloads and covers stay direct
+- [ADR-0939](ADR-0939-The-Gateway-Is-An-Allowlisted-Pass-Through-Not-A-Rewrite.md): The gateway is an allowlisted pass-through, not a rewrite of Audiobookshelf's API
+- [ADR-0940](ADR-0940-The-Audiobookshelf-Connection-Is-Set-Up-In-The-App-And-On-The-Web-Page-With-No-Player.md): The Audiobookshelf connection is set up in the app and on the web page, with no player
+- [ADR-0941](ADR-0941-The-Server-Holds-The-Speech-Models-And-Phones-Download-Them-From-It.md): The server holds the speech models, fetched once with a checksum, and phones download them from it
+- [ADR-0942](ADR-0942-Tippani-Syncs-KOReader-Progress-And-Delivers-Books-To-KOReader-Devices.md): Tippani syncs KOReader progress and delivers books to KOReader devices
+- [ADR-0943](ADR-0943-A-Book-Highlight-Keeps-Where-In-The-Audiobook-It-Was-Said.md): A book highlight keeps where in the audiobook it was said: start and end seconds, chapter, end chapter and the Audiobookshelf item
+- [ADR-0944](ADR-0944-The-Speech-Models-Are-Fetched-And-Removed-From-A-Card-On-The-Web-Page.md): The speech models are fetched and removed from an admin-only card on the web page
+- [ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md): The web app is the iPhone client and is stripped to eight jobs
+- [ADR-0946](ADR-0946-A-Staged-Quotes-Words-Can-Be-Edited-One-Row-At-A-Time.md): A staged quote's words can be edited, one row at a time
+- [ADR-0947](ADR-0947-Astryx-Is-Dropped-The-Spike-Was-Not-Worth-What-It-Cost.md): Astryx is dropped; the spike was not worth what it cost
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

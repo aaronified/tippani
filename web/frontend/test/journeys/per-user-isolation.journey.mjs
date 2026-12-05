@@ -40,7 +40,7 @@
 // skimming only the success path, like a working feature.
 //
 // THE SECOND ACCOUNT IS MADE THROUGH THE API. The Add-user form on Profile was
-// cut from the web app (ADR-0936: user management is the Android app's job), so
+// cut from the web app (ADR-0945: user management is the Android app's job), so
 // the account comes from `app.secondReader`, which is the admin's own API and
 // signs the browser in as the new reader through the sign-in form. Everything
 // this file ASSERTS still happens on screen: the sign-in, the wrong password

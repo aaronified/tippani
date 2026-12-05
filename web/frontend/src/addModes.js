@@ -28,7 +28,7 @@ import { QUOTE_KIND_DOORS } from './addFields.js'
 // The four, in the order the first screen offers them: the three containers
 // first — a work, a board, an anthology — then the standalone quote. Machine
 // values; the words are the locale file's. File import left this surface with
-// the import queue (ADR-0936).
+// the import queue (ADR-0945).
 export const ADD_MODES = ['work', 'board', 'anthology', 'quote']
 
 // WHICH MODES CANNOT ACT UNTIL SOMETHING IS NAMED. A work and a board are

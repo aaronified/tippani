@@ -131,13 +131,38 @@ import (
 // PUT /anthologies/{id}/entries/{kind}/{item}/display sets an entry's `fields` and
 // `edits` without touching the quote. An older client reads the new names as absent.
 //
-// Revision 13: a staged quote's words can be edited, one row at a time. PATCH
+// Revision 13: a book's audiobook has its own shelf state (ADR-0936). Book JSON carries
+// `audio_status` and `audio_progress` (list rows and detail), every read carries `format`
+// (`text` or `audio`), PUT /books/{id}/status takes `format`, and POST /books/{id}/reads
+// and PUT /reads/{id} take `format`. Existing data is the text form. An older client reads
+// the new names as absent and sends no format, which means text.
+//
+// Revision 14: the server handles the reader's Audiobookshelf itself (ADR-0937). GET, PUT and DELETE /integrations/abs,
+// GET and PUT /integrations/abs/libraries and POST /integrations/abs/sync; a job of kind abs.sync, which also runs every
+// fifteen minutes for a connected reader. Nothing an older client reads changed.
+//
+// Revision 15: the gateway to the reader's Audiobookshelf (ADR-0938). ANY /integrations/abs/api/{path...} passes one allowed
+// ABS call (browse, playback sessions, bookmarks, progress) and GET /integrations/abs/token gives a short-lived access token
+// for the audio, downloads and covers, which stay direct. Nothing an older client reads changed.
+//
+// Revision 16: the speech models a phone runs itself are delivered by this server (ADR-0941). GET /models/speech lists them with
+// their state (absent, fetching, ready, failed), GET /models/speech/{id}/files/{name} serves a ready file with Range and an ETag
+// that is its sha256, and an admin fetches a model once from Hugging Face with POST /admin/models/speech/{id}/fetch (a job of kind
+// models.fetch) or removes it with DELETE /admin/models/speech/{id}. The server never transcribes. Nothing an older client reads
+// changed.
+//
+// Revision 17: a book highlight keeps where in the audiobook it was said (ADR-0943). Annotation create, update, list, detail and
+// search hits carry an `audio` object (`start`, `end`, `item_id`, `chapter`, `end_chapter`); the Markdown export writes it as
+// `audio_*` keys. A request that omits `audio` LEAVES the stored position alone, unlike the other full-state fields (see revisions
+// 5, 7 and 8), and `{"clear": true}` removes it. Nothing an older client reads changed.
+//
+// Revision 18: a staged quote's words can be edited, one row at a time. PATCH
 // /import/staged/quotes/{id} takes `quote`, `note` and `translation` (any of them, none
 // required), moves the row's dedupe hash with the text, and answers 409 when the new
 // words equal another waiting quote's in the same work. The bulk door still never takes
 // words. Feature `staged-text-edit`. An older server answers 404 to the route, and a
 // client reads that as "not offered".
-const apiRevision = 13
+const apiRevision = 18
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -232,6 +257,11 @@ var apiFeatures = []string{
 	"anthology-poster",        // poster_path and description on an anthology; POST/DELETE /anthologies/{id}/poster
 	"idempotency-key",         // a repeated Idempotency-Key on a create route answers the first answer and changes nothing
 	"voice-source",            // a quote's source may be "voice"
+	"audiobook-state",         // a book's audio_status / audio_progress, and a `format` on reads and on PUT /books/{id}/status
+	"abs-integration",         // /integrations/abs: connect, libraries, sync now; the server mirrors and syncs Audiobookshelf itself
+	"abs-gateway",             // /integrations/abs/api/... passes browse, session, bookmark and progress calls; /integrations/abs/token
+	"speech-models",           // GET /models/speech and /models/speech/{id}/files/{name}; admin POST .../fetch and DELETE
+	"quote-audio-time",        // an annotation's `audio` object: start/end seconds, chapter, end_chapter, item_id; absent leaves it alone
 	"staged-text-edit",        // PATCH /import/staged/quotes/{id} changes one staged quote's quote, note and translation
 }
 

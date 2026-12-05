@@ -3323,6 +3323,59 @@ settings.updates.toast.copied = কমান্ড কপি হয়েছে
 # The Resume button carries its own step count, which is why it keeps its words.
 
 
+settings.abs.title = অডিওবুকশেল্ফ
+settings.abs.intro = আপনার বই ও শোনার অগ্রগতি এখানে এবং অডিওবুকশেল্ফে একই থাকে। শুনতে অডিওবুকশেল্ফের নিজস্ব ওয়েব প্লেয়ার বা অ্যাপ, অথবা টিপ্পনি অ্যান্ড্রয়েড অ্যাপ ব্যবহার করুন।
+settings.abs.pill.connected = সংযুক্ত
+settings.abs.pill.needs-login = আবার সাইন ইন করতে হবে
+settings.abs.pill.off = সংযুক্ত নয়
+settings.abs.offline = সার্ভার অফলাইন মোডে আছে, তাই এটি বন্ধ না করা পর্যন্ত অডিওবুকশেল্ফের সঙ্গে যোগাযোগ করবে না।
+settings.abs.needs-login = অডিওবুকশেল্ফ আর সংরক্ষিত সাইন-ইন মানছে না। আবার সাইন ইন করতে পাসওয়ার্ড দিন।
+settings.abs.address.label = সার্ভারের ঠিকানা
+settings.abs.address.placeholder = https://audiobookshelf.example.com
+settings.abs.username.label = ব্যবহারকারীর নাম
+settings.abs.password.label = পাসওয়ার্ড
+settings.abs.password.placeholder = শুধু সংযোগ করতে বা আবার সাইন ইন করতে লাগে
+settings.abs.connect.action = সংযোগ করুন
+settings.abs.signin.action = সাইন ইন
+settings.abs.connected-as = {username} নামে {address}-এ সংযুক্ত।
+settings.abs.libraries.label = যে লাইব্রেরি একই রাখা হবে
+settings.abs.libraries.loading = অডিওবুকশেল্ফের লাইব্রেরি জানতে চাওয়া হচ্ছে…
+settings.abs.libraries.none = অডিওবুকশেল্ফে বইয়ের কোনও লাইব্রেরি নেই।
+settings.abs.libraries.not-books = বই নয়
+settings.abs.libraries.save.action = সংরক্ষণ
+settings.abs.libraries.saved = লাইব্রেরি সংরক্ষিত হল।
+settings.abs.sync.action = এখনই সিঙ্ক করুন
+settings.abs.sync.started = সিঙ্ক শুরু হয়েছে
+settings.abs.disconnect.action = সংযোগ বিচ্ছিন্ন করুন
+settings.abs.disconnected = সংযোগ বিচ্ছিন্ন হল। আপনার বই থেকে যাবে।
+settings.abs.last = শেষ সিঙ্ক {when}: {linked}, {missing}টি পাওয়া যাচ্ছে না। প্রতি ১৫ মিনিটে চলে।
+settings.abs.never = এখনও সিঙ্ক হয়নি। প্রতি ১৫ মিনিটে চলে।
+settings.abs.linked.one = ১টি বই যুক্ত
+settings.abs.linked.other = {n}টি বই যুক্ত
+settings.abs.syncing = এখন সিঙ্ক হচ্ছে।
+settings.abs.job.link = কাজের তালিকায় দেখুন
+settings.abs.last.failed = শেষ সিঙ্ক শেষ হয়নি: {message}
+settings.abs.ago.now = এইমাত্র
+settings.abs.ago.minutes = {n} মিনিট আগে
+settings.abs.ago.hours = {n} ঘণ্টা আগে
+settings.abs.ago.days = {n} দিন আগে
+settings.speech.title = স্পিচ মডেল
+settings.speech.count = {total}টির মধ্যে {ready}টি প্রস্তুত
+settings.speech.intro = ফোনের টিপ্পনি অ্যাপ নিজের স্পিচ মডেল এই সার্ভার থেকে নামায়। প্রতিটি মডেল এখানে একবার আনুন; সার্ভার তার চেকসাম মিলিয়ে দেখে এবং রেখে দেয়। সার্ভারে কিছু ট্রান্সক্রাইব হয় না। শুধু অ্যাডমিনের জন্য।
+settings.speech.model.tiny = ইংরেজি, ছোট (tiny.en)
+settings.speech.model.base = ইংরেজি, বড় (base.en)
+settings.speech.size = প্রায় {n} এমবি
+settings.speech.detail = {size} · হাগিং ফেস থেকে, {licence}
+settings.speech.state.absent = সার্ভারে নেই
+settings.speech.state.fetching = আনা হচ্ছে
+settings.speech.state.ready = প্রস্তুত
+settings.speech.state.failed = ব্যর্থ
+settings.speech.job.link = কাজটি দেখুন
+settings.speech.fetch.action = সার্ভারে আনুন
+settings.speech.remove.action = সার্ভার থেকে সরান
+settings.speech.removed = সার্ভার থেকে সরানো হল। যে ফোন আগেই নামিয়েছে তাতে থেকে যায়।
+settings.speech.disk = ডিস্কে লাগছে: {n} এমবি। মডেল ব্যাকআপে ধরা হয় না।
+
 
 
 
@@ -3493,6 +3546,8 @@ settings.jobs.kind.import = ইমপোর্ট
 # bn: মেনে নেওয়া, the staging screen's verb (সব মেনে নিন) as a noun phrase; ইমপোর্ট করা উদ্ধৃতি মেনে নেওয়া was the other, a word longer
 settings.jobs.kind.import-approve = ইমপোর্টের উদ্ধৃতি মেনে নেওয়া
 settings.jobs.kind.library-scan = লাইব্রেরি খোঁজা
+settings.jobs.kind.abs-sync = অডিওবুকশেল্ফ সিঙ্ক
+settings.jobs.kind.models-fetch = স্পিচ মডেল ডাউনলোড
 settings.jobs.kind.restore = ফিরিয়ে আনা
 settings.jobs.kind.reset = সব ডেটা মুছে ফেলা
 settings.jobs.kind.notify-daily = দৈনিক অনুশীলনী

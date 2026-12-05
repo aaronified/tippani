@@ -131,7 +131,7 @@ describe('the same pill on every board that draws it', () => {
 
   // THE DECIDERS LIST IS EMPTY NOW. Home's favourite tiles were the last board
   // that decided what its pill does, and the web app's start page does not draw
-  // them (ADR-0936). The door is still the one way in, so a new decider has to
+  // them (ADR-0945). The door is still the one way in, so a new decider has to
   // come through it; the scan is kept rather than deleted for that reason.
   it('and every one that decides goes through the door', async () => {
     const deciders = (await pillHandlers()).filter((h) => h.decides)

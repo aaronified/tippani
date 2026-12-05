@@ -18,7 +18,7 @@
 // measured against the window's middle.
 //
 // THE ACCOUNT IS MADE THROUGH THE ADMIN'S API. The Add-user form was cut from the
-// web app (ADR-0936), so `app.setup` makes it: POST /admin/users with a username
+// web app (ADR-0945), so `app.setup` makes it: POST /admin/users with a username
 // and the password the admin chose. The reader then signs in through the kept
 // Switch form and meets the screen this file is about.
 //

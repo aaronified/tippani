@@ -179,8 +179,8 @@ func TestCapabilitiesAdvertisesTheStagedTextEdit(t *testing.T) {
 	srv := newTestServer(t)
 	anon := &testClient{t: t, h: srv.Handler()}
 	got := decode[capabilitiesResp](t, anon.mustDo("GET", "/capabilities", nil, http.StatusOK))
-	if got.APIRevision < 13 {
-		t.Errorf("api_revision = %d, want at least 13", got.APIRevision)
+	if got.APIRevision < 18 {
+		t.Errorf("api_revision = %d, want at least 18", got.APIRevision)
 	}
 	for _, f := range got.Features {
 		if f == "staged-text-edit" {

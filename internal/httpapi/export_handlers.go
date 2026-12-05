@@ -225,8 +225,9 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 	rows, err := s.Store.DB.Query(`
 		SELECT id, COALESCE(quote, ''), COALESCE(note, ''), translation, language, color, COALESCE(chapter, ''),
 		       COALESCE(chapter_no, 0), COALESCE(location, ''), character, favorite,
-		       COALESCE(noted_at, '')
-		FROM annotations WHERE book_id = ? ORDER BY id`, b.ID)
+		       COALESCE(noted_at, ''),
+		       `+audioSelect+`
+		FROM annotations a WHERE book_id = ? ORDER BY id`, b.ID)
 	if err != nil {
 		return "", err
 	}
@@ -234,15 +235,17 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 	var anns []annotationRow
 	for rows.Next() {
 		var a annotationRow
+		var au audioScan
 		// `character` and `translation` carry no COALESCE: both are NOT NULL DEFAULT
 		// '' (0047, 0051), so the empty string is what a row predating the column
 		// actually holds and there is no NULL for a COALESCE to catch. Same rule as
 		// dialogueCols.
-		if err := rows.Scan(&a.ID, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color, &a.Chapter,
-			&a.ChapterNo, &a.Location, &a.Character, &a.Favorite, &a.NotedAt); err != nil {
+		if err := rows.Scan(append([]any{&a.ID, &a.Quote, &a.Note, &a.Translation, &a.Language, &a.Color, &a.Chapter,
+			&a.ChapterNo, &a.Location, &a.Character, &a.Favorite, &a.NotedAt}, au.dest()...)...); err != nil {
 			olog.Warnf(olog.CodeExportRowScan, "[export] book annotation row scan failed: %v", err)
 			continue
 		}
+		a.Audio = au.value()
 		anns = append(anns, a)
 	}
 	if err := rows.Err(); err != nil {
@@ -307,7 +310,12 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 		kv{"status", b.Status},
 		kv{"progress", progressFrontmatter(b.Status, b.Progress)},
 		kv{"page", posFrontmatter(b.Status, b.position)},
-		kv{"reads", readsFrontmatter(b.Reads)},
+		kv{"reads", readsFrontmatter(readsOfFormat(b.Reads, FormatText))},
+		// The audiobook's own state (0095), in its own keys so a file written before it
+		// reads back exactly as it did. All three are dropped while empty.
+		kv{"audio_status", b.AudioStatus},
+		kv{"audio_progress", progressFrontmatter(b.AudioStatus, b.AudioProgress)},
+		kv{"audio_reads", readsFrontmatter(readsOfFormat(b.Reads, FormatAudio))},
 		// "characters" and not "cast", because a novel has speakers (0047's words,
 		// and the API refuses an actor on a book row for the same reason). The
 		// importer accepts either key on either side, so retargeting a file from one
@@ -358,6 +366,7 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 				}
 				writeBinding(&sb, "tags", strings.Join(tags[a.ID], ", "))
 				writeBinding(&sb, "loc", a.Location)
+				writeAudioBindings(&sb, a.Audio)
 				writeBinding(&sb, "date", dateOnly(a.NotedAt))
 				writeFavorite(&sb, a.Favorite)
 			})
@@ -426,7 +435,7 @@ func (s *Server) renderMovieExport(m *movieDetail) (string, error) {
 		kv{"progress", progressFrontmatter(m.Status, m.Progress)},
 		kv{"season", seasonFrontmatter(m.Status, m.position)},
 		kv{"episode", posFrontmatter(m.Status, m.position)},
-		kv{"reads", readsFrontmatter(m.Reads)},
+		kv{"reads", readsFrontmatter(readsOfFormat(m.Reads, FormatText))},
 		// A GAME'S LINE HERE IS ITS VOICE CAST, which is the only place most games'
 		// voice credits exist at all — nothing else in the file, and nothing in any
 		// provider, has them. The key is the same word for all three media types; the
@@ -637,6 +646,17 @@ func inFlight(status string) bool {
 	return status == StatusReading || status == StatusWatching || status == StatusPaused
 }
 
+// readsOfFormat is the reads of one form (text or audio), in order.
+func readsOfFormat(reads []readRow, format string) []readRow {
+	out := make([]readRow, 0, len(reads))
+	for _, r := range reads {
+		if r.Format == format {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
 // readsFrontmatter renders the read log as one value: semicolon-separated reads,
 // each "start — finish", with an unfinished read left open-ended and an abandoned
 // one marked. Dates stay exactly as partial as they are stored.
@@ -832,4 +852,30 @@ func chapterHeading(no float64, name string) string {
 // whitespace either way, so a hand-written file may use whichever it likes.
 func linksFrontmatter(links string) string {
 	return strings.Join(strings.Fields(links), " ")
+}
+
+// writeAudioBindings writes a highlight's audiobook position as keys of its own, each dropped while empty, so a
+// highlight with no position exports the bytes it did before (ADR-0943). Seconds are plain numbers, not clock text, so
+// the file keeps the exact value. The importer ignores keys it does not know; reading these back is not done yet.
+func writeAudioBindings(sb *strings.Builder, a *quoteAudio) {
+	if a == nil {
+		return
+	}
+	num := func(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
+	writeBinding(sb, "audio_start", num(a.Start))
+	if a.End != nil {
+		writeBinding(sb, "audio_end", num(*a.End))
+	}
+	chap := func(c *audioChapterOut) string {
+		if c == nil {
+			return ""
+		}
+		if c.Title == "" {
+			return strconv.Itoa(c.Index)
+		}
+		return strconv.Itoa(c.Index) + " " + c.Title
+	}
+	writeBinding(sb, "audio_chapter", chap(a.Chapter))
+	writeBinding(sb, "audio_end_chapter", chap(a.EndChapter))
+	writeBinding(sb, "audio_item", a.ItemID)
 }

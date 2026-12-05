@@ -5,7 +5,7 @@
 // the card and the whole page slid left and right under a thumb — the top bar, the
 // dock, every card and every row together, with the left edge of every heading cut
 // off. "No out of bounds elements, please." The typeface row was cut from the web
-// app (ADR-0936), so the first two cases below that measured it are gone; the
+// app (ADR-0945), so the first two cases below that measured it are gone; the
 // index case and the System logs case stay, because that card is kept.
 //
 // WHY THIS IS A JOURNEY AND NOT A SCANNER. Nothing in the source is wrong to look

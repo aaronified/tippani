@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [§1 The Target Host, the Budgets, and the Scope They Fix](ADR-Index.md#area-1)
-- **Status:** Accepted
+- **Status:** Accepted, then changed in part by [ADR-0942](ADR-0942-Tippani-Syncs-KOReader-Progress-And-Delivers-Books-To-KOReader-Devices.md) (4 December 2026): Tippani still keeps no copy of a book, but it may read a book from the read-only library mount and send it to a KOReader device, and it becomes a KOReader progress sync server. A real OPDS feed is also planned. Still out: a reader, format conversion, and a Kobo or Kindle store sync.
 - **Version:** pre-1.0
 
 **Decided.** Tippani holds no book files. No reader, no OPDS catalogue, no sync to a Kobo or Kindle.

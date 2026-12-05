@@ -3439,6 +3439,64 @@ settings.updates.toast.copied = command copied
 
 
 # ---------------------------------------------------------------------------
+# AUDIOBOOKSHELF — connect the reader's own Audiobookshelf; the server keeps the books and the progress the same.
+# ---------------------------------------------------------------------------
+settings.abs.title = Audiobookshelf
+settings.abs.intro = Your books and listening progress are kept the same here and in Audiobookshelf. To listen, use Audiobookshelf's own web player or app, or the Tippani Android app.
+settings.abs.pill.connected = Connected
+settings.abs.pill.needs-login = Needs signing in again
+settings.abs.pill.off = Not connected
+settings.abs.offline = The server is in offline mode, so it will not contact Audiobookshelf until that is turned off.
+settings.abs.needs-login = Audiobookshelf no longer accepts the saved sign-in. Enter your password to sign in again.
+settings.abs.address.label = Server address
+settings.abs.address.placeholder = https://audiobookshelf.example.com
+settings.abs.username.label = Username
+settings.abs.password.label = Password
+settings.abs.password.placeholder = Only needed to connect or sign in again
+settings.abs.connect.action = Connect
+settings.abs.signin.action = Sign in
+settings.abs.connected-as = Connected to {address} as {username}.
+# A checkbox per book library; a library that holds something other than books cannot be chosen.
+settings.abs.libraries.label = Libraries to keep the same
+settings.abs.libraries.loading = Asking Audiobookshelf for its libraries…
+settings.abs.libraries.none = Audiobookshelf has no library of books.
+settings.abs.libraries.not-books = not books
+settings.abs.libraries.save.action = Save
+settings.abs.libraries.saved = Libraries saved.
+settings.abs.sync.action = Sync now
+settings.abs.sync.started = Sync started
+settings.abs.disconnect.action = Disconnect
+settings.abs.disconnected = Disconnected. Your books stay.
+# {when} is one of the settings.abs.ago.* strings.
+settings.abs.last = Last sync {when}: {linked}, {missing} missing. Runs every 15 minutes.
+settings.abs.never = Not synced yet. Runs every 15 minutes.
+settings.abs.linked.one = 1 book linked
+settings.abs.linked.other = {n} books linked
+settings.abs.syncing = Syncing now.
+settings.abs.job.link = See it in Jobs
+settings.abs.last.failed = The last sync did not finish: {message}
+settings.abs.ago.now = just now
+settings.abs.ago.minutes = {n} min ago
+settings.abs.ago.hours = {n} h ago
+settings.abs.ago.days = {n} d ago
+settings.speech.title = Speech models
+settings.speech.count = {ready} of {total} ready
+settings.speech.intro = The Tippani app on a phone downloads its own speech model from this server. Fetch each model here once; the server checks its checksum and keeps it. Nothing is transcribed on the server. Admin only.
+settings.speech.model.tiny = English, small (tiny.en)
+settings.speech.model.base = English, larger (base.en)
+settings.speech.size = about {n} MB
+settings.speech.detail = {size} · from Hugging Face, {licence}
+settings.speech.state.absent = Not on the server
+settings.speech.state.fetching = Fetching
+settings.speech.state.ready = Ready
+settings.speech.state.failed = Failed
+settings.speech.job.link = View job
+settings.speech.fetch.action = Fetch to server
+settings.speech.remove.action = Remove from server
+settings.speech.removed = Removed from the server. Phones that already downloaded it keep it.
+settings.speech.disk = Disk used: {n} MB. Models are not included in backups.
+
+# ---------------------------------------------------------------------------
 # THE BIN, AS A TILE. The list is a page of its own (bin.*), and the tile draws
 # the page's own name and its two states from there — one bin, one vocabulary.
 # Only the dot and the count line belong to Settings.
@@ -3648,6 +3706,8 @@ settings.jobs.kind.import = Import
 # library: a job of its own since 3.1.0, beside the import that staged them.
 settings.jobs.kind.import-approve = Approve imported quotes
 settings.jobs.kind.library-scan = Library scan
+settings.jobs.kind.abs-sync = Audiobookshelf sync
+settings.jobs.kind.models-fetch = Speech model download
 settings.jobs.kind.restore = Restore
 settings.jobs.kind.reset = Reset all data
 settings.jobs.kind.notify-daily = Daily deck

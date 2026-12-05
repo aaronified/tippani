@@ -13,7 +13,7 @@
 // WHY THE LABELS ARE OFF, AND IT IS THE WHOLE INTEGRITY OF THIS CASE. With words
 // showing, a button's name is already on the screen, so a count taken after the
 // hold would pass over an app that does nothing when held. The Button labels
-// choice was cut from the web app (ADR-0936), but its default on a phone is
+// choice was cut from the web app (ADR-0945), but its default on a phone is
 // already "off": `labelsPref()` is 'auto' and auto clips the words under the
 // 768px breakpoint. So the phone this journey runs on has no words to show, and
 // the only way the name can appear is the hold. The journey does not touch the

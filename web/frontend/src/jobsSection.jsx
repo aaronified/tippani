@@ -1,7 +1,7 @@
 // SETTINGS › SERVER — the system logs card, the one thing left in the jobs file.
 //
 // The job queue, its common jobs and its past jobs were cut from the web app
-// (ADR-0936): the phone asks the server for what it needs and does not show the
+// (ADR-0945): the phone asks the server for what it needs and does not show the
 // queue. The logs are kept — an admin reads them to find out why something failed
 // — and the card takes its filters from the shell's search bar.
 //

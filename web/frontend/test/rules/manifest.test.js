@@ -29,7 +29,7 @@ describe('the manifest', () => {
 
 describe('icon shortcuts', () => {
   it('offers the one a long press should offer', () => {
-    // The quiz and the import queue left the web app (ADR-0936); capture is the one
+    // The quiz and the import queue left the web app (ADR-0945); capture is the one
     // door the iPhone reader still needs from the home screen.
     expect(manifest.shortcuts.map((s) => s.short_name)).toEqual(['Capture'])
   })

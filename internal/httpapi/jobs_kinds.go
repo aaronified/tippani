@@ -178,6 +178,20 @@ var builtinJobKinds = []queuedKind{
 	// unclaimed, complete}; counts {scanned, found}. Can be run again after success: an
 	// unchanged folder reads nothing, and a grown one finds the new files.
 	{name: libraryScanKind, rerunnable: true, againAfterSuccess: true, counts: countsNamed("scanned", "found"), run: runLibraryScan},
+	//
+	// {}: sync the reader's Audiobookshelf (abs_sync.go). Queued by POST /integrations/abs/sync and by the 15-minute run,
+	// never through POST /jobs. Result {created, linked, already, missing, covers, details, to_shelf, to_abs, failed, stopped,
+	// possible_duplicates}; counts {created, linked, missing, to_shelf, to_abs, failed}. Run again after success: ABS has
+	// moved on.
+	{name: absSyncKind, rerunnable: true, againAfterSuccess: true,
+		counts: countsNamed("created", "linked", "missing", "to_shelf", "to_abs", "failed"), run: runABSSync},
+	//
+	// {id}: fetch one speech model's files from Hugging Face, once, and keep each only when its sha256 is the pinned one
+	// (speech_models.go, ADR-0941). Queued by POST /admin/models/speech/{id}/fetch, never through POST /jobs. Result
+	// {files, fetched, stopped}; counts {files, fetched}. Run again after a failure or a stop, which resumes the partial
+	// download; after success there is nothing to fetch.
+	{name: speechFetchKind, adminOnly: true, rerunnable: true,
+		counts: countsNamed("files", "fetched"), run: runSpeechFetch},
 }
 
 // countsNamed counts a result that is an object by keeping the members named,

@@ -41,6 +41,31 @@ const (
 	ReadAbandoned = "abandoned"
 )
 
+// Read formats (work_reads.format, 0095). A book has a text form (ebook or
+// physical, the original and default) and an audiobook, each with its own status,
+// progress and reads. Films and shows only have the text form.
+const (
+	FormatText  = "text"
+	FormatAudio = "audio"
+)
+
+// normalizeFormat defaults "" to text and refuses an audiobook for anything but a
+// book. Returns a message, "" if ok.
+func normalizeFormat(kind string, format *string) string {
+	*format = strings.ToLower(strings.TrimSpace(*format))
+	switch *format {
+	case "", FormatText:
+		*format = FormatText
+		return ""
+	case FormatAudio:
+		if kind != "book" {
+			return "only a book has an audiobook"
+		}
+		return ""
+	}
+	return "format must be 'text' or 'audio'"
+}
+
 // activeStatus is the "in progress" word for a work: the only status that pins a
 // work to the top of its board and the only one the shelf cap counts.
 //
@@ -372,6 +397,7 @@ type readRow struct {
 	StartedAt  string `json:"started_at"`
 	FinishedAt string `json:"finished_at"`
 	Outcome    string `json:"outcome"`
+	Format     string `json:"format"` // text | audio
 }
 
 // statusChange is the client's requested transition (PUT /books|movies/:id/status).
@@ -382,12 +408,17 @@ type statusChange struct {
 	Progress   int    `json:"progress"`
 	StartedAt  string `json:"started_at"`  // move INTO reading/watching: opens a read
 	FinishedAt string `json:"finished_at"` // move INTO completed/abandoned: closes it
-	position          // pos_unit / pos / pos_total / season / season_total
+	// Which form of the book this is about: "" or "text" (the default) or "audio".
+	Format   string `json:"format"`
+	position        // pos_unit / pos / pos_total / season / season_total
 }
 
 // validate normalizes the request for one side. `mediaType` is the film row's
 // movie|show (ignored for books). Returns a message, "" if ok.
 func (c *statusChange) validate(kind, mediaType string) string {
+	if msg := normalizeFormat(kind, &c.Format); msg != "" {
+		return msg
+	}
 	if msg := normalizeStatus(kind, mediaType, &c.Status); msg != "" {
 		return msg
 	}
@@ -396,6 +427,11 @@ func (c *statusChange) validate(kind, mediaType string) string {
 	}
 	if msg := normalizePartialDate("finished_at", &c.FinishedAt); msg != "" {
 		return msg
+	}
+	// An audiobook is counted in percent only: it has no pages, and the position
+	// columns belong to the text form.
+	if c.Format == FormatAudio {
+		c.position = position{}
 	}
 	if msg := c.position.validate(kind, mediaType); msg != "" {
 		return msg
@@ -451,12 +487,18 @@ func statusTransitionAllowed(kind, mediaType, from, to string) bool {
 // progressFor is applied to the work row; the caller has already validated.
 func applyStatusChange(tx *sql.Tx, kind, mediaType string, uid, id int64, from string, c statusChange) error {
 	active := activeStatus(kind, mediaType)
+	// The audiobook runs this same bookkeeping against its own reads and its own
+	// columns; "" is the text form, which is what bulk actions and old callers mean.
+	format := c.Format
+	if format == "" {
+		format = FormatText
+	}
 
-	// The open read, if any.
+	// The open read of this form, if any.
 	var openID int64
 	err := tx.QueryRow(
-		`SELECT id FROM work_reads WHERE user_id = ? AND kind = ? AND work_id = ? AND outcome = ?
-		 ORDER BY id DESC LIMIT 1`, uid, kind, id, ReadOpen).Scan(&openID)
+		`SELECT id FROM work_reads WHERE user_id = ? AND kind = ? AND work_id = ? AND outcome = ? AND format = ?
+		 ORDER BY id DESC LIMIT 1`, uid, kind, id, ReadOpen, format).Scan(&openID)
 	if err != nil && err != sql.ErrNoRows {
 		return err
 	}
@@ -474,8 +516,8 @@ func applyStatusChange(tx *sql.Tx, kind, mediaType string, uid, id int64, from s
 		}
 		if openID == 0 {
 			if _, err := tx.Exec(
-				`INSERT INTO work_reads (user_id, kind, work_id, started_at, outcome)
-				 VALUES (?, ?, ?, ?, ?)`, uid, kind, id, c.StartedAt, ReadOpen); err != nil {
+				`INSERT INTO work_reads (user_id, kind, work_id, started_at, outcome, format)
+				 VALUES (?, ?, ?, ?, ?, ?)`, uid, kind, id, c.StartedAt, ReadOpen, format); err != nil {
 				return err
 			}
 		} else if c.StartedAt != "" {
@@ -497,8 +539,8 @@ func applyStatusChange(tx *sql.Tx, kind, mediaType string, uid, id int64, from s
 				return err
 			}
 		} else if _, err := tx.Exec(
-			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome)
-			 VALUES (?, ?, ?, ?, ?, ?)`, uid, kind, id, c.StartedAt, c.FinishedAt, ReadAbandoned); err != nil {
+			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome, format)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`, uid, kind, id, c.StartedAt, c.FinishedAt, ReadAbandoned, format); err != nil {
 			return err
 		}
 	case StatusCompleted:
@@ -513,8 +555,8 @@ func applyStatusChange(tx *sql.Tx, kind, mediaType string, uid, id int64, from s
 				return err
 			}
 		} else if _, err := tx.Exec(
-			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome)
-			 VALUES (?, ?, ?, ?, ?, ?)`, uid, kind, id, c.StartedAt, c.FinishedAt, ReadFinished); err != nil {
+			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome, format)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`, uid, kind, id, c.StartedAt, c.FinishedAt, ReadFinished, format); err != nil {
 			return err
 		}
 	case StatusNone:
@@ -528,6 +570,13 @@ func applyStatusChange(tx *sql.Tx, kind, mediaType string, uid, id int64, from s
 		}
 	}
 
+	if format == FormatAudio {
+		// Only the two audiobook columns: the position columns are the text form's.
+		_, err = tx.Exec(
+			`UPDATE books SET audio_status = ?, audio_progress = ?, updated_at = datetime('now')
+			  WHERE id = ? AND user_id = ?`, c.Status, progress, id, uid)
+		return err
+	}
 	if kind == "book" {
 		_, err = tx.Exec(
 			`UPDATE books SET status = ?, progress = ?, pos_unit = ?, pos = ?, pos_total = ?,
@@ -549,7 +598,7 @@ func loadReads(db interface {
 	Query(string, ...any) (*sql.Rows, error)
 }, uid int64, kind string, id int64) ([]readRow, error) {
 	rows, err := db.Query(
-		`SELECT id, started_at, finished_at, outcome FROM work_reads
+		`SELECT id, started_at, finished_at, outcome, format FROM work_reads
 		  WHERE user_id = ? AND kind = ? AND work_id = ? ORDER BY id`, uid, kind, id)
 	if err != nil {
 		return nil, err
@@ -558,7 +607,7 @@ func loadReads(db interface {
 	out := []readRow{}
 	for rows.Next() {
 		var r readRow
-		if err := rows.Scan(&r.ID, &r.StartedAt, &r.FinishedAt, &r.Outcome); err != nil {
+		if err := rows.Scan(&r.ID, &r.StartedAt, &r.FinishedAt, &r.Outcome, &r.Format); err != nil {
 			return nil, err
 		}
 		out = append(out, r)
@@ -615,7 +664,8 @@ func decodePos(s string) position {
 // bookShelf / movieShelf read one parsed header's shelf fields into the shape the
 // write path takes, so the two importer sides converge before they touch the DB.
 func bookShelf(b importer.Book) importedShelf {
-	in := importedShelf{Status: b.Status, Progress: b.Progress, Reads: b.Reads, Cast: b.Cast}
+	in := importedShelf{Status: b.Status, Progress: b.Progress, Reads: b.Reads, Cast: b.Cast,
+		AudioStatus: b.AudioStatus, AudioProgress: b.AudioProgress}
 	if b.PosTotal > 0 {
 		in.Pos = position{Unit: PosPage, Pos: b.Pos, PosTotal: b.PosTotal}
 	}
@@ -655,6 +705,10 @@ type importedShelf struct {
 	Pos      position
 	Reads    []importer.Read
 	Cast     []importer.CastEntry
+	// The audiobook's state (0095), books only. Its reads are in Reads, marked
+	// with their own Format.
+	AudioStatus   string
+	AudioProgress int
 }
 
 // applyImportedShelf writes an imported status/progress/position/read log — and
@@ -706,6 +760,23 @@ func applyImportedShelf(tx *sql.Tx, kind, mediaType string, uid, workID int64, i
 			return err
 		}
 	}
+	// The audiobook's state, on the same fill-empty rule. An unknown word clears
+	// it, as for status.
+	if kind == "book" {
+		audio := in.AudioStatus
+		if msg := normalizeStatus(kind, mediaType, &audio); msg != "" {
+			audio = StatusNone
+		}
+		if audio != StatusNone {
+			if _, err := tx.Exec(
+				`UPDATE books SET audio_status = CASE WHEN audio_status = '' THEN ? ELSE audio_status END,
+				        audio_progress = max(audio_progress, ?), updated_at = datetime('now')
+				  WHERE id = ? AND user_id = ?`,
+				audio, clampProgress(in.AudioProgress), workID, uid); err != nil {
+				return err
+			}
+		}
+	}
 	// Before the read log's early return, so that a file carrying a cast and no
 	// history is not silently a file carrying nothing.
 	if err := applyImportedCast(tx, kind, mediaType, uid, workID, in.Cast); err != nil {
@@ -715,16 +786,25 @@ func applyImportedShelf(tx *sql.Tx, kind, mediaType string, uid, workID int64, i
 	if len(reads) == 0 {
 		return nil
 	}
-	var have bool
-	if err := tx.QueryRow(
-		`SELECT EXISTS(SELECT 1 FROM work_reads WHERE user_id = ? AND kind = ? AND work_id = ?)`,
-		uid, kind, workID).Scan(&have); err != nil {
-		return err
-	}
-	if have {
-		return nil
+	// Per form: a work with a text history can still adopt an imported audio one.
+	have := map[string]bool{}
+	for _, f := range []string{FormatText, FormatAudio} {
+		var h bool
+		if err := tx.QueryRow(
+			`SELECT EXISTS(SELECT 1 FROM work_reads WHERE user_id = ? AND kind = ? AND work_id = ? AND format = ?)`,
+			uid, kind, workID, f).Scan(&h); err != nil {
+			return err
+		}
+		have[f] = h
 	}
 	for _, rd := range reads {
+		format := rd.Format
+		if normalizeFormat(kind, &format) != "" {
+			format = FormatText
+		}
+		if have[format] {
+			continue
+		}
 		outcome := rd.Outcome
 		switch outcome {
 		case ReadOpen, ReadFinished, ReadAbandoned:
@@ -744,8 +824,8 @@ func applyImportedShelf(tx *sql.Tx, kind, mediaType string, uid, workID int64, i
 			finished = ""
 		}
 		if _, err := tx.Exec(
-			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome)
-			 VALUES (?, ?, ?, ?, ?, ?)`, uid, kind, workID, started, finished, outcome); err != nil {
+			`INSERT INTO work_reads (user_id, kind, work_id, started_at, finished_at, outcome, format)
+			 VALUES (?, ?, ?, ?, ?, ?, ?)`, uid, kind, workID, started, finished, outcome, format); err != nil {
 			return err
 		}
 	}
@@ -773,8 +853,12 @@ func (s *Server) setWorkStatus(w http.ResponseWriter, r *http.Request, kind stri
 	if !decodeBody(w, r, &req) {
 		return
 	}
+	if msg := normalizeFormat(kind, &req.Format); msg != "" {
+		writeErr(w, http.StatusBadRequest, msg)
+		return
+	}
 	uid := userID(r)
-	olog.Tracef("[shelf] setWorkStatus kind=%s uid=%v id=%v status=%q", kind, uid, id, req.Status)
+	olog.Tracef("[shelf] setWorkStatus kind=%s uid=%v id=%v status=%q format=%s", kind, uid, id, req.Status, req.Format)
 
 	tx, err := s.Store.DB.Begin()
 	if err != nil {
@@ -789,7 +873,11 @@ func (s *Server) setWorkStatus(w http.ResponseWriter, r *http.Request, kind stri
 	var from, mediaType string
 	var loadErr error
 	if kind == "book" {
-		loadErr = tx.QueryRow(`SELECT status FROM books WHERE id = ? AND user_id = ?`, id, uid).Scan(&from)
+		col := "status"
+		if req.Format == FormatAudio {
+			col = "audio_status"
+		}
+		loadErr = tx.QueryRow(`SELECT `+col+` FROM books WHERE id = ? AND user_id = ?`, id, uid).Scan(&from)
 	} else {
 		loadErr = tx.QueryRow(`SELECT status, media_type FROM movies WHERE id = ? AND user_id = ?`, id, uid).
 			Scan(&from, &mediaType)
@@ -860,8 +948,8 @@ func (s *Server) setWorkStatus(w http.ResponseWriter, r *http.Request, kind stri
 func (s *Server) lastReadAt(uid int64, kind string) (map[int64]string, error) {
 	rows, err := s.Store.DB.Query(
 		`SELECT work_id, MAX(CASE WHEN finished_at <> '' THEN finished_at ELSE started_at END)
-		   FROM work_reads WHERE user_id = ? AND kind = ? GROUP BY work_id`,
-		uid, kind)
+		   FROM work_reads WHERE user_id = ? AND kind = ? AND format = ? GROUP BY work_id`,
+		uid, kind, FormatText)
 	if err != nil {
 		return nil, err
 	}
@@ -885,8 +973,8 @@ func (s *Server) lastReadAt(uid int64, kind string) (map[int64]string, error) {
 func (s *Server) readCounts(uid int64, kind string) (map[int64]int, error) {
 	rows, err := s.Store.DB.Query(
 		`SELECT work_id, count(*) FROM work_reads
-		  WHERE user_id = ? AND kind = ? AND outcome = ? GROUP BY work_id`,
-		uid, kind, ReadFinished)
+		  WHERE user_id = ? AND kind = ? AND outcome = ? AND format = ? GROUP BY work_id`,
+		uid, kind, ReadFinished, FormatText)
 	if err != nil {
 		return nil, err
 	}

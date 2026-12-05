@@ -69,7 +69,7 @@ describe('every screen you can reach has help', () => {
   })
 
   // THE ADD SURFACE ANSWERS WITH CAPTURE HELP. Its file import mode left with the
-  // import queue (ADR-0936), so there is one mode of help to name.
+  // import queue (ADR-0945), so there is one mode of help to name.
   it('the add surface answers with the capture help', () => {
     const add = src('AddSurface.jsx')
     expect(add, 'the "?" is back to naming no screen').toContain('<PageHelp screen={helpKey} />')

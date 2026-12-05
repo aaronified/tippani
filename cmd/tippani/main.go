@@ -277,6 +277,8 @@ func serve() {
 	srv.Jobs, srv.Logbook = runner, lb
 	// The kinds a person can start, on the queue before the first request.
 	srv.RegisterJobKinds()
+	// The 15-minute Audiobookshelf run (ADR-0937): queues a sync for each connected reader, and is stopped first at shutdown.
+	stopABS := srv.StartABSSchedule(0)
 	// The uploads waiting for their imports: kept for the ones Boot just marked
 	// interrupted, so they can be run again, and gone for everything else.
 	srv.SweepSpool()
@@ -362,7 +364,7 @@ func serve() {
 		log.Fatal(err)
 	case sig := <-stop:
 		log.Printf("received %s — shutting down gracefully", sig)
-		shutdown(httpServer, runner, lb, st)
+		shutdown(httpServer, runner, lb, st, stopABS)
 	}
 }
 
@@ -402,8 +404,10 @@ const shutdownBudget = 9 * time.Second
 // and the checkpoint then waited 5 s more itself. A step that runs out does not
 // stop the ones after it; the checkpoint always runs, however late, because what
 // it folds back is what a kill could tear.
-func shutdown(httpServer *http.Server, runner *jobs.Runner, lb *jobs.Logbook, st *store.Store) {
+func shutdown(httpServer *http.Server, runner *jobs.Runner, lb *jobs.Logbook, st *store.Store, stopABS func()) {
 	end := time.Now().Add(shutdownBudget)
+	// Before the queue closes, so the timer cannot queue a job into a queue that is stopping.
+	stopABS()
 	// within is d, or what is left of the whole, whichever is less; at least
 	// floor, for a step that must run even when nothing is left.
 	within := func(d, floor time.Duration) time.Duration {

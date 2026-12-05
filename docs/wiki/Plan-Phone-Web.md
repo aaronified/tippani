@@ -4,7 +4,7 @@ Source of truth: this wiki page. Designed, not built. Checked at commit `54e2ac2
 
 **Why.** The Android app is the full client. The web app's remaining job is the iPhone, where it is installed as a PWA. The owner,
 23 November 2026: "Pwa should be about basic stuff for iphone users. Android users will have the app. We need to strip it down to
-basics." Decisions are in [ADR-0936](ADR-0936-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md).
+basics." Decisions are in [ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md).
 
 ## What stays
 

@@ -3,7 +3,7 @@
 // folders (FoundFilesPage, LocatorsPage, CorrectionsPage, AttachedFilesPage).
 //
 // NOT CALLED "REVIEW". That word is already the daily quiz and the
-// spaced-repetition deck, and the deck is gone from the web app (ADR-0936).
+// spaced-repetition deck, and the deck is gone from the web app (ADR-0945).
 //
 // IT COMPOSES THE PAGES RATHER THAN ABSORBING THEM. Each keeps its own route, so an
 // old bookmark still opens the page it named, and each takes an `embedded` flag that
@@ -21,7 +21,7 @@ const FoundFilesPage = lazy(() => import('./FoundFilesPage.jsx'))
 const AttachedFilesPage = lazy(() => import('./AttachedFilesPage.jsx'))
 
 // TWO TABS, the same rail Settings and Metadata draw (a row of tabs on a desk, an index
-// list on a phone). The imports queue left this screen with the file import (ADR-0936).
+// list on a phone). The imports queue left this screen with the file import (ADR-0945).
 //
 //   Stray marks  quotes carrying something the page left in them.
 //   Files        what the files in your library folders have to say: files found for works,

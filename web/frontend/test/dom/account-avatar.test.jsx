@@ -13,7 +13,7 @@
 // WHAT A TEST WRITER NEEDS TO KNOW: `UserAvatar` takes `{ user, onBroken }` and
 // draws through `Face`, which is the one component in this app that asks a
 // picture whether it arrived. The avatar upload row was cut from Profile
-// (ADR-0936); the chip is what is left.
+// (ADR-0945); the chip is what is left.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'

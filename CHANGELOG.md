@@ -12,83 +12,156 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Imports are gone from the web app.** The import queue, its Checks tab, the pending badge,
   the Add surface's file import and the file-open handler are removed. Manual add and metadata
   lookup stay.
-  (ADR-0936)
+  (ADR-0945)
 
 - **The Tags screen is gone from the web app.** Tags are plain text on the quotes that wear
   them; the tag list, its merge and its style pickers are no longer offered. The colour labels
-  stay on the Metadata Categories section. (ADR-0936)
+  stay on the Metadata Categories section. (ADR-0945)
 
 - **Home is now a start page: Add and Search.** The favourites wall, the serendipity card, the
   on-this-day and shuffle lines, the count tiles, the greeting and the pending-import card are
-  gone from the web app. Home no longer loads anything. (ADR-0936)
+  gone from the web app. Home no longer loads anything. (ADR-0945)
 
 - **The daily quiz, practice, and the Review screen are gone from the web app.** Home no longer
   carries the quiz cards, the skip-in-quiz control, the review settings or the quiz tuning, and
-  Practise is gone from works, anthologies and tags. (ADR-0936)
+  Practise is gone from works, anthologies and tags. (ADR-0945)
 
 - **The bundled typefaces, except Noto Serif Bengali, and the unused paper, fabric and leather
   textures are gone from the web app.** Latin text is set in the device's own faces, so a reader
-  who chose a removed face gets the built-in. (ADR-0936)
+  who chose a removed face gets the built-in. (ADR-0945)
 
 - **The guided tour, the per-screen tour, the gesture drawings and the keyboard shortcut legend
-  are gone from the web app.** Help keeps its per-control text; the keys still work. (ADR-0936)
+  are gone from the web app.** Help keeps its per-control text; the keys still work. (ADR-0945)
 
 - **Metadata loses the colour categories card from the web app.** The server keeps every
-  category's name, colour and hiding; the web app no longer changes them. (ADR-0936)
+  category's name, colour and hiding; the web app no longer changes them. (ADR-0945)
 
 - **Account loses the photo, single sign-on setup, phone notifications, the dashboard key, user
   management and the factory reset from the web app.** Sign-in, sign-out and changing your
-  password stay. (ADR-0936)
+  password stay. (ADR-0945)
 
 - **Server settings lose backup and restore, library folders, paired devices, the release log
   and the job queue cards from the web app.** Settings keeps the update control and the system
-  logs. (ADR-0936)
+  logs. (ADR-0945)
 
 - **Settings on the web is Theme, Language and Server only.** The font picker, Review
-  settings, Sections, language marks and voices, and the reading fields are gone (ADR-0936); the
+  settings, Sections, language marks and voices, and the reading fields are gone (ADR-0945); the
   Android app keeps them.
 
 - **The read log and the progress editor.** A work's shelf chip no longer opens an editor for
-  progress or for the dates it was read; the state and the change of state stay. (ADR-0936)
+  progress or for the dates it was read; the state and the change of state stay. (ADR-0945)
 
 - **Copy, duplicate, move to board and gather on a quote's menu.** A quote's ⋯ keeps Edit,
   Share, Context, Favourite and Delete; the other actions a quote card offered are gone from the
-  web app. (ADR-0936)
+  web app. (ADR-0945)
 
 - **Group-by, the table and grid views, and the list filters.** The Library, Catalogue and
   Quotes lists, and a work's quotes and lines, keep one list view, a favourites toggle and a
   basic sort; grouping, the table and cover-grid views, the sort options beyond the basics and
-  the filter panels are gone. (ADR-0936)
+  the filter panels are gone. (ADR-0945)
 
 - **Multi-select and the bulk bar.** Selecting several books, films, quotes or search results,
   and the bar that acts on them, including bulk season and episode, are gone from the web app;
-  single-item edit and delete menus stay. (ADR-0936)
+  single-item edit and delete menus stay. (ADR-0945)
 
 - **Settings › Theme is a dropdown on the web.** The material tiles, physics dials, true glass,
   per-surface materials, saved looks and cover-size sliders are gone; you pick a theme from a
-  list, then light, dark or match system, and a colour (ADR-0936).
+  list, then light, dark or match system, and a colour (ADR-0945).
 
 - **The Bin screen is gone from the web app.** Deleting still parks the item with an Undo, and
-  the Android app restores from the bin; the web no longer lists or restores it (ADR-0936).
+  the Android app restores from the bin; the web no longer lists or restores it (ADR-0945).
 
 - **The Stats screen is gone from the web app.** The web app is being cut down to what an iPhone
-  needs (ADR-0936); the Android app and the API keep their statistics. A bookmark to /stats
+  needs (ADR-0945); the Android app and the API keep their statistics. A bookmark to /stats
   opens Home.
 
 ### Added
 
 - **A waiting quote's words can be edited.** `PATCH /import/staged/quotes/{id}` changes one
   staged quote's quote, note and translation, so the Android app can trim a transcript before it
-  is approved. The staged bulk endpoint still never changes words. API revision 13, feature
+  is approved. The staged bulk endpoint still never changes words. API revision 18, feature
   `staged-text-edit`.
 
 - **The web app works as an iPhone home-screen app with no signal.** A service worker caches the
-  app shell, never the API, and the home-screen title and status bar are set. (ADR-0936)
+  app shell, never the API, and the home-screen title and status bar are set. (ADR-0945)
 
 ### Changed
 
 - **Screens the web strip cut features from end with one line saying the Android and desktop
-  apps have every feature.** (ADR-0936)
+  apps have every feature.** (ADR-0945)
+
+## [3.12.0] - 2026-12-04
+
+### Added
+
+- **An audiobook bookmark can keep the time and chapter you picked.** When the phone app saves a
+  clip from an audiobook, the quote on the server now remembers where the part you chose starts
+  and ends (in seconds), the chapter it starts in, and the chapter it ends in when that is a
+  different one. That is what lets Play from here jump to the exact moment. Old quotes are not
+  changed, and an older app that does not send these never wipes them. The web page does not
+  show them yet.
+- **A Speech models card on Settings > Server, for admins.** It lists the two speech models the
+  Android app can download from your server, says which are on the server, and has Fetch to
+  server and Remove from server for each. While one is being fetched it says so and links to the
+  job in Settings > Jobs, and it checks again by itself until the fetch is done. Anything the
+  server refuses, such as offline mode, stays on the card in the server's own words. Removing a
+  model asks nothing first; phones that already downloaded it keep it. Readers who are not
+  admins do not see the card.
+
+- **The server can hold the speech model for the Android app.** An admin can ask it to fetch
+  once, and it fetches the offline speech model (Whisper tiny.en, or the larger base.en) from
+  Hugging Face, checks it against a checksum built into Tippani, and keeps it; the fetch is a
+  job in Settings > Jobs with a log, and it is refused when the server is in offline mode. After
+  that your phones download the model from your own server and never from Hugging Face, and a
+  download that is cut off carries on where it stopped. Both models take about 265 MB of disk,
+  and they are left out of backups because they can be fetched again. Tippani on the server
+  never transcribes anything. The button for this on the web page comes in a later update.
+- A plan for KOReader sync and delivery (ADR-0942, Plan-KOReader-Sync). A Tippani-owned KOReader
+  plugin, in its own repository (tippani.koreader), that syncs reading progress and notes and
+  fetches books over HTTPS, with a device API on the server. Plan only: nothing is built.
+  never transcribes anything. The Speech models card on Settings > Server fetches and removes them.
+
+- **Connect your Audiobookshelf from Settings.** Settings > Server has a new Audiobookshelf
+  card. Enter your server address, username and password to connect; choose which book libraries
+  to keep the same; press Sync now to bring them in at once; Disconnect when you are done, and
+  your books stay. The card shows when the last sync ran and how many books are linked or
+  missing, tells you when Audiobookshelf needs you to sign in again, and warns you when the
+  server is in offline mode. Your password is used once and is not kept. Listening still happens
+  in Audiobookshelf or the Tippani Android app.
+
+- **A gateway to your Audiobookshelf.** `ANY /api/integrations/abs/api/...` passes the calls the phone needs (browse, playback sessions, bookmarks,
+  progress) to your Audiobookshelf as you, and `GET /api/integrations/abs/token` gives a short-lived token for the audio, downloads and covers, which
+  stay direct. Only a fixed list of calls goes through. API revision 15, capability `abs-gateway` (ADR-0939).
+- **Decision record for the Audiobookshelf screens (ADR-0940).** The connection is set up in the app and on the web page; the web page has no player.
+- **Decision record for the Audiobookshelf split (ADR-0938).** Control calls (connection, progress, browse, bookmarks, sessions) go through
+  the server; audio, downloads and covers stay direct from the phone. No code change yet.
+
+### Fixed
+
+- The development scripts for performance checks and screenshots use ws 8.23.1, which fixes
+  CVE-2026-140009 (memory exhaustion on unbounded pongs). They are not part of the server or the
+  app.
+
+## [3.11.0] - 2026-11-29
+
+### Added
+
+- **The server handles your Audiobookshelf itself.** `PUT /api/integrations/abs` signs in (the
+  password is used once and never kept), `GET`/`PUT /api/integrations/abs/libraries` chooses the
+  libraries, and `POST /api/integrations/abs/sync` runs a sync as a job in Settings > Jobs. A
+  sync makes a book of every item (with its cover, description, genres, publisher, ISBN, series
+  and narrator, never over what a book already has), joins an item to a book you already have by
+  title and first author, marks what Audiobookshelf no longer lists as missing, and keeps
+  listening progress the same both ways, Audiobookshelf winning a conflict. It also runs every
+  fifteen minutes for a connected reader. The app still does its own Audiobookshelf work until
+  it is switched (API revision 14, ADR-0937).
+
+- **A book keeps separate shelf state for its audiobook.** Book JSON gains `audio_status` and
+  `audio_progress`, each read gains `format` (`text` or `audio`), and `PUT /books/{id}/status`,
+  `POST /books/{id}/reads` and `PUT /reads/{id}` take `format`. The audiobook opens, pauses,
+  finishes and abandons its own reads, apart from the text. Everything already on the shelf
+  stays the text form. Export and import carry it as `audio_status`, `audio_progress` and
+  `audio_reads` (API revision 13, ADR-0936).
 
 ## [3.10.1] - 2026-11-15
 

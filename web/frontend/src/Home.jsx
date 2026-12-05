@@ -1,4 +1,4 @@
-// Home — the start page of the web app (ADR-0936). The two things a reader on a
+// Home — the start page of the web app (ADR-0945). The two things a reader on a
 // phone comes here for are Add and Search, so they are the page: a heading and
 // two buttons. Nothing here fetches anything, so nothing here can fail to load.
 //
