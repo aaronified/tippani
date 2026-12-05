@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-05
+
 ### Removed
 
 - **Imports are gone from the web app.** The import queue, its Checks tab, the pending badge,
