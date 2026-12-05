@@ -747,6 +747,12 @@ const requireFont = createRequire(import.meta.url)
 for (const [pkg, file, family] of [
   ['noto-serif-bengali', 'noto-serif-bengali-latin-400-normal', 'Georgia'],
   ['noto-serif-bengali', 'noto-serif-bengali-latin-600-normal', 'Georgia'],
+  // The mono role is `ui-monospace, monospace` on the card too; a runner with no monospace face
+  // drew the meta, tag and credit lines in nothing, leaving five bands where six are drawn.
+  ['ibm-plex-mono', 'ibm-plex-mono-latin-500-normal', 'ui-monospace'],
+  ['ibm-plex-mono', 'ibm-plex-mono-latin-600-normal', 'ui-monospace'],
+  ['ibm-plex-mono', 'ibm-plex-mono-latin-500-normal', 'monospace'],
+  ['ibm-plex-mono', 'ibm-plex-mono-latin-600-normal', 'monospace'],
 ]) {
   GlobalFonts.registerFromPath(requireFont.resolve(`@fontsource/${pkg}/files/${file}.woff2`), family)
 }
@@ -802,7 +808,7 @@ describe('every line of a backdrop card clears the contrast floor', () => {
       // Guard the guard. If the card stopped drawing text, or the band finder stopped
       // finding it, every assertion below would be vacuously true — which is the classic
       // way this shape of test rots into a green light that means nothing.
-      expect(lines.length, 'no lines of type found on the card').toBeGreaterThanOrEqual(6)
+      expect(lines.length, `no lines of type found on the card: ${JSON.stringify(lines.map((l) => [l.top, l.bottom]))}`).toBeGreaterThanOrEqual(6)
 
       const failing = lines.filter((l) => l.contrast < WCAG_BODY)
       expect(
