@@ -106,12 +106,12 @@ export function SpeechModelsCard({ onJobs = null }) {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {canFetch && (
-                    <StickerButton type="button" icon={<IconDownload />} keepLabel onClick={() => fetchModel(m)}>
+                    <StickerButton type="button" className="wraps-to-fit" icon={<IconDownload />} keepLabel onClick={() => fetchModel(m)}>
                       {t('settings.speech.fetch.action')}
                     </StickerButton>
                   )}
                   {m.state === 'ready' && (
-                    <GhostButton type="button" icon={<IconDelete />} keepLabel onClick={() => removeModel(m)}>
+                    <GhostButton type="button" className="wraps-to-fit" icon={<IconDelete />} keepLabel onClick={() => removeModel(m)}>
                       {t('settings.speech.remove.action')}
                     </GhostButton>
                   )}

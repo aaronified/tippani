@@ -29,7 +29,7 @@ const app = openApp()
 it('Settings counts its cards in order', async () => {
   await app.goto('/settings/server')
   await app.see('1 · Updates')
-  await app.see('2 · System logs')
+  await app.see('4 · System logs')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })
 

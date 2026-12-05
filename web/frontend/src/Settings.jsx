@@ -980,7 +980,7 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
             </div>
           }
           control={
-            <GhostButton onClick={check} disabled={busy || phase === 'applying'}>
+            <GhostButton className="wraps-to-fit" onClick={check} disabled={busy || phase === 'applying'}>
               {busy ? t('settings.updates.check.busy') : t('settings.updates.check.label')}
             </GhostButton>
           }
