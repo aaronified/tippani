@@ -40,7 +40,7 @@ const noop = () => {}
 // they are here because they are screens — the pre-auth pair, and the two whose
 // failure nobody can route around.
 export const SCREENS = {
-  home: [() => import('../src/Home.jsx'), 'default', { user: USER, stats: null, onOpenBook: noop, onOpenMovie: noop, onGoLibrary: noop, onGoMovies: noop, onGoQuotes: noop, onPending: noop, pendingImport: null, onReviewImport: noop }],
+  home: [() => import('../src/Home.jsx'), 'default', { onAdd: noop, onSearch: noop }],
   library: [() => import('../src/Library.jsx'), 'default', { openId: null, onOpen: noop, onClose: noop, onOpenMovie: noop, creditSeparators: ',;&', onAdd: noop, dataNonce: 0 }],
   movies: [() => import('../src/Movies.jsx'), 'default', { openId: null, onOpen: noop, onClose: noop, creditSeparators: ',;&', onAdd: noop, dataNonce: 0 }],
   metadata: [() => import('../src/MetadataPage.jsx'), 'default', { user: USER, onOpenBook: noop, onOpenMovie: noop, onSearch: noop }],
@@ -52,8 +52,6 @@ export const SCREENS = {
   // names it. It is still mounted and still exercised: MetadataPage renders it, and
   // that row above covers the frame it now lives in. The address survives as a
   // redirect, which `tags-moved-in-with-metadata` holds in a browser.
-  stats: [() => import('../src/StatsPage.jsx'), 'default', { onSearch: noop }],
-  staging: [() => import('../src/StagingPage.jsx'), 'default', { onPending: noop, onOpenBook: noop, onOpenMovie: noop, onApproved: noop }],
   settings: [() => import('../src/Settings.jsx'), 'default', { user: USER, onPreferences: noop, update: null, onUpdateInfo: noop, onStartTour: noop }],
   // SETTINGS OPEN ON JOBS, AS AN ADMIN — a section, not a screen App routes to, and
   // here because the bare Settings row above lands on Theme and never draws it.
@@ -61,7 +59,6 @@ export const SCREENS = {
   // admin's only, so every gate this table feeds would otherwise pass over the
   // newest section in the app. See SECTION_VARIANTS below.
   'settings-jobs': [() => import('../src/Settings.jsx'), 'default', { user: USER, onPreferences: noop, update: null, onUpdateInfo: noop, onStartTour: noop, section: 'jobs' }],
-  bin: [() => import('../src/BinPage.jsx'), 'default', { onClose: noop }],
   cleanup: [() => import('../src/CleanupPage.jsx'), 'default', { onClose: noop, onOpenBook: noop, onOpenMovie: noop, onOpenQuotes: noop }],
   // Checks composes the two above it. It gets its own row rather than being
   // assumed covered by them: it is the screen a nav row actually opens, and the

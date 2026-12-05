@@ -4,9 +4,8 @@ import { CATEGORY_DEFAULT_HEX, CATEGORY_SLOTS, categoryDotClass, categoryHidden,
 // replaces those call sites, then the compat block can shrink.
 import { Children, Component, Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { isGestureClip } from "./gestures.jsx";
 import { stampPush } from "./history.js";
-import { groupedShortcuts, withShortcut } from "./keys.js";
+import { withShortcut } from "./keys.js";
 // Cover/Placeholder resolve stored cover/poster paths to the local /covers URL.
 // `json` FOR ONE COMPONENT, AND IT IS THE RECALL PANEL. Nothing else in this file
 // talks to the server, deliberately — these are primitives a screen composes. The
@@ -15,7 +14,7 @@ import { groupedShortcuts, withShortcut } from "./keys.js";
 // as a loader prop it would be a capability absent wherever a call site forgot it,
 // which is the failure `personOpen.jsx` documents at length.
 import { coverImgURL, json } from "./api.js";
-import { t, tNodes } from "./i18n.js";
+import { t } from "./i18n.js";
 import { anchorsFor, clampDrag, landing } from "./sheetAnchors.js";
 import { PROVIDER_MARKS } from "./providerMarks.js";
 import { Silhouette } from "./silhouette.jsx";
@@ -3447,68 +3446,6 @@ if (import.meta.env.DEV) {
       circaLabel: t("quotes.form.circa.label"),
     }),
   };
-}
-
-// MultiSelect — a dropdown you can tick more than one row in, wearing the same
-// trigger/panel skin as Select so the filter row stays of one piece. No selection
-// means "everything", which is what a filter with nothing chosen should mean, so
-// there is no separate All row to keep in sync.
-export function MultiSelect({ values = [], onChange, options, ariaLabel, allLabel = "all", width }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const { popRef, style } = useAnchoredPosition(open, ref, { matchWidth: "min", minHeight: 140 });
-  useDismiss(open, () => setOpen(false), [ref, popRef]);
-  const picked = options.filter(([v]) => values.includes(v));
-  const label = picked.length === 0 ? allLabel : picked.length === 1 ? picked[0][1] : `${picked.length} states`;
-  const toggle = (v) => onChange(values.includes(v) ? values.filter((x) => x !== v) : [...values, v]);
-  return (
-    <span className="tp-select" ref={ref} style={width ? { width } : undefined}>
-      <button
-        type="button"
-        className="tp-select-trigger tactile"
-        aria-label={ariaLabel}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span className={picked.length ? "" : "tp-select-ph"}>{label}</span>
-        <span className="tp-select-chev" aria-hidden="true">
-          <IconChevron size={16} />
-        </span>
-      </button>
-      {open && createPortal(
-        <span ref={popRef} className="hand-card hc-r2 tp-select-panel tp-multi" role="listbox" aria-multiselectable="true" style={style}>
-          {options.map(([v, text, swatch]) => {
-            const on = values.includes(v);
-            return (
-              <button
-                key={v}
-                type="button"
-                role="option"
-                aria-selected={on}
-                className={`menu-item${on ? " active" : ""}`}
-                onClick={() => toggle(v)}
-              >
-                <span aria-hidden="true" style={{ width: 14, flex: "none", display: "inline-flex", justifyContent: "center" }}>
-                  {on ? <IconCheck size={13} /> : null}
-                </span>
-                {swatch && (
-                  <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: swatch, flex: "none" }} />
-                )}
-                {text}
-              </button>
-            );
-          })}
-          {values.length > 0 && (
-            <button type="button" className="menu-item" style={{ color: "var(--soft)" }} onClick={() => onChange([])}>
-              <span aria-hidden="true" style={{ width: 14, flex: "none" }} />
-              clear
-            </button>
-          )}
-        </span>,
-        document.body,
-      )}
-    </span>
-  );
 }
 
 // ---- tags (§6): five CSS-only styles × four colours ----
@@ -7485,66 +7422,6 @@ export function Kbd({ keys }) {
   );
 }
 
-// ShortcutSheet — the legend for every binding at once, opened by `?`.
-//
-// It reads groupedShortcuts() rather than a list of its own, which is the whole
-// point: the sheet cannot fall behind the table, and a key added to keys.js
-// appears here without anybody remembering to document it. That is the failure
-// this replaces — a shortcut legend maintained by hand is a legend that is wrong
-// by the second release.
-// `omit` is the set of action ids whose row this reader should not be shown —
-// the Go-to keys for sections they have hidden. Passed in rather than derived
-// here, because this component knows how to draw a key cap and nothing about
-// preferences.
-export function ShortcutSheet({ open, onClose, omit }) {
-  // A sheet whose entire content is keys is nothing on a phone. Refused here as
-  // well as hidden at its two entry points, so the one that opens it cannot come
-  // back on a screen where every row of it is unreachable — `?` is itself a key,
-  // but a Bluetooth keyboard on a narrow window would otherwise open a panel the
-  // rest of the app has stopped mentioning.
-  if (useIsMobileScreen()) return null;
-  if (!open) return null;
-  return (
-    <HelpSheet open={open} title={t("shell.shortcuts.title")} onClose={onClose}>
-      <p className="microcopy" style={{ marginBottom: 14 }}>
-        {t("shell.shortcuts.intro.prose")}
-      </p>
-      <p className="microcopy" style={{ marginBottom: 14 }}>
-        {tNodes("shell.shortcuts.practice.prose", {
-          mode: <strong>{t("quiz.practice.label")}</strong>,
-          key: <kbd className="kbd">{t("vocab.key.shift.label")}</kbd>,
-        })}
-      </p>
-      {groupedShortcuts(omit).map((g) => (
-        // Keyed on g.key — the locale key — and not on the words: g.group is now
-        // resolved copy, so keying on it would remount every group on a language
-        // change.
-        <div key={g.key} style={{ marginBottom: 16 }}>
-          <MonoLabel className="mb-2 block">{g.group}</MonoLabel>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {g.items.map((it) => (
-              <li key={it.id} className="kbd-row">
-                <span>{it.label}</span>
-                {/* Both forms for a card key, so somebody in Practice is not left
-                    pressing one that does nothing. */}
-                <span className="kbd-pair">
-                  <Kbd keys={it.keys} />
-                  {it.practiceKeys && (
-                    <>
-                      <span className="kbd-then">{t("common.kbd.practice.label")}</span>
-                      <Kbd keys={it.practiceKeys} />
-                    </>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </HelpSheet>
-  );
-}
-
 export function HelpSheet({ open, title, wide = false, onClose, children }) {
   const mobile = useIsMobileScreen();
   useBodyScrollLock(open);
@@ -7634,7 +7511,6 @@ export function HelpList({ entries = [] }) {
 // findable by the browser's own in-page search even while closed, and it needs no
 // hook.
 function HelpRow({ e }) {
-  const clip = isGestureClip(e.asset);
   return (
     <div className="help-row">
       {e.icon && (
@@ -7642,15 +7518,7 @@ function HelpRow({ e }) {
           {e.icon}
         </span>
       )}
-      {/* The words, and — for a clip — the block whose formatting context holds the
-          float, so a tall clip on a short entry can never reach the entry below. */}
       <div className="help-row-text">
-        {/* FIRST, and only for a clip. A float shortens the line boxes of what
-            follows it and nothing else, so an asset left in its old place after the
-            words would have nothing left to wrap. `.help-row` is a flex row, and a
-            float on a flex item is ignored — which is why the clip floats in here
-            with the text rather than beside the icon as a third column. */}
-        {clip && <div className="help-row-asset is-clip">{e.asset}</div>}
         <dt>{e.term}</dt>
         <dd>{e.what}</dd>
         {e.how?.length > 0 && (
@@ -7660,7 +7528,7 @@ function HelpRow({ e }) {
             ))}
           </ul>
         )}
-        {e.asset && !clip && <div className="help-row-asset">{e.asset}</div>}
+        {e.asset && <div className="help-row-asset">{e.asset}</div>}
         {e.more && (
           <details className="help-more">
             <summary>{t("common.help.more.label")}</summary>
@@ -7770,7 +7638,7 @@ export function HelpGuide({ sections = [], active }) {
 // the avatar read as a control from a different set. The default ring is for the
 // two places the bar is not on screen: the work-detail ⋯ menu and the full-screen
 // Profile page.
-export function HelpButton({ title, entries = [], sections = null, active, side = "bottom", variant = "ring", lead = null }) {
+export function HelpButton({ title, entries = [], sections = null, active, side = "bottom", variant = "ring" }) {
   const [open, setOpen] = useState(false);
   // `sections` is the navigable guide; `entries` is the flat list. Both are
   // supported because two callers want each: the shell's "?" opens the guide, and a
@@ -7793,12 +7661,6 @@ export function HelpButton({ title, entries = [], sections = null, active, side 
         </button>
       </Tooltip>
       <HelpSheet open={open} title={title} wide={!!sections} onClose={() => setOpen(false)}>
-        {/* `lead` IS DRAWN ABOVE THE LIST AND CLOSES THE SHEET. The screen's own
-            walkthrough belongs at the top of its help, because a reader who opened
-            help wanted to be shown rather than to read a glossary — and it cannot
-            run underneath the sheet that launched it, which would spotlight
-            controls behind a scrim. */}
-        {lead ? <div className="help-lead">{lead(() => setOpen(false))}</div> : null}
         {sections ? <HelpGuide sections={sections} active={active} /> : <HelpList entries={entries} />}
       </HelpSheet>
     </>
@@ -9303,37 +9165,6 @@ export function FilterChip({ active, icon, keepLabel, label, tooltip, onClick, .
   return <Tooltip label={tooltip || label}>{chip}</Tooltip>
 }
 
-// GenreFilter — the shared genre picker used by Library + Catalogue so both
-// toolbars read identically: ONE dropdown holding every genre, with "All" as its
-// first option.
-//
-// It was a strip of tactile chips (All + the most common genres) with the
-// overflow tucked into a "More…" dropdown, sized by MEASURING how many chips fit
-// the available width. That measurement was the problem, and 1.4.2 gives up on
-// it rather than tuning it again. The row it measures against holds a dozen other
-// controls whose widths change as the data does — a long series name, a
-// two-digit count — so the answer was right only until something else on the row
-// moved, and the failure was ugly in a specific way: a chip clipped mid-word
-// against "More…", which reads as a rendering bug rather than a fitted layout.
-// Chips also sorted the genres by frequency, so which ones were reachable
-// without opening a dropdown changed as the library grew.
-//
-// A select has none of those failure modes, costs one tap for any genre instead
-// of one tap for some and two for the rest, and is already how series, sort,
-// group and shelf read on the same row — and how genre itself has read in the
-// mobile filter sheet since 1.4.0. This is the chip strip catching up with it.
-export function GenreFilter({ genres, value, onChange }) {
-  if (!genres || genres.length === 0) return null;
-  return (
-    <Select
-      ariaLabel={t("common.filters.genre.aria")}
-      value={value}
-      onChange={onChange}
-      options={[["", t("common.filters.genre.all.label")], ...genres.map((g) => [g, g])]}
-    />
-  );
-}
-
 // seriesLabel renders a book/movie's series as "Name #1.5" (or just "Name").
 export function seriesLabel(x) {
   if (!x.series) return "";
@@ -10336,7 +10167,7 @@ export function IconRestore({ size = ICON_SIZE }) { return <svg {...iconStroke} 
 //
 // IT MEANT FOUR MORE THINGS UNTIL THE VERBS WERE SPLIT, and this comment said so:
 // "re-verify, look up, refetch links, check for updates". Those are IconFetch and
-// IconUpdate now. The tour's replay is IconTour and always was.
+// IconUpdate now.
 // A framed picture, for the control that attaches one. The mountain-and-sun
 // shape is what every photo picker in the world uses, which is the whole reason
 // to draw it rather than reuse the refresh arrow this control used to wear — an
@@ -10344,12 +10175,6 @@ export function IconRestore({ size = ICON_SIZE }) { return <svg {...iconStroke} 
 export function IconPicture({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="m4.5 17 4.6-4.6a1.6 1.6 0 0 1 2.3 0l3 3"/><path d="m13.7 14.2 1.9-1.9a1.6 1.6 0 0 1 2.3 0l2.1 2.1"/></svg> }
 
 export function IconRefresh({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M20.5 12a8.5 8.5 0 1 1-2.9-6.4"/><path d="M20.5 3.5V9.2h-5.7"/></svg> }
-// IconTour — a plane, banking: the per-screen "Tour this page" button in each
-// screen's help (help.jsx, tourLead) is what draws it. The owner's pick at 3.0.3,
-// Tabler's plane-tilt in the app's own stroke, in place of IconReading, the open
-// book that button wore. It was a pennant on a pole, drawn only by Settings'
-// tour-replay card (OnboardingCard), which 3ae85d7f deleted. Not a circular
-// arrow, because IconRefresh means the narrower thing, from the beginning.
 // ---- the three verbs, and the eight roles -----------------------------------
 //
 // THE VERBS WERE ONE CIRCULAR ARROW DOING THREE JOBS. `IconRefresh` sat on every
@@ -10445,7 +10270,6 @@ export function IconRoleTranslator({ size = ICON_SIZE }) { return <svg {...trace
 const studioBox = { ...tracedStroke, viewBox: "2.43 0 24 24" }
 export function IconRoleStudio({ size = ICON_SIZE }) { return <svg {...studioBox} width={size} height={size}><path d="M8.88 22.21C8.84 22.19 8.79 22.15 8.77 22.12C8.75 22.09 8.75 19.72 8.75 13.98L8.75 5.90L8.97 6.02L9.20 6.14L9.20 14.09C9.20 19.29 9.19 22.06 9.18 22.11C9.16 22.14 9.12 22.19 9.06 22.21C8.96 22.25 8.98 22.25 8.88 22.21ZM14.76 13.11C13.77 12.48 12.94 11.54 12.45 10.45C12.21 9.93 12.05 9.41 11.94 8.80C11.90 8.53 11.89 8.38 11.89 7.82C11.89 7.05 11.92 6.74 12.10 6.10C12.23 5.64 12.22 5.66 12.35 5.92C12.96 7.05 14.48 8.42 16.47 9.60C16.68 9.72 16.86 9.83 16.86 9.84C16.86 9.85 16.73 10.08 16.59 10.35C16.44 10.62 16.26 10.95 16.18 11.08C15.81 11.76 15.00 13.23 14.99 13.24C14.99 13.24 14.88 13.18 14.76 13.11ZM16.72 9.20C14.37 7.83 12.58 6.04 12.59 5.05C12.59 4.70 12.79 4.51 13.27 4.41C13.56 4.35 14.25 4.37 14.68 4.45C15.64 4.62 16.71 4.97 17.83 5.49C18.28 5.70 18.94 6.04 18.94 6.06C18.94 6.07 18.90 6.15 18.85 6.24C18.81 6.32 18.58 6.73 18.36 7.14C17.31 9.04 17.10 9.41 17.09 9.41C17.08 9.41 16.91 9.31 16.72 9.20ZM11.00 6.60C10.97 6.58 10.70 6.44 10.41 6.28C8.69 5.33 8.40 5.17 8.26 5.04C7.94 4.75 7.81 4.28 7.92 3.85C7.95 3.76 8.09 3.46 8.32 3.05C8.51 2.69 8.75 2.27 8.84 2.10C9.18 1.50 9.53 1.27 10.10 1.30C10.28 1.31 10.35 1.33 10.51 1.40C10.71 1.50 13.09 2.81 13.13 2.85C13.15 2.87 13.16 2.85 12.28 4.45C11.92 5.10 11.50 5.86 11.35 6.13C11.20 6.41 11.07 6.64 11.06 6.64C11.05 6.64 11.02 6.62 11.00 6.60ZM18.61 5.35C17.15 4.62 15.82 4.16 14.61 3.96C14.26 3.91 13.52 3.88 13.30 3.92L13.19 3.94L13.31 3.79C13.49 3.56 14.09 2.98 14.38 2.77C14.63 2.58 15.07 2.30 15.33 2.17C15.60 2.04 16.14 1.83 16.47 1.74C17.95 1.33 19.42 1.46 20.85 2.12C20.96 2.17 21.05 2.22 21.05 2.24C21.05 2.25 21.03 2.30 21.00 2.34C20.98 2.39 20.67 2.94 20.33 3.57C19.69 4.73 19.19 5.63 19.19 5.63C19.18 5.64 18.92 5.51 18.61 5.35Z"/></svg> }
 
-export function IconTour({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M14.5 6.5l3 -2.9a2.05 2.05 0 0 1 2.9 2.9l-2.9 3l2.5 7.5l-2.5 2.55l-3.5 -6.55l-3 3v3l-2 2l-1.5 -4.5l-4.5 -1.5l2 -2h3l3 -3l-6.5 -3.5l2.5 -2.5l7.5 2.5"/></svg> }
 // IconType — a serifed capital T: the Type panel, where every face the app uses
 // is chosen. A letterform rather than a slider or a page, because the subject is
 // the drawing of the letters themselves and nothing else on this screen is.
@@ -10511,10 +10335,6 @@ export function IconSliders({ size = ICON_SIZE }) { return <svg {...iconFill} vi
 // IconLayers — the stack of three planes the "change one surface yourself" door wears. It is not IconSliders on purpose:
 // the dials door beside it wears those, and one drawing on two doors says they open the same thing.
 export function IconLayers({ size = ICON_SIZE }) { return <svg {...iconFill} viewBox="0 0 256 256" width={size} height={size}><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Z"/></svg> }
-// IconImport — into the tray, where IconExport goes down onto a floor. Both are
-// down arrows because that is the convention everywhere; what differs is whether
-// the arrow arrives somewhere or leaves.
-export function IconImport({ size = ICON_SIZE }) { return <svg {...iconFill} viewBox="10.9 10.9 234.1 234.1" width={size} height={size}><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM90.34,114.34a8,8,0,0,1,11.32,0L120,132.69V72a8,8,0,0,1,16,0v60.69l18.34-18.35a8,8,0,0,1,11.32,11.32l-32,32a8,8,0,0,1-11.32,0l-32-32A8,8,0,0,1,90.34,114.34ZM208,208H48V168H76.69L96,187.32A15.89,15.89,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40Z"/></svg> }
 
 // ---- what a selection can do, as pictures (1.12.0) ------------------------
 //
@@ -10703,10 +10523,6 @@ export function IconNavWorks({ size = ICON_SIZE }) { return <svg {...iconFill} v
 // THE FAVOURITE, SET. review.jsx already flipped the LABEL between on and off while
 // drawing one icon, so the state lived in the words and nowhere else.
 export function IconHeartOn({ size = ICON_SIZE }) { return <svg {...iconFill} viewBox="-8.6 -0.6 273.2 273.2" width={size} height={size}><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></svg> }
-// PRACTISE, AND IT IS NOT THE QUIZ CARD. Nine call sites read practise and drew
-// IconQuiz, so the place you go to study and the card you are asked looked identical.
-// A mortarboard is recognised by its outer shape, which is the whole of rule 3.
-export function IconPractise({ size = ICON_SIZE }) { return <svg {...iconFill} viewBox="-28.1 -20.1 312.2 312.2" width={size} height={size}><path d="M176,207.24a119,119,0,0,0,16-7.73V240a8,8,0,0,1-16,0Zm11.76-88.43-56-29.87a8,8,0,0,0-7.52,14.12L171,128l17-9.06Zm64-29.87-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V130.67L171,128l-43,22.93L43.83,106l0,0L25,96,128,41.07,231,96l-18.78,10-.06,0L188,118.94a8,8,0,0,1,4,6.93v73.64a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12Z"/></svg> }
 // A GAME UNDERWAY. ReadingBadge computed isGame for its aria-label and then drew the
 // film glyph, so a game announced itself as a game and looked like a film.
 export function IconPlaying({ size = ICON_SIZE }) { return <svg {...iconFill} viewBox="-18.3 -18.3 292.6 292.6" width={size} height={size}><path d="M247.44,173.75a.68.68,0,0,0,0-.14L231.05,89.44c0-.06,0-.12,0-.18A60.08,60.08,0,0,0,172,40H83.89a59.88,59.88,0,0,0-59,49.52L8.58,173.61a.68.68,0,0,0,0,.14,36,36,0,0,0,60.9,31.71l.35-.37L109.52,160h37l39.71,45.09c.11.13.23.25.35.37A36.08,36.08,0,0,0,212,216a36,36,0,0,0,35.43-42.25ZM104,112H96v8a8,8,0,0,1-16,0v-8H72a8,8,0,0,1,0-16h8V88a8,8,0,0,1,16,0v8h8a8,8,0,0,1,0,16Zm40-8a8,8,0,0,1,8-8h24a8,8,0,0,1,0,16H152A8,8,0,0,1,144,104Zm84.37,87.47a19.84,19.84,0,0,1-12.9,8.23A20.09,20.09,0,0,1,198,194.31L167.8,160H172a60,60,0,0,0,51-28.38l8.74,45A19.82,19.82,0,0,1,228.37,191.47Z"/></svg> }
@@ -10736,10 +10552,8 @@ if (import.meta.env.DEV) {
   IconSliders.glossary = { demo: (h) => h(IconSliders, { size: 28 }) };
   IconLayers.glossary = { demo: (h) => h(IconLayers, { size: 28 }) };
   IconNavSearch.glossary = { demo: (h) => h(IconNavSearch, { size: 28 }) };
-  IconImport.glossary = { demo: (h) => h(IconImport, { size: 28 }) };
   IconNavProfile.glossary = { demo: (h) => h(IconNavProfile, { size: 28 }) };
   IconNavUsers.glossary = { demo: (h) => h(IconNavUsers, { size: 28 }) };
-  IconPractise.glossary = { demo: (h) => h(IconPractise, { size: 28 }) };
   IconPalette.glossary = { demo: (h) => h(IconPalette, { size: 28 }) };
   IconReading.glossary = { demo: (h) => h(IconReading, { size: 28 }) };
   IconWatching.glossary = { demo: (h) => h(IconWatching, { size: 28 }) };
@@ -10782,7 +10596,6 @@ export function NavIcon({ name }) {
     case 'show': return <IconWatching />
     case 'game': return <IconPlaying />
     case 'metadata': return <IconRecords />
-    case 'import': return <IconImport />
     case 'search': return <IconNavSearch />
     case 'stats': return <IconStats />
     case 'settings': return <IconSliders />
@@ -11599,40 +11412,6 @@ export function useCardMenu(items = [], { onLongPress } = {}) {
   };
 }
 
-// PickMark — the tick in a card's corner that says whether the card is selected.
-//
-// ONE DRAWING FOR EVERY BOARD. A quote card, a book cover and a film poster are
-// three very different rectangles, and a selection that looked like a checkbox on
-// one and a ring on another would be three affordances for one idea.
-//
-// It is a REAL CHECKBOX under the tick — visually hidden, not display:none, so it
-// keeps its role, its checked state, its label and its place in the tab order. The
-// span beside it is the thing you see. A div with an onClick would have looked
-// identical and told a screen reader nothing.
-//
-// `label` completes "Select …" / "Deselect …", so the announcement names what is
-// being picked rather than saying "checkbox" forty times down a board.
-export function PickMark({ picked, onChange, label }) {
-  return (
-    <label
-      className="card-pick"
-      // The card underneath selects on click too. Without this, ticking the box
-      // toggles once for the input and once for the card, i.e. never.
-      onClick={(e) => e.stopPropagation()}
-    >
-      <input
-        type="checkbox"
-        checked={picked}
-        aria-label={t(picked ? "common.action.deselect.aria" : "common.action.select.aria", { name: label || t("common.select.target.fallback") })}
-        onChange={onChange}
-      />
-      <span className="card-pick-mark" aria-hidden="true">
-        <IconCheck />
-      </span>
-    </label>
-  );
-}
-
 // TableActions — the actions cell at the end of a table row.
 //
 // It was `share` `edit` `del` as tp-links, and `del` is the tell: the same
@@ -11652,12 +11431,11 @@ export function PickMark({ picked, onChange, label }) {
 // The SET is still the same set, and that part does have to stay in step: a
 // table row offers copy, share, edit and delete because that is what the card
 // beside it offers, just laid flat in a cell that has the width for it.
-export function TableActions({ onCopy, onShare, onPractise, onEdit, onDelete, noun }) {
+export function TableActions({ onCopy, onShare, onEdit, onDelete, noun }) {
   const what = noun || t("unit.row.one")
   return (
     <span className="flex items-center justify-end gap-1">
       {onCopy && <FieldIconButton icon={<IconCopy />} ariaLabel={t("common.action.copy.label")} onClick={onCopy} tooltip={t("common.action.copy.row.tip", { noun: what })} />}
-      {onPractise && <FieldIconButton icon={<IconPractise />} ariaLabel={t("common.action.practise.label")} onClick={onPractise} tooltip={t("common.action.practise.row.tip", { noun: what })} />}
       {onShare && <FieldIconButton icon={<IconShare />} ariaLabel={t("common.action.share.label")} onClick={onShare} tooltip={t("common.action.share.row.tip", { noun: what })} />}
       {onEdit && <FieldIconButton icon={<IconEdit />} ariaLabel={t("common.action.edit.label")} onClick={onEdit} tooltip={t("common.action.edit.row.tip", { noun: what })} />}
       {onDelete && <FieldIconButton icon={<IconDelete />} ariaLabel={t("common.action.delete.label")} onClick={onDelete} tooltip={t("common.action.delete.row.tip", { noun: what })} danger />}

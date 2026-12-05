@@ -7,6 +7,89 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Imports are gone from the web app.** The import queue, its Checks tab, the pending badge,
+  the Add surface's file import and the file-open handler are removed. Manual add and metadata
+  lookup stay.
+  (ADR-0945)
+
+- **The Tags screen is gone from the web app.** Tags are plain text on the quotes that wear
+  them; the tag list, its merge and its style pickers are no longer offered. The colour labels
+  stay on the Metadata Categories section. (ADR-0945)
+
+- **Home is now a start page: Add and Search.** The favourites wall, the serendipity card, the
+  on-this-day and shuffle lines, the count tiles, the greeting and the pending-import card are
+  gone from the web app. Home no longer loads anything. (ADR-0945)
+
+- **The daily quiz, practice, and the Review screen are gone from the web app.** Home no longer
+  carries the quiz cards, the skip-in-quiz control, the review settings or the quiz tuning, and
+  Practise is gone from works, anthologies and tags. (ADR-0945)
+
+- **The bundled typefaces, except Noto Serif Bengali, and the unused paper, fabric and leather
+  textures are gone from the web app.** Latin text is set in the device's own faces, so a reader
+  who chose a removed face gets the built-in. (ADR-0945)
+
+- **The guided tour, the per-screen tour, the gesture drawings and the keyboard shortcut legend
+  are gone from the web app.** Help keeps its per-control text; the keys still work. (ADR-0945)
+
+- **Metadata loses the colour categories card from the web app.** The server keeps every
+  category's name, colour and hiding; the web app no longer changes them. (ADR-0945)
+
+- **Account loses the photo, single sign-on setup, phone notifications, the dashboard key, user
+  management and the factory reset from the web app.** Sign-in, sign-out and changing your
+  password stay. (ADR-0945)
+
+- **Server settings lose backup and restore, library folders, paired devices, the release log
+  and the job queue cards from the web app.** Settings keeps the update control and the system
+  logs. (ADR-0945)
+
+- **Settings on the web is Theme, Language and Server only.** The font picker, Review
+  settings, Sections, language marks and voices, and the reading fields are gone (ADR-0945); the
+  Android app keeps them.
+
+- **The read log and the progress editor.** A work's shelf chip no longer opens an editor for
+  progress or for the dates it was read; the state and the change of state stay. (ADR-0945)
+
+- **Copy, duplicate, move to board and gather on a quote's menu.** A quote's ⋯ keeps Edit,
+  Share, Context, Favourite and Delete; the other actions a quote card offered are gone from the
+  web app. (ADR-0945)
+
+- **Group-by, the table and grid views, and the list filters.** The Library, Catalogue and
+  Quotes lists, and a work's quotes and lines, keep one list view, a favourites toggle and a
+  basic sort; grouping, the table and cover-grid views, the sort options beyond the basics and
+  the filter panels are gone. (ADR-0945)
+
+- **Multi-select and the bulk bar.** Selecting several books, films, quotes or search results,
+  and the bar that acts on them, including bulk season and episode, are gone from the web app;
+  single-item edit and delete menus stay. (ADR-0945)
+
+- **Settings › Theme is a dropdown on the web.** The material tiles, physics dials, true glass,
+  per-surface materials, saved looks and cover-size sliders are gone; you pick a theme from a
+  list, then light, dark or match system, and a colour (ADR-0945).
+
+- **The Bin screen is gone from the web app.** Deleting still parks the item with an Undo, and
+  the Android app restores from the bin; the web no longer lists or restores it (ADR-0945).
+
+- **The Stats screen is gone from the web app.** The web app is being cut down to what an iPhone
+  needs (ADR-0945); the Android app and the API keep their statistics. A bookmark to /stats
+  opens Home.
+
+### Added
+
+- **A waiting quote's words can be edited.** `PATCH /import/staged/quotes/{id}` changes one
+  staged quote's quote, note and translation, so the Android app can trim a transcript before it
+  is approved. The staged bulk endpoint still never changes words. API revision 18, feature
+  `staged-text-edit`.
+
+- **The web app works as an iPhone home-screen app with no signal.** A service worker caches the
+  app shell, never the API, and the home-screen title and status bar are set. (ADR-0945)
+
+### Changed
+
+- **Screens the web strip cut features from end with one line saying the Android and desktop
+  apps have every feature.** (ADR-0945)
+
 ## [3.12.0] - 2026-12-04
 
 ### Added

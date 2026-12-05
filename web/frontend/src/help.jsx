@@ -20,7 +20,6 @@ import {
   HelpButton,
   HelpList,
   HelpSheet,
-  IconArchive,
   IconCalendar,
   IconCopy,
   IconDelete,
@@ -38,19 +37,16 @@ import {
   IconPlus,
   IconQuote,
   IconReading,
-  IconTour,
   IconReset,
   IconSearch,
   IconShare,
   IconType,
   IconUpload,
-  IconWarning,
   GhostButton,
+  IconWarning,
   useIsMobileScreen,
 } from './ui.jsx'
-import { Gesture } from './gestures.jsx'
 import { t } from './i18n.js'
-import { SOURCES, sourceCaveat, sourceDesc, sourceSteps, sourceTitle } from './importSources.js'
 
 // ---- assets ----------------------------------------------------------------
 //
@@ -73,88 +69,6 @@ function HelpSwatches() {
         <span key={n} className="color-dot active" style={{ background: `var(--hl-${n})` }} />
       ))}
     </span>
-  )
-}
-
-// HelpImportFlow — the one fact about importing that a picture of a screen cannot
-// carry: the queue is a gate, and nothing is in your library until you open it.
-//
-// currentColor throughout, so it is legible in both themes with no second copy; a
-// viewBox with no fixed height, so it scales with the panel rather than fighting it.
-//
-// ITS FOUR WORDS ARE KEYED SEPARATELY from the sentences they illustrate, because
-// they sit in fixed 52-68px boxes: they are labels on a diagram rather than prose,
-// and a language needs to be able to abbreviate them without abbreviating the entry.
-function HelpImportFlow() {
-  const box = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, rx: 4, opacity: 0.5 }
-  const label = { fontSize: 'var(--type-mono-9)', fill: 'currentColor', fontFamily: 'var(--font-mono)' }
-  return (
-    <svg viewBox="0 0 240 46" width="240" role="img"
-         aria-label={t('import.help.flow.aria')}>
-      <rect x="1" y="12" width="52" height="18" {...box} />
-      <text x="27" y="24" {...label} textAnchor="middle">{t('import.help.flow.file.label')}</text>
-      <rect x="86" y="12" width="68" height="18" {...box} />
-      <text x="120" y="24" {...label} textAnchor="middle">{t('import.help.flow.pending.label')}</text>
-      <rect x="187" y="12" width="52" height="18" {...box} />
-      <text x="213" y="24" {...label} textAnchor="middle">{t('import.help.flow.library.label')}</text>
-      {/* Two arrows, and the second is the whole point: it is the one you press. */}
-      <path d="M55 21 H84" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
-      <path d="M78 18 l6 3 -6 3" fill="currentColor" opacity="0.5" />
-      <path d="M156 21 H185" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M179 18 l6 3 -6 3" fill="currentColor" />
-      <text x="170" y="10" {...label} textAnchor="middle" opacity="0.85">{t('import.help.flow.approve.label')}</text>
-    </svg>
-  )
-}
-
-// HelpSources — every format the importer parses, drawn FROM THE PARSER TABLE.
-//
-// The assets header above puts a LIVE CONTROL first and a SCHEMATIC second, and
-// this is neither: it is the app's own data, rendered. That is the same claim
-// HelpSwatches makes with the reader's six category colours — the list cannot be
-// wrong about the app, because it is not a description of the app.
-//
-// SO IT CANNOT DRIFT FROM THE IMPORTERS. `SOURCES` is what ImportPage derives its
-// `accept` filter and its "Read this as…" menu from; a list typed out here would
-// agree with the parsers on the day it was written and never again, and nothing
-// would notice, because a help panel has no run to fail.
-//
-// THE EXTENSION IS A HINT ABOUT WHERE TO LOOK, NEVER A RULE. Detection is by
-// content, so a `.txt` that is really a notebook still imports and a `.html` that
-// is really nothing at all still fails. It is here because "which of these is my
-// file" is a question answered by looking at a downloads folder.
-function HelpSources() {
-  return (
-    <div className="flex flex-col gap-3">
-      {SOURCES.map((s) => (
-        <div key={s.kind}>
-          <p style={{ fontSize: 'var(--type-ui-13)' }}>
-            <b>{sourceTitle(s.kind)}</b>
-            <span className="mono-label" style={{ color: 'var(--faint)', marginInlineStart: '0.5em' }}>{s.ext}</span>
-            {s.caveat && (
-              <span className="tp-chip" style={{ color: 'var(--amber)', fontSize: 'var(--type-ui-9)', marginInlineStart: '0.5em' }}>
-                {t('import.experimental.label')}
-              </span>
-            )}
-          </p>
-          <p className="microcopy">{sourceDesc(s.kind)}</p>
-          <ol
-            className="microcopy"
-            style={{ listStyle: 'decimal', paddingInlineStart: '1.4em', display: 'flex', flexDirection: 'column', gap: 3 }}
-          >
-            {sourceSteps(s).map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
-          {sourceCaveat(s) && (
-            <p className="microcopy inline-flex items-start gap-1.5" style={{ color: 'var(--amber, var(--accent-ui))' }}>
-              <IconWarning size={13} />
-              {sourceCaveat(s)}
-            </p>
-          )}
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -227,7 +141,6 @@ const SHELL_COMMON = [
   entry('common.help.selecting', { how: 3, more: true }),
   entry('common.help.favourite', { more: true }),
   entry('common.help.cover-menu', { more: true }),
-  entry('common.help.skip-in-quiz', { more: true }),
   entry('common.help.fill-gaps', { more: true }),
   entry('common.help.info-dots', { more: true }),
 ]
@@ -235,9 +148,9 @@ const SHELL_COMMON = [
 // Phone only: the drawer, the floating bottom bar, and the long-press label.
 const SHELL_TOUCH = [
   entry('common.help.installed-app', { more: true }),
-  entry('common.help.topbar.menu', { icon: <IconMenu />, asset: <Gesture kind="swipe-left" />, more: true }),
+  entry('common.help.topbar.menu', { icon: <IconMenu />, more: true }),
   entry('common.help.bottom-bar', { more: true }),
-  entry('common.help.long-press', { asset: <Gesture kind="long-press" />, more: true }),
+  entry('common.help.long-press', { more: true }),
 ]
 
 // Pointer only: the tab strip that stands in for the drawer, hover labels, and
@@ -258,10 +171,6 @@ const SHELL_POINTER = [
 
 export const HELP = {
   home: section('nav.tab.home.label', [
-    entry('home.help.daily-quiz', { more: true }),
-    entry('home.help.practice'),
-    entry('home.help.practise', { more: true }),
-    entry('home.help.grade'),
     entry('home.help.fix-or-tag'),
     entry('home.help.language-mark', { more: true }),
     entry('home.help.status-dot'),
@@ -360,11 +269,6 @@ export const HELP = {
     entry('anthologies.help.export', { icon: <IconExport /> }),
     entry('anthologies.help.feature-switch', { more: true }),
   ]),
-  tags: section('tags.help.title', [
-    entry('tags.help.tags'),
-    entry('tags.help.style'),
-    entry('tags.help.stickers', { icon: <IconUpload />, more: true }),
-  ]),
   metadata: section('nav.tab.metadata.label', [
     entry('metadata.help.fetch', { icon: <IconMetadata /> }),
     entry('metadata.help.reverify'),
@@ -377,29 +281,6 @@ export const HELP = {
     entry('metadata.help.language-marks', { icon: <IconLanguages />, more: true }),
     entry('metadata.help.source-files', { icon: <IconSourceFile />, more: true }),
     entry('metadata.help.credit-separators', { more: true }),
-    entry('metadata.help.colour-categories', { asset: <HelpSwatches />, more: true }),
-  ]),
-  stats: section('nav.tab.stats.label', [
-    entry('stats.help.calendar', { icon: <IconCalendar />, more: true }),
-    entry('stats.help.memory'),
-    entry('stats.help.breakdowns', { more: true }),
-    entry('stats.help.timeline', { more: true }),
-    entry('stats.help.superlatives'),
-    entry('stats.help.counts', { more: true }),
-  ]),
-  staging: section('staging.help.title', [
-    entry('staging.help.why'),
-    entry('staging.help.bulk-fix', { icon: <IconEdit /> }),
-    entry('staging.help.approve'),
-  ]),
-  bin: section('bin.help.title', [
-    entry('bin.help.what-is-here', { more: true }),
-    entry('bin.help.row', { more: true }),
-    entry('bin.help.restore', { icon: <IconReset /> }),
-    entry('bin.help.purge', { icon: <IconDelete /> }),
-    entry('bin.help.kinds'),
-    entry('bin.help.keep-for', { more: true }),
-    entry('bin.help.empty-now', { icon: <IconDelete /> }),
   ]),
   // Stray marks sits next to the bin: both are pages you are sent to rather
   // than pages you browse.
@@ -424,22 +305,13 @@ export const HELP = {
     entry('settings.help.features', { more: true }),
     entry('settings.help.type', { icon: <IconType />, more: true }),
     entry('settings.help.upload-font', { more: true }),
-    entry('settings.help.review', { more: true }),
-    entry('settings.help.in-depth', { more: true }),
-    entry('settings.help.backup', { more: true }),
-    entry('settings.help.backup-now', { icon: <IconArchive />, more: true }),
-    entry('settings.help.backup-download', { icon: <IconExport />, more: true }),
-    entry('settings.help.changelog', { more: true }),
     entry('settings.help.updates'),
   ]),
   profile: section('profile.help.title', [
-    entry('profile.help.photo', { icon: <IconUpload /> }),
     entry('profile.help.display-name'),
     entry('profile.help.switch-account', { more: true }),
     entry('profile.help.log-out'),
     entry('profile.help.password', { more: true }),
-    entry('profile.help.users', { icon: <IconPlus />, more: true }),
-    entry('profile.help.maintenance'),
   ]),
   capture: section('capture.help.title', [
     entry('capture.help.no-work'),
@@ -456,16 +328,6 @@ export const HELP = {
   // list lived on the import screen behind a fold, which made the same eight rows
   // two things to keep in step.
   //
-  // A SECTION WITHOUT A SCREEN, deliberately. Import is a MODE of the add surface
-  // since the rebuild, so there is no tab and no route to reach it from — the rail
-  // entry is how it is found, and the "?" on that mode opens here (AddSurface.jsx
-  // picks the key off `mode`).
-  import: section('import.help.title', [
-    entry('import.help.drop', { icon: <IconUpload /> }),
-    entry('import.help.detect', { more: true }),
-    entry('import.help.pending', { asset: <HelpImportFlow />, more: true }),
-    entry('import.help.sources', { asset: <HelpSources /> }),
-  ]),
 }
 
 // helpFor returns { title, entries } for a screen key, with the shell controls
@@ -505,19 +367,11 @@ const GUIDE_ORDER = [
   'anthologies',
   'search',
   'capture',
-  // Import sits directly under Capture because it is the same door: the ＋ opens
-  // the add surface, and import is one of its modes. A reader who found the one
-  // is a press away from the other.
-  'import',
   // Checks sits above the two sections it is made of. Both keep their own rails
   // entries because both keep their own URLs — this one answers what the SCREEN
   // is, and each of those answers what its list means.
   'checks',
-  'staging',
-  'tags',
   'metadata',
-  'stats',
-  'bin',
   'cleanup',
   'settings',
   'profile',
@@ -558,34 +412,13 @@ export function helpGuide(touch = false) {
 // PageHelp — the "?" the shell's top bar carries. `variant` is passed through to
 // HelpButton: "pill" makes it match the Search button it sits beside in the
 // desktop bar.
-// tourLead — THE WALKTHROUGH FOR THIS SCREEN, ABOVE ITS GLOSSARY. The owner: "a
-// button in the help screen that will go you through the features in that screen."
-// Help is where the reader already is when they want showing, and it is the only
-// door left now that the global onboarding card has gone from Settings.
-//
-// ABSENT WHERE THERE IS NOTHING TO WALK. `tourSteps` is how many steps this screen
-// has; a button that opens a tour of nothing is worse than no button.
-//
-// ONE FUNCTION FOR BOTH SURFACES, which is the repo's directive and was a real gap
-// rather than a tidying: the desktop "?" pill drew this and the phone's help — which
-// opens from the ⋯ as a sheet, and is ALSO what a book's and a film's own page use
-// at every width — drew nothing at all. So the per-screen tour was a desktop feature
-// on a phone-first app, and the two screens most likely to be read on a phone could
-// not reach it on either.
-function tourLead(screen, onTour, tourSteps) {
-  if (!onTour || tourSteps <= 0) return null
-  return (close) => (
-    <GhostButton icon={<IconTour />} onClick={() => { close(); onTour(screen) }}>
-      {t('help.tour.label', { count: tourSteps, n: tourSteps })}
-    </GhostButton>
-  )
-}
-
-export function PageHelp({ screen, side = 'bottom', variant = 'ring', onTour = null, tourSteps = 0 }) {
+// PageHelp — the "?" the shell's top bar carries. `variant` is passed through to
+// HelpButton: "pill" makes it match the Search button it sits beside in the
+// desktop bar.
+export function PageHelp({ screen, side = 'bottom', variant = 'ring' }) {
   const mobile = useIsMobileScreen()
   const h = helpFor(screen, mobile)
   if (!h) return null
-  const lead = tourLead(screen, onTour, tourSteps)
   // The whole guide, opened at this screen. The title still names the screen,
   // because that is what the button promised before it opened.
   return (
@@ -595,7 +428,6 @@ export function PageHelp({ screen, side = 'bottom', variant = 'ring', onTour = n
       active={HELP[screen] ? screen : 'everywhere'}
       side={side}
       variant={variant}
-      lead={lead}
     />
   )
 }
@@ -605,14 +437,12 @@ export function PageHelp({ screen, side = 'bottom', variant = 'ring', onTour = n
 // back arrow, a filter, a ＋ and a ⋯ , and a fifth 44px control would leave the
 // title about eighty pixels to live in. Help becomes a ⋯ row there instead, which
 // costs the bar nothing.
-export function ScreenHelpSheet({ screen, open, onClose, onTour = null, tourSteps = 0 }) {
+export function ScreenHelpSheet({ screen, open, onClose }) {
   const mobile = useIsMobileScreen()
   const h = helpFor(screen, mobile)
   if (!h || !open) return null
-  const lead = tourLead(screen, onTour, tourSteps)
   return (
     <HelpSheet open title={h.title} onClose={onClose}>
-      {lead ? <div className="help-lead">{lead(onClose)}</div> : null}
       <HelpList entries={h.entries} />
     </HelpSheet>
   )

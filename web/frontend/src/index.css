@@ -24,7 +24,7 @@
        agree about it and only one of them draws it. `.topbar` is sticky at
        top: 0, so anything else that sticks to the top of the page has to start
        below this or it parks behind a bar that answers every click first — see
-       `.selection-bar`, which did exactly that. A literal in both places is the
+       a sticky selection bar, which did exactly that before it was cut. A literal in both places is the
        drift this block's next paragraph is about, and the phone already keeps
        the same offset against `.mobile-topbar`. */
     --topbar-h: 56px;
@@ -119,19 +119,15 @@
        merged again the first time somebody reaches for a title face and finds
        something that answers. `test/rules/chrome-is-not-a-quote.test.js` fails on
        one, and on the old name appearing anywhere at all. */
-    --font-quote-base: 'Newsreader', 'Noto Serif Bengali', 'Noto Serif Devanagari', Georgia, 'Times New Roman', serif;
-    --font-ui: 'Hanken Grotesk', 'Noto Serif Bengali', 'Noto Serif Devanagari', system-ui, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
-    --font-hand: 'Caveat', 'Noto Serif Bengali', 'Noto Serif Devanagari', 'Segoe Script', cursive;
-    /* THE BENGALI FACE CHANGED IN 1.15.0, on the reader's judgement. Tiro Bangla
-       was chosen here for a good stated reason — a text face with real Bengali
-       letterforms rather than a pan-script fallback — and the person who reads
-       Bengali in this app called it horrible, which is the only evidence that
-       counts about type you have to read. Both are still on the list in
-       Settings → Type; what changed is which one arrives. Devanagari moved the
-       same way on the same reader's milder version of the same note. */
+    --font-quote-base: Georgia, 'Noto Serif Bengali', serif;
+    --font-ui: system-ui, 'Noto Serif Bengali', serif, sans-serif;
+    --font-mono: ui-monospace, 'Noto Serif Bengali', serif, 'Cascadia Mono', monospace;
+    --font-hand: cursive, 'Noto Serif Bengali', serif, 'Segoe Script', cursive;
+    /* THE BENGALI FACE IS NOTO SERIF BENGALI, the only one bundled. It became the
+       built-in in 1.15.0, on the reader's judgement of Tiro Bangla, which is no
+       longer shipped: a reader who chose it falls back to this face. */
     --font-bengali: 'Noto Serif Bengali', serif;
-    --font-devanagari: 'Noto Serif Devanagari', serif;
+    --font-devanagari: serif;
 
     /* THE STYLE MODIFIERS, one set per role (Settings → Type). Every rule that
        sets `font-family: var(--font-X)` sets these four beside it, so a modifier
@@ -460,21 +456,14 @@
     --tile-matte: url("./textures/matte.png");
     --tile-satin: url("./textures/satin.png");
     --tile-glass: url("./textures/glass.webp");
-    --tile-glass-soft: url("./textures/glass-soft.png");
     --tile-rubber-flat: url("./textures/rubber-flat.png");
-    --tile-fabric: url("./textures/fabric.webp");
-    --tile-walnut: url("./textures/walnut.png");
-    --tile-pine: url("./textures/pine.png");
     --tile-marble: url("./textures/marble.png");
     --tile-granite: url("./textures/granite.png");
     --tile-sandstone: url("./textures/sandstone.png");
     --tile-concrete: url("./textures/concrete.png");
-    --tile-cardboard: url("./textures/cardboard.png");
     --tile-paper-photo: url("./textures/paper-photo.png");
-    --tile-leather-004: url("./textures/leather-004.png");
     --tile-leather-021: url("./textures/leather-021.png");
     --tile-leather-034d: url("./textures/leather-034d.png");
-    --tile-leather-037: url("./textures/leather-037.png");
   }
 
   /* ---- grain (§5): fixed overlay tile ----
@@ -2522,118 +2511,6 @@
     filter: drop-shadow(0 2px 3px rgba(20, 16, 12, .32));
   }
 
-  /* The TICKMARK in a card's corner, and the card that is picked.
-
-     WHEN IT SHOWS. Hover-revealed on a pointer, like the colour dots and the
-     copy/share pair — and standing on EVERY card of a board that has a selection
-     running (.is-selecting), because a mark you can only find by hovering is no way
-     to see what is currently picked, and because the cards you have NOT picked are
-     half of that answer.
-
-     It no longer stands on a phone at rest, which it used to. There was nothing to
-     select with then; there is now — a long press on the card — and a hollow circle
-     on every book cover in the Library, permanently, for a mode nobody had entered
-     is a lot of furniture for an affordance the gesture already provides.
-
-     And on a touch screen the mode is now the ONLY thing that reveals it. See the
-     gate below: hover and focus were leaving one card's mark lit after the
-     selection had been emptied, because a tap leaves :focus-within behind it.
-
-     Absolutely positioned so it costs the card no layout: a mark in the flow would
-     re-wrap the quote on every board the moment selection mode existed. */
-  .card-pick {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    z-index: 2;
-    display: inline-flex;
-    padding: 4px;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity .18s ease;
-  }
-  /* Visually hidden, NOT display:none — it is still the control. Clipped to a
-     pixel rather than moved off-screen, so focusing it by keyboard cannot scroll
-     the board sideways. */
-  .card-pick input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    padding: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .card-pick-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    border: 1.5px solid color-mix(in srgb, var(--ink) 34%, transparent);
-    /* Opaque, because it sits over a cover: a translucent circle on a dark poster
-       is a smudge, and on a pale one it is invisible. */
-    background: var(--card);
-    color: transparent; /* the tick is drawn in currentColor — hidden until picked */
-    box-shadow: 0 1px 3px rgba(41, 38, 29, .28);
-    transition: background .14s ease, border-color .14s ease, color .14s ease;
-  }
-  .card-pick-mark svg { width: 15px; height: 15px; }
-  .card-pick input:checked + .card-pick-mark {
-    background: var(--accent-ui);
-    border-color: var(--accent-ui);
-    color: var(--on-accent);
-  }
-  /* Keyboard only. A tap focuses too, and a ring under a thumb is noise. */
-  .card-pick input:focus-visible + .card-pick-mark {
-    outline: 2px solid var(--accent-ui);
-    outline-offset: 2px;
-  }
-  /* A work tile: the cover button, with the tick laid over it rather than inside
-     it. A <label> wrapping an <input> inside a <button> is invalid HTML and the
-     browsers disagree about which of the two nested controls a tap belongs to, so
-     the tile stays a plain button and this is the positioned host that lets the
-     mark sit on top of it. See WorkCard. */
-  .work-tile { position: relative; }
-  /* The mark rides on the ARTWORK, not the caption under it: `top` clears nothing
-     because the poster starts at the top of the tile. */
-  .work-tile > .card-pick { top: 6px; right: 8px; }
-  /* THE MODE REVEALS EVERY MARK, at every width, and nothing else does on a touch
-     screen. `.is-selecting` is the bar being up (see useSelection: it tracks the
-     MODE now, not the count), so the rule a person can actually hold is "the ticks
-     are up while the bar is up" — and dismissing puts all of them away together. */
-  .is-selecting .card-pick,
-  .is-picked .card-pick { opacity: 1; }
-  /* Hover and focus reveal one card's mark, and are gated on having a pointer that
-     can hover. THIS IS THE BUG THAT WAS LEFT LIT: on a touch screen the tile keeps
-     :focus-within after the tap that long-pressed it, so the dot on that one card
-     stayed up after the selection was emptied — until a reload, which is the only
-     thing that dropped the focus. Nothing was selected and one card said it was.
-
-     `:focus-within` is not lost by gating it: it is here for a keyboard tabbing
-     down the board, and a keyboard comes with a pointer that hovers. */
-  @media (hover: hover) {
-    .hand-card:hover .card-pick,
-    .hand-card:focus-within .card-pick,
-    .film-frame:hover .card-pick,
-    .film-frame:focus-within .card-pick,
-    .work-tile:hover .card-pick,
-    .work-tile:focus-within .card-pick { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card-pick,
-    .card-pick-mark { transition: none; }
-  }
-  /* The picked card. An accent RING rather than a fill: a quote card already carries
-     a colour bar that means something else entirely, and tinting the paper would
-     fight it — and on a frame it would fight the border. The ring is what
-     you see from across the board; the tick is what you read up close. */
-  .is-picked {
-    position: relative;
-    box-shadow: 0 0 0 2px var(--accent-ui), 0 10px 24px -18px rgba(0, 0, 0, .5);
-  }
-
   /* The quote itself, and the note under it — the region a long press must NOT
      take, because reaching into text is the one thing a thumb has no other way to
      do. `.card-menu-host` below turns the platform callout off for the card; this
@@ -2714,80 +2591,6 @@
      unrelated systems on one card. See HeroCounts' `tone`. */
   .hero-counts-amber .hero-counts-total { color: var(--amber); }
 
-  /* The bar a selection puts up.
-     STICKY, and that is the feature rather than a flourish: selecting forty things
-     and scrolling to check one of them must not lose the controls, and the count is
-     the only thing on screen that says how many are picked.
-
-     z-index 30 sits under every overlay tier this app already has (the drawer and
-     sheets at 50, the grain at 60, toasts at 70) and above the boards it floats
-     over. `top: 0` is deliberate on a desktop — the page's own header scrolls away,
-     so there is nothing above it to clear — while the mobile shell keeps its top
-     bar, and the media query below hands the bar the space under it. */
-  /* THE SELECTION COUNT, drawn as a glyph.
-     It rides in IconButton's icon slot, so it inherits that button's round 44px
-     border and lines up with every other control in the row. Mono and tabular so
-     the badge does not change width between 3 and 8 — a control that resizes as
-     you tick things is a control that moves under your thumb. */
-  .selection-count {
-    font-family: var(--font-mono);
-    font-style: var(--font-mono-style);
-    font-variant-caps: var(--font-mono-caps);
-    text-transform: var(--font-mono-case);
-    font-variant-numeric: tabular-nums;
-    font-size: var(--type-mono-13);
-    font-weight: 600;
-    line-height: 1;
-    color: var(--accent-ui);
-  }
-  /* Dimmed rather than hidden at zero: the button is disabled there, and a badge
-     that vanishes when you clear the picks takes the bar's own explanation with it. */
-  .tp-btn:disabled .selection-count { color: var(--soft); }
-
-  /* The starter-proverb offer, above an empty Proverbs board. Quiet: it is an
-     invitation, not a warning, and it disappears the moment the board has anything
-     in it. */
-  .starter-proverbs {
-    margin-bottom: 14px;
-    padding: 12px 14px;
-    border: 1px dashed var(--line);
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--accent) 4%, transparent);
-  }
-
-  .selection-bar {
-    position: sticky;
-    /* UNDER THE TOP BAR, NOT UNDERNEATH IT. `top: 0` stuck this to the viewport's
-       top edge, which on a desktop is where `.topbar` already is — sticky, 56px
-       tall and z-index 40. So the moment the page scrolled past the toolbar the
-       whole selection bar slid behind it: still in the accessibility tree, still
-       reporting a box, and every control in it answering to nothing, because
-       `elementFromPoint` at the ⋯ returned the top bar's search box. That is why
-       "Set fields" has been unreachable in a browser since 1.16.0 and why a
-       journey over a work selection could not be written — it was read as a
-       harness limitation for as long as nobody measured it.
-       The phone half of this was already right (`top: var(--phone-bar-h)` below, mirroring
-       `.mobile-topbar`'s height the way `.mobile-sticky-bar` does); this is the
-       same offset for the bar a desktop actually has. */
-    top: var(--topbar-h);
-    z-index: 30;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding: 8px 12px;
-    border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
-    border-radius: 10px;
-    /* Opaque, not translucent: cards scroll UNDER this and a see-through bar over a
-       wall of quotes is unreadable exactly when it matters most. */
-    background: color-mix(in srgb, var(--accent) 10%, var(--card-top));
-    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .45);
-  }
-  /* The tag input takes the slack so the buttons keep their size, and never grows
-     past the point where the row wraps into three lines. */
-  .selection-tags { flex: 1 1 160px; min-width: 140px; max-width: 320px; }
-
   /* A card that answers a right-click or a long press (useCardMenu).
      iOS raises its own callout menu (Copy / Look Up / Share) on a long press over
      text, which would land on top of ours. Everything else about the card —
@@ -2806,9 +2609,8 @@
      confirmation of WHICH one it would delete. The card says so instead of the
      menu carrying a title, because the answer to "which one" is the card.
 
-     An ACCENT RING, exactly as a selected card wears (see PickMark): the two are
-     the same statement — this is the card being acted on — and inventing a
-     second look for it would ask the reader to learn two marks for one idea. It
+     An ACCENT RING: it says the card is the one being acted on, and a second
+     look for that would ask the reader to learn two marks for one idea. It
      is an outline rather than a border so nothing reflows, and rather than a
      tint because a quote card's colour bar already means something else and a
      film poster's frame would fight it.
@@ -3925,16 +3727,6 @@
   /* ---- help popover contents ---- */
   .help-sheet-body { font-size: var(--type-ui-13); line-height: 1.6; color: var(--soft); }
   .help-body { font-size: var(--type-ui-15); line-height: 1.6; color: var(--soft); }
-  /* THE SCREEN'S OWN WALKTHROUGH, above the glossary it sits on top of. It is one
-     button and it had no rule at all for a release — the class was in the markup,
-     matched nothing, and the button landed flush against the first entry of the
-     list, which reads as the first row of the list rather than as the offer it is.
-     A rule separates the two halves of the sheet: a verb, then the reference. */
-  .help-lead {
-    margin-bottom: 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-  }
   .help-list { display: flex; flex-direction: column; gap: 14px; }
   .help-row { display: flex; align-items: flex-start; gap: 11px; }
   .help-row-icon {
@@ -7869,64 +7661,6 @@ html[data-theme="dark"] .to-top { box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .7
    slide, and useHideOnScrollDown opts out of hiding entirely under the same
    query, so the bar simply stays put. */
 
-/* ---- guided feature tour (tour.jsx; Settings → Onboarding) ---- */
-/* The spotlight ring's giant box-shadow doubles as the scrim, and the layer is
-   pointer-events: none, so the highlighted control stays fully usable — the
-   metadata-keys step invites pasting keys mid-tour. z 80/81: above the drawer,
-   account overlay and toast (all ≤ 70), below the lightbox (90). */
-.tour-spotlight {
-  position: fixed;
-  z-index: 80;
-  pointer-events: none;
-  border-radius: 14px;
-  border: 2px solid var(--accent-ui);
-  box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--ink) 42%, transparent);
-  transition: top .25s ease, left .25s ease, width .25s ease, height .25s ease;
-}
-.tour-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--ink) 42%, transparent);
-}
-.tour-card {
-  overscroll-behavior: contain;
-  position: fixed;
-  z-index: 81;
-  width: min(400px, calc(100vw - 24px));
-  max-height: min(72vh, 560px);
-  overflow-y: auto;
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .5);
-  animation: tour-card-in .22s ease;
-}
-.tour-card:focus { outline: none; }
-/* Opacity only — the centered placement rides on an inline transform, which an
-   animated transform would override mid-flight. */
-@keyframes tour-card-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-/* Phone: a bottom sheet regardless of anchor (the spotlight still points). */
-.tour-card.mobile {
-  left: 10px;
-  right: 10px;
-  top: auto;
-  width: auto;
-  max-height: 58vh;
-  bottom: 10px;
-  bottom: max(10px, env(safe-area-inset-bottom));
-}
-/* The built-in sample quote (SAMPLE_QUOTES) rendered as a quote callout. */
-.tour-demo {
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent-ui);
-  border-radius: 10px;
-}
-
 /* ---- cover Lightbox (full-screen cover/poster viewer) ---- */
 /* The zoom trigger is a bare button wrapping the hero image — strip chrome so
    it reads exactly as the cover, but keep the pointer + focus ring. */
@@ -8415,15 +8149,6 @@ html[data-theme="dark"] .mobile-sheet-footer {
      wider cards, where the six DO show and 6×28 has room. */
   .hand-card .color-dot-btn,
   .film-frame .color-dot-btn { min-width: 28px; }
-  /* No hover to reveal it with — but no permanent circle on every card either.
-     The long press is the way in on a phone, and once one card is picked the board
-     wears .is-selecting and every mark stands (see .card-pick). */
-  .card-pick { padding: 7px; }
-
-  /* Under the phone's own top bar rather than at the very top of the viewport,
-     which is where .mobile-topbar already is. */
-  .selection-bar { top: var(--phone-bar-h); }
-
   /* No hover on a phone, so the quick-pick and the copy/share pair stand beside
      the ♥. Edit and delete still fold behind the ⋯. */
   .card-colors,
@@ -9300,23 +9025,8 @@ html[data-theme="dark"] .board-cover {
     font-family: var(--font-mono); font-size: var(--type-mono-9); color: var(--faint);
     text-transform: lowercase;
   }
-  /* One row of the sheet: what it does on the left, the key on the right, and a
-     dotted rule between them so the eye can cross a wide sheet without losing
-     the line — the same job a table of contents' leader dots do. */
-  .kbd-row {
-    display: flex; align-items: baseline; gap: 8px;
-    padding: 5px 0;
-  }
-  .kbd-row > span:first-child { flex: none; }
-  .kbd-row::before { content: ""; }
-  .kbd-row > .kbd-legend { margin-left: auto; }
-  .kbd-row > span:first-child::after {
-    content: "";
-    display: inline-block;
-  }
   /* The menu-row variant: no rule, just the cap pushed to the end. */
   .menu-item .kbd-legend { margin-left: auto; padding-left: 12px; }
-  .kbd-pair { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
 
 /* A share format's mark and its name, on one line.
    inline-flex with a real gap, and the glyph centred rather than on the baseline:
@@ -9326,73 +9036,11 @@ html[data-theme="dark"] .board-cover {
 .share-format-option { display: inline-flex; align-items: center; gap: 7px; }
 .share-format-option > svg { align-self: center; flex: none; }
 
-/* ---- gesture drawings (help) ----
-   A touch gesture drawn instead of described. Vendored from Atlas Icons'
-   hand-gesture pack (MIT, Ramy Wafaa) — see gestures.jsx and
-   docs/wiki/Provider-marks.md. Every stroke is currentColor, so one drawing is
-   right in both themes.
-
-   THESE WERE ANIMATED AND THE WHOLE APPARATUS IS GONE: five keyframe blocks, the
-   per-class animation rules, and the prefers-reduced-motion branch that stopped
-   them all. A still drawing needs none of it, and the reduced-motion rule is moot
-   rather than missing — there is nothing left to stop. (`--gdy` survives further
-   up this file and is NOT the gesture one: it belongs to the pressed-key nudge
-   around line 2229, which is why this says what went rather than naming a
-   property somebody would then grep and find alive.) The owner: "the static icons look better than our
-   existing animations. retire them." */
-.gesture { color: var(--ink); flex: none; overflow: visible; }
-/* The clip with its name beside it — how a gesture appears in a help entry. The
-   label is the gesture's NAME, never an instruction; the outcome is the sentence
-   the caller writes after it. */
-.gesture-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  vertical-align: middle;
-}
-.gesture-chip-label {
-  font-family: var(--font-mono); font-size: var(--type-mono-11); letter-spacing: 0.02em;
-  text-transform: uppercase; color: var(--faint); white-space: nowrap;
-}
-
 /* An entry's asset sits under its words, not beside its name: `icon` is the glyph
    the screen uses and helps you find the row, an asset is part of the answer. Under
    the words is right for the WIDE assets — a swatch row, the 240px import
    schematic — because text beside a picture that wide is a ribbon. */
 .help-row-asset { margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-/* A gesture clip is the exception: square, finger-sized, and something you watch
-   while reading the sentence it belongs to. So it is floated into the answer and
-   the prose wraps around it — one paragraph with a picture in it, rather than a
-   caption above a picture. A float and not a flex row or a grid column: only a
-   float reflows the text around the clip, and only a float lets a short entry keep
-   its full measure below it.
-
-   Its SIZE is the Gesture `size` prop (68) and is deliberately not repeated here,
-   so the two can never disagree. */
-.help-row-asset.is-clip {
-  float: left;
-  /* Replaces the base rule's margin-top: on a float that top gap would drop the
-     clip a line below the term and read as a misalignment, not as a wrap. The 14px
-     gutter is the clip's own overflow budget as well as optical space — `.gesture`
-     is overflow: visible and the travel keyframe pushes the fingertip up to 14px
-     outside its box, so a rightward clip cannot land on the wrapped text. */
-  margin: 2px 14px 4px 0;
-  /* A float is shrink-to-fit, i.e. max-content, so `wrap` can never fire; saying so
-     stops a two-part asset silently eating the measure if one is ever floated. */
-  flex-wrap: nowrap;
-}
-
-/* WHAT WRAPS IS THE SENTENCE, AND ONLY THE SENTENCE. Everything after the `what`
-   clears the clip, because a float shortens LINE boxes and leaves BLOCK boxes at
-   full width — so any block with a mark of its own on its left edge draws that mark
-   behind the clip while its text sits to the right of it.
-
-   Both of the two entries that carry a clip today are `what` + `more` with no `how`,
-   so `.help-more` is the live case and the ▸ disclosure is what would otherwise land
-   82px in from the left on a phone; `.help-how`'s dash is the same failure waiting
-   for the first clip entry that grows verb lines. One rule for both, because the
-   reason is one reason. */
-.help-row-asset.is-clip ~ .help-how,
-.help-row-asset.is-clip ~ .help-more { clear: left; }
 
 /* The words of an entry. flow-root, so a floated clip is contained HERE by rule:
    being a flex item of `.help-row` already makes this a formatting context, but that

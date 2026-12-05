@@ -44,10 +44,6 @@ const STANDALONE = new RegExp(`^([a-z0-9._-]+) = (\\{n\\} ${DRAWN})$`, 'gm')
 // one of these is a place a glyph cannot go rather than a place it was not worth
 // putting.
 const KEPT = {
-  'settings.appearance.quote-measure.chars':
-    'the "characters" here are LETTERS, not people — a measure in ems. The word is the only thing that says so, and the person glyph beside it would say the opposite.',
-  'staging.flash.approved.skipped':
-    'a flash message: one line of prose that appears and goes. A drawing in a sentence is a rebus.',
   'metadata.prune.confirm.people':
     'the body of a confirm dialog — a sentence the reader has to weigh before pressing something destructive.',
   'metadata.prune.confirm.characters': 'the same dialog, the other noun.',
@@ -58,7 +54,6 @@ const KEPT = {
   'identity.crumb.works': 'the same crumb, its last segment.',
   'common.work-card.count.quote': 'the WORD a work card\'s Tally is given; the card draws the glyph.',
   'common.work-card.count.dialogue': 'the same, for a film.',
-  'stats.super.quotes.label': 'a SuperTile takes its count as a string and prints it under a title; the tile is the one place on Stats that is a headline rather than a row.',
   'settings.jobs.count.skipped':
     'a finished job\'s summary joins its counts with " · " into one string before it reaches the screen, like the identity crumb — and the rows a cover fetch skipped are not the quiz\'s skipped cards the glyph means.',
 }
@@ -137,9 +132,8 @@ describe('the glyph rule reaches the screens it was asked for', () => {
   // the locale table above would not notice because the WORD is still passed to
   // the Tally that no longer exists.
   const CONVERTED = [
-    'works.jsx', 'MetadataPage.jsx', 'BinPage.jsx', 'StatsPage.jsx',
-    'identity.jsx', 'identityLocal.jsx', 'Movies.jsx', 'Settings.jsx',
-    'jobsSection.jsx',
+    'works.jsx', 'MetadataPage.jsx',
+    'identity.jsx', 'identityLocal.jsx', 'Movies.jsx',
   ]
   // `sourcesUnder` rather than a readdir of my own: the repo has ONE walk over
   // its source tree, and a second one that quietly finds nothing is a guard that

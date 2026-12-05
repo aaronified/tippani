@@ -65,6 +65,10 @@ it('a reader holds Back, picks a screen from earlier, and their phone carries on
   await walkTo('Quotes')
   await walkTo('Metadata')
   await walkTo('Settings')
+  // THE SCREEN HAS TO BE THERE FIRST. Settings draws its sections a moment after the route changes and
+  // the page grows under the thumb; a hold that began inside that moment was cancelled by the browser
+  // (the press never reached its half second), which a reader who waits for the screen never meets.
+  await app.see('Update now')
 
   // HELD, NOT PRESSED. A press here would simply go back one.
   await app.hold('Back')

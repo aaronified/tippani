@@ -4,10 +4,7 @@ import { applyLanguageMarks } from './languages.jsx'
 import { applyFonts, registerUploads } from './fonts.js'
 import { setVoicePrefs } from './speech.js'
 import { applyTypeScale } from './type.js'
-import { applyReviewPrefs, tzOffsetMinutes } from './review.jsx'
-import { dailyDeck } from './daily.js'
 import { forgetSessionCaches } from './sessionCaches.js'
-import { startAnswerQueue, stopAnswerQueue } from './answerQueue.js'
 import { pickEpigraph } from './epigraphs.js'
 import { installShortcuts, shortcutFor } from './keys.js'
 import AddSurface from './AddSurface.jsx'
@@ -37,12 +34,8 @@ import AnthologiesPage from './anthologies.jsx'
 // personOpen.jsx. A leaf module, so this is not a lazy chunk.
 import { SearchDoor, WorkDoor } from './personOpen.jsx'
 import { TextOrderHost, textOrderFrom } from './textOrderHost.jsx'
-const TagsPage = lazy(() => import('./TagsPage.jsx'))
 const SearchPage = lazy(() => import('./SearchPage.jsx'))
-const StagingPage = lazy(() => import('./StagingPage.jsx'))
-const StatsPage = lazy(() => import('./StatsPage.jsx'))
 const Settings = lazy(() => import('./Settings.jsx'))
-const BinPage = lazy(() => import('./BinPage.jsx'))
 const CleanupPage = lazy(() => import('./CleanupPage.jsx'))
 const ChecksPage = lazy(() => import('./ChecksPage.jsx'))
 import { applyColors, applyContrast, applyTheme } from './theme.js'
@@ -78,7 +71,6 @@ import {
   frameCode,
   GhostButton,
   IconBack,
-  IconBin,
   IconSections,
   IconChevron,
   IconChecks,
@@ -91,7 +83,6 @@ import {
   IconTools,
   Kbd,
   NavIcon,
-  ShortcutSheet,
   Sprockets,
   StickerButton,
   ActionMenu,
@@ -125,7 +116,6 @@ import { PageHelp, ScreenHelpSheet } from './help.jsx'
 import { t, tNodes } from './i18n.js'
 import { UserAvatar } from './avatar.jsx'
 import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, sniffArchiveKey } from './secret.js'
-import { FeatureTour, tourStepsForTab } from './tour.jsx'
 import { bookPasses, moviePasses } from './libraryGaps.js'
 
 // DEMO: the read-only GitHub Pages build (VITE_DEMO=1). A fetch shim (demo/
@@ -145,7 +135,6 @@ const DRAWER_SHORTCUTS = {
   movies: 'go-catalogue',
   quotes: 'go-quotes',
   anthologies: 'go-anthologies',
-  stats: 'go-stats',
   metadata: 'go-metadata',
   settings: 'go-settings',
   search: 'search',
@@ -209,18 +198,6 @@ export default function App() {
     if (!checking && !user) loadStatus()
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // THE QUIZ ANSWERS KEPT ON THIS DEVICE go out while their reader is signed in,
-  // and wait, kept, while nobody is (answerQueue.js). Keyed on the reader's id,
-  // so signing in as someone else sends theirs and never this one's. And not
-  // while the password an admin chose still stands: the server lets nothing
-  // through until the reader picks their own, and the moment they have, the
-  // answers go.
-  const answersOpen = user?.id != null && !user?.must_change_password
-  useEffect(() => {
-    if (answersOpen) startAnswerQueue(user.id)
-    else stopAnswerQueue()
-  }, [user?.id, answersOpen]) // eslint-disable-line react-hooks/exhaustive-deps
-
   // Per-user appearance preferences apply on login and reset on logout (§4).
   //
   // applyColors is a SEPARATE call, not a field of applyTheme, and stays that
@@ -241,10 +218,6 @@ export default function App() {
       // writes the device-local mirror as a side effect, so the next boot's
       // pre-session screens open in the same language rather than in the default.
       applyLocale(user.preferences?.locale || '')
-      // And the one review preference a themed round cannot be handed as a prop.
-      // Same effect on purpose: it runs on login and on every Settings save, so
-      // there is no second place that has to remember to keep it current.
-      applyReviewPrefs(user.preferences || {})
       applyLanguageMarks(user.preferences || {})
       // AFTER applyLocale, and the order is load-bearing: the faces are per UI
       // LANGUAGE now, so applyFonts has to be told which language is rendering —
@@ -293,11 +266,6 @@ export default function App() {
       screen = (
         <Shell
           user={user}
-          // THE DECK IS SOMEBODY'S, and daily.js keys its five-second window on the
-          // timezone offset, which two people on one machine share. Signing out has
-          // to drop it or the next reader in this tab is served the last one's
-          // cards, pending count and streak — every query behind it is scoped by
-          // user_id, and a cache in front of one has to be too.
           // EVERY ENROLLED CACHE, not the one somebody remembered. Signing out
           // does not reload the document — this is `setUser(null)`, which swaps
           // the shell for the login screen in place — so a cache written by one
@@ -799,8 +767,7 @@ function SingleSignOnButton({ name }) {
 //
 // The drawer has answered this since it was written: a total for the collections, and
 // for the three that are not collections, the thing you would actually want to know —
-// how many records have a gap, whether the quiz streak is alive, which version is
-// running. The rail wanted the same answers, and the wrong way to give it them is a
+// how many records have a gap, and which version is running. The rail wanted the same answers, and the wrong way to give it them is a
 // second table: two lists of counts is how a rail and a drawer come to disagree about
 // how many books there are, on the same screen, at the same moment.
 //
@@ -818,7 +785,7 @@ function SingleSignOnButton({ name }) {
 // kind of fact: a container, and its contents.
 //
 // The three utility rows keep their single answer, because they are not containers
-// — a gap count, a streak, a version. Counting them the same way would mean
+// — a gap count, a version. Counting them the same way would mean
 // inventing a second number for a row that has one thing to say.
 // SPACED, and the space is not decoration. "22|13" reads as one token at the
 // size a rail count is drawn — a part number, not two facts — and the eye has to
@@ -851,18 +818,7 @@ function NavCount({ value, className }) {
   )
 }
 
-// checksBadge — the Checks row's pair, in the same shape and by the same rule.
-//
-// IT IS NOT IN navBadge because Checks is not a tab: it has no row in
-// CONTENT_TABS or UTILITY_TABS, it lives in the rail's foot beside the Bin, and
-// its two numbers come from two fetches rather than from `stats`. Putting it in
-// that switch would mean giving navBadge a second source and a key that is not a
-// tab, to save one exported function.
-export function checksBadge(pending, stray) {
-  return pair(pending, stray)
-}
-
-export function navBadge(key, { stats, metaIssues, streak, version } = {}) {
+export function navBadge(key, { stats, metaIssues, version } = {}) {
   if (stats) {
     // stats.quotes counts the utterances table — the standalone quotes, which is
     // exactly what the Quotes row leads to; boards are the named groups they sit
@@ -887,7 +843,6 @@ export function navBadge(key, { stats, metaIssues, streak, version } = {}) {
       ? t('common.count.phrase', { n: metaIssues, noun: t('unit.issue', { count: metaIssues }) })
       : t('shell.drawer.metadata.clear.label')
   }
-  if (key === 'stats' && streak > 0) return t('shell.drawer.stats.streak.label', { n: streak })
   if (key === 'settings') return t('shell.drawer.settings.version.label', { version: version || 'dev' })
   return null
 }
@@ -916,7 +871,7 @@ export function navBadge(key, { stats, metaIssues, streak, version } = {}) {
 // twice in one corner of one bar. The phone bar has no room for a ? and keeps the
 // row, which is why this is a prop the CALLER answers rather than a media query:
 // each bar knows what else it is drawing.
-function ScreenMenu({ screen, className, glyph = 22, withHelp = true, onTour = null, tourSteps = 0 }) {
+function ScreenMenu({ screen, className, glyph = 22, withHelp = true }) {
   const [open, setOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const ref = useRef(null)
@@ -973,30 +928,9 @@ function ScreenMenu({ screen, className, glyph = 22, withHelp = true, onTour = n
         screen={screen}
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
-        onTour={onTour}
-        tourSteps={tourSteps}
       />
     </div>
   )
-}
-
-// TagsRedirect — /tags lands on the metadata console, open at Tags.
-//
-// A COMPONENT RATHER THAN A BRANCH IN THE SHELL'S BODY, because the redirect is an
-// EFFECT and the shell's body is a render. Writing the console's remembered section
-// during a render would be a side effect in the middle of one, and React is entitled
-// to run that twice.
-//
-// IT WRITES THE KEY THE CONSOLE ALREADY READS rather than taking a prop through three
-// components: `usePersistedState('tippani:metasection', …)` is where that screen keeps
-// which door it was last at, and arriving from /tags IS a reader choosing that door.
-// The shape has to match what the hook stores, which is JSON.
-function TagsRedirect({ onGo }) {
-  useEffect(() => {
-    try { localStorage.setItem('tippani:metasection', JSON.stringify('categories')) } catch { /* private mode: the console opens where it last was */ }
-    onGo('metadata')
-  }, [onGo])
-  return null
 }
 
 // Breadcrumb — where you are, in the bar the rail left empty.
@@ -1205,7 +1139,7 @@ function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
 // right shape for a row of peers and the wrong one for a column of destinations:
 // a segment implies "one of these", and this column also holds a rule, the bin and
 // an account. The rows are buttons and the rule is a span — see below.
-export function NavRail({ tab, onChange, sections, order = null, user, onAccount, onBin, onChecks, brandDot = null, badges = {}, binCount = 0, checkCount = 0, strayCount = 0 }) {
+export function NavRail({ tab, onChange, sections, order = null, user, onAccount, onChecks, badges = {}, strayCount = 0 }) {
   const dark = useResolvedDark()
   const railRef = useRef(null)
   // Nine destinations in a short window outrun the column, and the app's own rule
@@ -1251,10 +1185,6 @@ export function NavRail({ tab, onChange, sections, order = null, user, onAccount
         >
           <img src={dark ? '/mark-dark.svg' : '/mark.svg'} alt="" width="34" height="34" />
           <span className="rail-wordmark">{t('shell.wordmark.label')}</span>
-          {/* The pending-review dot rode the brand in the top bar. The brand moved, so
-              it moves with it — an indicator left behind on a retired control is an
-              indicator nobody sees. */}
-          {brandDot}
         </button>
       </div>
       <nav ref={railRef} className="rail-nav" aria-label={t('shell.nav.primary.aria')}>
@@ -1266,8 +1196,7 @@ export function NavRail({ tab, onChange, sections, order = null, user, onAccount
         {/* CHECKS — one door to the two lists that ask something of you: imports
             waiting to be approved, and quotes with something odd left in them. They
             were two tiles buried in Settings, which is where you go to change how the
-            app behaves, not to find out it is waiting on you. Deliberately NOT called
-            Review: that word is already the quiz and the practice deck. */}
+            app behaves, not to find out it is waiting on you. */}
         <button
           type="button"
           className="rail-row"
@@ -1277,24 +1206,7 @@ export function NavRail({ tab, onChange, sections, order = null, user, onAccount
         >
           <span className="rail-icon"><IconChecks /></span>
           <span className="rail-label">{t('checks.title')}</span>
-          {/* BOTH HALVES, ALWAYS, once either has anything in it. A single number
-              on a row that leads to two lists cannot say which list it came
-              from, and "0" beside it is the useful half of the answer — the
-              queue is clear, the marks are not. */}
-          {checkCount > 0 || strayCount > 0 ? (
-            <NavCount className="rail-count" value={checksBadge(checkCount, strayCount)} />
-          ) : null}
-        </button>
-        <button
-          type="button"
-          className="rail-row"
-          title={t('bin.title')}
-          aria-current={tab === 'bin' ? 'page' : undefined}
-          onClick={onBin}
-        >
-          <span className="rail-icon"><IconBin /></span>
-          <span className="rail-label">{t('bin.title')}</span>
-          {binCount > 0 ? <span className="rail-count">{binCount}</span> : null}
+          {strayCount > 0 ? <NavCount className="rail-count" value={String(strayCount)} /> : null}
         </button>
         <button
           type="button"
@@ -1331,9 +1243,6 @@ function AccountChip({ user, onOpen }) {
 // refresh on /books/42 is served index.html by the server, then Shell restores
 // this state from the URL — and back/forward, including the mouse back button,
 // just work.
-// 'staging' (the pending-import queue) is routable but deliberately NOT a nav
-// tab: Import stopped being a permanent destination in 0.4.3, so the queue is
-// reached from the ＋ Add surface, its badge, and the Home nudge.
 //
 // The table itself, and the three shell controls derived from it, are in
 // routes.js — pure functions of (tab, detail), testable without rendering the
@@ -1352,8 +1261,8 @@ function rememberScroll(key) {
 
 // Drawer — the hamburger nav (§7 redesign): primary nav on mobile, opened by
 // the ☰ button or the avatar chip. Scrim tap / Escape / any navigation closes
-// it. Home carries the pending-review dot; Library/Catalogue show live counts.
-export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccount, user, stats, pending, pendingImport, streak, metaIssues, dark, onUser, sections, order = null, binCount = 0, checkCount = 0, strayCount = 0 }) {
+// it. Library/Catalogue show live counts.
+export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccount, user, stats, metaIssues, dark, onUser, sections, order = null, checkCount = 0, strayCount = 0 }) {
   // Metadata "issues" = items the console flags (a book with no cover or no
   // ids; a film/show with no poster, cast or source) — the same predicate the
   // Metadata page uses. Fetched lazily the first time the drawer opens (it's a
@@ -1395,15 +1304,7 @@ export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccou
   if (!open) return null
 
   const badge = (key) => {
-    if (key === 'home') {
-      return (
-        <span className="drawer-badge" style={{ fontSize: 'var(--type-ui-9)' }}>
-          {pending > 0 && <span className="review-dot" aria-hidden="true" />}
-          quiz · practice
-        </span>
-      )
-    }
-    const label = navBadge(key, { stats, metaIssues, streak, version: user.version })
+    const label = navBadge(key, { stats, metaIssues, version: user.version })
     return label ? <NavCount className="drawer-badge" value={label} /> : null
   }
 
@@ -1439,17 +1340,6 @@ export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccou
               by opening a drawer first — one more tap for the same surface.
               The owner: "in the mobile sidebar, the top add is useless. Lose it
               too." */}
-          {pendingImport > 0 && (
-            <button
-              type="button"
-              className="drawer-item"
-              onClick={() => { selectTab('staging'); onClose() }}
-            >
-              <NavIcon name="import" />
-              {t('shell.drawer.pending.label')}
-              <span className="drawer-badge" style={{ color: 'var(--accent-ui)' }}>{pendingImport}</span>
-            </button>
-          )}
           {visibleTabs(DRAWER_TABS, sections, order).map((row, i) =>
             row === null ? (
               <div key={`div-${i}`} className="drawer-divider" aria-hidden="true" />
@@ -1506,19 +1396,7 @@ export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccou
           >
             <IconChecks />
             {t('checks.title')}
-            {checkCount > 0 || strayCount > 0 ? (
-              <NavCount className="drawer-badge" value={checksBadge(checkCount, strayCount)} />
-            ) : null}
-          </button>
-          <button
-            type="button"
-            className={'drawer-item' + (tab === 'bin' ? ' active' : '')}
-            aria-current={tab === 'bin' ? 'page' : undefined}
-            onClick={() => { selectTab('bin'); onClose() }}
-          >
-            <IconBin />
-            {t('bin.title')}
-            {binCount > 0 ? <span className="drawer-badge">{binCount}</span> : null}
+            {strayCount > 0 ? <NavCount className="drawer-badge" value={String(strayCount)} /> : null}
           </button>
         </div>
         {/* The footer chip IS the way to Profile, exactly as in both top bars —
@@ -1732,6 +1610,9 @@ function MobileDock({ keys, hidden, canBack, onBack, onJumpBack, onSearch, onAdd
   )
 }
 
+// The screens that lost features in the web strip; each wears the one-line pointer to the apps that kept them.
+const CUT_DOWN_TABS = ['home', 'library', 'movies', 'quotes', 'metadata', 'settings', 'profile', 'checks', 'cleanup']
+
 // HOME_TOOLS — the three screens ABOUT the library rather than in it, behind the
 // dock's second key. Tags is deliberately not among them: a tag is a thing you
 // file quotes under, so its page belongs with the boards conceptually and with
@@ -1739,7 +1620,6 @@ function MobileDock({ keys, hidden, canBack, onBack, onJumpBack, onSearch, onAdd
 // four rows would make it "the rest of the drawer" instead of a group.
 const HOME_TOOLS = [
   ['settings', 'nav.tab.settings.label'],
-  ['stats', 'nav.tab.stats.label'],
   ['metadata', 'nav.tab.metadata.label'],
 ]
 
@@ -1802,7 +1682,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   const initial = parsePath(typeof window !== 'undefined' ? window.location.pathname : '/')
   // /import isn't a tab any more — start on Home and open the Add surface there.
   // Neither /import nor /capture is a tab: both are the Add surface over Home.
-  const initialTab = initial.tab === 'import' || initial.tab === 'capture' ? 'home' : initial.tab
+  const initialTab = initial.tab === 'capture' ? 'home' : initial.tab
   const [tab, setTab] = useState(initialTab)
   useEffect(warmScreens, [])
   const [detail, setDetail] = useState(initial.detail) // {type: 'book' | 'movie', id}
@@ -1833,13 +1713,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // were three surfaces for one job. Those call sites open this, with `sec` and
   // `target` carrying the context they used to imply.
   const [addOpen, setAddOpen] = useState(false)
-  // The legend for every binding at once, opened by `?`. Discovery is the help
-  // sheet's Keyboard entry, which is in the pointer-only shell list — so it is
-  // named on every screen a keyboard is plausible on, and on none where it is not.
-  // (This comment used to claim a drawer row opened it too. There has never been
-  // one, and the drawer is the phone's shell, which is now the one place the app
-  // deliberately says nothing about keys.)
-  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [addSec, setAddSec] = useState('book')
   const [addTarget, setAddTarget] = useState(null) // {type:'book'|'movie', id} | null
   // A DRAFT THE SURFACE OPENS ON, and only Duplicate ever sets one. Everything
@@ -1861,17 +1734,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // wants to hear about it too.
   const [dataNonce, setDataNonce] = useState(0)
   const bumpData = () => setDataNonce((n) => n + 1)
-  // pending = cards left in today's review deck; feeds the notification dot on
-  // the brand mark and the drawer's Home row. Seeded once here, then kept
-  // honest by the Home screen as answers land.
-  const [pending, setPending] = useState(0)
-  // pendingImport = quotes sitting in the import staging queue. A half-finished
-  // import must not be forgettable, so the count badges the ＋ Add control and
-  // surfaces on Home until the queue is cleared.
-  const [pendingImport, setPendingImport] = useState(0)
-  const refreshPendingImport = () => {
-    json('GET', '/import/staged?counts=1').then((r) => { if (r.ok) setPendingImport(r.data.pending || 0) })
-  }
   useEffect(() => {
     json('GET', '/metadata/library').then((r) => {
       if (!r.ok || !r.data) return
@@ -1881,14 +1743,12 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       const movies = (r.data.movies || []).filter((m) => moviePasses(m, 'flagged')).length
       setMetaIssues(books + movies)
     })
-    json('GET', '/trash').then((r) => { if (r.ok) setBinCount((r.data?.trash || []).length) })
     // STRAY MARKS, THE SECOND HALF OF THE CHECKS COUNT. ?counts=1 is the arm that
     // does the scan and builds none of the findings — see handleCleanup. Fetched
     // once on mount for the same reason metaIssues is: it is a nudge towards a
     // screen, not a live readout, and the screen recounts when you get there.
     json('GET', '/cleanup?counts=1').then((r) => { if (r.ok) setStrayCount(r.data?.counts?.open || 0) })
   }, [])
-  const [streak, setStreak] = useState(0) // daily-quiz streak — drawer Stats subtext
   const [stats, setStats] = useState(null) // drawer counts + Home stat tiles
   // metaIssues — records with a gap in them, badged on the rail's Metadata row and
   // the drawer's. IT LIVED IN THE DRAWER, which could afford to fetch it only when
@@ -1900,13 +1760,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // repeating it for. The number goes stale within a session and that is the right
   // trade: it is a nudge towards a screen, not a live readout.
   const [metaIssues, setMetaIssues] = useState(null)
-  // strayCount — quotes with something odd still flagged in them, the right-hand
-  // number on the rail's Checks row. Its left-hand number is pendingImport.
+  // strayCount — quotes with something odd still flagged in them, the number on the
+  // rail's Checks row.
   const [strayCount, setStrayCount] = useState(0)
-  // binCount — entries waiting in the bin, badged on the rail's Bin row. Cheap
-  // enough to ask for once; /trash is a short list by construction, since anything
-  // in it is on its way out.
-  const [binCount, setBinCount] = useState(0)
   // Update-check result, shared so the mobile drawer's "update available" link
   // mirrors the Settings → Updates card. Populated on demand when an admin runs
   // the check (Tippani never contacts GitHub on its own), then cached here for
@@ -1914,11 +1770,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   const [update, setUpdate] = useState(null)
   const dark = useResolvedDark()
 
-  // Guided feature tour (tour.jsx): null | {step}. Auto-opens once per user —
-  // preferences.tour is "" until they finish, skip or postpone it — and can be
-  // started/resumed from Settings → Onboarding. Not in the demo build (its
-  // read-only shim can't persist the "seen" state, so it would nag every load).
-  const [tourState, setTourState] = useState(null)
   // Floating phone bottom bar: a second, thumb-reachable route to the four main
   // screens. The mobile gate is only for the scroll listener — the bar's
   // visibility is CSS (display:none above the breakpoint), so rotating a tablet
@@ -1929,56 +1780,18 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   const { show: showTop, toTop } = useBackToTop({ enabled: mobile })
   const navHidden = useHideOnScrollDown({
     enabled: mobile,
-    forceShow: drawerOpen || addOpen || !!tourState,
+    forceShow: drawerOpen || addOpen,
     resetKey: tab,
   })
-  useEffect(() => {
-    if (DEMO || user.preferences?.tour) return
-    const id = setTimeout(() => setTourState({ step: 0 }), 800)
-    return () => clearTimeout(id)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshStats = () => {
     json('GET', '/stats').then((r) => { if (r.ok) setStats(r.data) })
   }
   useEffect(() => {
     refreshStats()
-    // The SAME request Home's quiz card makes, shared rather than repeated — see
-    // daily.js. The shell wants two numbers off the deck and the card wants the
-    // deck; computing it twice on every load is the one duplicate read there was.
-    dailyDeck(tzOffsetMinutes()).then((r) => {
-      if (r.ok) { setPending((r.data.items || []).length); setStreak(r.data.streak || 0) }
-    })
-    refreshPendingImport()
-    // An old /import link lands here — open the Add surface on Import. /capture is
-    // the icon shortcut's URL and does the same for the capture section.
-    if (initial.tab === 'import') openAdd('import')
+    // /capture is the icon shortcut's URL and opens the Add surface on a quote.
     if (initial.tab === 'capture') openAdd('quote')
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // THE INSTALLED APP'S ICON BADGE: cards due plus imports waiting, set by the
-  // client whenever either changes.
-  //
-  // NOTHING SCHEDULED, and that is the point of doing it this way. A real
-  // notification needs something that wakes up on its own — a service worker, a push
-  // subscription, a server that knows when your day starts — and every one of those
-  // wakes on its own, which nothing in this app does or will. A badge set on load
-  // carries most of the same value: you glance at the home screen, and it says
-  // whether there is anything to come back for.
-  //
-  // Best-effort by construction: the API exists on installed PWAs on some platforms
-  // and nowhere else, so the guard is the feature working where it can rather than a
-  // capability check the reader ever sees. Zero CLEARS the badge rather than showing
-  // a nought, which is what setAppBadge(0) means and why it is not simply skipped.
-  useEffect(() => {
-    const n = (pending || 0) + (pendingImport || 0)
-    try {
-      if (n > 0) navigator.setAppBadge?.(n)
-      else navigator.clearAppBadge?.()
-    } catch {
-      /* not installed, or a platform without it — nothing to report */
-    }
-  }, [pending, pendingImport])
 
   // Mirror tab/detail ↔ URL. popstate (back/forward) restores state from the
   // path; landing on an unknown path rewrites the bar to the canonical one.
@@ -2027,8 +1840,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       if (popIsOverlay(statePath(cur.tab, cur.detail))) return
       if (!cur.detail) rememberScroll(statePath(cur.tab, null))
       const s = parsePath(window.location.pathname)
-      // /import via back/forward opens the Add surface over Home (no import tab).
-      if (s.tab === 'import') { setTab('home'); setDetail(null); openAdd('import'); return }
       if (s.tab === 'capture') { setTab('home'); setDetail(null); openAdd('quote'); return }
       setTab(s.tab)
       setDetail(s.detail)
@@ -2100,22 +1911,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
     setDetail(null)
   }
   function selectTab(key) { go(key, null) }
-  // REDIRECT, NOT NAVIGATION — and the difference is the reader's Back button.
-  //
-  // /tags is an address that resolves to somewhere else, so the entry it landed on
-  // must be REPLACED rather than pushed on top of. Pushed, the stack reads
-  // library → tags → metadata with /tags still in the middle answering with the
-  // console: measured, three Back presses from there gave /metadata, /metadata,
-  // /metadata and the shelf was unreachable. `seedRoute` is the existing replace —
-  // the same call a typed path that resolves elsewhere already goes through at boot,
-  // which is exactly what this is, one navigation later.
-  function redirectTab(key) {
-    if (!detail) rememberScroll(statePath(tab, null))
-    setTab(key)
-    setDetail(null)
-    if (DEMO) return
-    seedRoute(statePath(key, null))
-  }
   function openBook(id) { go('library', { type: 'book', id }) }
   function openMovie(id) { go('movies', { type: 'movie', id }) }
   // THE SAME TWO DOORS IN THE PANELS' OWN VOCABULARY. A person's screen and a
@@ -2176,8 +1971,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // table rather than a chain of ifs — an action with no case here does nothing,
   // which is the right behaviour for a binding whose screen is not open.
   //
-  // The review actions are NOT here: a grade only means something to the card in
-  // front of you, so QuizRunner owns those and this dispatcher never sees them.
   useEffect(() => installShortcuts((id) => {
     switch (id) {
       case 'search': openSearch(); break
@@ -2187,13 +1980,11 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       case 'go-catalogue': go('movies'); break
       case 'go-quotes': go('quotes'); break
       case 'go-anthologies': go('anthologies'); break
-      case 'go-stats': go('stats'); break
       case 'go-metadata': go('metadata'); break
       case 'go-settings': go('settings'); break
       // Profile is a panel rather than a tab — the account chip opens it in both
       // bars — so this opens the panel rather than navigating.
       case 'go-profile': go('profile'); break
-      case 'help': setShortcutsOpen(true); break
       default: break
     }
   }), [tab, detail, globalSearch]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -2212,10 +2003,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
 
   const logout = () => signOut(onLogout)
 
-  const brandDot = pending > 0 && <span className="review-dot" aria-hidden="true" />
-  // The ＋ Add pill carries the staging count, because that is where imports
-  // start and where the queue is reached from.
-  const importBadge = pendingImport > 0 && <span className="add-badge">{pendingImport}</span>
   // Which sections this reader has left switched on (Settings → Features),
   // resolved once per render beside the three route-derived controls. It is read
   // from the same preference bag every applier reads, so the strip, the drawer,
@@ -2224,14 +2011,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   const sections = visibleSections(user.preferences)
   // The order the reader put them in, read once and handed to every nav list.
   const order = sectionOrder(user.preferences)
-  // The Go-to keys whose destination has no visible door. The KEY still works —
-  // hiding is cosmetic and G-then-C is the URL typed — it just stops being
-  // advertised in a legend beside a tab that is not on screen. This is the only
-  // place that knows both halves: DRAWER_SHORTCUTS maps a tab to its action, and
-  // keys.js deliberately knows nothing about tabs.
-  const omitShortcuts = new Set(
-    SECTIONS.filter((sec) => !sections[sec.tab]).map((sec) => DRAWER_SHORTCUTS[sec.tab]).filter(Boolean),
-  )
   // The three context-aware shell controls, resolved once per render off the
   // route (see helpScreen / addSection / searchScope above the Shell).
   const help = helpScreen(tab, detail)
@@ -2403,23 +2182,19 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         order={order}
         user={user}
         onAccount={() => go('profile')}
-        onBin={() => go('bin', null)}
         onChecks={() => go('checks', null)}
-        brandDot={brandDot}
         // Through visibleTabs like every other nav list: a badge computed for a
         // section the reader has switched off is work done for a row that will not
         // be drawn, and features-nav.test.js is right to refuse the bare list.
         badges={Object.fromEntries(
           [...visibleTabs(CONTENT_TABS, sections, order), ...visibleTabs(UTILITY_TABS, sections, order)]
-            .map(([k]) => [k, navBadge(k, { stats, metaIssues, streak, version: user.version })])
+            .map(([k]) => [k, navBadge(k, { stats, metaIssues, version: user.version })])
             .filter(([, v]) => v),
         )}
-        binCount={binCount}
-        // The import queue only. THE STRAY-MARKS COUNT IS DELIBERATELY ABSENT: that
-        // scan reads every quote in the library, and running it on every page load to
-        // draw one badge is exactly the kind of standing cost this app refuses. It is
+        // THE STRAY-MARKS COUNT IS DELIBERATELY ABSENT from the first load: that scan
+        // reads every quote in the library, and running it on every page load to draw
+        // one badge is exactly the kind of standing cost this app refuses. It is
         // counted when you open Checks, where you are about to read it anyway.
-        checkCount={pendingImport}
         strayCount={strayCount}
       />
       <header className="topbar">
@@ -2441,7 +2216,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
             <Tooltip
               side="bottom"
               className="shrink-0"
-              label={pendingImport > 0 ? t('shell.add.pending.tip', { n: pendingImport }) : addLabel}
+              label={addLabel}
             >
               <button
                 type="button"
@@ -2452,15 +2227,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
               >
                 <IconPlus />
                 <span>{t('common.action.add.label')}</span>
-                {importBadge}
               </button>
             </Tooltip>
-            <PageHelp
-              screen={help}
-              variant="pill"
-              onTour={(screenKey) => setTourState({ step: 0, onlyTab: screenKey })}
-              tourSteps={tourStepsForTab(user.is_admin, sections, help).length}
-            />
+            <PageHelp screen={help} variant="pill" />
             {/* ＋ Add · ? · ⋯ — the thing you do most, the thing that explains the
                 screen, and everything else. Help keeps its own pill rather than
                 folding into the menu: it is one press from every screen today and
@@ -2484,7 +2253,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
           <Tooltip label={t('shell.drawer.open.tip')} side="bottom" className="shrink-0">
             <button type="button" className="mobile-topbar-btn" aria-label={t('shell.drawer.open.aria')} onClick={() => setDrawerOpen(true)}>
               <IconMenu />
-              {brandDot}
             </button>
           </Tooltip>
           {/* THE SECTION IS THE TITLE AND THE SCREEN IS THE LINE UNDER IT, which is
@@ -2513,12 +2281,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
               does NOT carry it, for the reason it already passes `withHelp={false}`:
               its own pill is two controls away and the same door twice in one
               corner of one bar is clutter. */}
-          <ScreenMenu
-            screen={help}
-            className="mobile-topbar-btn"
-            onTour={(screenKey) => setTourState({ step: 0, onlyTab: screenKey })}
-            tourSteps={tourStepsForTab(user.is_admin, sections, help).length}
-          />
+          <ScreenMenu screen={help} className="mobile-topbar-btn" />
         </header>
         <ErrorBoundary key={tab} label={t('shell.error.boundary.screen.label', { name: tab })}>
         <div className="tab-panel">
@@ -2527,24 +2290,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         <Suspense fallback={null}>
         {tab === 'home' && (
           <div data-screen-label="home">
-            {/* THE THREE onGo* PROPS ARE DOORS, and each is passed only while the
-                section it opens has one (Settings → Features). Home draws every
-                one of those controls on the PROP being there, so an absent
-                callback removes the tile or the glyph rather than leaving a card
-                that answers a tap with nothing. onOpenBook / onOpenMovie beside
-                them are CONTENT LINKS and are never gated: a favourite still
-                opens the book it came from however the nav is configured. */}
             <Home
-              user={user}
-              stats={stats}
-              onOpenBook={openBook}
-              onOpenMovie={openMovie}
-              onGoLibrary={sections.library ? () => selectTab('library') : null}
-              onGoMovies={sections.movies ? () => selectTab('movies') : null}
-              onGoQuotes={sections.quotes ? () => selectTab('quotes') : null}
-              onPending={setPending}
-              pendingImport={pendingImport}
-              onReviewImport={() => selectTab('staging')}
+              onAdd={() => openAdd()}
+              onSearch={openSearch}
             />
           </div>
         )}
@@ -2602,7 +2350,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
               section={detail?.type === 'section' ? detail.id : null}
               onSection={(id) => go('metadata', id ? { type: 'section', id } : null)}
               // A retired section's address resolves to a live one by REPLACING
-              // the entry, the same way /tags does — see redirectTab.
+              // the entry rather than pushing over it.
               onRedirectSection={(id) => {
                 setDetail({ type: 'section', id })
                 if (!DEMO) seedRoute(statePath('metadata', { type: 'section', id }))
@@ -2647,28 +2395,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
             />
           </div>
         )}
-        {/* /tags IS A REDIRECT NOW, NOT A SCREEN. Tags became a section of the
-            metadata console — the owner: "tags should be a section within metadata"
-            — and the address survives it, because people bookmark and link to
-            addresses and a dead one is worse than the nav row it replaced.
-            `TagsRedirect` writes the console's own remembered section and steps
-            sideways; see routes.js, which keeps `tags` in ROUTE_TABS for this. */}
-        {tab === 'tags' && <TagsRedirect onGo={redirectTab} />}
-        {tab === 'stats' && (
-          <div data-screen-label="stats">
-            <StatsPage onSearch={searchFor} />
-          </div>
-        )}
-        {tab === 'staging' && (
-          <div data-screen-label="staging">
-            <StagingPage
-              onPending={setPendingImport}
-              onOpenBook={openBook}
-              onOpenMovie={openMovie}
-              onApproved={refreshStats}
-            />
-          </div>
-        )}
         {/* CHECKS — the rail and the drawer have carried a counted row to this
             screen since the rail landed, and until now it went nowhere: 'checks'
             was in no route table and no render branch, so the row opened a blank
@@ -2676,10 +2402,8 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         {tab === 'checks' && (
           <div data-screen-label="checks">
             <ChecksPage
-              onPending={setPendingImport}
               onOpenBook={openBook}
               onOpenMovie={openMovie}
-              onApproved={refreshStats}
               onOpenQuotes={() => go('quotes', null)}
             />
           </div>
@@ -2699,9 +2423,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
               // because "go to Metadata" and "go to the language table" are
               // different asks and only one of them is a door.
               onGo={(nextTab, id = null) => go(nextTab, id ? { type: 'section', id } : null)}
-              // THE OTHER DOOR OUT: a past re-verify's Review opens Metadata on
-              // that job, because the flow that applies a review lives there.
-              onReviewJob={(id) => go('metadata', { type: 'reverify', id })}
             />
           </div>
         )}
@@ -2713,14 +2434,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         {tab === 'profile' && (
           <div data-screen-label="profile">
             <Profile user={user} onUser={onUser} logout={logout} />
-          </div>
-        )}
-        {/* The bin is in no tab list — see ROUTE_TABS. It routes so that it
-            bookmarks and survives a refresh, and its only door in is the tile in
-            Settings, which is where its Back goes. */}
-        {tab === 'bin' && (
-          <div data-screen-label="bin">
-            <BinPage />
           </div>
         )}
         {/* Stray marks, the bin's neighbour in every sense: one door in from
@@ -2743,6 +2456,11 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
           </div>
         )}
         </Suspense>
+        {/* THE WEB APP IS THE iPHONE CLIENT AND HAS BEEN CUT DOWN (ADR-0945). Every
+            screen that lost something says where it went, once, at its foot. */}
+        {CUT_DOWN_TABS.includes(tab) && (
+          <p className="microcopy" style={{ marginTop: 24, textAlign: 'center' }}>{t('shell.fullfeatures.note')}</p>
+        )}
         </div>
         </ErrorBoundary>
       </main>
@@ -2784,7 +2502,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         searchIcon={globalSearch ? <IconSearchGlobe /> : <IconSearch />}
         onAdd={() => openAdd(addKind, addFor)}
         addLabel={addLabel}
-        addBadge={importBadge}
       />
       <Drawer
         metaIssues={metaIssues}
@@ -2804,27 +2521,18 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         onAccount={() => go('profile')}
         user={user}
         stats={stats}
-        pending={pending}
-        pendingImport={pendingImport}
-        streak={streak}
-        binCount={binCount}
-        checkCount={pendingImport}
         strayCount={strayCount}
         dark={dark}
         onUser={onUser}
       />
-      <ShortcutSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} omit={omitShortcuts} />
       <AddSurface
         open={addOpen}
         initialSection={addSec}
         initialTarget={addTarget}
         initialBoard={addBoard}
         initialFields={addFields}
-        pendingImport={pendingImport}
         sections={sections}
         order={order}
-        onReviewImport={() => { setAddOpen(false); selectTab('staging') }}
-        onStaged={refreshPendingImport}
         onClose={() => setAddOpen(false)}
         onAdded={(what) => {
           setAddOpen(false)
@@ -2854,16 +2562,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         onWorkCreated={refreshStats}
         onOpenMovie={openMovie}
       />
-      {tourState && (
-        <FeatureTour
-          user={user}
-          startStep={tourState.step}
-          onlyTab={tourState.onlyTab || null}
-          onNavigate={selectTab}
-          onPreferences={onPreferences}
-          onClose={() => setTourState(null)}
-        />
-      )}
     </div>
     </TextOrderHost>
     </SearchDoor>

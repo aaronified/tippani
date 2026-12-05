@@ -155,7 +155,14 @@ import (
 // search hits carry an `audio` object (`start`, `end`, `item_id`, `chapter`, `end_chapter`); the Markdown export writes it as
 // `audio_*` keys. A request that omits `audio` LEAVES the stored position alone, unlike the other full-state fields (see revisions
 // 5, 7 and 8), and `{"clear": true}` removes it. Nothing an older client reads changed.
-const apiRevision = 17
+//
+// Revision 18: a staged quote's words can be edited, one row at a time. PATCH
+// /import/staged/quotes/{id} takes `quote`, `note` and `translation` (any of them, none
+// required), moves the row's dedupe hash with the text, and answers 409 when the new
+// words equal another waiting quote's in the same work. The bulk door still never takes
+// words. Feature `staged-text-edit`. An older server answers 404 to the route, and a
+// client reads that as "not offered".
+const apiRevision = 18
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -255,6 +262,7 @@ var apiFeatures = []string{
 	"abs-gateway",             // /integrations/abs/api/... passes browse, session, bookmark and progress calls; /integrations/abs/token
 	"speech-models",           // GET /models/speech and /models/speech/{id}/files/{name}; admin POST .../fetch and DELETE
 	"quote-audio-time",        // an annotation's `audio` object: start/end seconds, chapter, end_chapter, item_id; absent leaves it alone
+	"staged-text-edit",        // PATCH /import/staged/quotes/{id} changes one staged quote's quote, note and translation
 }
 
 // minClientRevision is the oldest client API revision this server still serves
