@@ -476,6 +476,16 @@ and eighteen open font families via [Fontsource](https://fontsource.org/) (SIL O
 fetched. Thanks to [Bookcision](https://bookcision.readwise.io/) and [Readest](https://github.com/readest/readest)
 for making highlights portable.
 
+## Sister projects
+
+Tippani is three repositories.
+
+| Repository | What it is |
+| --- | --- |
+| [tippani](https://github.com/aaronified/tippani) | The server: one Go binary with the web app inside, for your library, search, quizzes and backups. |
+| [tippani-app](https://github.com/aaronified/tippani-app) | The Android app, on its own or paired with the server. |
+| [tippani.koreader](https://github.com/aaronified/tippani.koreader) | The KOReader plugin that syncs progress and notes and delivers books. Planned; the repository is private until the first version works. |
+
 ## Contributing and security
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to build, test and propose a change. [SECURITY.md](SECURITY.md) says how to report a
