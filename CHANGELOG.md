@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-06
+
 ### Added
 
 - Translation on demand: an admin can switch on a LibreTranslate engine (off by default,
