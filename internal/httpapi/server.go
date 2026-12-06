@@ -8,7 +8,9 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"os"
 	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,8 +25,10 @@ import (
 	"tippani/internal/jobs"
 	"tippani/internal/metadata"
 	"tippani/internal/olog"
+	"tippani/internal/outbound"
 	"tippani/internal/speechmodels"
 	"tippani/internal/store"
+	"tippani/internal/translate"
 	"tippani/internal/updater"
 )
 
@@ -186,6 +190,8 @@ type Server struct {
 	// The speech models phones download (speech_models.go, ADR-0941). speechStore is the folder they live in;
 	// speechBase, speechCatalog and speechWait are what a test replaces (the address Hugging Face is asked at, the models
 	// on offer, the pause between tries), and are zero in the real server.
+	// The on-demand translation engine (translate_handlers.go): nil-safe, off until an admin switches it on.
+	translator    *translate.Engine
 	speechStore   *speechmodels.Store
 	speechClient  *http.Client
 	speechBase    string
@@ -226,6 +232,7 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		resolveAuthor: metadata.ResolveAuthor,
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
+		translator:    translate.New(os.Getenv("TIPPANI_TRANSLATE_COMMAND"), filepath.Join(dataDir, "translate"), outbound.Off),
 		speechStore:   speechmodels.NewStore(dataDir),
 		speechClient:  speechmodels.NewClient(),
 		newDocker:     func() UpdateDocker { return updater.NewDocker(updater.DockerEndpoint()) },
@@ -299,6 +306,10 @@ func (s *Server) Handler() http.Handler {
 	// Settings-managed metadata keys + admin cover maintenance (§10).
 	mux.Handle("GET /admin/metadata-keys", s.requireAdmin(s.handleGetMetadataKeys))
 	mux.Handle("PUT /admin/metadata-keys", s.requireAdmin(s.handlePutMetadataKeys))
+	// Machine translation, on demand (ADR-0950): admin switch, then any signed-in reader may translate.
+	mux.Handle("GET /admin/translate", s.requireAdmin(s.handleGetTranslate))
+	mux.Handle("PUT /admin/translate", s.requireAdmin(s.handlePutTranslate))
+	mux.Handle("POST /translate", s.requireAuth(s.handleTranslate))
 	// ASK A SUPPLIER NOW, rather than waiting to find out through a fetch that
 	// came back thin. Admin because it spends the instance's quota against
 	// somebody else's API on a press. See metadata_sources.go.

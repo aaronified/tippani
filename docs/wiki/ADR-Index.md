@@ -1146,5 +1146,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md): The web app is the iPhone client and is stripped to eight jobs
 - [ADR-0946](ADR-0946-A-Staged-Quotes-Words-Can-Be-Edited-One-Row-At-A-Time.md): A staged quote's words can be edited, one row at a time
 - [ADR-0947](ADR-0947-Astryx-Is-Dropped-The-Spike-Was-Not-Worth-What-It-Cost.md): Astryx is dropped; the spike was not worth what it cost
+- [ADR-0948](ADR-0948-Translation-Is-An-Engine-That-Runs-Only-While-A-Press-Is-Being-Answered.md): Translation is an engine that runs only while a press is being answered
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

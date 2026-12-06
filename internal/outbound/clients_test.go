@@ -43,9 +43,10 @@ var ungated = map[string]struct {
 	observed bool
 	why      string
 }{
-	"cmd/tippani/main.go":        {1, false, "the healthcheck subcommand probes 127.0.0.1/healthz — its own loopback port, not the internet"},
-	"internal/auth/oidc.go":      {1, true, "observed, not gated: the operator's own OpenID Connect provider, named by TIPPANI_OIDC_ISSUER — usually on the same LAN, and switching the app offline must not lock every account out of sign-in; but sign-in looks outward all the same, so its calls are recorded"},
-	"internal/updater/docker.go": {2, false, "the Docker Engine API over a mounted unix socket or a local docker-socket-proxy; local infrastructure, and a box switched offline still has a daemon"},
+	"cmd/tippani/main.go":          {1, false, "the healthcheck subcommand probes 127.0.0.1/healthz — its own loopback port, not the internet"},
+	"internal/auth/oidc.go":        {1, true, "observed, not gated: the operator's own OpenID Connect provider, named by TIPPANI_OIDC_ISSUER — usually on the same LAN, and switching the app offline must not lock every account out of sign-in; but sign-in looks outward all the same, so its calls are recorded"},
+	"internal/translate/engine.go": {1, false, "the on-demand translation engine this server starts itself, asked on a loopback port it picked and stopped before the request returns; the engine's own model download is Argos's and is held back while the server is offline"},
+	"internal/updater/docker.go":   {2, false, "the Docker Engine API over a mounted unix socket or a local docker-socket-proxy; local infrastructure, and a box switched offline still has a daemon"},
 }
 
 func repoRoot(t *testing.T) string {
