@@ -162,7 +162,10 @@ import (
 // words equal another waiting quote's in the same work. The bulk door still never takes
 // words. Feature `staged-text-edit`. An older server answers 404 to the route, and a
 // client reads that as "not offered".
-const apiRevision = 18
+//
+// 19: POST /translate {text, from, to} answers {text, cached}; GET/PUT /admin/translate carries the admin's switch.
+// Feature `translate` is advertised only while an engine is installed AND switched on, so it is not in apiFeatures.
+const apiRevision = 19
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -272,10 +275,14 @@ var apiFeatures = []string{
 const minClientRevision = 1
 
 func (s *Server) handleCapabilities(w http.ResponseWriter, r *http.Request) {
+	features := apiFeatures
+	if s.translateOn() {
+		features = append(append([]string{}, apiFeatures...), "translate")
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"version":             buildinfo.Version,
 		"api_revision":        apiRevision,
 		"min_client_revision": minClientRevision,
-		"features":            apiFeatures,
+		"features":            features,
 	})
 }

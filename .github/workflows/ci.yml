@@ -211,6 +211,7 @@ jobs:
           - ./internal/search
           - ./internal/signature
           - ./internal/speechmodels
+          - ./internal/translate
           - ./internal/srcmatch
           - ./internal/store
           - ./internal/subs

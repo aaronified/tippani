@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Translation on demand: an admin can switch on a LibreTranslate engine (off by default,
+  installed by the operator through TIPPANI_TRANSLATE_COMMAND). It runs only while a reader's
+  translate press is answered, for that one pair, and each result is kept. See ADR-0948.
+
 ## [3.13.0] - 2026-12-05
 
 ### Removed
