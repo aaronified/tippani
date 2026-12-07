@@ -64,6 +64,12 @@ type Server struct {
 	Calls []string
 	// Patches is every body sent to PATCH /api/me/progress/{id}, with the item id under "_item".
 	Patches []map[string]any
+	// Media is every body sent to PATCH /api/items/{id}/media, with the item id under "_item"; CoverUploads is the
+	// picture last uploaded to each item.
+	Media        []map[string]any
+	CoverUploads map[string][]byte
+	// Forbid makes writes to items answer 403, as an account that may not update items gets.
+	Forbid bool
 	// Sessions counts playback sessions started; Bookmarks is every body sent to create one.
 	Sessions  int
 	Bookmarks []map[string]any
@@ -312,6 +318,38 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		}
 		from, to := min(page*limit, len(all)), min((page+1)*limit, len(all))
 		writeJSON(w, map[string]any{"results": all[from:to], "total": len(all), "page": page})
+	case r.Method == "PATCH" && strings.HasPrefix(path, "/api/items/") && strings.HasSuffix(path, "/media"):
+		if s.Forbid {
+			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+		var b map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&b)
+		meta, _ := b["metadata"].(map[string]any)
+		if meta == nil {
+			meta = map[string]any{}
+		}
+		meta["_item"] = strings.TrimSuffix(strings.TrimPrefix(path, "/api/items/"), "/media")
+		s.Media = append(s.Media, meta)
+		_, _ = w.Write([]byte("OK"))
+	case r.Method == "POST" && strings.HasPrefix(path, "/api/items/") && strings.HasSuffix(path, "/cover"):
+		if s.Forbid {
+			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+		f, _, err := r.FormFile("cover")
+		if err != nil {
+			http.Error(w, "no cover", http.StatusBadRequest)
+			return
+		}
+		defer f.Close()
+		var buf bytes.Buffer
+		_, _ = buf.ReadFrom(f)
+		if s.CoverUploads == nil {
+			s.CoverUploads = map[string][]byte{}
+		}
+		s.CoverUploads[strings.TrimSuffix(strings.TrimPrefix(path, "/api/items/"), "/cover")] = buf.Bytes()
+		_, _ = w.Write([]byte("OK"))
 	case strings.HasPrefix(path, "/api/items/") && strings.HasSuffix(path, "/cover"):
 		id := strings.TrimSuffix(strings.TrimPrefix(path, "/api/items/"), "/cover")
 		for _, it := range s.items {

@@ -4,7 +4,7 @@ Talking to one Audiobookshelf (ABS) server as one signed-in user. It knows nothi
 what it reads. The decision is [ADR-0937](../../docs/wiki/ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md).
 
 - `client.go`: `Client`. Checks an address (`Status`), signs in with a password (`Login`, one attempt, never looped), keeps the token pair fresh, and asks for
-  libraries, items, an item's details, the user's progress, and a cover; it writes progress (`SetProgress`) and deletes it (`ResetProgress`). Refresh tokens
+  libraries, items, an item's details, the user's progress, and a cover; it writes progress (`SetProgress`) and deletes it (`ResetProgress`), and sends a book's edited fields (`UpdateMetadata`) and cover (`SetCover`) back to the item (ADR-0949). Refresh tokens
   rotate, so one refresh runs at a time and a caller that waited uses the pair that was just made; the new pair goes to `OnTokens` before the call that
   needed it goes on, and an error from `OnTokens` ends the call. An expired access token is refreshed once and the call repeated. A failure is an `Error` with
   a `Kind`, and `Words` says it plainly.

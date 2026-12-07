@@ -858,6 +858,11 @@ func (s *Server) handleUpdateBook(w http.ResponseWriter, r *http.Request) {
 		s.removeCoverFile(oldCover.String) // best-effort; new cover is committed
 	}
 	s.gcOrphanPeople(uid, "author") // a renamed author's stale metadata shouldn't linger
+	pushed := ""
+	if changeCover {
+		pushed = newCover // a cleared cover has nothing to send
+	}
+	s.pushToABS(uid, id, edited, pushed)
 	b, err := s.fetchBook(uid, id)
 	if err != nil {
 		internalError(w, r, "update book: reload", err)

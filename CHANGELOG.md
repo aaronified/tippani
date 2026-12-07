@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Edits go back to Audiobookshelf: Changing a linked audiobook's title, author, description,
+  series, genres, publisher, year or cover now sends only the changed fields to its
+  Audiobookshelf item. If Audiobookshelf cannot be reached or the account may not edit, the
+  change is kept here and a line is logged.
+
 ## [3.14.0] - 2026-12-06
 
 ### Added
