@@ -82,6 +82,7 @@ const (
 	// paths, which are non-fatal. These log the real cause since the client only
 	// ever sees a generic "couldn't fetch that image" message.
 	CodeBookCoverUpdate  Code = "TIP-BOOK-003"
+	CodeABSPush          Code = "TIP-ABS-001" // an edit saved here could not be sent on to the linked Audiobookshelf item
 	CodeMovieCoverUpdate Code = "TIP-MOVIE-003"
 	CodePeopleImageFetch Code = "TIP-PEOPLE-002"
 
@@ -237,6 +238,7 @@ var Registry = map[Code]string{
 	CodeCoverFetch:       "An on-demand image download failed: a cover or poster refetch, a role's picture, or a person's headshot.",
 
 	CodeBookCoverUpdate:  "A user-supplied cover URL failed to fetch on edit; the save was rejected.",
+	CodeABSPush:          "An edit saved here could not be sent on to the linked Audiobookshelf item; the edit is kept here.",
 	CodeMovieCoverUpdate: "A user-supplied poster URL failed to fetch on edit; the save was rejected.",
 	CodePeopleImageFetch: "A user-supplied person image URL failed to fetch; the save was rejected.",
 

@@ -178,6 +178,7 @@ func (s *Server) uploadCover(w http.ResponseWriter, r *http.Request, table, colu
 	// does.
 	switch table {
 	case "books":
+		s.pushToABS(uid, id, nil, name)
 		b, err := s.fetchBook(uid, id)
 		if err != nil {
 			codedError(w, r, olog.CodeCoverFetch, "refetch cover", err)

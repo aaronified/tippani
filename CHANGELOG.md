@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Edits go back to Audiobookshelf: Changing a linked audiobook's title, author, description,
+  series, genres, publisher, year or cover now sends only the changed fields to its
+  Audiobookshelf item. If Audiobookshelf cannot be reached or the account may not edit, the
+  change is kept here and a line is logged.
+
 - Translation on demand: an admin can switch on a LibreTranslate engine (off by default,
   installed by the operator through TIPPANI_TRANSLATE_COMMAND). It runs only while a reader's
   translate press is answered, for that one pair, and each result is kept. See ADR-0948.

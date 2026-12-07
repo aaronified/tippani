@@ -8,11 +8,13 @@
 package abs
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -450,4 +452,37 @@ func (c *Client) Cover(ctx context.Context, itemID string) ([]byte, error) {
 		return nil, err
 	}
 	return data, nil
+}
+
+// UpdateMetadata is PATCH /api/items/{id}/media with the metadata fields given, and only those: ABS leaves a field the
+// body does not name as it is. The fields are ABS's own (title, subtitle, authors, series, genres, publishedYear,
+// publisher, description, isbn). The account has to be allowed to update items, or ABS answers 403.
+func (c *Client) UpdateMetadata(ctx context.Context, itemID string, metadata map[string]any) error {
+	_, _, err := c.authed(ctx, "PATCH", "/api/items/"+url.PathEscape(itemID)+"/media", nil, map[string]any{"metadata": metadata})
+	return err
+}
+
+// SetCover is POST /api/items/{id}/cover with the picture as a multipart upload, which replaces the item's cover. Like
+// UpdateMetadata it needs an account allowed to update items.
+func (c *Client) SetCover(ctx context.Context, itemID, fileName string, data []byte) error {
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	part, err := mw.CreateFormFile("cover", fileName)
+	if err != nil {
+		return err
+	}
+	if _, err := part.Write(data); err != nil {
+		return err
+	}
+	if err := mw.Close(); err != nil {
+		return err
+	}
+	got, err := c.Relay(ctx, "POST", "/api/items/"+url.PathEscape(itemID)+"/cover", "", buf.Bytes(), mw.FormDataContentType())
+	if err != nil {
+		return err
+	}
+	if got.Status < 200 || got.Status >= 300 {
+		return failFor(got.Status)
+	}
+	return nil
 }
