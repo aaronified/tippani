@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Audiobookshelf item. If Audiobookshelf cannot be reached or the account may not edit, the
   change is kept here and a line is logged.
 
+## [3.14.0] - 2026-12-06
+
+### Added
+
 - Translation on demand: an admin can switch on a LibreTranslate engine (off by default,
   installed by the operator through TIPPANI_TRANSLATE_COMMAND). It runs only while a reader's
   translate press is answered, for that one pair, and each result is kept. See ADR-0948.
