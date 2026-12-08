@@ -635,6 +635,8 @@ func wantShapes() []tableShape {
 				// string is the same mistake 0056 exists to undo, one level down:
 				// identity is the id, the name is a label on it. The index stays
 				// because resolving a credit string to a person is the hot path.
+				{Name: "idx_people_image_path", Unique: false, Origin: "c", Partial: true, Columns: []string{"image_path"}},
+				{Name: "idx_people_signature_path", Unique: false, Origin: "c", Partial: true, Columns: []string{"signature_path"}},
 				{Name: "idx_people_user_name", Unique: false, Origin: "c", Columns: []string{"user_id", "name"}},
 			},
 			FKs: []fkShape{

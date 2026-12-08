@@ -297,6 +297,12 @@ func TestAPictureIsKeptAsAFileAndTheLogsOwnReadingIsNotKept(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// A picture is served to the reader whose it is (ADR-0952), so this one is made the admin's by a book that
+	// names it: arranging the world, not the thing under test.
+	if _, err := srv.Store.DB.Exec(`INSERT INTO books (user_id, title, cover_path) VALUES (1, 'Dune', 'aabbccddeeff0011.png')`); err != nil {
+		t.Fatal(err)
+	}
+
 	admin.mustDo("GET", "/covers/aabbccddeeff0011.png", nil, http.StatusOK)
 	admin.mustDo("GET", "/covers/ffffffffffffffff.png", nil, http.StatusNotFound)
 	page := httptest.NewRecorder()
