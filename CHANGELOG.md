@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Another reader's pictures are no longer served.** `GET /covers/{file}` now checks that the
+  file is the signed-in reader's own (a cover, poster, portrait, signature, sticker or avatar)
+  and answers 404 otherwise, the same body as a file that does not exist. An admin can still
+  fetch any account's avatar. Nine indexes keep the check to one lookup.
+  ([ADR-0952](docs/wiki/ADR-0952-A-Picture-Is-Served-Only-To-The-Reader-Whose-It-Is.md))
+
+### Added
+
+- **A KOReader can pair with Tippani and send its place and its notes (alpha).** The reader
+  starts a pairing code for a KOReader, the plugin trades it for a credential that opens only
+  `/api/koreader/v1/`, and the device then keeps a book's furthest position (a second device
+  offers to continue) and sends the book's highlights and notes into the import queue, once
+  each. A phone's credential and a KOReader's no longer open each other's doors.
+  ([ADR-0953](docs/wiki/ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md),
+  plugin in tippani.koreader)
+
 ## [3.15.1] - 2026-12-08
 
 ### Added

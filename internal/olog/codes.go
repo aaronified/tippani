@@ -77,6 +77,8 @@ const (
 	CodeMovieCover       Code = "TIP-MOVIE-002"   // movie poster fetch failed on create/update (dropped)
 	CodeCoverFetch       Code = "TIP-COVER-001"   // on-demand image download failed (cover/poster refetch, role picture, headshot)
 	CodeCoverThumb       Code = "TIP-COVER-002"   // a cover thumbnail could not be made or kept (original served, or answered uncached)
+	CodeKOReader         Code = "TIP-KO-001"      // a KOReader's sent notes could not be recorded (the next send may stage them again)
+	CodeCoverOwner       Code = "TIP-COVER-003"   // the lookup of whose picture a file is failed (answered 404)
 
 	// User-supplied cover/poster/image URL fetch failed on an edit — the whole
 	// save is rejected (502), unlike the create-time CodeBookCover/CodeMovieCover
@@ -242,6 +244,8 @@ var Registry = map[Code]string{
 	CodeBookCover:        "A book cover image could not be fetched on create; the book was saved without a cover.",
 	CodeMovieCover:       "A movie poster could not be fetched on create/update; saved without a poster.",
 	CodeCoverFetch:       "An on-demand image download failed: a cover or poster refetch, a role's picture, or a person's headshot.",
+	CodeKOReader:         "Notes a KOReader sent were staged, but Tippani could not record that it had them, so the next send may stage the same notes again.",
+	CodeCoverOwner:       "The lookup of whose picture a requested file is (GET /covers/{file}) failed, so the file was refused as not found.",
 	CodeCoverThumb:       "A small copy of a stored picture (GET /covers/{file}?w=) could not be made or kept; the original or an uncached copy was answered.",
 
 	CodeBookCoverUpdate:  "A user-supplied cover URL failed to fetch on edit; the save was rejected.",

@@ -165,6 +165,8 @@ type Device struct {
 	Name       string `json:"name"`
 	CreatedAt  string `json:"created_at"`
 	LastSeenAt string `json:"last_seen_at"` // "" until first use
+	// Scope is what the credential opens: ScopeApp (the whole API, the phone) or ScopeKOReader (/api/koreader/v1/ only).
+	Scope string `json:"scope"`
 	// Current is true on the one device whose own token made the request, so an app can tell which row is
 	// itself. It is absent for a browser session, which is not a device.
 	Current bool `json:"current,omitempty"`
@@ -176,35 +178,53 @@ type Device struct {
 // Sessions.Validate only slides its expiry past a threshold.
 const lastSeenInterval = time.Hour
 
-// Create issues a device token for userID and returns the raw token — the only
+// What a device credential opens (ADR-0953). A token of one scope is not a credential for the other: the phone's opens
+// the whole API, a KOReader's only /api/koreader/v1/.
+const (
+	ScopeApp      = "app"
+	ScopeKOReader = "koreader"
+)
+
+// Create issues a phone's device token for userID and returns the raw token — the only
 // time it exists outside the client.
 func (d DeviceTokens) Create(userID int64, name string) (token string, err error) {
+	return d.CreateScoped(userID, name, ScopeApp)
+}
+
+// CreateScoped is Create for a credential of the given scope.
+func (d DeviceTokens) CreateScoped(userID int64, name, scope string) (token string, err error) {
 	token, th, err := NewToken()
 	if err != nil {
 		return "", err
 	}
 	_, err = d.DB.Exec(
-		`INSERT INTO device_tokens (token_hash, user_id, name) VALUES (?, ?, ?)`, th, userID, name)
+		`INSERT INTO device_tokens (token_hash, user_id, name, scope) VALUES (?, ?, ?, ?)`, th, userID, name, scope)
 	if err != nil {
 		return "", err
 	}
 	return token, nil
 }
 
-// Validate resolves a bearer token to (userID, username, isAdmin), refreshing
-// last_seen_at at most once per lastSeenInterval.
+// Validate resolves a phone's bearer token to (userID, username, isAdmin), refreshing
+// last_seen_at at most once per lastSeenInterval. A token of another scope does not resolve.
 func (d DeviceTokens) Validate(token string) (userID int64, username string, isAdmin bool, err error) {
+	userID, username, isAdmin, _, err = d.ValidateScoped(token, ScopeApp)
+	return
+}
+
+// ValidateScoped is Validate for a credential of the given scope; it also answers the device's row id.
+func (d DeviceTokens) ValidateScoped(token, scope string) (userID int64, username string, isAdmin bool, deviceID int64, err error) {
 	if token == "" {
-		return 0, "", false, ErrInvalidSession
+		return 0, "", false, 0, ErrInvalidSession
 	}
 	th := HashToken(token)
 	err = d.DB.QueryRow(`
-		SELECT t.user_id, u.username, u.is_admin
+		SELECT t.user_id, u.username, u.is_admin, t.id
 		FROM device_tokens t JOIN users u ON u.id = t.user_id
-		WHERE t.token_hash = ?`, th,
-	).Scan(&userID, &username, &isAdmin)
+		WHERE t.token_hash = ? AND t.scope = ?`, th, scope,
+	).Scan(&userID, &username, &isAdmin, &deviceID)
 	if err != nil {
-		return 0, "", false, ErrInvalidSession
+		return 0, "", false, 0, ErrInvalidSession
 	}
 	// Throttled in SQL so it stays one statement: the write is a no-op unless
 	// last_seen_at is missing or older than the interval. Note the modifier is
@@ -216,7 +236,7 @@ func (d DeviceTokens) Validate(token string) (userID int64, username string, isA
 		 WHERE token_hash = ?
 		   AND (last_seen_at IS NULL OR last_seen_at < datetime('now', ?))`,
 		th, agoModifier(lastSeenInterval))
-	return userID, username, isAdmin, nil
+	return userID, username, isAdmin, deviceID, nil
 }
 
 // List returns userID's devices, newest first, without any token material.
@@ -228,7 +248,7 @@ func (d DeviceTokens) List(userID int64) ([]Device, error) {
 // none, which is what a browser session asks for.
 func (d DeviceTokens) ListMarking(userID int64, currentHash string) ([]Device, error) {
 	rows, err := d.DB.Query(`
-		SELECT id, name, created_at, COALESCE(last_seen_at, ''), token_hash = ?
+		SELECT id, name, created_at, COALESCE(last_seen_at, ''), token_hash = ?, scope
 		FROM device_tokens WHERE user_id = ?
 		ORDER BY created_at DESC, id DESC`, currentHash, userID)
 	if err != nil {
@@ -238,7 +258,7 @@ func (d DeviceTokens) ListMarking(userID int64, currentHash string) ([]Device, e
 	devices := []Device{}
 	for rows.Next() {
 		var dev Device
-		if err := rows.Scan(&dev.ID, &dev.Name, &dev.CreatedAt, &dev.LastSeenAt, &dev.Current); err != nil {
+		if err := rows.Scan(&dev.ID, &dev.Name, &dev.CreatedAt, &dev.LastSeenAt, &dev.Current, &dev.Scope); err != nil {
 			return nil, err
 		}
 		// An empty hash can never equal a stored one, but say so rather than lean on it.

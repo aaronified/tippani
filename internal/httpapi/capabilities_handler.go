@@ -280,6 +280,7 @@ var apiFeatures = []string{
 	"staged-text-edit",        // PATCH /import/staged/quotes/{id} changes one staged quote's quote, note and translation
 	"incremental-sync",        // GET /sync/changes: changed rows, deleted ids and a cursor (ADR-0950); see incremental_sync
 	"cover-thumbnails",        // GET /covers/{file}?w=N: a picture at most 120, 240 or 480 px wide (N rounded up), else the original (ADR-0951)
+	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)
 }
 
 // minClientRevision is the oldest client API revision this server still serves

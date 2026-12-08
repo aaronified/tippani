@@ -764,6 +764,11 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /import/staged/approve", s.requireAuth(s.handleApproveStaged))
 	mux.Handle("DELETE /import/staged", s.requireAuth(s.handleDiscardStaged))
 	mux.Handle("GET /covers/{file}", s.requireAuth(s.handleCover))
+	// The KOReader plugin's API (ADR-0953): its own credential, scope "koreader", and nothing else opens it.
+	mux.Handle("GET /koreader/v1/ping", s.requireKOReader(s.handleKOPing))
+	mux.Handle("PUT /koreader/v1/books/{doc}/progress", s.requireKOReader(s.handleKOPutProgress))
+	mux.Handle("GET /koreader/v1/books/{doc}/progress", s.requireKOReader(s.handleKOGetProgress))
+	mux.Handle("PUT /koreader/v1/books/{doc}/annotations", s.requireKOReader(s.handleKOPutNotes))
 
 	// Export (PLAN §6b): single-item markdown + whole-library zip.
 	mux.Handle("GET /books/{id}/export", s.requireAuth(s.handleExportBook))
