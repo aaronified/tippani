@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.15.1] - 2026-12-08
+
 ### Added
 
 - **The phone can sync only what changed.** `GET /sync/changes?since=` answers the books, films,
