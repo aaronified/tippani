@@ -76,6 +76,7 @@ const (
 	CodeBookCover        Code = "TIP-BOOK-002"    // book cover fetch failed on create (cover dropped, book kept)
 	CodeMovieCover       Code = "TIP-MOVIE-002"   // movie poster fetch failed on create/update (dropped)
 	CodeCoverFetch       Code = "TIP-COVER-001"   // on-demand image download failed (cover/poster refetch, role picture, headshot)
+	CodeCoverThumb       Code = "TIP-COVER-002"   // a cover thumbnail could not be made or kept (original served, or answered uncached)
 
 	// User-supplied cover/poster/image URL fetch failed on an edit — the whole
 	// save is rejected (502), unlike the create-time CodeBookCover/CodeMovieCover
@@ -179,6 +180,11 @@ const (
 	CodeJobRecord    Code = "TIP-JOBS-002" // a job's record (its state, progress or result) could not be written to the database
 	CodeJobRead      Code = "TIP-JOBS-003" // Settings › Jobs could not read the job history, a job's log or the system log, or an export of one was cut short
 	CodeJobQueueBusy Code = "TIP-JOBS-004" // a job could not be queued in time because the database or the queue was busy; the press was answered 503 and nothing was queued
+
+	// SYNC — the phone's incremental sync, GET /sync/changes (ADR-0950).
+	CodeSyncChanges Code = "TIP-SYNC-001" // GET /sync/changes could not read the change log or build the changed rows; answered 500
+	CodeSyncPrune   Code = "TIP-SYNC-002" // old tombstones could not be pruned; the sync went on and the prune is retried on the next one
+	CodeSyncState   Code = "TIP-SYNC-003" // the phones' sync cursors could not be cleared after a restore or recovery
 )
 
 // Registry maps every Code to a one-line description. It is the machine-readable
@@ -236,6 +242,7 @@ var Registry = map[Code]string{
 	CodeBookCover:        "A book cover image could not be fetched on create; the book was saved without a cover.",
 	CodeMovieCover:       "A movie poster could not be fetched on create/update; saved without a poster.",
 	CodeCoverFetch:       "An on-demand image download failed: a cover or poster refetch, a role's picture, or a person's headshot.",
+	CodeCoverThumb:       "A small copy of a stored picture (GET /covers/{file}?w=) could not be made or kept; the original or an uncached copy was answered.",
 
 	CodeBookCoverUpdate:  "A user-supplied cover URL failed to fetch on edit; the save was rejected.",
 	CodeABSPush:          "An edit saved here could not be sent on to the linked Audiobookshelf item; the edit is kept here.",
@@ -303,4 +310,8 @@ var Registry = map[Code]string{
 	CodeJobRecord:    "A job's record — its state, its progress or its result — could not be written to the database, so Settings → Jobs may show it out of date.",
 	CodeJobRead:      "Settings → Jobs could not read the job history, a job's log or the system log from the database (answered 500), or a Markdown export of one stopped before its end.",
 	CodeJobQueueBusy: "A job could not be queued within its time limit because the database was locked or busy, so the press was answered 503 and nothing was started.",
+
+	CodeSyncChanges: "A phone asked what changed since its last sync and the server could not read the change log or build the changed rows, so it answered 500 and the phone will ask again on its next sync. Nothing was changed.",
+	CodeSyncPrune:   "Deletions older than the retention window could not be pruned from the change log. The sync itself went on; the prune is tried again on the next sync, and until then the log is only larger.",
+	CodeSyncState:   "After a restore or a recovery the phones' sync cursors could not be cleared. A phone holding a cursor from before may then miss what the restore changed until it next does a full sync.",
 }

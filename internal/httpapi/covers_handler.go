@@ -36,6 +36,7 @@ func (s *Server) coversDir() string { return filepath.Join(s.DataDir, "MediaCove
 // staging sweep, before anything could be downloading.
 func CleanupDownloads(dataDir string) {
 	metadata.SweepDownloads(filepath.Join(dataDir, "MediaCover"))
+	sweepThumbTemps(dataDir) // and the thumbnails a crash cut short
 }
 
 func (s *Server) handleCover(w http.ResponseWriter, r *http.Request) {
@@ -46,8 +47,16 @@ func (s *Server) handleCover(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	path := filepath.Join(s.coversDir(), name)
-	if _, err := os.Stat(path); err != nil {
+	st, err := os.Stat(path)
+	if err != nil || !st.Mode().IsRegular() {
 		writeErr(w, http.StatusNotFound, "not found") // JSON 404, not ServeFile's plain text
+		return
+	}
+	// ?w= asks for a small copy (cover_thumbs.go). The name has passed the same
+	// check and the original exists, so a thumbnail is never reachable where the
+	// original is not; anything that cannot be shrunk falls through to the
+	// original, answered exactly as without ?w=.
+	if width := thumbWidth(r.URL.Query().Get("w")); width > 0 && s.serveThumb(w, r, name, st, width) {
 		return
 	}
 	// Names are random and never reused: cache forever (PLAN §6).
@@ -203,5 +212,6 @@ func (s *Server) uploadCover(w http.ResponseWriter, r *http.Request, table, colu
 func (s *Server) removeCoverFile(name string) {
 	if coverFile.MatchString(name) {
 		_ = os.Remove(filepath.Join(s.coversDir(), name))
+		s.removeCoverThumbs(name)
 	}
 }

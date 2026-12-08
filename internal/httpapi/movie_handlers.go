@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -723,56 +724,76 @@ func (s *Server) fetchSourceDetails(ctx context.Context, source, sourceID, media
 	}
 }
 
+// movieListItem is one row of GET /movies, named and built in one function for the
+// reason bookListItem gives: GET /sync/changes sends the same row (ADR-0950).
+type movieListItem struct {
+	ID           int64    `json:"id"`
+	Title        string   `json:"title"`
+	Director     string   `json:"director"`
+	ReleaseYear  int      `json:"release_year"`
+	ReleaseCirca bool     `json:"release_circa"`
+	MediaType    string   `json:"media_type"`
+	PosterPath   string   `json:"poster_path"`
+	Genres       []string `json:"genres"`
+	Series       string   `json:"series"`
+	SeriesIndex  float64  `json:"series_index"`
+	Favorite     bool     `json:"favorite"`
+	Status       string   `json:"status"`     // "" | watching | paused | abandoned | completed
+	Progress     int      `json:"progress"`   // 0-100; fills the status bar under the poster
+	ReadCount    int      `json:"read_count"` // finished watches, for the "×2" chip
+	// The most recent date this was watched, for the "Last watched" sort.
+	LastReadAt    string `json:"last_read_at"`
+	DialogueCount int    `json:"dialogue_count"`
+	// FAVOURITED, beside the total — see the books list for why the two are one
+	// query. The details sheet prints the pair every identity sheet prints.
+	FavouriteCount int `json:"favourite_count"`
+	// Mirrors the books list: "tagged" means the title has at least one
+	// tagged dialogue, "noted" at least one carrying a note. "Wishlist" is
+	// likewise derived from dialogue_count == 0 and so needs no field.
+	TaggedCount int `json:"tagged_count"`
+	NotedCount  int `json:"noted_count"`
+	// 0033. Whether the quiz draws on this work's quotes at all. On the WORK
+	// rather than only on its quotes, so a highlight added tomorrow inherits it.
+	ReviewExcluded bool `json:"review_excluded"`
+	// WHO IS QUOTED IN IT, from the lines saved off it — not from the cast.
+	//
+	// The board filters by actor with this, and where it comes from IS the
+	// feature. `movies.cast_json` holds the whole TMDB cast and would have
+	// been the obvious source; it answers a different question. A cast entry
+	// says the actor was in the film. This says you kept something they said,
+	// which is what a library is about and — decisively — is the same
+	// question `actor:` asks in search, where the predicate reads `d.actor`
+	// (searchFacets.where). Filtering a board by one meaning and seeding a
+	// search with the other is a filter that changes what it means on the way
+	// to the search box, silently, in the direction of MORE results.
+	//
+	// Verbatim, unsplit: a line can credit several actors as one string, and
+	// splitting is the client's job (splitCredits), which already has the
+	// reader's own separator preferences. Splitting here would fix them into
+	// the API.
+	Actors []string `json:"actors"`
+}
+
 func (s *Server) handleListMovies(w http.ResponseWriter, r *http.Request) {
-	type item struct {
-		ID           int64    `json:"id"`
-		Title        string   `json:"title"`
-		Director     string   `json:"director"`
-		ReleaseYear  int      `json:"release_year"`
-		ReleaseCirca bool     `json:"release_circa"`
-		MediaType    string   `json:"media_type"`
-		PosterPath   string   `json:"poster_path"`
-		Genres       []string `json:"genres"`
-		Series       string   `json:"series"`
-		SeriesIndex  float64  `json:"series_index"`
-		Favorite     bool     `json:"favorite"`
-		Status       string   `json:"status"`     // "" | watching | paused | abandoned | completed
-		Progress     int      `json:"progress"`   // 0-100; fills the status bar under the poster
-		ReadCount    int      `json:"read_count"` // finished watches, for the "×2" chip
-		// The most recent date this was watched, for the "Last watched" sort.
-		LastReadAt    string `json:"last_read_at"`
-		DialogueCount int    `json:"dialogue_count"`
-		// FAVOURITED, beside the total — see the books list for why the two are one
-		// query. The details sheet prints the pair every identity sheet prints.
-		FavouriteCount int `json:"favourite_count"`
-		// Mirrors the books list: "tagged" means the title has at least one
-		// tagged dialogue, "noted" at least one carrying a note. "Wishlist" is
-		// likewise derived from dialogue_count == 0 and so needs no field.
-		TaggedCount int `json:"tagged_count"`
-		NotedCount  int `json:"noted_count"`
-		// 0033. Whether the quiz draws on this work's quotes at all. On the WORK
-		// rather than only on its quotes, so a highlight added tomorrow inherits it.
-		ReviewExcluded bool `json:"review_excluded"`
-		// WHO IS QUOTED IN IT, from the lines saved off it — not from the cast.
-		//
-		// The board filters by actor with this, and where it comes from IS the
-		// feature. `movies.cast_json` holds the whole TMDB cast and would have
-		// been the obvious source; it answers a different question. A cast entry
-		// says the actor was in the film. This says you kept something they said,
-		// which is what a library is about and — decisively — is the same
-		// question `actor:` asks in search, where the predicate reads `d.actor`
-		// (searchFacets.where). Filtering a board by one meaning and seeding a
-		// search with the other is a filter that changes what it means on the way
-		// to the search box, silently, in the direction of MORE results.
-		//
-		// Verbatim, unsplit: a line can credit several actors as one string, and
-		// splitting is the client's job (splitCredits), which already has the
-		// reader's own separator preferences. Splitting here would fix them into
-		// the API.
-		Actors []string `json:"actors"`
-	}
 	uid := userID(r)
 	olog.Tracef("[movie] handleListMovies uid=%v", uid)
+	tail := ` ORDER BY m.created_at DESC, m.id DESC`
+	var targs []any
+	if !applyPaging(w, r, &tail, &targs) {
+		return
+	}
+	items, err := s.movieListRows(uid, nil, tail, targs)
+	if err != nil {
+		internalError(w, r, "list movies", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"movies": items})
+}
+
+// movieListRows builds GET /movies's rows; only narrows them, and every decoration
+// with them, exactly as bookListRows does.
+func (s *Server) movieListRows(uid int64, only []int64, tail string, targs []any) ([]movieListItem, error) {
+	onlyClause, onlyArgs := onlyIDs("m.id", only)
 	q := `
 		SELECT m.id, m.title, COALESCE(m.director, ''), COALESCE(m.release_year, 0), m.release_circa,
 		       m.media_type, COALESCE(m.poster_path, ''),
@@ -784,21 +805,16 @@ func (s *Server) handleListMovies(w http.ResponseWriter, r *http.Request) {
 		       (SELECT count(*) FROM dialogues d WHERE d.movie_id = m.id
 		          AND d.note IS NOT NULL AND TRIM(d.note) <> ''),
 		       m.review_excluded
-		FROM movies m WHERE m.user_id = ?
-		ORDER BY m.created_at DESC, m.id DESC`
-	args := []any{uid}
-	if !applyPaging(w, r, &q, &args) {
-		return
-	}
+		FROM movies m WHERE m.user_id = ?` + onlyClause + tail
+	args := append(append([]any{uid}, onlyArgs...), targs...)
 	rows, err := s.Store.DB.Query(q, args...)
 	if err != nil {
-		internalError(w, r, "list movies: query", err)
-		return
+		return nil, fmt.Errorf("query: %w", err)
 	}
 	defer rows.Close()
-	items := []item{}
+	items := []movieListItem{}
 	for rows.Next() {
-		it := item{Genres: []string{}}
+		it := movieListItem{Genres: []string{}}
 		if err := rows.Scan(&it.ID, &it.Title, &it.Director, &it.ReleaseYear, &it.ReleaseCirca,
 			&it.MediaType, &it.PosterPath, &it.Series, &it.SeriesIndex,
 			&it.Favorite, &it.Status, &it.Progress, &it.DialogueCount, &it.FavouriteCount,
@@ -812,25 +828,21 @@ func (s *Server) handleListMovies(w http.ResponseWriter, r *http.Request) {
 	if err := rows.Err(); err != nil {
 		olog.Warnf(olog.CodeMovieRowScan, "[movie] movie list row iteration failed: %v", err)
 	}
-	byMovie, err := s.genreNames(uid, "movie")
+	byMovie, err := s.genreNames(uid, "movie", only)
 	if err != nil {
-		internalError(w, r, "list movies: genre names", err)
-		return
+		return nil, fmt.Errorf("genre names: %w", err)
 	}
-	reads, err := s.readCounts(uid, "movie")
+	reads, err := s.readCounts(uid, "movie", only)
 	if err != nil {
-		internalError(w, r, "list movies: read counts", err)
-		return
+		return nil, fmt.Errorf("read counts: %w", err)
 	}
-	lastRead, err := s.lastReadAt(uid, "movie")
+	lastRead, err := s.lastReadAt(uid, "movie", only)
 	if err != nil {
-		internalError(w, r, "list movies: last watched", err)
-		return
+		return nil, fmt.Errorf("last watched: %w", err)
 	}
-	actors, err := s.movieActors(uid)
+	actors, err := s.movieActors(uid, only)
 	if err != nil {
-		internalError(w, r, "list movies: actors", err)
-		return
+		return nil, fmt.Errorf("actors: %w", err)
 	}
 	for i := range items {
 		if gs := byMovie[items[i].ID]; gs != nil {
@@ -846,7 +858,7 @@ func (s *Server) handleListMovies(w http.ResponseWriter, r *http.Request) {
 			items[i].Actors = []string{}
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"movies": items})
+	return items, nil
 }
 
 // movieActors is movieID → the distinct actor strings its saved lines credit.
@@ -860,12 +872,15 @@ func (s *Server) handleListMovies(w http.ResponseWriter, r *http.Request) {
 // actor contributes one entry. Sorted by name so the board's dropdown is stable
 // between loads — a list that reorders itself as you save lines is a list you
 // cannot learn the shape of.
-func (s *Server) movieActors(uid int64) (map[int64][]string, error) {
+//
+// only narrows it to those films (nil: all), as bookListRows describes.
+func (s *Server) movieActors(uid int64, only []int64) (map[int64][]string, error) {
+	onlyClause, onlyArgs := onlyIDs("d.movie_id", only)
 	rows, err := s.Store.DB.Query(`
 		SELECT DISTINCT d.movie_id, d.actor
 		FROM dialogues d JOIN movies m ON m.id = d.movie_id
-		WHERE m.user_id = ? AND d.actor IS NOT NULL AND TRIM(d.actor) <> ''
-		ORDER BY d.actor`, uid)
+		WHERE m.user_id = ? AND d.actor IS NOT NULL AND TRIM(d.actor) <> ''`+onlyClause+`
+		ORDER BY d.actor`, append([]any{uid}, onlyArgs...)...)
 	if err != nil {
 		return nil, err
 	}

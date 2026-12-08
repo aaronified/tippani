@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The phone can sync only what changed.** `GET /sync/changes?since=` answers the books, films,
+  highlights, lines, quotes and boards changed since the phone's last sync, in the same shape as
+  the lists, and the ones deleted, bin and merges included. A first sync pages through the whole
+  library the same way. Deletions are kept 90 days; a phone older than that, or one whose server
+  was restored from a backup, is told to start again. Listed as `incremental-sync` in
+  `/capabilities`. See ADR-0950.
+
+- **The phone can ask for a cover small.** `GET /covers/{file}?w=` answers a copy at most 120,
+  240 or 480 pixels wide (other widths round up) instead of the original scan, so a first sync
+  of a large library no longer downloads gigabytes of covers to draw tiles. The copy is made the
+  first time it is asked for, kept until its cover is replaced or deleted, and left out of
+  backups. Without `w`, and on a WebP or SVG, the original is answered as before. Listed as
+  `cover-thumbnails` in `/capabilities`.
+
 ## [3.15.0] - 2026-12-07
 
 ### Added

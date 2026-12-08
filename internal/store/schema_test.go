@@ -589,6 +589,8 @@ func wantShapes() []tableShape {
 			FKs: []fkShape{
 				{From: "user_id", Table: "users", To: "id", OnDelete: "CASCADE", OnUpdate: "NO ACTION"},
 			},
+			// 0098's: a change here changes a row GET /sync/changes sends (ADR-0950).
+			Triggers: []string{"sync_tags_au"},
 		},
 		{
 			// Rebuilt by 0027, which is the other reason this file exists: that
@@ -638,6 +640,8 @@ func wantShapes() []tableShape {
 			FKs: []fkShape{
 				{From: "user_id", Table: "users", To: "id", OnDelete: "CASCADE", OnUpdate: "NO ACTION"},
 			},
+			// 0098's: a change here changes a row GET /sync/changes sends (ADR-0950).
+			Triggers: []string{"sync_people_au"},
 		},
 		{
 			// The set a person's roles live in since 0027. Deliberately CHECK-free:
@@ -675,6 +679,8 @@ func wantShapes() []tableShape {
 				{From: "annotation_id", Table: "annotations", To: "id", OnDelete: "CASCADE", OnUpdate: "NO ACTION"},
 				{From: "tag_id", Table: "tags", To: "id", OnDelete: "CASCADE", OnUpdate: "NO ACTION"},
 			},
+			// 0098's: a change here changes a row GET /sync/changes sends (ADR-0950).
+			Triggers: []string{"sync_annotation_tags_ad", "sync_annotation_tags_ai", "sync_annotation_tags_au"},
 		},
 		{
 			// Identical in shape to annotation_tags, deliberately — the screen side
@@ -692,6 +698,8 @@ func wantShapes() []tableShape {
 				{From: "dialogue_id", Table: "dialogues", To: "id", OnDelete: "CASCADE", OnUpdate: "NO ACTION"},
 				{From: "tag_id", Table: "tags", To: "id", OnDelete: "CASCADE", OnUpdate: "NO ACTION"},
 			},
+			// 0098's: a change here changes a row GET /sync/changes sends (ADR-0950).
+			Triggers: []string{"sync_dialogue_tags_ad", "sync_dialogue_tags_ai", "sync_dialogue_tags_au"},
 		},
 		{
 			// annotations has been rebuilt twice (0004, 0018) and extended four
@@ -810,6 +818,8 @@ func wantShapes() []tableShape {
 				// orphan, which is exactly why it needs a trigger rather than a tidy-up
 				// somebody remembers to run.
 				"cleanup_ignores_book_del",
+				// 0098's: the change log GET /sync/changes reads (ADR-0950).
+				"sync_annotations_ad", "sync_annotations_ai", "sync_annotations_au",
 			},
 		},
 		{
@@ -925,6 +935,8 @@ func wantShapes() []tableShape {
 				"anthology_entries_screen_del", // 0043 — see annotations above
 				"anthology_removed_screen_del", // 0088 — see annotations above
 				"cleanup_ignores_screen_del",   // 0052 — see annotations above
+				// 0098's: the change log GET /sync/changes reads (ADR-0950).
+				"sync_dialogues_ad", "sync_dialogues_ai", "sync_dialogues_au",
 			},
 		},
 		{
@@ -950,6 +962,8 @@ func wantShapes() []tableShape {
 			Indexes: []indexShape{
 				{Name: autoIndexName, Unique: true, Origin: "pk", Columns: []string{"kind", "item_id"}},
 			},
+			// 0098's: a change here changes a row GET /sync/changes sends (ADR-0950).
+			Triggers: []string{"sync_item_reviews_ad", "sync_item_reviews_ai", "sync_item_reviews_au"},
 		},
 		{
 			// trash is the bin (0031): one row per deleted THING, holding a JSON

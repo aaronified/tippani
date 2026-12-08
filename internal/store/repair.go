@@ -366,10 +366,30 @@ func (s *Store) recoverLocked() error {
 			return fmt.Errorf("attach old db: %w", err)
 		}
 		defer conn.ExecContext(ctx, `DETACH DATABASE old`)
+		syncLog := false
 		for _, t := range tables {
+			if t == "sync_changes" {
+				syncLog = true
+				continue
+			}
 			q := `INSERT INTO main."` + t + `" SELECT * FROM old."` + t + `"`
 			if _, err := conn.ExecContext(ctx, q); err != nil {
 				return fmt.Errorf("copy %s: %w", t, err)
+			}
+		}
+		// THE SYNC LOG IS COPIED LAST, AND OVER WHAT THE COPY ITSELF WROTE INTO IT
+		// (0098, ADR-0950). Every row copied above fired its table's sync trigger,
+		// so the new file's log already holds entries — but in alphabetical order,
+		// with foreign keys off, so a highlight copied before its book found no
+		// owner and got none. The old file's log is the complete one, tombstones and
+		// all; it replaces the partial one whole, and the counter carry below keeps
+		// every seq handed out from here higher than any in it.
+		if syncLog {
+			if _, err := conn.ExecContext(ctx, `DELETE FROM main.sync_changes`); err != nil {
+				return fmt.Errorf("clear the sync log the copy wrote: %w", err)
+			}
+			if _, err := conn.ExecContext(ctx, `INSERT INTO main.sync_changes SELECT * FROM old.sync_changes`); err != nil {
+				return fmt.Errorf("copy sync_changes: %w", err)
 			}
 		}
 		// AUTOINCREMENT's counters live in sqlite_sequence, which the list above

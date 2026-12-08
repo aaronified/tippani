@@ -645,6 +645,7 @@ func (s *Server) removeParked(names []string) {
 	for _, n := range names {
 		if coverFile.MatchString(n) {
 			_ = os.Remove(filepath.Join(s.trashDir(), n))
+			s.removeCoverThumbs(n) // its small copies go with it (cover_thumbs.go)
 		}
 	}
 }
@@ -1083,6 +1084,10 @@ var accountSkipTables = map[string]bool{
 	// The reader's Audiobookshelf sign-in (0096): a token pair, a credential like device_tokens. A restored account
 	// connects again by choice; its abs_editions come back, so nothing is made twice when it does.
 	"abs_connections": true,
+	// The phone sync's change log and cursor state (0098, ADR-0950). Neither is library: the restore's own inserts
+	// write the log afresh through its triggers, and a restored account must get a NEW epoch, so any cursor a phone
+	// held before the deletion is answered "reset" rather than read against a log it was never counted in.
+	"sync_changes": true, "sync_state": true,
 }
 
 // binAccount snapshots an entire account and its library into ONE bin entry,

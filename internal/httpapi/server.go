@@ -58,6 +58,11 @@ type Server struct {
 	// under mobile/). Separate from Sessions on purpose — see auth.DeviceTokens.
 	Devices auth.DeviceTokens
 
+	// syncRetention is how long GET /sync/changes keeps a deletion it has not been
+	// asked about (ADR-0950); zero is the 90-day default. A field rather than a
+	// constant so a test can age a tombstone without a clock.
+	syncRetention time.Duration
+
 	loginLimiter *auth.KeyedLimiter
 
 	// OIDC is the operator's single sign-on provider; nil or unconfigured means
@@ -626,6 +631,8 @@ func (s *Server) Handler() http.Handler {
 	// is not a quote, and nesting them would put a board id in the same wildcard
 	// slot a quote id already occupies.
 	mux.Handle("GET /boards", s.requireAuth(s.handleListBoards))
+	// What changed since a cursor, for a phone that mirrors the library (ADR-0950).
+	mux.Handle("GET /sync/changes", s.requireAuth(s.handleSyncChanges))
 	mux.Handle("POST /boards", s.requireAuth(s.handleCreateBoard))
 	mux.Handle("PUT /boards/{id}", s.requireAuth(s.handleUpdateBoard))
 	mux.Handle("DELETE /boards/{id}", s.requireAuth(s.handleDeleteBoard))

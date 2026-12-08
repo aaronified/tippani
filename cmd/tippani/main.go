@@ -634,6 +634,7 @@ func userCmd(args []string) {
 		}
 		for _, f := range covers {
 			_ = os.Remove(filepath.Join(dataDir, "MediaCover", filepath.Base(f))) // best-effort
+			httpapi.RemoveCoverThumbs(dataDir, filepath.Base(f))
 		}
 		fmt.Printf("user %q deleted (books/annotations cascade)\n", name)
 	default:

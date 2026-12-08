@@ -3,6 +3,7 @@ package httpapi
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -286,6 +287,11 @@ const utteranceCols = `u.id, u.quote, COALESCE(u.note, ''), u.color, u.favorite,
 
 const utteranceReviewJoin = ` LEFT JOIN item_reviews r ON r.kind = 'utterance' AND r.item_id = u.id`
 
+// utteranceListSelect is GET /quotes's row up to its user scope; the handler
+// appends its filters, and GET /sync/changes an id set (ADR-0950).
+const utteranceListSelect = `SELECT ` + utteranceCols + ` FROM utterances u` + utteranceReviewJoin + `
+	WHERE u.user_id = ?`
+
 func scanUtterance(sc interface{ Scan(...any) error }) (utteranceRow, error) {
 	var u utteranceRow
 	err := sc.Scan(&u.ID, &u.Quote, &u.Note, &u.Color, &u.Favorite,
@@ -435,8 +441,7 @@ func (s *Server) handleListUtterances(w http.ResponseWriter, r *http.Request) {
 		r.URL.Query().Get("color"), r.URL.Query().Get("tag"), r.URL.Query().Get("speaker"))
 	// The user scope is in the base query rather than appended by a filter, so
 	// no combination of query parameters can produce a statement without it.
-	q := `SELECT ` + utteranceCols + ` FROM utterances u` + utteranceReviewJoin + `
-	      WHERE u.user_id = ?`
+	q := utteranceListSelect
 	args := []any{uid}
 	if v := strings.TrimSpace(r.URL.Query().Get("speaker")); v != "" {
 		q += ` AND u.speaker = ?`
@@ -490,10 +495,22 @@ func (s *Server) handleListUtterances(w http.ResponseWriter, r *http.Request) {
 	if !applyPaging(w, r, &q, &args) {
 		return
 	}
-	rows, err := s.Store.DB.Query(q, args...)
+	items, err := s.utteranceListRows(uid, q, args, nil)
 	if err != nil {
 		internalError(w, r, "list utterances", err)
 		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"utterances": items})
+}
+
+// utteranceListRows runs a GET /quotes query (utteranceCols, filters already
+// appended) and fills each row's tags — the one scan that GET /quotes and GET
+// /sync/changes share (ADR-0950). only narrows the tag read as annotationListRows
+// describes.
+func (s *Server) utteranceListRows(uid int64, q string, args []any, only []int64) ([]utteranceRow, error) {
+	rows, err := s.Store.DB.Query(q, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query: %w", err)
 	}
 	defer rows.Close()
 	items := []utteranceRow{} // not nil, so an empty result marshals as [] rather than null
@@ -511,21 +528,20 @@ func (s *Server) handleListUtterances(w http.ResponseWriter, r *http.Request) {
 		olog.Warnf(olog.CodeUttRowScan, "[utt] row iteration failed: %v", err)
 	}
 	if len(items) == 0 {
-		writeJSON(w, http.StatusOK, map[string]any{"utterances": items})
-		return
+		return items, nil
 	}
 	// Tags in one batch rather than per row, matching the other two kinds. Scoped
 	// by user on BOTH sides: tags are per-user, and so are the quotes they hang on.
+	onlyClause, onlyArgs := onlyIDs("ut.utterance_id", only)
 	trows, err := s.Store.DB.Query(`
 		SELECT ut.utterance_id, t.name
 		FROM utterance_tags ut
 		JOIN tags t ON t.id = ut.tag_id
 		JOIN utterances u ON u.id = ut.utterance_id
-		WHERE t.user_id = ? AND u.user_id = ?
-		ORDER BY t.name`, uid, uid)
+		WHERE t.user_id = ? AND u.user_id = ?`+onlyClause+`
+		ORDER BY t.name`, append([]any{uid, uid}, onlyArgs...)...)
 	if err != nil {
-		internalError(w, r, "list utterance tags", err)
-		return
+		return nil, fmt.Errorf("list utterance tags: %w", err)
 	}
 	defer trows.Close()
 	for trows.Next() {
@@ -542,7 +558,7 @@ func (s *Server) handleListUtterances(w http.ResponseWriter, r *http.Request) {
 	if err := trows.Err(); err != nil {
 		olog.Warnf(olog.CodeTagRowScan, "[utt] tag row iteration failed: %v", err)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"utterances": items})
+	return items, nil
 }
 
 func (s *Server) handleUpdateUtterance(w http.ResponseWriter, r *http.Request) {

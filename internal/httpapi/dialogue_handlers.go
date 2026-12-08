@@ -652,10 +652,7 @@ func (s *Server) handleCreateDialogue(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleListDialogues(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
 	olog.Tracef("[dlg] handleListDialogues uid=%d movie_id=%q tag=%q", uid, r.URL.Query().Get("movie_id"), r.URL.Query().Get("tag"))
-	q := `
-		SELECT ` + dialogueCols + `
-		FROM dialogues d JOIN movies m ON m.id = d.movie_id` + dialogueReviewJoin + `
-		WHERE m.user_id = ?`
+	q := dialogueListSelect
 	args := []any{uid}
 	if v := r.URL.Query().Get("movie_id"); v != "" {
 		id, err := strconv.ParseInt(v, 10, 64)
@@ -687,10 +684,27 @@ func (s *Server) handleListDialogues(w http.ResponseWriter, r *http.Request) {
 	if !applyPaging(w, r, &q, &args) {
 		return
 	}
-	rows, err := s.Store.DB.Query(q, args...)
+	items, err := s.dialogueListRows(uid, q, args, nil)
 	if err != nil {
 		internalError(w, r, "list dialogues", err)
 		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"dialogues": items})
+}
+
+// dialogueListSelect is GET /dialogues's row, shared with GET /sync/changes for the
+// reason annotationListSelect gives (ADR-0950).
+const dialogueListSelect = `
+	SELECT ` + dialogueCols + `
+	FROM dialogues d JOIN movies m ON m.id = d.movie_id` + dialogueReviewJoin + `
+	WHERE m.user_id = ?`
+
+// dialogueListRows runs a dialogueListSelect query and dresses each row, narrowing
+// the tag read to only when it is given, as annotationListRows does.
+func (s *Server) dialogueListRows(uid int64, q string, args []any, only []int64) ([]dialogueRow, error) {
+	rows, err := s.Store.DB.Query(q, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query: %w", err)
 	}
 	defer rows.Close()
 	items := []dialogueRow{}
@@ -743,12 +757,13 @@ func (s *Server) handleListDialogues(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// One query fills all tag lists (tags are per-user, so this can't leak).
+	onlyClause, onlyArgs := onlyIDs("dt.dialogue_id", only)
 	tagRows, err := s.Store.DB.Query(`
 		SELECT dt.dialogue_id, t.name FROM dialogue_tags dt
-		JOIN tags t ON t.id = dt.tag_id WHERE t.user_id = ? ORDER BY t.name`, uid)
+		JOIN tags t ON t.id = dt.tag_id WHERE t.user_id = ?`+onlyClause+` ORDER BY t.name`,
+		append([]any{uid}, onlyArgs...)...)
 	if err != nil {
-		internalError(w, r, "load dialogue tags", err)
-		return
+		return nil, fmt.Errorf("load dialogue tags: %w", err)
 	}
 	defer tagRows.Close()
 	byDlg := map[int64][]string{}
@@ -769,7 +784,7 @@ func (s *Server) handleListDialogues(w http.ResponseWriter, r *http.Request) {
 			items[i].Tags = ts
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"dialogues": items})
+	return items, nil
 }
 
 func (s *Server) handleUpdateDialogue(w http.ResponseWriter, r *http.Request) {
