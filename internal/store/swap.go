@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 
 	"tippani/internal/olog"
 )
@@ -61,7 +62,27 @@ func (s *Store) swapLocked(files func() error) error {
 	if err := s.openPools(false); err != nil {
 		return errors.Join(filesErr, fmt.Errorf("reopen %s after the swap: %w", s.path, err))
 	}
+	s.forgetSyncCursors()
 	return filesErr
+}
+
+// forgetSyncCursors ends every phone's incremental sync after a swap (0098,
+// ADR-0950). The file now at the path has a sync log of its own — a backup's, as
+// it stood when the backup was taken, or a rebuilt one — whose numbers say nothing
+// about the cursors phones hold against the file it replaced: a phone past the
+// restored file's last number would wait for changes it already has and never hear
+// of the rows the restore took away. Clearing sync_state gives every reader a new
+// epoch, so the next GET /sync/changes with an old cursor answers "reset" and the
+// phone syncs in full once.
+//
+// Best effort, and it says so: a file from before 0098 has no such table (bringUp's
+// migrate then makes an empty one, which is the same answer), and a failure here is
+// one log line, because refusing a restore over it would keep the wrong library to
+// spare a phone one full sync.
+func (s *Store) forgetSyncCursors() {
+	if _, err := s.DB.Exec(`DELETE FROM sync_state`); err != nil && !strings.Contains(err.Error(), "no such table") {
+		olog.Warnf(olog.CodeSyncState, "[store] could not clear the sync cursors after a swap: %v", err)
+	}
 }
 
 // ErrNotSwapped is a swap's answer when BeforeSwap's fn could not write what the

@@ -464,52 +464,76 @@ func (s *Server) insertBook(ctx context.Context, uid int64, req *bookReq, raw []
 	return id, nil
 }
 
+// bookListItem is one row of GET /books. It is a named type, and its query is one
+// function (bookListRows), because GET /sync/changes sends the same row for a book
+// that changed (ADR-0950): two copies of a list row are two shapes that drift.
+type bookListItem struct {
+	ID             int64    `json:"id"`
+	Title          string   `json:"title"`
+	Author         string   `json:"author"`
+	ISBN           string   `json:"isbn"`
+	PublishedYear  int      `json:"published_year"`
+	PublishedCirca bool     `json:"published_circa"`
+	CoverPath      string   `json:"cover_path"`
+	Genres         []string `json:"genres"`
+	Series         string   `json:"series"`
+	SeriesIndex    float64  `json:"series_index"`
+	Favorite       bool     `json:"favorite"`
+	Status         string   `json:"status"`   // "" | reading | paused | abandoned | completed
+	Progress       int      `json:"progress"` // 0-100; fills the status bar under the cover
+	// The audiobook's state (0095). read_count and last_read_at below stay the
+	// text form's.
+	AudioStatus   string `json:"audio_status"`
+	AudioProgress int    `json:"audio_progress"`
+	ReadCount     int    `json:"read_count"` // finished TEXT reads, for the "×2" chip
+	// The most recent date this was read, for the "Last read" sort. Empty
+	// when it has never been read or the reads carry no dates — which is a
+	// real and common state, and the reason the sort has to say where those
+	// go rather than leaving them wherever a comparator drops them.
+	LastReadAt      string `json:"last_read_at"`
+	AnnotationCount int    `json:"annotation_count"`
+	// FAVOURITED, beside the total, because the details sheet prints the pair
+	// the identity sheets print — the owner's "for all. people, character,
+	// details, all pages those two boxes are". A subquery beside the count it
+	// sits next to rather than a second endpoint: the two numbers have to be
+	// over the same rows or the pair says nothing.
+	FavouriteCount int `json:"favourite_count"`
+	// Books carry no tags of their own — annotation_tags joins ANNOTATIONS to
+	// tags — so "tagged" on a book row means "has at least one tagged quote".
+	// Counts rather than bools: same cost, and the list page can say how many.
+	//
+	// The "Wishlist" state needs nothing here either: annotation_count == 0 IS
+	// the wishlist, so the board derives it from the count it already draws.
+	TaggedCount int `json:"tagged_count"`
+	NotedCount  int `json:"noted_count"`
+	// 0033. Whether the quiz draws on this work's quotes at all. On the WORK
+	// rather than only on its quotes, so a highlight added tomorrow inherits it.
+	ReviewExcluded bool `json:"review_excluded"`
+}
+
 func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
-	type item struct {
-		ID             int64    `json:"id"`
-		Title          string   `json:"title"`
-		Author         string   `json:"author"`
-		ISBN           string   `json:"isbn"`
-		PublishedYear  int      `json:"published_year"`
-		PublishedCirca bool     `json:"published_circa"`
-		CoverPath      string   `json:"cover_path"`
-		Genres         []string `json:"genres"`
-		Series         string   `json:"series"`
-		SeriesIndex    float64  `json:"series_index"`
-		Favorite       bool     `json:"favorite"`
-		Status         string   `json:"status"`   // "" | reading | paused | abandoned | completed
-		Progress       int      `json:"progress"` // 0-100; fills the status bar under the cover
-		// The audiobook's state (0095). read_count and last_read_at below stay the
-		// text form's.
-		AudioStatus   string `json:"audio_status"`
-		AudioProgress int    `json:"audio_progress"`
-		ReadCount     int    `json:"read_count"` // finished TEXT reads, for the "×2" chip
-		// The most recent date this was read, for the "Last read" sort. Empty
-		// when it has never been read or the reads carry no dates — which is a
-		// real and common state, and the reason the sort has to say where those
-		// go rather than leaving them wherever a comparator drops them.
-		LastReadAt      string `json:"last_read_at"`
-		AnnotationCount int    `json:"annotation_count"`
-		// FAVOURITED, beside the total, because the details sheet prints the pair
-		// the identity sheets print — the owner's "for all. people, character,
-		// details, all pages those two boxes are". A subquery beside the count it
-		// sits next to rather than a second endpoint: the two numbers have to be
-		// over the same rows or the pair says nothing.
-		FavouriteCount int `json:"favourite_count"`
-		// Books carry no tags of their own — annotation_tags joins ANNOTATIONS to
-		// tags — so "tagged" on a book row means "has at least one tagged quote".
-		// Counts rather than bools: same cost, and the list page can say how many.
-		//
-		// The "Wishlist" state needs nothing here either: annotation_count == 0 IS
-		// the wishlist, so the board derives it from the count it already draws.
-		TaggedCount int `json:"tagged_count"`
-		NotedCount  int `json:"noted_count"`
-		// 0033. Whether the quiz draws on this work's quotes at all. On the WORK
-		// rather than only on its quotes, so a highlight added tomorrow inherits it.
-		ReviewExcluded bool `json:"review_excluded"`
-	}
 	uid := userID(r)
 	olog.Tracef("[book] handleListBooks uid=%v", uid)
+	tail := ` ORDER BY b.created_at DESC, b.id DESC`
+	var targs []any
+	// Optional paging for clients that mirror the library (mobile/); the SPA
+	// sends neither parameter and still gets the whole list.
+	if !applyPaging(w, r, &tail, &targs) {
+		return
+	}
+	items, err := s.bookListRows(uid, nil, tail, targs)
+	if err != nil {
+		internalError(w, r, "list books", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"books": items})
+}
+
+// bookListRows builds GET /books's rows. only == nil is the whole library; a set
+// narrows it to those ids (the sync feed), and every decoration below is narrowed
+// with it, so a page of ten changed books costs ten books and not the library.
+func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any) ([]bookListItem, error) {
+	onlyClause, onlyArgs := onlyIDs("b.id", only)
 	q := `
 		SELECT b.id, b.title, COALESCE(b.author, ''), COALESCE(b.isbn, ''),
 		       COALESCE(b.published_year, 0), b.published_circa, COALESCE(b.cover_path, ''),
@@ -522,23 +546,16 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 		       (SELECT count(*) FROM annotations a WHERE a.book_id = b.id
 		          AND a.note IS NOT NULL AND TRIM(a.note) <> ''),
 		       b.review_excluded
-		FROM books b WHERE b.user_id = ?
-		ORDER BY b.created_at DESC, b.id DESC`
-	args := []any{uid}
-	// Optional paging for clients that mirror the library (mobile/); the SPA
-	// sends neither parameter and still gets the whole list.
-	if !applyPaging(w, r, &q, &args) {
-		return
-	}
+		FROM books b WHERE b.user_id = ?` + onlyClause + tail
+	args := append(append([]any{uid}, onlyArgs...), targs...)
 	rows, err := s.Store.DB.Query(q, args...)
 	if err != nil {
-		internalError(w, r, "list books", err)
-		return
+		return nil, fmt.Errorf("query: %w", err)
 	}
 	defer rows.Close()
-	items := []item{}
+	items := []bookListItem{}
 	for rows.Next() {
-		it := item{Genres: []string{}}
+		it := bookListItem{Genres: []string{}}
 		if err := rows.Scan(&it.ID, &it.Title, &it.Author, &it.ISBN,
 			&it.PublishedYear, &it.PublishedCirca, &it.CoverPath, &it.Series, &it.SeriesIndex,
 			&it.Favorite, &it.Status, &it.Progress, &it.AudioStatus, &it.AudioProgress, &it.AnnotationCount, &it.FavouriteCount,
@@ -552,20 +569,17 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 	if err := rows.Err(); err != nil {
 		olog.Warnf(olog.CodeBookRowScan, "[book] list book row iteration failed: %v", err)
 	}
-	byBook, err := s.genreNames(uid, "book")
+	byBook, err := s.genreNames(uid, "book", only)
 	if err != nil {
-		internalError(w, r, "list book genres", err)
-		return
+		return nil, fmt.Errorf("genres: %w", err)
 	}
-	reads, err := s.readCounts(uid, "book")
+	reads, err := s.readCounts(uid, "book", only)
 	if err != nil {
-		internalError(w, r, "list book read counts", err)
-		return
+		return nil, fmt.Errorf("read counts: %w", err)
 	}
-	lastRead, err := s.lastReadAt(uid, "book")
+	lastRead, err := s.lastReadAt(uid, "book", only)
 	if err != nil {
-		internalError(w, r, "list book last read", err)
-		return
+		return nil, fmt.Errorf("last read: %w", err)
 	}
 	for i := range items {
 		if gs := byBook[items[i].ID]; gs != nil {
@@ -574,16 +588,19 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 		items[i].ReadCount = reads[items[i].ID]
 		items[i].LastReadAt = lastRead[items[i].ID]
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"books": items})
+	return items, nil
 }
 
 // genreNames maps owner id -> sorted genre names for all the user's books or
 // movies in one query (avoids N+1 on list endpoints).
-func (s *Server) genreNames(uid int64, kind string) (map[int64][]string, error) {
+//
+// only narrows it to those works, as bookListRows describes; nil is all of them.
+func (s *Server) genreNames(uid int64, kind string, only []int64) (map[int64][]string, error) {
+	onlyClause, onlyArgs := onlyIDs("j."+kind+"_id", only)
 	rows, err := s.Store.DB.Query(`
 		SELECT j.`+kind+`_id, g.name FROM `+kind+`_genres j
 		JOIN genres g ON g.id = j.genre_id
-		WHERE g.user_id = ? ORDER BY g.name`, uid)
+		WHERE g.user_id = ?`+onlyClause+` ORDER BY g.name`, append([]any{uid}, onlyArgs...)...)
 	if err != nil {
 		return nil, err
 	}

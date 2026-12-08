@@ -165,7 +165,19 @@ import (
 //
 // 19: POST /translate {text, from, to} answers {text, cached}; GET/PUT /admin/translate carries the admin's switch.
 // Feature `translate` is advertised only while an engine is installed AND switched on, so it is not in apiFeatures.
-const apiRevision = 19
+//
+// 20: GET /sync/changes?since=<cursor>&limit=N answers what changed for the reader since a cursor: the changed rows of
+// books, movies, annotations, dialogues, quotes (`utterances`) and boards in their list endpoints' own shapes, the ids
+// deleted since, `next`, `more`, and `reset` when the cursor can no longer be honoured (ADR-0950). Advertised twice: the
+// feature string `incremental-sync`, as every capability is, and `incremental_sync`, the protocol's own version number
+// (1), so a later change to the feed's shape can be told apart without a second feature name. The list endpoints are
+// unchanged.
+const apiRevision = 20
+
+// syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
+// `incremental_sync`. It rises only when the feed changes in a way a client built
+// against the previous number would misread; a new field it can ignore does not.
+const syncProtocol = 1
 
 // apiFeatures names what this server can do, so a client can light up or hide a
 // screen instead of probing for a 404. Names are stable once published: an old
@@ -266,6 +278,8 @@ var apiFeatures = []string{
 	"speech-models",           // GET /models/speech and /models/speech/{id}/files/{name}; admin POST .../fetch and DELETE
 	"quote-audio-time",        // an annotation's `audio` object: start/end seconds, chapter, end_chapter, item_id; absent leaves it alone
 	"staged-text-edit",        // PATCH /import/staged/quotes/{id} changes one staged quote's quote, note and translation
+	"incremental-sync",        // GET /sync/changes: changed rows, deleted ids and a cursor (ADR-0950); see incremental_sync
+	"cover-thumbnails",        // GET /covers/{file}?w=N: a picture at most 120, 240 or 480 px wide (N rounded up), else the original (ADR-0951)
 }
 
 // minClientRevision is the oldest client API revision this server still serves
@@ -284,5 +298,6 @@ func (s *Server) handleCapabilities(w http.ResponseWriter, r *http.Request) {
 		"api_revision":        apiRevision,
 		"min_client_revision": minClientRevision,
 		"features":            features,
+		"incremental_sync":    syncProtocol,
 	})
 }

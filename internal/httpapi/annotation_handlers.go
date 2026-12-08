@@ -3,6 +3,7 @@ package httpapi
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -324,18 +325,7 @@ func (s *Server) handleListAnnotations(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
 	olog.Tracef("[anno] handleListAnnotations uid=%v book_id=%q color=%q tag=%q", uid,
 		r.URL.Query().Get("book_id"), r.URL.Query().Get("color"), r.URL.Query().Get("tag"))
-	q := `
-		SELECT a.id, a.book_id, b.title, COALESCE(b.author, ''), COALESCE(b.cover_path, ''),
-		       COALESCE(a.quote, ''), COALESCE(a.note, ''), a.translation, a.language, a.color,
-		       COALESCE(a.chapter, ''), COALESCE(a.chapter_no, 0), COALESCE(a.location, ''),
-		       a.character, a.favorite,
-		       COALESCE(a.noted_at, ''), a.sticker_id, a.sticker_x, a.sticker_y, a.created_at, a.updated_at,
-		       r.item_id IS NOT NULL, COALESCE(r.stability, 0), COALESCE(r.last_reviewed_at, ''), COALESCE(r.last_result, ''),
-		       a.review_excluded, b.review_excluded, COALESCE(a.speaker_cast_id, 0),
-		       ` + audioSelect + `
-		FROM annotations a JOIN books b ON b.id = a.book_id
-		LEFT JOIN item_reviews r ON r.kind = 'book' AND r.item_id = a.id
-		WHERE b.user_id = ?`
+	q := annotationListSelect
 	args := []any{uid}
 	if v := r.URL.Query().Get("book_id"); v != "" {
 		id, err := strconv.ParseInt(v, 10, 64)
@@ -368,10 +358,38 @@ func (s *Server) handleListAnnotations(w http.ResponseWriter, r *http.Request) {
 	if !applyPaging(w, r, &q, &args) {
 		return
 	}
-	rows, err := s.Store.DB.Query(q, args...)
+	items, err := s.annotationListRows(uid, q, args, nil)
 	if err != nil {
 		internalError(w, r, "list annotations", err)
 		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"annotations": items})
+}
+
+// annotationListSelect is GET /annotations's row: the handler appends its filters
+// and ordering, and GET /sync/changes appends an id set (ADR-0950). One string and
+// one scan (annotationListRows), so the two cannot send different shapes.
+const annotationListSelect = `
+	SELECT a.id, a.book_id, b.title, COALESCE(b.author, ''), COALESCE(b.cover_path, ''),
+	       COALESCE(a.quote, ''), COALESCE(a.note, ''), a.translation, a.language, a.color,
+	       COALESCE(a.chapter, ''), COALESCE(a.chapter_no, 0), COALESCE(a.location, ''),
+	       a.character, a.favorite,
+	       COALESCE(a.noted_at, ''), a.sticker_id, a.sticker_x, a.sticker_y, a.created_at, a.updated_at,
+	       r.item_id IS NOT NULL, COALESCE(r.stability, 0), COALESCE(r.last_reviewed_at, ''), COALESCE(r.last_result, ''),
+	       a.review_excluded, b.review_excluded, COALESCE(a.speaker_cast_id, 0),
+	       ` + audioSelect + `
+	FROM annotations a JOIN books b ON b.id = a.book_id
+	LEFT JOIN item_reviews r ON r.kind = 'book' AND r.item_id = a.id
+	WHERE b.user_id = ?`
+
+// annotationListRows runs an annotationListSelect query and dresses each row —
+// speaker, character pictures, tags. only is the id set the query was narrowed to,
+// or nil for the whole library; it narrows the tag read the same way, so a sync page
+// of ten quotes does not read every tag join the reader owns.
+func (s *Server) annotationListRows(uid int64, q string, args []any, only []int64) ([]annotationRow, error) {
+	rows, err := s.Store.DB.Query(q, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query: %w", err)
 	}
 	defer rows.Close()
 	items := []annotationRow{}
@@ -428,12 +446,13 @@ func (s *Server) handleListAnnotations(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// One query fills all tag lists (tags are per-user, so this can't leak).
+	onlyClause, onlyArgs := onlyIDs("at.annotation_id", only)
 	tagRows, err := s.Store.DB.Query(`
 		SELECT at.annotation_id, t.name FROM annotation_tags at
-		JOIN tags t ON t.id = at.tag_id WHERE t.user_id = ? ORDER BY t.name`, uid)
+		JOIN tags t ON t.id = at.tag_id WHERE t.user_id = ?`+onlyClause+` ORDER BY t.name`,
+		append([]any{uid}, onlyArgs...)...)
 	if err != nil {
-		internalError(w, r, "load tags", err)
-		return
+		return nil, fmt.Errorf("load tags: %w", err)
 	}
 	defer tagRows.Close()
 	byAnn := map[int64][]string{}
@@ -454,7 +473,7 @@ func (s *Server) handleListAnnotations(w http.ResponseWriter, r *http.Request) {
 			items[i].Tags = ts
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"annotations": items})
+	return items, nil
 }
 
 func (s *Server) handleUpdateAnnotation(w http.ResponseWriter, r *http.Request) {

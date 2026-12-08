@@ -1148,5 +1148,7 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0947](ADR-0947-Astryx-Is-Dropped-The-Spike-Was-Not-Worth-What-It-Cost.md): Astryx is dropped; the spike was not worth what it cost
 - [ADR-0948](ADR-0948-Translation-Is-An-Engine-That-Runs-Only-While-A-Press-Is-Being-Answered.md): Translation is an engine that runs only while a press is being answered
 - [ADR-0949](ADR-0949-An-Edit-To-A-Linked-Book-Is-Sent-On-To-Audiobookshelf-Changed-Fields-Only.md): An edit to a linked book is sent on to Audiobookshelf, changed fields only
+- [ADR-0950](ADR-0950-A-Phone-Syncs-From-A-Change-Log-Not-By-Reading-Every-List.md): A phone syncs from a change log, not by reading every list
+- [ADR-0951](ADR-0951-A-Cover-Can-Be-Asked-For-Small-And-The-Small-Copy-Is-Kept-Until-Its-Cover-Goes.md): A cover can be asked for small, and the small copy is kept until its cover goes
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

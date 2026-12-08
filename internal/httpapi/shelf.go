@@ -945,11 +945,14 @@ func (s *Server) setWorkStatus(w http.ResponseWriter, r *http.Request, kind stri
 // Partial dates ('YYYY' | 'YYYY-MM' | 'YYYY-MM-DD') compare lexically, which is
 // the same property noted_at has relied on since 0008, so MAX() over the mixed
 // shapes is meaningful without parsing anything.
-func (s *Server) lastReadAt(uid int64, kind string) (map[int64]string, error) {
+//
+// only narrows it to those works (nil: all), as bookListRows describes.
+func (s *Server) lastReadAt(uid int64, kind string, only []int64) (map[int64]string, error) {
+	onlyClause, onlyArgs := onlyIDs("work_id", only)
 	rows, err := s.Store.DB.Query(
 		`SELECT work_id, MAX(CASE WHEN finished_at <> '' THEN finished_at ELSE started_at END)
-		   FROM work_reads WHERE user_id = ? AND kind = ? AND format = ? GROUP BY work_id`,
-		uid, kind, FormatText)
+		   FROM work_reads WHERE user_id = ? AND kind = ? AND format = ?`+onlyClause+` GROUP BY work_id`,
+		append([]any{uid, kind, FormatText}, onlyArgs...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -970,11 +973,12 @@ func (s *Server) lastReadAt(uid int64, kind string) (map[int64]string, error) {
 	return out, rows.Err()
 }
 
-func (s *Server) readCounts(uid int64, kind string) (map[int64]int, error) {
+func (s *Server) readCounts(uid int64, kind string, only []int64) (map[int64]int, error) {
+	onlyClause, onlyArgs := onlyIDs("work_id", only)
 	rows, err := s.Store.DB.Query(
 		`SELECT work_id, count(*) FROM work_reads
-		  WHERE user_id = ? AND kind = ? AND outcome = ? AND format = ? GROUP BY work_id`,
-		uid, kind, ReadFinished, FormatText)
+		  WHERE user_id = ? AND kind = ? AND outcome = ? AND format = ?`+onlyClause+` GROUP BY work_id`,
+		append([]any{uid, kind, ReadFinished, FormatText}, onlyArgs...)...)
 	if err != nil {
 		return nil, err
 	}
