@@ -46,6 +46,11 @@ func (s *Server) handleCover(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "not found")
 		return
 	}
+	// Only the reader's own pictures (ADR-0952): another reader's is a 404, as every
+	// other read of another reader's row is.
+	if !s.requirePictureOwner(w, r, name) {
+		return
+	}
 	path := filepath.Join(s.coversDir(), name)
 	st, err := os.Stat(path)
 	if err != nil || !st.Mode().IsRegular() {

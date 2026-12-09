@@ -300,10 +300,16 @@ func (w *killWorld) picturesNamed(clients ...*testClient) []string {
 // not there, and no file is there that a Stop left without its row.
 func (w *killWorld) picturesWhole(clients ...*testClient) {
 	w.t.Helper()
-	named := w.picturesNamed(clients...)
-	for _, name := range named {
-		if rec := clients[0].do("GET", "/covers/"+name, nil); rec.Code != http.StatusOK {
-			w.t.Fatalf("a picture a row names is not served: %s (%d)", name, rec.Code)
+	// Each picture is fetched by the reader whose row names it: a picture is served only to its owner (ADR-0952).
+	var named []string
+	for _, c := range clients {
+		for _, name := range w.picturesNamed(c) {
+			if rec := c.do("GET", "/covers/"+name, nil); rec.Code != http.StatusOK {
+				w.t.Fatalf("a picture a row names is not served: %s (%d)", name, rec.Code)
+			}
+			if !slices.Contains(named, name) {
+				named = append(named, name)
+			}
 		}
 	}
 	entries, err := os.ReadDir(w.srv.coversDir())

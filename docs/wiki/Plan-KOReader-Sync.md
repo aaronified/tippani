@@ -2,7 +2,9 @@
 
 Source of truth: this wiki page.
 
-**Designed, not built.** The owner, 4 December 2026: "add a plan to interface with koreaders remotely and sync them. So tippani will become the koreader sync service (grimmory can do this too, but fails too often because naming issues or whatnot and cannot sync bookmarks/notes). Tippani will download books from the nas, and serve them to koreaders via the localsend.koplugin (use that to interface so we do not need to maintain everything). Plan only."
+**Alpha built, the rest designed.** The first alpha is [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md): a credential of its own, a book's furthest place, and a book's notes into the import queue, with the plugin in [tippani.koreader](https://github.com/aaronified/tippani.koreader). The shelf, the book download, notes coming down, the OPDS feed and the setup page below are not built.
+
+**Designed, not built (the rest).** The owner, 4 December 2026: "add a plan to interface with koreaders remotely and sync them. So tippani will become the koreader sync service (grimmory can do this too, but fails too often because naming issues or whatnot and cannot sync bookmarks/notes). Tippani will download books from the nas, and serve them to koreaders via the localsend.koplugin (use that to interface so we do not need to maintain everything). Plan only."
 
 The plan then changed by the owner's own answers, and the LocalSend plugin is **not used**: see "What changed from the first request". Tippani ships its own KOReader plugin, in its own repository, [tippani.koreader](https://github.com/aaronified/tippani.koreader) (private for now; the plugin folder in it is `tippani.koplugin`). The plugin syncs reading progress and notes and fetches books, all over HTTPS to Tippani.
 
