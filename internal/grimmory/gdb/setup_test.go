@@ -175,7 +175,7 @@ func TestProvisionAskedForSomethingThatIsNotADatabaseNameSendsNothing(t *testing
 func TestHostPatternIsTheNarrowestThatSurvivesAContainerMoving(t *testing.T) {
 	for in, want := range map[string]string{
 		"172.18.0.7": "172.18.0.%", "10.0.5.200": "10.0.5.%", "localhost": "localhost",
-		"": "%", "tippani.lan": "%", "fe80::1": "%", "999.1.1": "%", " 192.168.0.75 ": "192.168.0.%",
+		"": "%", "tippani.lan": "%", "fe80::1": "%", "999.1.1": "%", " 192.168.1.20 ": "192.168.1.%",
 	} {
 		if got := HostPattern(in); got != want {
 			t.Errorf("HostPattern(%q) = %q, want %q", in, got, want)
