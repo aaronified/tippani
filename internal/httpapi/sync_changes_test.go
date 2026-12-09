@@ -932,6 +932,7 @@ var syncRouteVerdicts = map[string]string{
 	"DELETE /auth/me/avatar":                           "the reader's avatar, not library content",
 	"DELETE /auth/devices/{id}":                        "a device token; the phone holding it can no longer ask",
 	"DELETE /integrations/abs":                         "the Audiobookshelf connection; the linked books stay as they are",
+	"DELETE /integrations/grimmory":                    "the Grimmory connection; the linked books and the file types they were given stay as they are",
 	"DELETE /admin/models/speech/{id}":                 "speech model files, not library content",
 	"DELETE /review/practice":                          "a practice round, not library content",
 }

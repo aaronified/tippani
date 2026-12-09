@@ -233,6 +233,8 @@ type bookDetail struct {
 	AudioProgress int       `json:"audio_progress"`
 	Reads         []readRow `json:"reads"` // oldest first; each carries its format
 	CreatedAt     string    `json:"created_at"`
+	// The file types a source holds this book in (0101), as on the list row.
+	Formats []bookFormat `json:"formats"`
 }
 
 func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
@@ -257,6 +259,12 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 	}
 	if b.Reads, err = loadReads(s.Store.DB, uid, "book", id); err != nil {
 		return nil, err
+	}
+	b.Formats = []bookFormat{}
+	if fm, ferr := s.bookFormats(uid, []int64{id}); ferr != nil {
+		return nil, ferr
+	} else if fs := fm[id]; fs != nil {
+		b.Formats = fs
 	}
 	b.Genres = []string{}
 	rows, err := s.Store.DB.Query(`
@@ -509,6 +517,42 @@ type bookListItem struct {
 	// 0033. Whether the quiz draws on this work's quotes at all. On the WORK
 	// rather than only on its quotes, so a highlight added tomorrow inherits it.
 	ReviewExcluded bool `json:"review_excluded"`
+	// The file types a source holds this book in (0101, ADR-0955). Empty for a book no source holds a file of, which is
+	// what annotation-only means; it is NOT an empty promise that no file exists anywhere, only that none is known.
+	Formats []bookFormat `json:"formats"`
+}
+
+// bookFormat is one file type a book is held in: Grimmory's own `bookType` in lower case (pdf, epub, cbx, fb2, mobi,
+// azw3, audiobook), the file's extension when it has one (epub, cbz, m4b), and who said so (`grimmory`).
+type bookFormat struct {
+	Format    string `json:"format"`
+	Extension string `json:"extension"`
+	Source    string `json:"source"`
+}
+
+// bookFormats maps book id -> the file types it is held in, for the reader's books or the ones named, in one query.
+func (s *Server) bookFormats(uid int64, only []int64) (map[int64][]bookFormat, error) {
+	onlyClause, onlyArgs := onlyIDs("book_id", only)
+	rows, err := s.Store.DB.Query(`SELECT book_id, format, extension, source FROM grimmory_formats
+		WHERE user_id = ?`+onlyClause+` ORDER BY format, extension, id`, append([]any{uid}, onlyArgs...)...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[int64][]bookFormat{}
+	for rows.Next() {
+		var id int64
+		var f bookFormat
+		if err := rows.Scan(&id, &f.Format, &f.Extension, &f.Source); err != nil {
+			olog.Warnf(olog.CodeBookRowScan, "[book] format row scan failed: %v", err)
+			continue
+		}
+		out[id] = append(out[id], f)
+	}
+	if err := rows.Err(); err != nil {
+		olog.Warnf(olog.CodeBookRowScan, "[book] format row iteration failed: %v", err)
+	}
+	return out, nil
 }
 
 func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
@@ -581,9 +625,17 @@ func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any)
 	if err != nil {
 		return nil, fmt.Errorf("last read: %w", err)
 	}
+	formats, err := s.bookFormats(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("formats: %w", err)
+	}
 	for i := range items {
 		if gs := byBook[items[i].ID]; gs != nil {
 			items[i].Genres = gs
+		}
+		items[i].Formats = []bookFormat{}
+		if fs := formats[items[i].ID]; fs != nil {
+			items[i].Formats = fs
 		}
 		items[i].ReadCount = reads[items[i].ID]
 		items[i].LastReadAt = lastRead[items[i].ID]

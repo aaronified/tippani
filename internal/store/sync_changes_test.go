@@ -28,19 +28,20 @@ var syncedTables = map[string]string{
 // syncFeeders are tables whose rows a synced row's JSON repeats, with the events
 // that change that JSON. Each needs a trigger per event that writes sync_changes.
 var syncFeeders = map[string][]string{
-	"annotation_tags": {"INSERT", "UPDATE", "DELETE"}, // a highlight's tags; a book's tagged_count
-	"dialogue_tags":   {"INSERT", "UPDATE", "DELETE"},
-	"utterance_tags":  {"INSERT", "UPDATE", "DELETE"},
-	"tags":            {"UPDATE"}, // a rename; a deleted tag cascades into the joins above
-	"book_genres":     {"INSERT", "UPDATE", "DELETE"},
-	"movie_genres":    {"INSERT", "UPDATE", "DELETE"},
-	"genres":          {"UPDATE"},
-	"item_reviews":    {"INSERT", "UPDATE", "DELETE"}, // every quote row reports its review state
-	"work_reads":      {"INSERT", "UPDATE", "DELETE"}, // read_count, last_read_at
-	"work_cast":       {"INSERT", "UPDATE", "DELETE"}, // speaker_cast, character_images
-	"characters":      {"UPDATE"},                     // the chip's name and face; a delete nulls work_cast
-	"people":          {"UPDATE"},                     // the performer's face; a delete nulls work_cast
-	"users":           {"DELETE"},                     // clears the account's log after its cascade
+	"annotation_tags":  {"INSERT", "UPDATE", "DELETE"}, // a highlight's tags; a book's tagged_count
+	"dialogue_tags":    {"INSERT", "UPDATE", "DELETE"},
+	"utterance_tags":   {"INSERT", "UPDATE", "DELETE"},
+	"tags":             {"UPDATE"}, // a rename; a deleted tag cascades into the joins above
+	"book_genres":      {"INSERT", "UPDATE", "DELETE"},
+	"grimmory_formats": {"INSERT", "UPDATE", "DELETE"}, // a book's file types, which its list row carries (0101)
+	"movie_genres":     {"INSERT", "UPDATE", "DELETE"},
+	"genres":           {"UPDATE"},
+	"item_reviews":     {"INSERT", "UPDATE", "DELETE"}, // every quote row reports its review state
+	"work_reads":       {"INSERT", "UPDATE", "DELETE"}, // read_count, last_read_at
+	"work_cast":        {"INSERT", "UPDATE", "DELETE"}, // speaker_cast, character_images
+	"characters":       {"UPDATE"},                     // the chip's name and face; a delete nulls work_cast
+	"people":           {"UPDATE"},                     // the performer's face; a delete nulls work_cast
+	"users":            {"DELETE"},                     // clears the account's log after its cascade
 }
 
 // syncNotFeeders are tables that point at a synced row and whose rows no list
@@ -51,6 +52,7 @@ var syncNotFeeders = map[string]string{
 	"anthology_removed":     "an anthology's memory of entries taken out; no quote row shows it",
 	"anthology_sections":    "anthology structure, not a synced kind",
 	"abs_editions":          "the Audiobookshelf link of a book; the book's list row carries nothing of it",
+	"grimmory_editions":     "the Grimmory link of a book; the list row carries only its formats, which are grimmory_formats",
 	"cleanup_ignores":       "Settings > Checks' dismissed findings; no list row shows them",
 	"item_recalls":          "the quiz's recall log; the row reports item_reviews, not this",
 	"library_scan_findings": "a library scan's findings about a work; not part of any list row",

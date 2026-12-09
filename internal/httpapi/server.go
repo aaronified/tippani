@@ -21,6 +21,7 @@ import (
 
 	"tippani/internal/abs"
 	"tippani/internal/auth"
+	"tippani/internal/grimmory"
 	"tippani/internal/i18n"
 	"tippani/internal/jobs"
 	"tippani/internal/metadata"
@@ -192,6 +193,13 @@ type Server struct {
 	absRunning map[int64]bool
 	absClients map[int64]*abs.Client
 
+	// The same for Grimmory (grimmory_sync.go, ADR-0955): the one outbound client, the readers whose sync is running now,
+	// and the one client per connection that keeps a rotating token pair from being spent twice.
+	grimHTTP    *http.Client
+	grimMu      sync.Mutex
+	grimRunning map[int64]bool
+	grimClients map[int64]*grimmory.Client
+
 	// The speech models phones download (speech_models.go, ADR-0941). speechStore is the folder they live in;
 	// speechBase, speechCatalog and speechWait are what a test replaces (the address Hugging Face is asked at, the models
 	// on offer, the pause between tries), and are zero in the real server.
@@ -237,6 +245,7 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		resolveAuthor: metadata.ResolveAuthor,
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
+		grimHTTP:      abs.NewHTTPClient(),
 		translator:    translate.New(os.Getenv("TIPPANI_TRANSLATE_COMMAND"), filepath.Join(dataDir, "translate"), outbound.Off),
 		speechStore:   speechmodels.NewStore(dataDir),
 		speechClient:  speechmodels.NewClient(),
@@ -354,6 +363,13 @@ func (s *Server) Handler() http.Handler {
 	// The gateway to it (abs_gateway.go, ADR-0938): the calls the phone makes to browse, play, bookmark, and a token for the rest.
 	mux.Handle("GET /integrations/abs/token", s.requireAuth(s.handleABSToken))
 	mux.Handle("/integrations/abs/api/{path...}", s.requireAuth(s.handleABSGateway))
+	// The reader's own Grimmory (grimmory_handlers.go, ADR-0954 and ADR-0955).
+	mux.Handle("GET /integrations/grimmory", s.requireAuth(s.handleGrimmoryStatus))
+	mux.Handle("PUT /integrations/grimmory", s.requireAuth(s.handleGrimmoryConnect))
+	mux.Handle("DELETE /integrations/grimmory", s.requireAuth(s.handleGrimmoryDisconnect))
+	mux.Handle("GET /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryLibraries))
+	mux.Handle("PUT /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryChooseLibraries))
+	mux.Handle("POST /integrations/grimmory/sync", s.requireAuth(s.handleGrimmorySync))
 	// The speech models a phone downloads once and then runs itself (speech_models.go, ADR-0941).
 	mux.Handle("GET /models/speech", s.requireAuth(s.handleSpeechModels))
 	mux.Handle("GET /models/speech/{id}/files/{name}", s.requireAuth(s.handleSpeechFile))

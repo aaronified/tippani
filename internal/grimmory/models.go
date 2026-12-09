@@ -1,0 +1,243 @@
+package grimmory
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+// What a Grimmory server says, kept to the fields Tippani uses. Every reader is forgiving, because Grimmory marks its
+// own API unstable: a missing or oddly typed field becomes an empty value instead of an error. Read from the published
+// reference (grimmory.org/api) on 9 December 2026, not from a running server.
+
+func str(v any) string {
+	switch x := v.(type) {
+	case nil:
+		return ""
+	case string:
+		return x
+	case float64:
+		if x == float64(int64(x)) {
+			return strconv.FormatInt(int64(x), 10)
+		}
+		return strconv.FormatFloat(x, 'f', -1, 64)
+	case bool:
+		return strconv.FormatBool(x)
+	}
+	return fmt.Sprint(v)
+}
+
+func num(v any) float64 {
+	switch x := v.(type) {
+	case float64:
+		return x
+	case string:
+		f, _ := strconv.ParseFloat(strings.TrimSpace(x), 64)
+		return f
+	}
+	return 0
+}
+
+func obj(v any) map[string]any {
+	if m, ok := v.(map[string]any); ok {
+		return m
+	}
+	return map[string]any{}
+}
+
+func list(v any) []any {
+	if l, ok := v.([]any); ok {
+		return l
+	}
+	return nil
+}
+
+// Tokens is the pair Grimmory issues. A credential: never log it.
+type Tokens struct {
+	Access, Refresh, Username string
+}
+
+// Library is one Grimmory library.
+type Library struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// File is one file of a book: the book in one format.
+type File struct {
+	// Format is Grimmory's own `bookType` in lower case: pdf, epub, cbx, fb2, mobi, azw3, audiobook.
+	Format string `json:"format"`
+	// Extension is the file's own, without a dot and in lower case (epub, cbz, m4b), or empty.
+	Extension string `json:"extension"`
+	FileName  string `json:"file_name,omitempty"`
+	SizeKB    int64  `json:"size_kb,omitempty"`
+}
+
+// Book is a book as Grimmory lists it: enough to make a work of, and what it holds for it.
+type Book struct {
+	ID, LibraryID, Title, Subtitle string
+	Authors                        []string
+	Publisher, Description         string
+	ISBN, Language                 string
+	Series                         string
+	SeriesIndex                    float64
+	Year                           int
+	Pages                          int
+	Genres                         []string
+	Narrator                       string
+	// ThumbnailURL is the cover's address as Grimmory gave it, an absolute URL or a path.
+	ThumbnailURL string
+	// Files is every format the book is held in, the primary file first, each format once.
+	Files []File
+	// DurationSeconds is the audiobook's length, 0 when it has none.
+	DurationSeconds int64
+	// ReadStatus is Grimmory's own word (UNREAD, READING, READ, ...), kept raw.
+	ReadStatus string
+	// PersonalRating is the rating the Grimmory user gave, in Grimmory's own integer scale (its range is not
+	// documented). HasPersonalRating is false when the field was absent or null, which is not a rating of 0.
+	PersonalRating    int
+	HasPersonalRating bool
+	// Rating is the rating Grimmory's metadata holds (a public one), 0 when it has none.
+	Rating  float64
+	Shelves []string
+	// HasMeta says the answer carried a metadata object, so a list that leaves it out is told from one that has nothing to
+	// say. A book without it needs one request of its own before its details can be filled in.
+	HasMeta bool
+}
+
+// Author is the authors as one credit line, as the library keeps them.
+func (b Book) Author() string { return strings.Join(b.Authors, ", ") }
+
+// HasAudio says the book has an audiobook file.
+func (b Book) HasAudio() bool {
+	for _, f := range b.Files {
+		if f.Format == "audiobook" {
+			return true
+		}
+	}
+	return false
+}
+
+func trimmed(v any) string { return strings.TrimSpace(str(v)) }
+
+func strList(v any) []string {
+	var out []string
+	for _, x := range list(v) {
+		s := ""
+		if m, ok := x.(map[string]any); ok {
+			s = trimmed(m["name"])
+		} else {
+			s = trimmed(x)
+		}
+		if s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// yearOf reads a published date: "2020-05-01", "2020", or the array [2020, 5, 1] a Java date can be written as.
+func yearOf(v any) int {
+	switch x := v.(type) {
+	case string:
+		s := strings.TrimSpace(x)
+		if len(s) >= 4 {
+			if y, err := strconv.Atoi(s[:4]); err == nil && y > 0 {
+				return y
+			}
+		}
+	case []any:
+		if len(x) > 0 {
+			if y := int(num(x[0])); y > 0 {
+				return y
+			}
+		}
+	case float64:
+		return int(x)
+	}
+	return 0
+}
+
+func fileFrom(j any) (File, bool) {
+	m := obj(j)
+	f := File{Format: strings.ToLower(trimmed(m["bookType"])), Extension: strings.ToLower(strings.TrimPrefix(trimmed(m["extension"]), ".")),
+		FileName: trimmed(m["fileName"]), SizeKB: int64(num(m["fileSizeKb"]))}
+	if f.Extension == "" && strings.Contains(f.FileName, ".") {
+		f.Extension = strings.ToLower(f.FileName[strings.LastIndex(f.FileName, ".")+1:])
+	}
+	if f.Format == "" && f.Extension == "" {
+		return File{}, false
+	}
+	if f.Format == "" {
+		f.Format = f.Extension
+	}
+	return f, true
+}
+
+func bookFrom(j any) Book {
+	m := obj(j)
+	meta := obj(m["metadata"])
+	b := Book{ID: trimmed(m["id"]), LibraryID: trimmed(m["libraryId"]), HasMeta: len(meta) > 0}
+	b.Title = trimmed(meta["title"])
+	if b.Title == "" {
+		b.Title = trimmed(m["title"])
+	}
+	b.Subtitle = trimmed(meta["subtitle"])
+	b.Authors = strList(meta["authors"])
+	b.Publisher = trimmed(meta["publisher"])
+	b.Description = trimmed(meta["description"])
+	b.ISBN = trimmed(meta["isbn13"])
+	if b.ISBN == "" {
+		b.ISBN = trimmed(meta["isbn10"])
+	}
+	b.Language = trimmed(meta["language"])
+	b.Series = trimmed(meta["seriesName"])
+	b.SeriesIndex = num(meta["seriesNumber"])
+	b.Year = yearOf(meta["publishedDate"])
+	b.Pages = int(num(meta["pageCount"]))
+	b.Genres = strList(meta["categories"])
+	b.Narrator = trimmed(meta["narrator"])
+	b.ThumbnailURL = trimmed(m["thumbnailUrl"])
+	b.ReadStatus = strings.ToUpper(trimmed(m["readStatus"]))
+	if _, ok := m["personalRating"].(float64); ok {
+		b.PersonalRating, b.HasPersonalRating = int(num(m["personalRating"])), true
+	}
+	b.Rating = num(m["rating"])
+	if b.Rating == 0 {
+		b.Rating = num(meta["rating"])
+	}
+	b.DurationSeconds = int64(num(obj(meta["audiobookMetadata"])["durationSeconds"]))
+	for _, s := range list(m["shelves"]) {
+		if n := trimmed(obj(s)["name"]); n != "" {
+			b.Shelves = append(b.Shelves, n)
+		}
+	}
+	seen := map[string]bool{}
+	add := func(raw any) {
+		f, ok := fileFrom(raw)
+		if !ok {
+			return
+		}
+		key := f.Format + "/" + f.Extension
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		b.Files = append(b.Files, f)
+	}
+	if p, ok := m["primaryFile"]; ok {
+		add(p)
+	}
+	for _, a := range list(m["alternativeFormats"]) {
+		add(a)
+	}
+	return b
+}
+
+// BookPage is a page of books and how many there are in all.
+type BookPage struct {
+	Books []Book
+	Total int
+	// Last says this is known to be the final page.
+	Last bool
+}

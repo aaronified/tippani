@@ -1,0 +1,427 @@
+// Package grimmoryfake is a Grimmory server in memory, answering the way Grimmory's published API reference says it does
+// for the routes Tippani uses. It is for tests only (nothing outside a _test.go file imports it), and it is a real HTTP
+// server on a loopback port, so the client under test goes through its real transport.
+//
+// IT IS NOT A SPEC OF GRIMMORY. It was written from the reference's route list and book object on 9 December 2026, and
+// from a guess at the sign-in shape (internal/grimmory/shape.go): no real Grimmory has been run. A test that passes here
+// proves the client and the sync do what the code says, not that Grimmory does the same.
+//
+// Refresh tokens rotate: a refresh token works once, then it is spent. A client that refreshes twice with the same token
+// gets 401, which is what many servers do and what a careless client trips over.
+package grimmoryfake
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"image"
+	"image/color"
+	"image/png"
+	"math/rand"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"strings"
+	"sync"
+)
+
+// File is one file of a book.
+type File struct {
+	BookType, Extension, FileName string
+	SizeKB                        int64
+}
+
+// Book is a book on the fake server.
+type Book struct {
+	ID                     int
+	LibraryID              int
+	Title, Subtitle        string
+	Authors                []string
+	Publisher, Description string
+	ISBN13                 string
+	Language               string
+	SeriesName             string
+	SeriesNumber           float64
+	// PublishedDate is written as the reference types it: a date string.
+	PublishedDate string
+	PageCount     int
+	Categories    []string
+	Narrator      string
+	// Primary is the primary file; Alternatives are the other formats.
+	Primary      *File
+	Alternatives []File
+	ReadStatus   string
+	// PersonalRating is nil for a book the user has not rated, which the server writes as null.
+	PersonalRating *int
+	// Rating is the metadata rating.
+	Rating          float64
+	DurationSeconds int64
+	NoCover         bool
+	Shelves         []string
+}
+
+// Library is a library on the fake.
+type Library struct {
+	ID   int
+	Name string
+}
+
+// Server is the fake. Fields are guarded by Mu; a test changes them through the methods or holds Mu.
+type Server struct {
+	*httptest.Server
+
+	Mu sync.Mutex
+	// IsGrimmory false makes /api/v1/healthcheck answer 404, as some other program does.
+	IsGrimmory     bool
+	User, Password string
+	LoginLimit     int
+	FailedLogins   int
+	Logins         int
+	Refreshes      int
+	Libraries      []Library
+	books          []*Book
+	Calls          []string
+	// NoPaging makes /api/v1/books/page answer 404, so a client falls back to /api/v1/books.
+	NoPaging bool
+	// Wrap makes the sign-in answers carry their tokens under "data", as some servers wrap an answer.
+	Wrap bool
+	// Snake spells the token fields access_token and refresh_token.
+	Snake bool
+	// ExpireAccess makes the next authenticated request answer 401 once, as if the access token had just expired.
+	ExpireAccess bool
+	// Down makes every request answer 503.
+	Down bool
+	// Redirect, when set, makes every request answer 302 to that address and the same path.
+	Redirect string
+	// Gate, when set, holds every book listing until it is closed: a sync that is running while the test acts.
+	Gate chan struct{}
+	// PageIgnored makes /api/v1/books/page ignore the page number, as a server that does not know the parameter would.
+	PageIgnored bool
+	// MinimalList leaves the metadata object out of the list rows, as a list that sends only what a grid needs would, so a
+	// client has to ask for each book.
+	MinimalList bool
+
+	n       int
+	access  string
+	refresh string
+	spent   map[string]bool
+	expired map[string]bool
+}
+
+// New starts a fake with one library, "Books" (id 1), and the user test / 1234.
+func New() *Server {
+	s := &Server{IsGrimmory: true, User: "test", Password: "1234", LoginLimit: 10,
+		Libraries: []Library{{1, "Books"}}, spent: map[string]bool{}, expired: map[string]bool{}}
+	s.Server = httptest.NewServer(http.HandlerFunc(s.handle))
+	return s
+}
+
+// Add puts a book on the server. A zero ID is the next number, and a zero LibraryID is library 1.
+func (s *Server) Add(b Book) *Book {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	if b.ID == 0 {
+		b.ID = len(s.books) + 100
+		for s.byID(b.ID) != nil {
+			b.ID++
+		}
+	}
+	if b.LibraryID == 0 {
+		b.LibraryID = 1
+	}
+	p := &b
+	s.books = append(s.books, p)
+	return p
+}
+
+// Remove takes a book off the server, as deleting it in Grimmory does.
+func (s *Server) Remove(id int) {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	for i, b := range s.books {
+		if b.ID == id {
+			s.books = append(s.books[:i], s.books[i+1:]...)
+			return
+		}
+	}
+}
+
+// Set changes a book in place under the lock.
+func (s *Server) Set(id int, f func(*Book)) {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	if b := s.byID(id); b != nil {
+		f(b)
+	}
+}
+
+func (s *Server) byID(id int) *Book {
+	for _, b := range s.books {
+		if b.ID == id {
+			return b
+		}
+	}
+	return nil
+}
+
+// ExpireCurrent makes the access token now held stop working while its refresh token stays good.
+func (s *Server) ExpireCurrent() {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	s.expired[s.access] = true
+}
+
+// CallsTo counts the requests whose "METHOD path" starts with prefix.
+func (s *Server) CallsTo(prefix string) int {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	n := 0
+	for _, c := range s.Calls {
+		if strings.HasPrefix(c, prefix) {
+			n++
+		}
+	}
+	return n
+}
+
+// CurrentAccess is the access token the fake accepts now.
+func (s *Server) CurrentAccess() string {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	return s.access
+}
+
+// Rating is a pointer to n, for a Book's PersonalRating.
+func Rating(n int) *int { return &n }
+
+// Image is a PNG large enough to pass the server's placeholder check, the same bytes every time for one seed.
+func Image(seed int64) []byte {
+	r := rand.New(rand.NewSource(seed))
+	img := image.NewRGBA(image.Rect(0, 0, 48, 64))
+	for y := 0; y < 64; y++ {
+		for x := 0; x < 48; x++ {
+			img.Set(x, y, color.RGBA{uint8(r.Intn(256)), uint8(r.Intn(256)), uint8(r.Intn(256)), 255})
+		}
+	}
+	var b bytes.Buffer
+	_ = png.Encode(&b, img)
+	return b.Bytes()
+}
+
+func (s *Server) mint() map[string]any {
+	s.n++
+	s.access, s.refresh = fmt.Sprintf("access-%d", s.n), fmt.Sprintf("refresh-%d", s.n)
+	a, r := "accessToken", "refreshToken"
+	if s.Snake {
+		a, r = "access_token", "refresh_token"
+	}
+	out := map[string]any{a: s.access, r: s.refresh}
+	if s.Wrap {
+		return map[string]any{"data": out}
+	}
+	return out
+}
+
+func writeJSON(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func (f File) wire(id int) map[string]any {
+	return map[string]any{"id": id, "bookType": f.BookType, "extension": f.Extension, "fileName": f.FileName, "fileSizeKb": f.SizeKB}
+}
+
+func (b *Book) wire(full bool) map[string]any {
+	meta := map[string]any{"bookId": b.ID, "title": b.Title, "authors": nonNil(b.Authors), "language": b.Language,
+		"categories": nonNil(b.Categories), "pageCount": b.PageCount}
+	if b.Subtitle != "" {
+		meta["subtitle"] = b.Subtitle
+	}
+	if b.ISBN13 != "" {
+		meta["isbn13"] = b.ISBN13
+	}
+	if b.PublishedDate != "" {
+		meta["publishedDate"] = b.PublishedDate
+	}
+	if b.SeriesName != "" {
+		meta["seriesName"], meta["seriesNumber"] = b.SeriesName, b.SeriesNumber
+	}
+	if full {
+		meta["description"], meta["publisher"], meta["narrator"] = b.Description, b.Publisher, b.Narrator
+	}
+	if b.DurationSeconds > 0 {
+		meta["audiobookMetadata"] = map[string]any{"durationSeconds": b.DurationSeconds}
+	}
+	m := map[string]any{"id": b.ID, "libraryId": b.LibraryID, "title": b.Title, "readStatus": b.ReadStatus,
+		"rating": b.Rating, "metadata": meta, "shelves": []any{}, "thumbnailUrl": fmt.Sprintf("/api/v1/media/book/%d/thumbnail", b.ID)}
+	if b.ReadStatus == "" {
+		m["readStatus"] = nil
+	}
+	if b.PersonalRating != nil {
+		m["personalRating"] = *b.PersonalRating
+	} else {
+		m["personalRating"] = nil
+	}
+	if b.Primary != nil {
+		m["primaryFile"] = b.Primary.wire(b.ID)
+	}
+	var alts []any
+	for i, a := range b.Alternatives {
+		alts = append(alts, a.wire(b.ID*10+i))
+	}
+	m["alternativeFormats"] = nonNilAny(alts)
+	var shelves []any
+	for i, n := range b.Shelves {
+		shelves = append(shelves, map[string]any{"id": i + 1, "name": n})
+	}
+	m["shelves"] = nonNilAny(shelves)
+	return m
+}
+
+func nonNil(l []string) []string {
+	if l == nil {
+		return []string{}
+	}
+	return l
+}
+
+func nonNilAny(l []any) []any {
+	if l == nil {
+		return []any{}
+	}
+	return l
+}
+
+func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	path := r.URL.Path
+	s.Calls = append(s.Calls, r.Method+" "+path)
+	if s.Down {
+		http.Error(w, "down", http.StatusServiceUnavailable)
+		return
+	}
+	if s.Redirect != "" {
+		http.Redirect(w, r, s.Redirect+path, http.StatusFound)
+		return
+	}
+	switch {
+	case path == "/api/v1/healthcheck":
+		if !s.IsGrimmory {
+			http.NotFound(w, r)
+			return
+		}
+		writeJSON(w, map[string]any{"status": "UP"})
+		return
+	case path == "/api/v1/auth/login" && r.Method == http.MethodPost:
+		s.Logins++
+		if s.FailedLogins >= s.LoginLimit {
+			http.Error(w, "Too many", http.StatusTooManyRequests)
+			return
+		}
+		var b map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&b)
+		if b["username"] != s.User || b["password"] != s.Password {
+			s.FailedLogins++
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+		writeJSON(w, s.mint())
+		return
+	case path == "/api/v1/auth/refresh" && r.Method == http.MethodPost:
+		var b map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&b)
+		t := b["refreshToken"]
+		if t == "" || t != s.refresh || s.spent[t] {
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+		s.spent[t] = true
+		s.Refreshes++
+		writeJSON(w, s.mint())
+		return
+	}
+
+	// Everything below needs the current access token, covers included.
+	bearer := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if s.ExpireAccess {
+		s.ExpireAccess = false
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+	if bearer == "" || bearer != s.access || s.expired[bearer] {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	switch {
+	case path == "/api/v1/libraries":
+		var ls []any
+		for _, l := range s.Libraries {
+			ls = append(ls, map[string]any{"id": l.ID, "name": l.Name})
+		}
+		writeJSON(w, ls)
+	case path == "/api/v1/books/page":
+		if s.NoPaging {
+			http.NotFound(w, r)
+			return
+		}
+		s.gate()
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		size, _ := strconv.Atoi(r.URL.Query().Get("size"))
+		if size <= 0 {
+			size = 20
+		}
+		if s.PageIgnored {
+			page = 0
+		}
+		from, to := min(page*size, len(s.books)), min((page+1)*size, len(s.books))
+		var rows []any
+		for _, b := range s.books[from:to] {
+			rows = append(rows, s.listRow(b))
+		}
+		writeJSON(w, map[string]any{"content": nonNilAny(rows), "totalElements": len(s.books), "number": page, "last": to >= len(s.books)})
+	case path == "/api/v1/books":
+		s.gate()
+		var rows []any
+		for _, b := range s.books {
+			rows = append(rows, s.listRow(b))
+		}
+		writeJSON(w, nonNilAny(rows))
+	case strings.HasPrefix(path, "/api/v1/media/book/"):
+		rest := strings.TrimPrefix(path, "/api/v1/media/book/")
+		id, _ := strconv.Atoi(strings.SplitN(rest, "/", 2)[0])
+		if b := s.byID(id); b != nil && !b.NoCover {
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write(Image(int64(id)))
+			return
+		}
+		http.NotFound(w, r)
+	case strings.HasPrefix(path, "/api/v1/books/"):
+		id, err := strconv.Atoi(strings.TrimPrefix(path, "/api/v1/books/"))
+		if b := s.byID(id); err == nil && b != nil {
+			writeJSON(w, b.wire(true))
+			return
+		}
+		http.NotFound(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+// listRow is a book as the list routes send it: everything, or with no metadata when MinimalList is set.
+func (s *Server) listRow(b *Book) map[string]any {
+	m := b.wire(true)
+	if s.MinimalList {
+		delete(m, "metadata")
+	}
+	return m
+}
+
+func (s *Server) gate() {
+	if g := s.Gate; g != nil {
+		s.Mu.Unlock()
+		<-g
+		s.Mu.Lock()
+	}
+}

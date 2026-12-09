@@ -967,6 +967,9 @@ var accountTables = []string{
 	// accountSkipTables below: a restored account keeps which items were linked to which books, so connecting again
 	// resumes with no duplicate books, but not a sign-in.
 	"abs_editions",
+	// grimmory_editions and grimmory_formats (0101) the same way, in this order because a format row points at its edition.
+	// The reader's Grimmory connection is in accountSkipTables, for the same reason as the Audiobookshelf one.
+	"grimmory_editions", "grimmory_formats",
 	// work_cast BEFORE the quote tables, and this moved. It used to sit with
 	// work_reads on the ground that "nothing walks to them" — true of both when
 	// that was written, and no longer true of this one: a quote's speaker points at
@@ -1087,6 +1090,9 @@ var accountSkipTables = map[string]bool{
 	// The reader's Audiobookshelf sign-in (0096): a token pair, a credential like device_tokens. A restored account
 	// connects again by choice; its abs_editions come back, so nothing is made twice when it does.
 	"abs_connections": true,
+	// The reader's Grimmory sign-in (0101): the same kind of credential. Its grimmory_editions come back, so nothing is made
+	// twice when the reader connects again.
+	"grimmory_connections": true,
 	// The phone sync's change log and cursor state (0098, ADR-0950). Neither is library: the restore's own inserts
 	// write the log afresh through its triggers, and a restored account must get a NEW epoch, so any cursor a phone
 	// held before the deletion is answered "reset" rather than read against a log it was never counted in.

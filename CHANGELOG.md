@@ -7,11 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A first Grimmory sync, read only.** `PUT /integrations/grimmory` signs in to a reader's own Grimmory (the password is used
+  once and not kept), `PUT .../libraries` chooses libraries and `POST .../sync` runs a job (`grimmory.sync`) that makes a book
+  of every Grimmory book, joins one you already have by ISBN or by title and first author, fills in only what a book lacks
+  (author, year, series, publisher, pages, ISBN, language, genres, description, a narrator), and fetches covers, a hundred
+  requests a press. Nothing is written to Grimmory. **Not yet run against a real Grimmory:** the sign-in shape is a guess
+  (ADR-0955). Feature `grimmory-sync`, API revision 21.
+- **Books carry the file types they are held in.** `GET /books`, `GET /books/{id}` and `GET /sync/changes` give each book a
+  `formats` array of `{format, extension, source}` (epub, pdf, cbx, mobi, azw3, fb2, audiobook), empty for a book no
+  source holds a file of. A change to them reaches the phone through the change feed. What Grimmory holds for a book's rating
+  and read status is kept and shown nowhere yet.
+
 ### Changed
 
 - **The Grimmory sync is planned through its REST API.** [Plan: Grimmory sync](docs/wiki/Plan-Grimmory-Sync.md) and
   ADR-0954 replace the database pull in roadmap §19. Ratings are Tippani's own, inherited from Grimmory or
-  Audiobookshelf where none is set, one for the book and one for the audiobook. Nothing is built yet.
+  Audiobookshelf where none is set, one for the book and one for the audiobook. The first part is built (above).
 
 ## [3.15.2] - 2026-12-09
 
