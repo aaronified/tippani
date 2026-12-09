@@ -52,13 +52,13 @@ Each is its own pull request, in this order, and each is useful alone.
 
 1. **The client and the connection.** Built ([ADR-0955](ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md), API revision 21): `internal/grimmory`, `grimmoryfake`, the `/integrations/grimmory` routes, the `grimmory.sync` job, and the pull of books, file types, metadata and covers. Read only.
 2. **Ratings and read state, both ways.** Built ([ADR-0956](ADR-0956-A-Work-Has-One-Rating-Of-The-Readers-Own-For-The-Book-And-One-For-The-Audiobook.md), [ADR-0957](ADR-0957-Grimmory-Reading-State-Comes-In-By-The-Three-Way-Compare-And-Goes-Back-Only-When-The-Reader-Switches-Pushing-On.md), API revision 22, feature `ratings`, server side): the reader's own book and audiobook ratings in half stars (`PUT /books/{id}/ratings`), the rating inherited from Grimmory where there is none (`ratings` on every book), Grimmory's read status taken onto the shelf by the three-way compare, and, only when the reader has switched pushing on, the shelf's status and the book rating sent back, each write checked against Grimmory's answer. The phone's side (the `formats` and `ratings` fields, the pills, the rating screens) is built in the app against this contract. **Audiobookshelf has no user rating**, so an audiobook rating is not inherited from it or sent to it.
-3. **Annotations**, pulled.
+3. **Annotations**, pulled. Built ([ADR-0958](ADR-0958-Grimmory-Annotations-Are-Pulled-Into-The-Import-Queue-Remembered-By-Their-Own-Id-And-Never-Written-Back.md), no new capability): a linked book's highlights and notes are staged under source `grimmory` in the import queue, remembered by Grimmory's own id, an edit reaches a quote while it waits, and nothing is written back. Up to 200 books are asked for a run. The annotation list's shape, field names and the 404 for a book with none are unverified.
 4. **A settings card** on the web page and a screen in the app, like the Audiobookshelf ones: connect, libraries, sync now, the stars setting and the push switch (the routes exist; the screens do not).
 5. **The two audiobooks question** (Grimmory and Audiobookshelf both holding one), once both are connected on a real server.
 
 ## Not verified
 
-Nothing here ran against a real Grimmory. The login and refresh shapes, the rating range (`personalRating`), the read-status write values, whether a progress percentage is 0 to 100, and how a book from two libraries appears are all to be confirmed on the owner's server. The first pull is read only, and pushing stays off, until they are.
+Nothing here ran against a real Grimmory. The annotations list's shape and fields are from the reference too. The login and refresh shapes, the rating range (`personalRating`), the read-status write values, whether a progress percentage is 0 to 100, and how a book from two libraries appears are all to be confirmed on the owner's server. The first pull is read only, and pushing stays off, until they are.
 
 ## What this does not do
 

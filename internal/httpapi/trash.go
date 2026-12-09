@@ -970,6 +970,9 @@ var accountTables = []string{
 	// grimmory_editions and grimmory_formats (0101) the same way, in this order because a format row points at its edition.
 	// The reader's Grimmory connection is in accountSkipTables, for the same reason as the Audiobookshelf one.
 	"grimmory_editions", "grimmory_formats",
+	// grimmory_annotations (0103) after its edition: which of Grimmory's annotations were already staged, so a restored account
+	// does not stage them a second time.
+	"grimmory_annotations",
 	// work_cast BEFORE the quote tables, and this moved. It used to sit with
 	// work_reads on the ground that "nothing walks to them" — true of both when
 	// that was written, and no longer true of this one: a quote's speaker points at

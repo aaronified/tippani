@@ -1156,5 +1156,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0955](ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md): The Grimmory sync starts read-only, with its sign-in shape guessed in one file
 - [ADR-0956](ADR-0956-A-Work-Has-One-Rating-Of-The-Readers-Own-For-The-Book-And-One-For-The-Audiobook.md): A work has one rating of the reader's own for the book and one for the audiobook, and a source's rating is shown only where there is none
 - [ADR-0957](ADR-0957-Grimmory-Reading-State-Comes-In-By-The-Three-Way-Compare-And-Goes-Back-Only-When-The-Reader-Switches-Pushing-On.md): Grimmory's reading state comes onto the shelf by the three-way compare, and goes back, with the book rating, only when the reader switches pushing on
+- [ADR-0958](ADR-0958-Grimmory-Annotations-Are-Pulled-Into-The-Import-Queue-Remembered-By-Their-Own-Id-And-Never-Written-Back.md): Grimmory's annotations are pulled into the import queue, remembered by their own id, and never written back
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

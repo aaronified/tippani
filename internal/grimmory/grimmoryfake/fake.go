@@ -60,6 +60,15 @@ type Book struct {
 	Shelves         []string
 	// TextPercent and AudioPercent are written as the progress objects' `percentage` (0 to 100); nil leaves the object out.
 	TextPercent, AudioPercent *float64
+	// Annotations are the highlights and notes the reader made in this book, as GET /api/v1/annotations/book/{id} sends them.
+	Annotations []Annotation
+}
+
+// Annotation is one highlight or note on a fake book. A zero ID is the next number; UpdatedAt defaults to CreatedAt.
+type Annotation struct {
+	ID                                          int
+	CFI, Text, Note, Color, Style, ChapterTitle string
+	CreatedAt, UpdatedAt                        string
 }
 
 // Percent is a pointer to p, for a Book's TextPercent or AudioPercent.
@@ -114,6 +123,11 @@ type Server struct {
 	// RatingScale is how many stars personalRating counts to: a write above it is refused with 400, as a server with a
 	// range would. 0 accepts any whole number.
 	RatingScale int
+	// AnnotationsGone makes the annotations route answer 404, as a server without it (or an older one) would.
+	AnnotationsGone bool
+	// AnnotationsShape changes how the annotations route answers: "" a plain list, "wrapped" a list under "content",
+	// "null" a null body, "bad" an object with no list in it (a shape the client cannot read).
+	AnnotationsShape string
 	// Writes records every write (PUT personal-rating, POST status), in order, with its body.
 	Writes []Write
 	// RefuseWrites makes both writes answer 403, as an account that may not edit would be told.
@@ -422,6 +436,8 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			rows = append(rows, s.listRow(b))
 		}
 		writeJSON(w, nonNilAny(rows))
+	case strings.HasPrefix(path, "/api/v1/annotations/book/") && r.Method == http.MethodGet:
+		s.annotations(w, r, strings.TrimPrefix(path, "/api/v1/annotations/book/"))
 	case path == "/api/v1/books/personal-rating" && r.Method == http.MethodPut:
 		s.rateBooks(w, r)
 	case path == "/api/v1/books/status" && r.Method == http.MethodPost:
@@ -444,6 +460,39 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 	default:
 		http.NotFound(w, r)
+	}
+}
+
+// annotations answers the annotations route for one book.
+func (s *Server) annotations(w http.ResponseWriter, r *http.Request, rawID string) {
+	id, err := strconv.Atoi(rawID)
+	b := s.byID(id)
+	if s.AnnotationsGone || err != nil || b == nil {
+		http.NotFound(w, r)
+		return
+	}
+	var rows []any
+	for i, a := range b.Annotations {
+		aid := a.ID
+		if aid == 0 {
+			aid = i + 1
+		}
+		upd := a.UpdatedAt
+		if upd == "" {
+			upd = a.CreatedAt
+		}
+		rows = append(rows, map[string]any{"id": aid, "userId": 1, "bookId": b.ID, "cfi": a.CFI, "text": a.Text, "note": a.Note,
+			"color": a.Color, "style": a.Style, "chapterTitle": a.ChapterTitle, "createdAt": a.CreatedAt, "updatedAt": upd})
+	}
+	switch s.AnnotationsShape {
+	case "wrapped":
+		writeJSON(w, map[string]any{"content": nonNilAny(rows)})
+	case "null":
+		_, _ = w.Write([]byte("null"))
+	case "bad":
+		writeJSON(w, map[string]any{"message": "something else"})
+	default:
+		writeJSON(w, nonNilAny(rows))
 	}
 }
 
