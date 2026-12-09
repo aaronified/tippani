@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [§1 The Target Host, the Budgets, and the Scope They Fix](ADR-Index.md#area-1)
-- **Status:** Accepted
+- **Status:** Accepted. **Amended by [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md) on 9 December 2026: `go.mod` now has four direct requirements.** The fourth is `github.com/go-sql-driver/mysql` (MPL-2.0), added because the owner asked for Grimmory to be read straight from its MariaDB; writing that wire protocol by hand is not reasonable. The budget stands for everything else.
 - **Version:** pre-1.0
 
 **Decided.** `go.mod` has exactly three direct requirements — `golang.org/x/crypto`, `golang.org/x/time`, `modernc.org/sqlite`. `package.json` has exactly three runtime dependencies — `@chenglou/pretext`, `react`, `react-dom`. Everything else is a devDependency or the standard library.

@@ -17,6 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Lubimyczytac and RanobeDB out of 10. They are what the site thinks, never your rating or a
   stand-in for it. API revision 23, feature `provider-ratings`. ADR-0963.
 
+- **Grimmory can be read straight from its own database, with a read-only user Tippani makes
+  itself.** Give a database host and an administrator login once
+  (`PUT /integrations/grimmory/database`); Tippani uses the login in memory to make one user with
+  `SELECT` on Grimmory's one database and nothing else, keeps only that user's login, and never
+  keeps yours. A sync then reads your books, file types, reading state, rating and progress, and your
+  highlights and notes from the database in a handful of queries (all 522 books on the owner's
+  server took 205 ms). If the setup fails, Grimmory's API is used, the connection status says why and
+  that you can try again (`db_state`, `db_words`), and nothing retries by itself. Everything sent
+  back to Grimmory still goes through its API, and Tippani never writes to its tables. The web card
+  and the app screen for this follow. API revision 24, feature `grimmory-database`. Adds one dependency, the MySQL driver (ADR-0964, amending
+  ADR-0005 and ADR-0954).
 - **Grimmory syncs by itself, and Audiobookshelf wins an audiobook both hold.** The
   fifteen-minute run that keeps Audiobookshelf in step now also syncs each connected Grimmory
   (one clock, two queues), and does nothing while the server is offline or a sign-in is refused.

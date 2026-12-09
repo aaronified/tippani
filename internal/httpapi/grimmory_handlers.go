@@ -51,6 +51,15 @@ type grimmoryStatus struct {
 	RatingWords string `json:"rating_words,omitempty"`
 	Push        bool   `json:"push"`
 	PushWords   string `json:"push_words,omitempty"`
+	// The database setup (ADR-0964): DBState is not_set_up, ready or failed; DBWords says in plain words what it is and, after a
+	// failure, why and that it can be tried again. They stay until the reader retries or dismisses them. No field carries a
+	// password. On the answer to a disconnect, DBWords says what became of the database user Tippani made.
+	DBState string `json:"db_state,omitempty"`
+	DBWords string `json:"db_words,omitempty"`
+	DBHost  string `json:"db_host,omitempty"`
+	DBPort  int    `json:"db_port,omitempty"`
+	DBName  string `json:"db_name,omitempty"`
+	DBUser  string `json:"db_user,omitempty"`
 }
 
 // grimmoryFailure answers an error from Grimmory in the status a client can act on, with words a reader can.
@@ -99,6 +108,7 @@ func (s *Server) handleGrimmoryStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	st.LastRunAt, st.LastOutcome, st.LastMessage = c.LastRunAt, c.LastOutcome, c.LastMessage
 	st.RatingScale, st.RatingWords, st.Push, st.PushWords = c.RatingScale, ratingScaleWords(c.RatingScale), c.Push, grimPushWords(c)
+	grimDBFields(&st, c)
 	if err := s.Store.DB.QueryRow(`SELECT
 		COALESCE(SUM(state = 'linked'), 0), COALESCE(SUM(state = 'missing'), 0) FROM grimmory_editions WHERE user_id = ?`, uid).
 		Scan(&st.Linked, &st.Missing); err != nil {
@@ -190,6 +200,11 @@ func (s *Server) handleGrimmoryConnect(w http.ResponseWriter, r *http.Request) {
 			internalError(w, r, "grimmory connect: unlink", err)
 			return
 		}
+		// The database login was made for the other Grimmory's database. It is forgotten (the user stays in that database).
+		if _, err := s.Store.DB.Exec(grimForgetDBSQL, uid); err != nil {
+			internalError(w, r, "grimmory connect: forget database", err)
+			return
+		}
 	}
 	s.grimForget(uid)
 	s.handleGrimmoryStatus(w, r)
@@ -197,12 +212,19 @@ func (s *Server) handleGrimmoryConnect(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleGrimmoryDisconnect(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
+	// The database user Tippani made stays in the reader's database: the administrator login that made it is gone, so a
+	// disconnect cannot drop it, and it says so plainly rather than leaving the reader to wonder (DELETE
+	// /integrations/grimmory/database with the login drops it first).
+	words := ""
+	if c, err := s.grimConnOf(uid); err == nil && c != nil && c.DBUser != "" {
+		words = s.dropOrLeave(r.Context(), c, grimDBRequest{})
+	}
 	if _, err := s.Store.DB.Exec(`DELETE FROM grimmory_connections WHERE user_id = ?`, uid); err != nil {
 		internalError(w, r, "grimmory disconnect", err)
 		return
 	}
 	s.grimForget(uid)
-	writeJSON(w, http.StatusOK, grimmoryStatus{Libraries: []string{}, Offline: outbound.Off()})
+	writeJSON(w, http.StatusOK, grimmoryStatus{Libraries: []string{}, Offline: outbound.Off(), DBWords: words})
 }
 
 // grimmoryLive loads the connection and its client for a route that talks to Grimmory, or answers why it cannot.

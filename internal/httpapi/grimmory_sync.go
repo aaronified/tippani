@@ -57,6 +57,10 @@ type grimConn struct {
 	// switch for sending Tippani's rating and reading state to Grimmory; off until they turn it on (ADR-0957).
 	RatingScale int
 	Push        bool
+	// The read-only database login Tippani made for itself (migration 0104, ADR-0964). DBState is "" (not set up), "ready" or
+	// "failed"; DBWords is why the last setup failed. The administrator login that made the user is never here.
+	DBState, DBWords, DBHost, DBName, DBUser, DBUserHost, DBPassword string
+	DBPort                                                           int
 }
 
 // grimConnOf reads a reader's connection, or nil when they have none.
@@ -65,8 +69,10 @@ func (s *Server) grimConnOf(uid int64) (*grimConn, error) {
 	var libs string
 	var needs, push int
 	err := s.Store.DB.QueryRow(`SELECT address, username, access_token, refresh_token, libraries, needs_login,
-		last_run_at, last_outcome, last_message, rating_scale, push FROM grimmory_connections WHERE user_id = ?`, uid).
-		Scan(&c.Address, &c.Username, &c.Access, &c.Refresh, &libs, &needs, &c.LastRunAt, &c.LastOutcome, &c.LastMessage, &c.RatingScale, &push)
+		last_run_at, last_outcome, last_message, rating_scale, push,
+		db_state, db_words, db_host, db_port, db_name, db_user, db_user_host, db_password FROM grimmory_connections WHERE user_id = ?`, uid).
+		Scan(&c.Address, &c.Username, &c.Access, &c.Refresh, &libs, &needs, &c.LastRunAt, &c.LastOutcome, &c.LastMessage, &c.RatingScale, &push,
+			&c.DBState, &c.DBWords, &c.DBHost, &c.DBPort, &c.DBName, &c.DBUser, &c.DBUserHost, &c.DBPassword)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -179,10 +185,14 @@ type grimResult struct {
 	AudioLeftToABS int `json:"audio_left_to_abs"`
 	// Annotations (0103, ADR-0958): staged into the import queue, left out (a place marked with nothing written, or an edit to
 	// a quote already accepted or discarded), a waiting quote changed by an edit, and books whose annotations could not be read.
-	AnnotationsStaged  int      `json:"annotations_staged"`
-	AnnotationsSkipped int      `json:"annotations_skipped"`
-	AnnotationsUpdated int      `json:"annotations_updated"`
-	AnnotationsFailed  int      `json:"annotations_failed"`
+	AnnotationsStaged  int `json:"annotations_staged"`
+	AnnotationsSkipped int `json:"annotations_skipped"`
+	AnnotationsUpdated int `json:"annotations_updated"`
+	AnnotationsFailed  int `json:"annotations_failed"`
+	// Source is where the run read books and annotations from: "database" (Grimmory's own MariaDB, ADR-0964) or "api". When it
+	// is "api" although a database is set up, SourceNote says why the database was not used.
+	Source             string   `json:"source"`
+	SourceNote         string   `json:"source_note,omitempty"`
 	PushStopped        string   `json:"push_stopped,omitempty"`
 	Stopped            bool     `json:"stopped"`
 	PossibleDuplicates []string `json:"possible_duplicates"`
@@ -190,6 +200,14 @@ type grimResult struct {
 
 func (r grimResult) summary() string {
 	parts := []string{fmt.Sprintf("%d books made, %d joined to books you had, %d missing from Grimmory", r.Created, r.Linked, r.Missing)}
+	switch {
+	case r.Source == "database" && r.SourceNote != "":
+		parts = append(parts, "read from Grimmory's database until it stopped answering ("+r.SourceNote+"), then through its API")
+	case r.Source == "database":
+		parts = append(parts, "read from Grimmory's database")
+	case r.SourceNote != "":
+		parts = append(parts, "read through Grimmory's API ("+r.SourceNote+")")
+	}
 	parts = append(parts, fmt.Sprintf("%d covers and %d sets of details filled in, file types set on %d", r.Covers, r.Details, r.Formats))
 	if r.ProviderRatings > 0 {
 		parts = append(parts, fmt.Sprintf("provider ratings set on %d", r.ProviderRatings))
@@ -231,6 +249,7 @@ type grimRun struct {
 	s        *Server
 	uid      int64
 	cl       *grimmory.Client
+	reads    *grimReads
 	logf     func(level, format string, args ...any)
 	stopping func() bool
 	progress func(done, total int)
@@ -295,8 +314,11 @@ func (r *grimRun) run(ctx context.Context) (err error) {
 	}
 	r.cl = s.grimClientFor(conn)
 	r.push, r.scale = conn.Push, conn.RatingScale
+	r.reads = r.openReads(ctx, conn)
+	defer r.reads.release()
 
 	defer func() {
+		r.res.Source, r.res.SourceNote = r.reads.source()
 		outcome, msg := "ok", r.res.summary()
 		if r.res.Stopped {
 			msg = "Stopped. " + msg
@@ -437,7 +459,7 @@ func (r *grimRun) mirror(ctx context.Context, libraryIDs []string) error {
 			r.res.Stopped = true
 			return nil
 		}
-		p, err := r.cl.Books(ctx, page, grimPageSize)
+		p, err := r.reads.Books(ctx, page, grimPageSize)
 		if err != nil {
 			return err
 		}

@@ -199,7 +199,14 @@ import (
 // it (this revises revision 22, where Grimmory's public rating was inherited until the scale was said: now nothing is inherited
 // until the reader says the scale, and then only their own Grimmory rating). Feature `provider-ratings`. An older client reads
 // the new name as absent.
-const apiRevision = 23
+//
+// 24: the database login (ADR-0964): Grimmory's own database can be read with a read-only login Tippani makes for itself. GET
+// /integrations/grimmory gains db_state (not_set_up, ready or failed), db_words, db_host, db_port, db_name and db_user (never a
+// password); PUT /integrations/grimmory/database {host, port?, name?, admin_user, admin_password} makes the user with an
+// administrator login given once and not kept; DELETE /integrations/grimmory/database {admin_user?, admin_password?} stops using
+// it, dropping the user when the login is given again; a disconnect's answer carries db_words saying what became of the user.
+// Feature `grimmory-database`.
+const apiRevision = 24
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -308,6 +315,7 @@ var apiFeatures = []string{
 	"incremental-sync",        // GET /sync/changes: changed rows, deleted ids and a cursor (ADR-0950); see incremental_sync
 	"cover-thumbnails",        // GET /covers/{file}?w=N: a picture at most 120, 240 or 480 px wide (N rounded up), else the original (ADR-0951)
 	"grimmory-sync",           // /integrations/grimmory: connect, libraries, sync now; the server mirrors Grimmory and records each book's file types (ADR-0955)
+	"grimmory-database",       // /integrations/grimmory/database: a read-only database login Tippani makes for itself, so a sync reads Grimmory's own database (ADR-0964)
 	"ratings",                 // the reader's own book and audiobook ratings in half stars, with the source's inherited where there is none (ADR-0956)
 	"provider-ratings",        // a book's ratings by the sites a source looks it up on, beside and never instead of the reader's own (ADR-0963)
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)

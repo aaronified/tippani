@@ -22,6 +22,7 @@ API is unstable. The sign-in shape in `shape.go` worked on the real server; the 
 - `address.go`: `TIPPANI_GRIMMORY_ALLOW_HTTP`, the switch that lets plain `http` go to an address that is not on a private network. The address rules themselves are `internal/abs`'s
   (`CheckAddress`, `NewHTTPClient`), which the server calls: a bare host takes https, plain `http` only for this machine and private networks, no redirects, no link-local addresses,
   and `outbound.Transport`, so `TIPPANI_OFFLINE` refuses everything.
+- `gdb/`: reads the same books and annotations straight from Grimmory's own database, read only, when one is set up ([ADR-0964](../../docs/wiki/ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md)); this package is then the fallback, the sign-in, the covers and the only way anything is written. See its README.
 - `grimmoryfake/`: a Grimmory in memory for tests. See its README.
 
 Tests: `client_test.go`, against `grimmoryfake` on a real loopback port. The journeys over the whole integration are `internal/httpapi/grimmory_integration_test.go`.
