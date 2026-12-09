@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.16.2] - 2026-12-09
+
 ### Added
 
 - **Sign in by your reverse proxy (forward-auth).** If Authelia, Authentik or Tinyauth guards Tippani at your
