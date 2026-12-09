@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.15.2] - 2026-12-09
+
 ### Security
 
 - **Another reader's pictures are no longer served.** `GET /covers/{file}` now checks that the
