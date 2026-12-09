@@ -370,6 +370,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryLibraries))
 	mux.Handle("PUT /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryChooseLibraries))
 	mux.Handle("POST /integrations/grimmory/sync", s.requireAuth(s.handleGrimmorySync))
+	mux.Handle("PATCH /integrations/grimmory", s.requireAuth(s.handleGrimmorySettings))
 	// The speech models a phone downloads once and then runs itself (speech_models.go, ADR-0941).
 	mux.Handle("GET /models/speech", s.requireAuth(s.handleSpeechModels))
 	mux.Handle("GET /models/speech/{id}/files/{name}", s.requireAuth(s.handleSpeechFile))
@@ -524,6 +525,8 @@ func (s *Server) Handler() http.Handler {
 	// Shelf status is its own endpoint, not part of the full-state PUT: the
 	// transition and the read log have to move together (PLAN §3f).
 	mux.Handle("PUT /books/{id}/status", s.requireAuth(s.handleSetBookStatus))
+	// The reader's own ratings of a book and of its audiobook, half stars (ratings.go, ADR-0956).
+	mux.Handle("PUT /books/{id}/ratings", s.requireAuth(s.handleSetBookRatings))
 	// Editing the read log itself. The open read stays the status
 	// endpoint's to own; these three edit history. See read_history_handlers.go.
 	mux.Handle("POST /books/{id}/reads", s.requireAuth(s.handleAddRead("book")))

@@ -9,16 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Sending to Grimmory is off until you turn it on.** `PATCH /integrations/grimmory` `push:
+  true` makes a sync send your reading status, and your book rating once you have said how many
+  stars Grimmory counts to. Every write is checked against Grimmory's answer, and a refusal or a
+  different value stops the sending, switches it off and says why. A cleared rating and the
+  percent of progress are not sent. Not yet run against a real Grimmory (ADR-0957).
+
+- **Grimmory's reading state comes onto the shelf.** Each sync takes a book's read status and
+  progress from Grimmory by the same three-way compare the Audiobookshelf audiobook uses, so
+  neither side overwrites a change the other made since the last sync; Grimmory wins when both
+  changed. A book Grimmory holds only as an audiobook gives its state to the audiobook side
+  (ADR-0957).
+
+- **A work has two ratings of your own, and shows Grimmory's where you have none.** Book JSON
+  (the list row, `GET /sync/changes` and the detail) gains `ratings`: `{book, audio}`, each
+  `{own: 0..10 | null, inherited: {value, source: "grimmory"} | null}`, in half stars. `PUT
+  /books/{id}/ratings` writes them (an absent key keeps, null or 0 clears, anything but a whole
+  number from 0 to 10 is a 400). A rating Grimmory holds is shown as inherited where you have
+  none and is never copied into yours. How many stars Grimmory's own rating counts to is not
+  documented, so until you say (`PATCH /integrations/grimmory` `rating_scale` 5 or 10) the
+  inherited value is its public rating. Audiobookshelf has no rating of a user's own, so an
+  audiobook rating is not inherited from it or sent to it (ADR-0956). Feature `ratings`, API
+  revision 22.
+
 - **A first Grimmory sync, read only.** `PUT /integrations/grimmory` signs in to a reader's own Grimmory (the password is used
   once and not kept), `PUT .../libraries` chooses libraries and `POST .../sync` runs a job (`grimmory.sync`) that makes a book
   of every Grimmory book, joins one you already have by ISBN or by title and first author, fills in only what a book lacks
   (author, year, series, publisher, pages, ISBN, language, genres, description, a narrator), and fetches covers, a hundred
-  requests a press. Nothing is written to Grimmory. **Not yet run against a real Grimmory:** the sign-in shape is a guess
+  requests a press. Nothing is written to Grimmory unless you switch sending on (below). **Not yet run against a real Grimmory:** the sign-in shape is a guess
   (ADR-0955). Feature `grimmory-sync`, API revision 21.
 - **Books carry the file types they are held in.** `GET /books`, `GET /books/{id}` and `GET /sync/changes` give each book a
   `formats` array of `{format, extension, source}` (epub, pdf, cbx, mobi, azw3, fb2, audiobook), empty for a book no
-  source holds a file of. A change to them reaches the phone through the change feed. What Grimmory holds for a book's rating
-  and read status is kept and shown nowhere yet.
+  source holds a file of. A change to them reaches the phone through the change feed.
 
 ### Changed
 

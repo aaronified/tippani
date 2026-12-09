@@ -187,10 +187,11 @@ var builtinJobKinds = []queuedKind{
 		counts: countsNamed("created", "linked", "missing", "to_shelf", "to_abs", "failed"), run: runABSSync},
 	//
 	// {}: sync the reader's Grimmory (grimmory_sync.go, ADR-0955). Queued by POST /integrations/grimmory/sync, never through
-	// POST /jobs. Result {created, linked, already, missing, covers, details, formats, skipped, failed, stopped,
-	// possible_duplicates}; counts {created, linked, missing, formats, failed}. Run again after success: Grimmory has moved on.
+	// POST /jobs. Result {created, linked, already, missing, covers, details, formats, skipped, failed, state_to_shelf,
+	// state_to_grimmory, ratings_sent, push_stopped, stopped, possible_duplicates}; counts {created, linked, missing, formats,
+	// failed, state_to_shelf, state_to_grimmory, ratings_sent} (ADR-0957). Run again after success: Grimmory has moved on.
 	{name: grimSyncKind, rerunnable: true, againAfterSuccess: true,
-		counts: countsNamed("created", "linked", "missing", "formats", "failed"), run: runGrimmorySync},
+		counts: countsNamed("created", "linked", "missing", "formats", "failed", "state_to_shelf", "state_to_grimmory", "ratings_sent"), run: runGrimmorySync},
 	//
 	// {id}: fetch one speech model's files from Hugging Face, once, and keep each only when its sha256 is the pinned one
 	// (speech_models.go, ADR-0941). Queued by POST /admin/models/speech/{id}/fetch, never through POST /jobs. Result

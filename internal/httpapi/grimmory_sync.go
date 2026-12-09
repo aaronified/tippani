@@ -7,9 +7,9 @@ package httpapi
 // This file is the connection, the mirror and the fill. grimmory_handlers.go is the routes. internal/grimmory is the
 // client; nothing there knows Tippani's library. It copies the shape of abs_sync.go on purpose, so the two read the same.
 //
-// THIS RELEASE ONLY READS. Nothing is written to Grimmory, and what Grimmory holds for a book's rating and read status is
-// kept on its edition and applied to nothing: the owner's rule is that Tippani's own rating is final and Grimmory's is
-// inherited where there is none, which is the next part (Plan-Grimmory-Sync.md).
+// PART 1 (ADR-0955) ONLY READ. Part 2 (ADR-0956, ADR-0957, grimmory_state.go and ratings.go) takes Grimmory's read status onto
+// the shelf, shows Grimmory's rating as inherited where the reader has none of their own, and, only when the reader has
+// switched pushing on, sends their reading state and book rating back. Nothing is written to Grimmory while that is off.
 //
 // One run is one job of kind grimmory.sync, so it is in Settings > Jobs with a log, runs one at a time, and honours
 // TIPPANI_OFFLINE at the gate like every other outward call. It runs when the reader presses Sync; there is no timer yet.
@@ -53,23 +53,27 @@ type grimConn struct {
 	LastRunAt   string
 	LastOutcome string
 	LastMessage string
+	// RatingScale is how many stars Grimmory's own rating counts to (5 or 10), 0 until the reader says. Push is the reader's
+	// switch for sending Tippani's rating and reading state to Grimmory; off until they turn it on (ADR-0957).
+	RatingScale int
+	Push        bool
 }
 
 // grimConnOf reads a reader's connection, or nil when they have none.
 func (s *Server) grimConnOf(uid int64) (*grimConn, error) {
 	c := &grimConn{UserID: uid}
 	var libs string
-	var needs int
+	var needs, push int
 	err := s.Store.DB.QueryRow(`SELECT address, username, access_token, refresh_token, libraries, needs_login,
-		last_run_at, last_outcome, last_message FROM grimmory_connections WHERE user_id = ?`, uid).
-		Scan(&c.Address, &c.Username, &c.Access, &c.Refresh, &libs, &needs, &c.LastRunAt, &c.LastOutcome, &c.LastMessage)
+		last_run_at, last_outcome, last_message, rating_scale, push FROM grimmory_connections WHERE user_id = ?`, uid).
+		Scan(&c.Address, &c.Username, &c.Access, &c.Refresh, &libs, &needs, &c.LastRunAt, &c.LastOutcome, &c.LastMessage, &c.RatingScale, &push)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	c.NeedsLogin = needs != 0
+	c.NeedsLogin, c.Push = needs != 0, push != 0
 	if json.Unmarshal([]byte(libs), &c.Libraries) != nil {
 		c.Libraries = nil
 	}
@@ -166,6 +170,10 @@ type grimResult struct {
 	Formats            int      `json:"formats"`
 	Skipped            int      `json:"skipped"`
 	Failed             int      `json:"failed"`
+	StateToShelf       int      `json:"state_to_shelf"`
+	StateToGrimmory    int      `json:"state_to_grimmory"`
+	RatingsSent        int      `json:"ratings_sent"`
+	PushStopped        string   `json:"push_stopped,omitempty"`
 	Stopped            bool     `json:"stopped"`
 	PossibleDuplicates []string `json:"possible_duplicates"`
 }
@@ -175,6 +183,12 @@ func (r grimResult) summary() string {
 	parts = append(parts, fmt.Sprintf("%d covers and %d sets of details filled in, file types set on %d", r.Covers, r.Details, r.Formats))
 	if r.Skipped > 0 {
 		parts = append(parts, fmt.Sprintf("%d skipped because they carry no library", r.Skipped))
+	}
+	if r.StateToShelf > 0 || r.StateToGrimmory > 0 || r.RatingsSent > 0 {
+		parts = append(parts, fmt.Sprintf("reading state: %d taken from Grimmory, %d sent to it; %d ratings sent", r.StateToShelf, r.StateToGrimmory, r.RatingsSent))
+	}
+	if r.PushStopped != "" {
+		parts = append(parts, r.PushStopped)
 	}
 	if r.Failed > 0 {
 		parts = append(parts, fmt.Sprintf("%d could not be done", r.Failed))
@@ -194,6 +208,12 @@ type grimRun struct {
 	res      grimResult
 	// listed is what this run read of each chosen book, so the fill does not ask again for what the list already said.
 	listed map[string]grimmory.Book
+	// push is the reader's switch for sending to Grimmory, scale how many stars its own rating counts to (0 until said),
+	// pushStopped why sending stopped in this run ("" while it has not), unknownStatus the read statuses already warned of.
+	push          bool
+	scale         int
+	pushStopped   string
+	unknownStatus map[string]bool
 }
 
 // grimFatal says a failure stops the whole run: every later call would fail the same way.
@@ -245,6 +265,7 @@ func (r *grimRun) run(ctx context.Context) (err error) {
 		return errors.New("no Grimmory library is chosen yet")
 	}
 	r.cl = s.grimClientFor(conn)
+	r.push, r.scale = conn.Push, conn.RatingScale
 
 	defer func() {
 		outcome, msg := "ok", r.res.summary()
@@ -266,6 +287,15 @@ func (r *grimRun) run(ctx context.Context) (err error) {
 
 	r.logf(jobs.LevelInfo, "syncing %d librar%s of %s as %s", len(conn.Libraries), map[bool]string{true: "y", false: "ies"}[len(conn.Libraries) == 1], hostOf(conn.Address), conn.Username)
 	if err = r.mirror(ctx, conn.Libraries); err != nil {
+		return err
+	}
+	if r.stopping() {
+		r.res.Stopped = true
+		return nil
+	}
+	// Reading state and ratings, before the fill: they use what the list already said, and cost no request of their own
+	// unless the reader has switched pushing on.
+	if err = r.syncState(ctx); err != nil {
 		return err
 	}
 	if r.stopping() {

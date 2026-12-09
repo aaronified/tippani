@@ -58,6 +58,17 @@ type Book struct {
 	DurationSeconds int64
 	NoCover         bool
 	Shelves         []string
+	// TextPercent and AudioPercent are written as the progress objects' `percentage` (0 to 100); nil leaves the object out.
+	TextPercent, AudioPercent *float64
+}
+
+// Percent is a pointer to p, for a Book's TextPercent or AudioPercent.
+func Percent(p float64) *float64 { return &p }
+
+// Write is one write the fake took: its route and the JSON body it carried.
+type Write struct {
+	Method, Path string
+	Body         map[string]any
 }
 
 // Library is a library on the fake.
@@ -100,6 +111,17 @@ type Server struct {
 	// MinimalList leaves the metadata object out of the list rows, as a list that sends only what a grid needs would, so a
 	// client has to ask for each book.
 	MinimalList bool
+	// RatingScale is how many stars personalRating counts to: a write above it is refused with 400, as a server with a
+	// range would. 0 accepts any whole number.
+	RatingScale int
+	// Writes records every write (PUT personal-rating, POST status), in order, with its body.
+	Writes []Write
+	// RefuseWrites makes both writes answer 403, as an account that may not edit would be told.
+	RefuseWrites bool
+	// RatingEcho, when set, is the personalRating every rating write answers with, whatever was written: a server that
+	// stores a different number from the one sent (a scale it converts). StatusEcho does the same for read status.
+	RatingEcho *int
+	StatusEcho string
 
 	n       int
 	access  string
@@ -252,6 +274,12 @@ func (b *Book) wire(full bool) map[string]any {
 	if b.DurationSeconds > 0 {
 		meta["audiobookMetadata"] = map[string]any{"durationSeconds": b.DurationSeconds}
 	}
+	progress := func(p *float64) map[string]any {
+		if p == nil {
+			return nil
+		}
+		return map[string]any{"percentage": *p}
+	}
 	m := map[string]any{"id": b.ID, "libraryId": b.LibraryID, "title": b.Title, "readStatus": b.ReadStatus,
 		"rating": b.Rating, "metadata": meta, "shelves": []any{}, "thumbnailUrl": fmt.Sprintf("/api/v1/media/book/%d/thumbnail", b.ID)}
 	if b.ReadStatus == "" {
@@ -261,6 +289,12 @@ func (b *Book) wire(full bool) map[string]any {
 		m["personalRating"] = *b.PersonalRating
 	} else {
 		m["personalRating"] = nil
+	}
+	if p := progress(b.TextPercent); p != nil {
+		m["epubProgress"] = p
+	}
+	if p := progress(b.AudioPercent); p != nil {
+		m["audiobookProgress"] = p
 	}
 	if b.Primary != nil {
 		m["primaryFile"] = b.Primary.wire(b.ID)
@@ -388,6 +422,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			rows = append(rows, s.listRow(b))
 		}
 		writeJSON(w, nonNilAny(rows))
+	case path == "/api/v1/books/personal-rating" && r.Method == http.MethodPut:
+		s.rateBooks(w, r)
+	case path == "/api/v1/books/status" && r.Method == http.MethodPost:
+		s.setStatus(w, r)
 	case strings.HasPrefix(path, "/api/v1/media/book/"):
 		rest := strings.TrimPrefix(path, "/api/v1/media/book/")
 		id, _ := strconv.Atoi(strings.SplitN(rest, "/", 2)[0])
@@ -424,4 +462,95 @@ func (s *Server) gate() {
 		<-g
 		s.Mu.Lock()
 	}
+}
+
+// statusWords are the read statuses Grimmory's answer lists.
+var statusWords = map[string]bool{"UNREAD": true, "READING": true, "RE_READING": true, "READ": true, "PARTIALLY_READ": true,
+	"PAUSED": true, "WONT_READ": true, "ABANDONED": true, "UNSET": true}
+
+// rateBooks is PUT /api/v1/books/personal-rating {ids, rating}. Called with Mu held.
+func (s *Server) rateBooks(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		IDs    []int `json:"ids"`
+		Rating *int  `json:"rating"`
+	}
+	if json.NewDecoder(r.Body).Decode(&b) != nil || b.Rating == nil || len(b.IDs) == 0 {
+		http.Error(w, "bad body", http.StatusBadRequest)
+		return
+	}
+	s.Writes = append(s.Writes, Write{"PUT", r.URL.Path, map[string]any{"ids": b.IDs, "rating": *b.Rating}})
+	if s.RefuseWrites {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+	if *b.Rating < 0 || (s.RatingScale > 0 && *b.Rating > s.RatingScale) {
+		http.Error(w, "rating out of range", http.StatusBadRequest)
+		return
+	}
+	var out []any
+	for _, id := range b.IDs {
+		bk := s.byID(id)
+		if bk == nil {
+			continue
+		}
+		bk.PersonalRating = Rating(*b.Rating)
+		shown := *b.Rating
+		if s.RatingEcho != nil {
+			shown = *s.RatingEcho
+		}
+		out = append(out, map[string]any{"bookId": id, "personalRating": shown})
+	}
+	writeJSON(w, nonNilAny(out))
+}
+
+// setStatus is POST /api/v1/books/status {bookIds, status}. Called with Mu held.
+func (s *Server) setStatus(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		IDs    []int  `json:"bookIds"`
+		Status string `json:"status"`
+	}
+	if json.NewDecoder(r.Body).Decode(&b) != nil || len(b.IDs) == 0 {
+		http.Error(w, "bad body", http.StatusBadRequest)
+		return
+	}
+	s.Writes = append(s.Writes, Write{"POST", r.URL.Path, map[string]any{"bookIds": b.IDs, "status": b.Status}})
+	if s.RefuseWrites {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+	if !statusWords[b.Status] {
+		http.Error(w, "unknown status", http.StatusBadRequest)
+		return
+	}
+	var out []any
+	for _, id := range b.IDs {
+		bk := s.byID(id)
+		if bk == nil {
+			continue
+		}
+		bk.ReadStatus = b.Status
+		shown := b.Status
+		if s.StatusEcho != "" {
+			shown = s.StatusEcho
+		}
+		out = append(out, map[string]any{"bookId": id, "readStatus": shown})
+	}
+	writeJSON(w, nonNilAny(out))
+}
+
+// WriteCount is how many writes the fake took.
+func (s *Server) WriteCount() int {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	return len(s.Writes)
+}
+
+// LastWrite is the newest write taken, or the zero Write.
+func (s *Server) LastWrite() Write {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	if len(s.Writes) == 0 {
+		return Write{}
+	}
+	return s.Writes[len(s.Writes)-1]
 }

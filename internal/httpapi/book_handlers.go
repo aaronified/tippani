@@ -235,6 +235,8 @@ type bookDetail struct {
 	CreatedAt     string    `json:"created_at"`
 	// The file types a source holds this book in (0101), as on the list row.
 	Formats []bookFormat `json:"formats"`
+	// The reader's own ratings and the ones inherited, as on the list row (0102, ADR-0956).
+	Ratings bookRatings `json:"ratings"`
 }
 
 func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
@@ -265,6 +267,11 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 		return nil, ferr
 	} else if fs := fm[id]; fs != nil {
 		b.Formats = fs
+	}
+	if rm, rerr := s.bookRatings(uid, []int64{id}); rerr != nil {
+		return nil, rerr
+	} else {
+		b.Ratings = rm[id]
 	}
 	b.Genres = []string{}
 	rows, err := s.Store.DB.Query(`
@@ -520,6 +527,9 @@ type bookListItem struct {
 	// The file types a source holds this book in (0101, ADR-0955). Empty for a book no source holds a file of, which is
 	// what annotation-only means; it is NOT an empty promise that no file exists anywhere, only that none is known.
 	Formats []bookFormat `json:"formats"`
+	// The reader's own ratings, one for the book and one for the audiobook, in half stars, and the ones inherited from a
+	// source where there is none of their own (0102, ADR-0956). Null where there is none; see ratings.go.
+	Ratings bookRatings `json:"ratings"`
 }
 
 // bookFormat is one file type a book is held in: Grimmory's own `bookType` in lower case (pdf, epub, cbx, fb2, mobi,
@@ -629,7 +639,12 @@ func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any)
 	if err != nil {
 		return nil, fmt.Errorf("formats: %w", err)
 	}
+	ratings, err := s.bookRatings(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("ratings: %w", err)
+	}
 	for i := range items {
+		items[i].Ratings = ratings[items[i].ID]
 		if gs := byBook[items[i].ID]; gs != nil {
 			items[i].Genres = gs
 		}

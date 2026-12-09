@@ -98,8 +98,14 @@ type Book struct {
 	PersonalRating    int
 	HasPersonalRating bool
 	// Rating is the rating Grimmory's metadata holds (a public one), 0 when it has none.
-	Rating  float64
-	Shelves []string
+	Rating float64
+	// TextPercent and AudioPercent are how far the reader is, 0 to 100, from the progress object of the book's text formats
+	// (epub, pdf, cbx, KOReader, Kobo; the furthest one) and of its audiobook. They are read as a percentage from 0 to 100,
+	// which the reference does not say (UNVERIFIED), and 0 when the answer has none. HasTextPercent and HasAudioPercent say
+	// whether there was one.
+	TextPercent, AudioPercent       float64
+	HasTextPercent, HasAudioPercent bool
+	Shelves                         []string
 	// HasMeta says the answer carried a metadata object, so a list that leaves it out is told from one that has nothing to
 	// say. A book without it needs one request of its own before its details can be filled in.
 	HasMeta bool
@@ -117,6 +123,9 @@ func (b Book) HasAudio() bool {
 	}
 	return false
 }
+
+// percent reads a progress percentage and keeps it between 0 and 100.
+func percent(v any) float64 { return max(0, min(100, num(v))) }
 
 func trimmed(v any) string { return strings.TrimSpace(str(v)) }
 
@@ -207,6 +216,19 @@ func bookFrom(j any) Book {
 		b.Rating = num(meta["rating"])
 	}
 	b.DurationSeconds = int64(num(obj(meta["audiobookMetadata"])["durationSeconds"]))
+	for _, k := range []string{"epubProgress", "pdfProgress", "cbxProgress", "koreaderProgress", "koboProgress"} {
+		if p, ok := m[k].(map[string]any); ok {
+			if _, has := p["percentage"]; has {
+				b.HasTextPercent = true
+				b.TextPercent = max(b.TextPercent, percent(p["percentage"]))
+			}
+		}
+	}
+	if p, ok := m["audiobookProgress"].(map[string]any); ok {
+		if _, has := p["percentage"]; has {
+			b.HasAudioPercent, b.AudioPercent = true, percent(p["percentage"])
+		}
+	}
 	for _, s := range list(m["shelves"]) {
 		if n := trimmed(obj(s)["name"]); n != "" {
 			b.Shelves = append(b.Shelves, n)
