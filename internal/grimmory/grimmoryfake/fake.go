@@ -359,7 +359,9 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, map[string]any{"status": "UP"})
+		// The answer of a real Grimmory v3.5.1, as the owner's own server gave it.
+		writeJSON(w, map[string]any{"data": map[string]any{"status": "UP", "message": "Application is running smoothly.", "timestamp": "2026-12-09T21:56:56.888825963", "version": "v3.5.1"},
+			"message": "Pong", "status": 200, "timestamp": "2026-12-09T21:56:56.888840924"})
 		return
 	case path == "/api/v1/auth/login" && r.Method == http.MethodPost:
 		s.Logins++
@@ -369,6 +371,20 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		}
 		var b map[string]string
 		_ = json.NewDecoder(r.Body).Decode(&b)
+		// A blank field is a validation error, in the shape the owner's own Grimmory answers with.
+		var details []string
+		if b["username"] == "" {
+			details = append(details, "username: Username must not be blank")
+		}
+		if b["password"] == "" {
+			details = append(details, "password: Password must not be blank")
+		}
+		if len(details) > 0 {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]any{"details": details, "message": "Validation error", "status": 400, "timestamp": "2026-12-09T21:57:02.844929389"})
+			return
+		}
 		if b["username"] != s.User || b["password"] != s.Password {
 			s.FailedLogins++
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
