@@ -60,6 +60,8 @@ func grimmoryFailure(w http.ResponseWriter, err error) {
 	case grimmory.Unauthorised:
 		// Wrong username or password: the reader's input, not a signed-out Tippani session.
 		status = http.StatusBadRequest
+	case grimmory.Rejected:
+		status = http.StatusBadRequest
 	case grimmory.RateLimited:
 		status = http.StatusTooManyRequests
 	case grimmory.Offline:
@@ -162,8 +164,10 @@ func (s *Server) handleGrimmoryConnect(w http.ResponseWriter, r *http.Request) {
 		b, _ := json.Marshal(prev.Libraries)
 		libs = string(b)
 	}
-	if _, err := s.Store.DB.Exec(`INSERT INTO grimmory_connections (user_id, address, username, access_token, refresh_token, libraries)
-		VALUES (?, ?, ?, ?, ?, ?)
+	// A NEW connection counts Grimmory's own rating out of 10, which the owner confirmed Grimmory does (9 December 2026,
+	// ADR-0959). A connection that already exists keeps what it has: the conflict branch does not name rating_scale.
+	if _, err := s.Store.DB.Exec(`INSERT INTO grimmory_connections (user_id, address, username, access_token, refresh_token, libraries, rating_scale)
+		VALUES (?, ?, ?, ?, ?, ?, 10)
 		ON CONFLICT(user_id) DO UPDATE SET address = excluded.address, username = excluded.username,
 		  access_token = excluded.access_token, refresh_token = excluded.refresh_token,
 		  libraries = excluded.libraries, needs_login = 0, last_run_at = '', last_outcome = '', last_message = ''`,

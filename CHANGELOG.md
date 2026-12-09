@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Grimmory has a card on the web page.** Settings, Server, for every reader: connect with the
+  address, username and password (the password is used once), tick the libraries to bring in, press
+  Sync now, say how many stars Grimmory's own rating counts to (5 or 10), switch on "Send to
+  Grimmory", and disconnect without losing a book, quote or rating. It shows the server's own words
+  for what is inherited and what is sent, and a failure stays on the screen. There is no book list
+  and no reader on the page (ADR-0959).
+
 - **Grimmory's highlights and notes wait in the import queue.** Each sync reads a linked book's
   annotations from Grimmory and stages them under source `grimmory`, where you accept them as with
   every other source. A second sync stages nothing twice, an edit in Grimmory changes the quote
@@ -52,6 +59,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   source holds a file of. A change to them reaches the phone through the change feed.
 
 ### Changed
+
+- **A new Grimmory connection counts its rating out of 10.** You confirmed Grimmory does, so the
+  rating you gave there is inherited at once. A connection that already exists keeps its setting,
+  and sending to Grimmory is still off until you switch it on.
+- **The Grimmory address check reads the answer.** Grimmory replies 200 with its web page to a
+  route it does not know, so any web app on the address would have passed. It now needs the health
+  check to say it is running, and a sign-in Grimmory refuses with a validation message shows that
+  message instead of "status 400". Both shapes were checked on your own Grimmory (ADR-0959).
 
 - **The Grimmory sync is planned through its REST API.** [Plan: Grimmory sync](docs/wiki/Plan-Grimmory-Sync.md) and
   ADR-0954 replace the database pull in roadmap §19. Ratings are Tippani's own, inherited from Grimmory or

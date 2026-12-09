@@ -44,6 +44,8 @@ const (
 	NotFound
 	// Offline: TIPPANI_OFFLINE is on, so nothing left this machine.
 	Offline
+	// Rejected: the server answered 400 and said why (its validation message), which is shown to the reader as it came.
+	Rejected
 )
 
 // Error is a failed call to Grimmory.
@@ -93,8 +95,24 @@ func Words(err error) string {
 		return "Grimmory does not have that"
 	case Offline:
 		return "This server is switched to offline mode, so it cannot reach Grimmory"
+	case Rejected:
+		var e *Error
+		if errors.As(err, &e) && e.Detail != "" {
+			return "Grimmory did not accept that: " + e.Detail
+		}
+		return "Grimmory did not accept that"
 	}
 	return "Grimmory could not be reached"
+}
+
+// failWith is failFor for a call whose answer body is at hand: a 400 that says why is a Rejected with Grimmory's own words.
+func failWith(status int, data []byte) *Error {
+	if status == http.StatusBadRequest || status == http.StatusUnprocessableEntity {
+		if w := problemWords(data); w != "" {
+			return &Error{Kind: Rejected, Detail: w}
+		}
+	}
+	return failFor(status)
 }
 
 func failFor(status int) *Error {
@@ -226,12 +244,18 @@ func decode(data []byte) any {
 // 401 or 403 still says something is there that wants a sign-in, which is a Grimmory behind a stricter proxy; a 404 says
 // it is some other program.
 func (c *Client) Check(ctx context.Context) error {
-	resp, _, err := c.send(ctx, "GET", "/api/v1/healthcheck", nil, nil, "")
+	resp, data, err := c.send(ctx, "GET", "/api/v1/healthcheck", nil, nil, "")
 	if err != nil {
 		return err
 	}
 	switch {
-	case resp.StatusCode == http.StatusOK, resp.StatusCode == http.StatusUnauthorized, resp.StatusCode == http.StatusForbidden:
+	case resp.StatusCode == http.StatusOK:
+		// Grimmory answers 200 with its web page for a route it does not know, so a 200 alone proves nothing.
+		if !healthy(decode(data)) {
+			return &Error{Kind: BadResponse, Detail: "the health check did not say it is running"}
+		}
+		return nil
+	case resp.StatusCode == http.StatusUnauthorized, resp.StatusCode == http.StatusForbidden:
 		return nil
 	case resp.StatusCode == http.StatusNotFound:
 		return &Error{Kind: BadResponse, Detail: "not a Grimmory server"}
@@ -268,7 +292,7 @@ func (c *Client) Login(ctx context.Context, username, password string) (Tokens, 
 		return Tokens{}, err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return Tokens{}, failFor(resp.StatusCode)
+		return Tokens{}, failWith(resp.StatusCode, data)
 	}
 	return c.adopt(data, nil)
 }

@@ -304,3 +304,58 @@ func TestWordsAreShownForEveryKind(t *testing.T) {
 		}
 	}
 }
+
+// A real Grimmory v3.5.1 answered the health check with exactly this, with no sign-in (the owner's own server, 9 December
+// 2026), and answered a blank sign-in with the 400 below.
+const realHealth = `{"data":{"status":"UP","message":"Application is running smoothly.","timestamp":"2026-12-09T21:56:56.888825963","version":"v3.5.1"},"message":"Pong","status":200,"timestamp":"2026-12-09T21:56:56.888840924"}`
+const realValidation = `{"details":["username: Username must not be blank","password: Password must not be blank"],"message":"Validation error","status":400,"timestamp":"2026-12-09T21:57:02.844929389"}`
+
+func serverAnswering(t *testing.T, status int, ctype, body string) *Client {
+	t.Helper()
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", ctype)
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(ts.Close)
+	return New(ts.URL, abs.NewHTTPClient(), nil)
+}
+
+func TestCheckAcceptsTheRealHealthAnswerAndRefusesAWebPage(t *testing.T) {
+	if err := serverAnswering(t, 200, "application/json", realHealth).Check(ctx(t)); err != nil {
+		t.Fatalf("the answer a real Grimmory gave: %v", err)
+	}
+	// Grimmory answers 200 with its web page for a route it does not know; so can any single-page app.
+	page := `<!doctype html><html><head><title>Grimmory</title></head><body></body></html>`
+	if err := serverAnswering(t, 200, "text/html", page).Check(ctx(t)); KindOf(err) != BadResponse {
+		t.Fatalf("a web page on the health route: %v, want BadResponse", err)
+	}
+	if err := serverAnswering(t, 200, "application/json", `{"data":{"status":"DOWN"}}`).Check(ctx(t)); KindOf(err) != BadResponse {
+		t.Fatalf("a health check that says DOWN: %v, want BadResponse", err)
+	}
+}
+
+func TestLoginSaysWhyAValidationErrorHappened(t *testing.T) {
+	_, err := serverAnswering(t, 400, "application/json", realValidation).Login(ctx(t), "", "")
+	if KindOf(err) != Rejected {
+		t.Fatalf("a 400 that says why: %v, want Rejected", err)
+	}
+	words := Words(err)
+	for _, want := range []string{"Validation error", "username: Username must not be blank", "password: Password must not be blank"} {
+		if !strings.Contains(words, want) {
+			t.Fatalf("the words %q leave out %q", words, want)
+		}
+	}
+	// A 400 that says nothing stays a plain bad answer, with the status.
+	if _, err := serverAnswering(t, 400, "text/plain", "bad").Login(ctx(t), "a", "b"); KindOf(err) != BadResponse {
+		t.Fatalf("a bare 400: %v, want BadResponse", err)
+	}
+}
+
+func TestTheFakeAnswersABlankSignInAsAGrimmoryDoes(t *testing.T) {
+	_, c := start(t)
+	_, err := c.Login(ctx(t), "", "")
+	if KindOf(err) != Rejected || !strings.Contains(Words(err), "Username must not be blank") {
+		t.Fatalf("blank sign-in against the fake: %v", err)
+	}
+}

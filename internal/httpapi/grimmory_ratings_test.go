@@ -183,6 +183,7 @@ func TestRatingsGrimmorysIsInheritedWhereIHaveNoneAndNeverCopiedIn(t *testing.T)
 	w.addSapiens()        // a PDF; rated by nobody
 	w.addDracula()        // an audiobook only; personal 4, public 3.9
 	w.connect()
+	w.patch(map[string]any{"rating_scale": 0}) // a new connection counts out of 10; this test is about before it is said
 	w.sync()
 	rows := w.rows()
 	dune, sap, dra := rows["Dune"], rows["Sapiens"], rows["Dracula"]
@@ -351,6 +352,7 @@ func TestGrimmoryPushSendsOnlyWhatTheReaderAllowedAndOnlyOnce(t *testing.T) {
 	dra := w.addDracula()
 	w.fk.Set(dra.ID, func(b *grimmoryfake.Book) { b.PersonalRating = nil })
 	w.connect()
+	w.patch(map[string]any{"rating_scale": 0}) // a new connection counts out of 10; this test is about before it is said
 	w.sync()
 	duneID, draID := w.rows()["Dune"].ID, w.rows()["Dracula"].ID
 	w.rate(duneID, map[string]any{"book": 7})
@@ -495,4 +497,25 @@ func TestGrimmoryPushStopsAndSwitchesItselfOffWhenGrimmoryDoesNotTakeAWrite(t *t
 		w.sync()
 		off(t, w, "did not take a rating", 1)
 	})
+}
+
+// The owner confirmed Grimmory counts its own rating out of 10 (9 December 2026), so a NEW connection starts there; one that
+// already exists keeps whatever it has, and sending stays off until the reader switches it on.
+func TestANewGrimmoryConnectionCountsOutOfTenAndAnOldOneKeepsItsScale(t *testing.T) {
+	w := newGrimWorld(t)
+	w.connect()
+	s := w.settings()
+	if s.RatingScale != 10 || !strings.Contains(s.RatingWords, "out of 10") || s.Push {
+		t.Fatalf("a new connection: %+v", s)
+	}
+	w.patch(map[string]any{"rating_scale": 5})
+	w.connect() // signing in again over the same connection
+	if s := w.settings(); s.RatingScale != 5 {
+		t.Fatalf("signing in again changed the scale the reader chose: %+v", s)
+	}
+	w.patch(map[string]any{"rating_scale": 0})
+	w.connect()
+	if s := w.settings(); s.RatingScale != 0 {
+		t.Fatalf("signing in again put back a scale the reader had cleared: %+v", s)
+	}
 }
