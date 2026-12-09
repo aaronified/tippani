@@ -271,7 +271,7 @@ running (`dockerd &` if not already up in this environment).
 - `internal/metadata/` is where an outbound HTTP call to a provider belongs, and
   `internal/updater/` is an exception — it asks GitHub for the latest release — and so is
   `internal/httpapi/notify.go`, which posts to Pushover, and so is `internal/abs/`, the client for a reader's own
-  Audiobookshelf (ADR-0937), and so is `internal/speechmodels/`, the one-time fetch of the speech models (ADR-0941), and so is `internal/translate/`, the operator's own engine on loopback (ADR-0948).
+  Audiobookshelf (ADR-0937), and so is `internal/grimmory/`, the client for a reader's own Grimmory (ADR-0955), and so is `internal/speechmodels/`, the one-time fetch of the speech models (ADR-0941), and so is `internal/translate/`, the operator's own engine on loopback (ADR-0948).
   THIS LINE SAID "THE ONLY PACKAGE" FOR A LONG TIME AND WAS ONE PACKAGE SHORT.
   All of them go through `internal/outbound`, which is what makes `TIPPANI_OFFLINE` real; a new
   `&http.Client{}` anywhere under `internal/` or `cmd/` fails

@@ -1,0 +1,25 @@
+# internal/grimmory
+
+Talking to one Grimmory server as one signed-in user. It knows nothing about Tippani's library: `internal/httpapi/grimmory_*.go` decides what to do with what it reads.
+The decisions are [ADR-0954](../../docs/wiki/ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md) (the REST API, not the database)
+and [ADR-0955](../../docs/wiki/ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md) (this first part). The plan is `docs/wiki/Plan-Grimmory-Sync.md`.
+
+**NOTHING HERE HAS RUN AGAINST A REAL GRIMMORY.** The routes and book fields come from Grimmory's published API reference (grimmory.org/api, read on 9 December 2026), which says the
+API is unstable. The sign-in and refresh shapes are a guess, and they are in `shape.go` and nowhere else: when the owner's server says otherwise, that file is what changes.
+
+- `client.go`: `Client`. Checks an address (`Check`, the one route the README names, `/api/v1/healthcheck`), signs in with a password (`Login`, one attempt, never looped), keeps the
+  token pair fresh, and asks for libraries (`Libraries`), a page of books (`Books`, `/api/v1/books/page` and, when that route is not there, the whole `/api/v1/books` as one page, which it
+  then remembers), one book (`Book`) and a cover (`Cover`, the address the book gave if it is on the same host, then `/api/v1/media/book/{id}/cover`). A refresh token may work once, so one
+  refresh runs at a time, a caller that waited uses the pair that was just made, the new pair goes to `OnTokens` before the call that needed it goes on, and an error from `OnTokens`
+  ends the call. A failure is an `Error` with a `Kind`, and `Words` says it plainly. It never follows a redirect and never sends the reader's token to another host.
+- `shape.go`: the sign-in and refresh bodies, and how an answer is read: from the top of the object or under `data`, `user`, `tokens` or `result`, each token under its usual names
+  (`accessToken`, `access_token`, `token`; `refreshToken`, `refresh_token`).
+- `models.go`: the small, forgiving shapes (`Library`, `Book`, `File`, `Tokens`). A missing or null field becomes an empty value. A book's file types are read from `primaryFile` and
+  `alternativeFormats` (`bookType` in lower case, the extension, the size), each format once. `HasPersonalRating` is false for a missing or null `personalRating`, which is not a
+  rating of 0. `HasMeta` says the answer carried a metadata object, so a list that leaves it out is told from one that has nothing to say.
+- `address.go`: `TIPPANI_GRIMMORY_ALLOW_HTTP`, the switch that lets plain `http` go to an address that is not on a private network. The address rules themselves are `internal/abs`'s
+  (`CheckAddress`, `NewHTTPClient`), which the server calls: a bare host takes https, plain `http` only for this machine and private networks, no redirects, no link-local addresses,
+  and `outbound.Transport`, so `TIPPANI_OFFLINE` refuses everything.
+- `grimmoryfake/`: a Grimmory in memory for tests. See its README.
+
+Tests: `client_test.go`, against `grimmoryfake` on a real loopback port. The journeys over the whole integration are `internal/httpapi/grimmory_integration_test.go`.

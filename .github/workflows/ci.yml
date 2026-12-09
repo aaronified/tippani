@@ -201,6 +201,7 @@ jobs:
           - ./internal/auth
           - ./internal/changelog
           - ./internal/ebook
+          - ./internal/grimmory
           - ./internal/i18n
           - ./internal/importer
           - ./internal/jobs

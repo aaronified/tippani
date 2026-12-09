@@ -2,7 +2,7 @@
 
 Source of truth: this wiki page.
 
-**Designed, with the first part about to be built.** The owner, 9 December 2026: "Then build the grimmory sync feature", after asking for a library screen that filters by file type, reading status, era and rating, with "we can fetch the ratings from grimmory metadata", and then: "tippani rating is final. It will inherit ratings from grimmory and abs where it doesn't have one. And also, it will have format specific ratings too, which will apply to abs and grimmory (from tippani, bidirectional)."
+**Designed; the first part (order item 1, read only) is built, [ADR-0955](ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md), and has not run against a real Grimmory.** The owner, 9 December 2026: "Then build the grimmory sync feature", after asking for a library screen that filters by file type, reading status, era and rating, with "we can fetch the ratings from grimmory metadata", and then: "tippani rating is final. It will inherit ratings from grimmory and abs where it doesn't have one. And also, it will have format specific ratings too, which will apply to abs and grimmory (from tippani, bidirectional)."
 
 This replaces the way [roadmap §19](Roadmap.md) described the sync (reading Grimmory's MariaDB directly). The decision is [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md). It sits beside the [Audiobookshelf integration](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md), which it copies in shape, and the [KOReader plan](Plan-KOReader-Sync.md).
 

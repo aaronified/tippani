@@ -172,7 +172,14 @@ import (
 // feature string `incremental-sync`, as every capability is, and `incremental_sync`, the protocol's own version number
 // (1), so a later change to the feed's shape can be told apart without a second feature name. The list endpoints are
 // unchanged.
-const apiRevision = 20
+//
+// 21: the server handles the reader's Grimmory itself (ADR-0955), built on the Audiobookshelf integration's shape. GET, PUT and
+// DELETE /integrations/grimmory, GET and PUT /integrations/grimmory/libraries and POST /integrations/grimmory/sync; a job of
+// kind grimmory.sync. Book JSON (the list row, so also GET /sync/changes, and the detail) gains `formats`, an array of
+// {format, extension, source} naming the file types the book is held in (empty for a book no source holds a file of), and the
+// feed carries a book again when they change. Feature `grimmory-sync`. An older client reads the new name as absent. READ ONLY
+// in this revision: nothing is written to Grimmory, and its rating and read status are kept, applied to nothing.
+const apiRevision = 21
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -280,6 +287,7 @@ var apiFeatures = []string{
 	"staged-text-edit",        // PATCH /import/staged/quotes/{id} changes one staged quote's quote, note and translation
 	"incremental-sync",        // GET /sync/changes: changed rows, deleted ids and a cursor (ADR-0950); see incremental_sync
 	"cover-thumbnails",        // GET /covers/{file}?w=N: a picture at most 120, 240 or 480 px wide (N rounded up), else the original (ADR-0951)
+	"grimmory-sync",           // /integrations/grimmory: connect, libraries, sync now; the server mirrors Grimmory and records each book's file types (ADR-0955)
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)
 }
 

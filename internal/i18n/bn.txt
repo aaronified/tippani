@@ -3547,6 +3547,7 @@ settings.jobs.kind.import = ইমপোর্ট
 settings.jobs.kind.import-approve = ইমপোর্টের উদ্ধৃতি মেনে নেওয়া
 settings.jobs.kind.library-scan = লাইব্রেরি খোঁজা
 settings.jobs.kind.abs-sync = অডিওবুকশেল্ফ সিঙ্ক
+settings.jobs.kind.grimmory-sync = গ্রিমরি সিঙ্ক
 settings.jobs.kind.models-fetch = স্পিচ মডেল ডাউনলোড
 settings.jobs.kind.restore = ফিরিয়ে আনা
 settings.jobs.kind.reset = সব ডেটা মুছে ফেলা

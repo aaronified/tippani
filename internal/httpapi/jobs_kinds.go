@@ -186,6 +186,12 @@ var builtinJobKinds = []queuedKind{
 	{name: absSyncKind, rerunnable: true, againAfterSuccess: true,
 		counts: countsNamed("created", "linked", "missing", "to_shelf", "to_abs", "failed"), run: runABSSync},
 	//
+	// {}: sync the reader's Grimmory (grimmory_sync.go, ADR-0955). Queued by POST /integrations/grimmory/sync, never through
+	// POST /jobs. Result {created, linked, already, missing, covers, details, formats, skipped, failed, stopped,
+	// possible_duplicates}; counts {created, linked, missing, formats, failed}. Run again after success: Grimmory has moved on.
+	{name: grimSyncKind, rerunnable: true, againAfterSuccess: true,
+		counts: countsNamed("created", "linked", "missing", "formats", "failed"), run: runGrimmorySync},
+	//
 	// {id}: fetch one speech model's files from Hugging Face, once, and keep each only when its sha256 is the pinned one
 	// (speech_models.go, ADR-0941). Queued by POST /admin/models/speech/{id}/fetch, never through POST /jobs. Result
 	// {files, fetched, stopped}; counts {files, fetched}. Run again after a failure or a stop, which resumes the partial

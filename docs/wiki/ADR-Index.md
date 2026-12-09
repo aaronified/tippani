@@ -1153,5 +1153,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0952](ADR-0952-A-Picture-Is-Served-Only-To-The-Reader-Whose-It-Is.md): A picture is served only to the reader whose it is
 - [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md): A KOReader has its own credential, and sends its place and its notes
 - [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md): Grimmory is synced through its REST API as the reader, not by reading its database
+- [ADR-0955](ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md): The Grimmory sync starts read-only, with its sign-in shape guessed in one file
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
