@@ -551,9 +551,10 @@ old work, so a screen that breaks one is a bug and not a variation.
   neighbours has to cost nothing. "The app's own lookup" is a screen fetching what it is
   about to draw — a work page's portraits and character art — never the app deciding by
   itself that now is a good time. A third goroutine that outlives the call that starts it,
-  or anything that wakes on a clock, is a design discussion first. **One clock exists, by the owner's ask:** the 15-minute Audiobookshelf run
-  (`internal/httpapi/abs_schedule.go`, ADR-0937), which only queues a job for a connected reader and queues nothing
-  offline. A second needs the same discussion.
+  or anything that wakes on a clock, is a design discussion first. **One clock exists, by the owner's ask:** the 15-minute run
+  (`internal/httpapi/abs_schedule.go`, ADR-0937), which only queues a job for a reader connected to Audiobookshelf and one
+  for a reader connected to Grimmory (`grimmory_schedule.go`, ADR-0962: the same ticker, not a second one), and queues nothing
+  offline. A second clock needs the same discussion.
 
 ## Gotchas
 

@@ -1158,5 +1158,8 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0957](ADR-0957-Grimmory-Reading-State-Comes-In-By-The-Three-Way-Compare-And-Goes-Back-Only-When-The-Reader-Switches-Pushing-On.md): Grimmory's reading state comes onto the shelf by the three-way compare, and goes back, with the book rating, only when the reader switches pushing on
 - [ADR-0958](ADR-0958-Grimmory-Annotations-Are-Pulled-Into-The-Import-Queue-Remembered-By-Their-Own-Id-And-Never-Written-Back.md): Grimmory's annotations are pulled into the import queue, remembered by their own id, and never written back
 - [ADR-0959](ADR-0959-Grimmory-Has-A-Card-On-The-Web-Page-And-A-New-Connection-Counts-Ratings-Out-Of-Ten.md): Grimmory has a card on the web page, and a new connection counts its ratings out of ten
+- [ADR-0960](ADR-0960-An-Audiobook-Rating-Stays-In-Tippani-Because-Audiobookshelf-Has-Nowhere-To-Keep-One.md): An audiobook rating stays in Tippani, because Audiobookshelf has nowhere to keep one
+- [ADR-0961](ADR-0961-Audiobookshelf-Wins-An-Audiobook-That-Grimmory-Holds-Too-Its-Position-And-Status-Are-The-Audiobook-s.md): Audiobookshelf wins an audiobook that Grimmory holds too: its position and status are the audiobook's
+- [ADR-0962](ADR-0962-Grimmory-Syncs-On-The-Same-Fifteen-Minute-Clock-As-Audiobookshelf-Which-Is-Still-One-Clock.md): Grimmory syncs on the same fifteen-minute clock as Audiobookshelf, which is still one clock
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

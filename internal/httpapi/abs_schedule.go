@@ -1,8 +1,9 @@
 package httpapi
 
-// THE 15-MINUTE RUN (ADR-0937). Every fifteen minutes the server queues a sync for each reader who is connected to
+// THE 15-MINUTE RUN (ADR-0937, ADR-0962). Every fifteen minutes the server queues a sync for each reader who is connected to
 // Audiobookshelf and has chosen a library, so progress made in ABS or on the shelf meets in the middle without anyone
-// pressing anything.
+// pressing anything, and a sync for each reader connected to Grimmory (grimmory_schedule.go). It is ONE clock with two
+// queues: Grimmory did not get a timer of its own.
 //
 // IT IS THE ONE THING IN THIS SERVER THAT WAKES ON A CLOCK, and the owner asked for it: "Tippani server will handle the
 // integration with ABS", and the app it replaces synced every time it was opened. CLAUDE.md's invariant ("nothing wakes on
@@ -27,9 +28,9 @@ import (
 // absEvery is the time between scheduled syncs.
 const absEvery = 15 * time.Minute
 
-// StartABSSchedule starts the timer and returns what stops it. It waits for a pass in hand, so a shutdown does not
-// leave a half-queued round behind.
-func (s *Server) StartABSSchedule(every time.Duration) (stop func()) {
+// StartSchedule starts the timer and returns what stops it. Each tick queues the Audiobookshelf syncs and the Grimmory
+// syncs. It waits for a pass in hand, so a shutdown does not leave a half-queued round behind.
+func (s *Server) StartSchedule(every time.Duration) (stop func()) {
 	if every <= 0 {
 		every = absEvery
 	}
@@ -46,6 +47,7 @@ func (s *Server) StartABSSchedule(every time.Duration) (stop func()) {
 				return
 			case <-t.C:
 				s.absTick()
+				s.grimTick()
 			}
 		}
 	}()
