@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The Grimmory sync is planned through its REST API.** [Plan: Grimmory sync](docs/wiki/Plan-Grimmory-Sync.md) and
+  ADR-0954 replace the database pull in roadmap §19. Ratings are Tippani's own, inherited from Grimmory or
+  Audiobookshelf where none is set, one for the book and one for the audiobook. Nothing is built yet.
+
 ## [3.15.2] - 2026-12-09
 
 ### Security
