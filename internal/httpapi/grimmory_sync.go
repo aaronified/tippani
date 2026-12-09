@@ -161,18 +161,24 @@ func (s *Server) grimEnd(uid int64) {
 
 // grimResult is what one sync did.
 type grimResult struct {
-	Created            int      `json:"created"`
-	Linked             int      `json:"linked"`
-	Already            int      `json:"already"`
-	Missing            int      `json:"missing"`
-	Covers             int      `json:"covers"`
-	Details            int      `json:"details"`
-	Formats            int      `json:"formats"`
-	Skipped            int      `json:"skipped"`
-	Failed             int      `json:"failed"`
-	StateToShelf       int      `json:"state_to_shelf"`
-	StateToGrimmory    int      `json:"state_to_grimmory"`
-	RatingsSent        int      `json:"ratings_sent"`
+	Created         int `json:"created"`
+	Linked          int `json:"linked"`
+	Already         int `json:"already"`
+	Missing         int `json:"missing"`
+	Covers          int `json:"covers"`
+	Details         int `json:"details"`
+	Formats         int `json:"formats"`
+	Skipped         int `json:"skipped"`
+	Failed          int `json:"failed"`
+	StateToShelf    int `json:"state_to_shelf"`
+	StateToGrimmory int `json:"state_to_grimmory"`
+	RatingsSent     int `json:"ratings_sent"`
+	// Annotations (0103, ADR-0958): staged into the import queue, left out (a place marked with nothing written, or an edit to
+	// a quote already accepted or discarded), a waiting quote changed by an edit, and books whose annotations could not be read.
+	AnnotationsStaged  int      `json:"annotations_staged"`
+	AnnotationsSkipped int      `json:"annotations_skipped"`
+	AnnotationsUpdated int      `json:"annotations_updated"`
+	AnnotationsFailed  int      `json:"annotations_failed"`
 	PushStopped        string   `json:"push_stopped,omitempty"`
 	Stopped            bool     `json:"stopped"`
 	PossibleDuplicates []string `json:"possible_duplicates"`
@@ -186,6 +192,19 @@ func (r grimResult) summary() string {
 	}
 	if r.StateToShelf > 0 || r.StateToGrimmory > 0 || r.RatingsSent > 0 {
 		parts = append(parts, fmt.Sprintf("reading state: %d taken from Grimmory, %d sent to it; %d ratings sent", r.StateToShelf, r.StateToGrimmory, r.RatingsSent))
+	}
+	if r.AnnotationsStaged > 0 || r.AnnotationsUpdated > 0 || r.AnnotationsSkipped > 0 {
+		line := fmt.Sprintf("%s waiting in the import queue", countOf(r.AnnotationsStaged, "annotation", "annotations"))
+		if r.AnnotationsUpdated > 0 {
+			line += fmt.Sprintf(", %d changed there after an edit in Grimmory", r.AnnotationsUpdated)
+		}
+		if r.AnnotationsSkipped > 0 {
+			line += fmt.Sprintf(", %d left out", r.AnnotationsSkipped)
+		}
+		parts = append(parts, line)
+	}
+	if r.AnnotationsFailed > 0 {
+		parts = append(parts, fmt.Sprintf("annotations of %d books could not be read", r.AnnotationsFailed))
 	}
 	if r.PushStopped != "" {
 		parts = append(parts, r.PushStopped)
@@ -299,6 +318,14 @@ func (r *grimRun) run(ctx context.Context) (err error) {
 		return err
 	}
 	if r.stopping() {
+		r.res.Stopped = true
+		return nil
+	}
+	// Annotations: a bounded number of books a run, into the import queue.
+	if err = r.syncAnnotations(ctx); err != nil {
+		return err
+	}
+	if r.stopping() || r.res.Stopped {
 		r.res.Stopped = true
 		return nil
 	}

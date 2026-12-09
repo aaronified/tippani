@@ -53,6 +53,7 @@ var syncNotFeeders = map[string]string{
 	"anthology_sections":    "anthology structure, not a synced kind",
 	"abs_editions":          "the Audiobookshelf link of a book; the book's list row carries nothing of it",
 	"grimmory_editions":     "the Grimmory link of a book; the list row carries only its formats, which are grimmory_formats",
+	"grimmory_annotations":  "which of Grimmory's annotations were already staged; the import queue is where they reach the library",
 	"cleanup_ignores":       "Settings > Checks' dismissed findings; no list row shows them",
 	"item_recalls":          "the quiz's recall log; the row reports item_reviews, not this",
 	"library_scan_findings": "a library scan's findings about a work; not part of any list row",

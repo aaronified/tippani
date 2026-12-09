@@ -12,5 +12,7 @@ goes through its real transport.
   `TextPercent` and `AudioPercent` as progress objects. Switches for them: `RatingScale` (a rating above it is refused with 400, as a server with a range would), `RatingEcho` and
   `StatusEcho` (the answer holds another value than the one sent), and `RefuseWrites` (both answer 403).
 
+A book can carry `Annotations` (`GET /api/v1/annotations/book/{id}`), with switches `AnnotationsGone` (404) and `AnnotationsShape` (`wrapped`, `null` or `bad`).
+
 **It is not a spec of Grimmory.** It was written from the published API reference's route list and book object, and from a guess at the sign-in shape
 (`../shape.go`). No real Grimmory has been run (ADR-0955), so a case it does not cover is a case nobody has measured.

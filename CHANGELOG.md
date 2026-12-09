@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Grimmory's highlights and notes wait in the import queue.** Each sync reads a linked book's
+  annotations from Grimmory and stages them under source `grimmory`, where you accept them as with
+  every other source. A second sync stages nothing twice, an edit in Grimmory changes the quote
+  while it still waits, and a quote you already accepted or discarded is left alone. A book with
+  none, a missing route or a shape Tippani cannot read is told in the log and does not fail the
+  sync. Up to 200 books are asked for a run, the longest-unasked first. The job's counts gain
+  `annotations_staged`, `annotations_skipped`, `annotations_updated` and `annotations_failed`.
+  Read only; not yet run against a real Grimmory (ADR-0958).
+
 - **Sending to Grimmory is off until you turn it on.** `PATCH /integrations/grimmory` `push:
   true` makes a sync send your reading status, and your book rating once you have said how many
   stars Grimmory counts to. Every write is checked against Grimmory's answer, and a refusal or a
