@@ -8,6 +8,9 @@ goes through its real transport.
   `/api/v1/libraries`, `/api/v1/books/page`, `/api/v1/books`, `/api/v1/books/{id}` and the cover routes under `/api/v1/media/book/{id}/`. Switches for the cases a
   client meets: `NoPaging` (the page route answers 404), `PageIgnored` (the page number is ignored), `Wrap` and `Snake` (the sign-in answer is wrapped, or its fields
   are spelled `access_token`), `ExpireAccess` and `ExpireCurrent`, `Gate` (hold a listing while a test acts), `Down`, `Redirect`, `LoginLimit` and `IsGrimmory`.
+  The two writes Tippani makes (ADR-0957), `PUT /api/v1/books/personal-rating` and `POST /api/v1/books/status`, are recorded in `Writes` (`WriteCount`, `LastWrite`), and a book can carry
+  `TextPercent` and `AudioPercent` as progress objects. Switches for them: `RatingScale` (a rating above it is refused with 400, as a server with a range would), `RatingEcho` and
+  `StatusEcho` (the answer holds another value than the one sent), and `RefuseWrites` (both answer 403).
 
 **It is not a spec of Grimmory.** It was written from the published API reference's route list and book object, and from a guess at the sign-in shape
 (`../shape.go`). No real Grimmory has been run (ADR-0955), so a case it does not cover is a case nobody has measured.

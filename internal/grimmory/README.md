@@ -2,7 +2,7 @@
 
 Talking to one Grimmory server as one signed-in user. It knows nothing about Tippani's library: `internal/httpapi/grimmory_*.go` decides what to do with what it reads.
 The decisions are [ADR-0954](../../docs/wiki/ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md) (the REST API, not the database)
-and [ADR-0955](../../docs/wiki/ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md) (this first part). The plan is `docs/wiki/Plan-Grimmory-Sync.md`.
+and [ADR-0955](../../docs/wiki/ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md) (the first part, read only), then ADR-0956 and ADR-0957 (ratings and reading state, with the gated writes). The plan is `docs/wiki/Plan-Grimmory-Sync.md`.
 
 **NOTHING HERE HAS RUN AGAINST A REAL GRIMMORY.** The routes and book fields come from Grimmory's published API reference (grimmory.org/api, read on 9 December 2026), which says the
 API is unstable. The sign-in and refresh shapes are a guess, and they are in `shape.go` and nowhere else: when the owner's server says otherwise, that file is what changes.
@@ -14,9 +14,10 @@ API is unstable. The sign-in and refresh shapes are a guess, and they are in `sh
   ends the call. A failure is an `Error` with a `Kind`, and `Words` says it plainly. It never follows a redirect and never sends the reader's token to another host.
 - `shape.go`: the sign-in and refresh bodies, and how an answer is read: from the top of the object or under `data`, `user`, `tokens` or `result`, each token under its usual names
   (`accessToken`, `access_token`, `token`; `refreshToken`, `refresh_token`).
+- `writes.go`: the two writes Tippani makes, and only when the reader has switched pushing on ([ADR-0957](../../docs/wiki/ADR-0957-Grimmory-Reading-State-Comes-In-By-The-Three-Way-Compare-And-Goes-Back-Only-When-The-Reader-Switches-Pushing-On.md)): `SetPersonalRating` (`PUT /api/v1/books/personal-rating {ids, rating}`) and `SetReadStatus` (`POST /api/v1/books/status {bookIds, status}`). Each returns what Grimmory says the book holds **after** the write, so the caller can tell a value that was not taken the way it was meant from one that was. The bodies and the allowed values are from the reference, not from a running server (UNVERIFIED).
 - `models.go`: the small, forgiving shapes (`Library`, `Book`, `File`, `Tokens`). A missing or null field becomes an empty value. A book's file types are read from `primaryFile` and
   `alternativeFormats` (`bookType` in lower case, the extension, the size), each format once. `HasPersonalRating` is false for a missing or null `personalRating`, which is not a
-  rating of 0. `HasMeta` says the answer carried a metadata object, so a list that leaves it out is told from one that has nothing to say.
+  rating of 0. `TextPercent` and `AudioPercent` are the furthest of the text progress objects (`epubProgress`, `pdfProgress`, `cbxProgress`, `koreaderProgress`, `koboProgress`) and the audiobook's, read as 0 to 100 (UNVERIFIED), with `HasTextPercent` and `HasAudioPercent` for absent. `HasMeta` says the answer carried a metadata object, so a list that leaves it out is told from one that has nothing to say.
 - `address.go`: `TIPPANI_GRIMMORY_ALLOW_HTTP`, the switch that lets plain `http` go to an address that is not on a private network. The address rules themselves are `internal/abs`'s
   (`CheckAddress`, `NewHTTPClient`), which the server calls: a bare host takes https, plain `http` only for this machine and private networks, no redirects, no link-local addresses,
   and `outbound.Transport`, so `TIPPANI_OFFLINE` refuses everything.

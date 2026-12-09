@@ -178,8 +178,19 @@ import (
 // kind grimmory.sync. Book JSON (the list row, so also GET /sync/changes, and the detail) gains `formats`, an array of
 // {format, extension, source} naming the file types the book is held in (empty for a book no source holds a file of), and the
 // feed carries a book again when they change. Feature `grimmory-sync`. An older client reads the new name as absent. READ ONLY
-// in this revision: nothing is written to Grimmory, and its rating and read status are kept, applied to nothing.
-const apiRevision = 21
+// in this revision: nothing is written to Grimmory, and its rating and read status are kept, applied to nothing (revision 22
+// changes that).
+//
+// 22: the reader's own ratings, and Grimmory's reading state and ratings carried both ways (ADR-0956, ADR-0957). Book JSON (the
+// list row, so also GET /sync/changes, and the detail) gains `ratings`: {book, audio}, each {own: 0..10 | null, inherited:
+// {value: 1..10, source: "grimmory"} | null}, in half stars; an inherited value is shown only where own is null and is never
+// copied into it. PUT /books/{id}/ratings {book?, audio?} writes the own ratings (an absent key keeps, null or 0 clears, a
+// value outside 0..10 is a 400). PATCH /integrations/grimmory {rating_scale?: 0|5|10, push?: bool} sets how many stars
+// Grimmory's own rating counts to and whether Tippani sends to it, and GET /integrations/grimmory gains rating_scale,
+// rating_words, push and push_words. A sync takes Grimmory's read status onto the shelf, and sends the shelf's status and the
+// own book rating back only while push is on (and, for a rating, rating_scale is set). Feature `ratings`. An older client
+// reads the new names as absent.
+const apiRevision = 22
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -288,6 +299,7 @@ var apiFeatures = []string{
 	"incremental-sync",        // GET /sync/changes: changed rows, deleted ids and a cursor (ADR-0950); see incremental_sync
 	"cover-thumbnails",        // GET /covers/{file}?w=N: a picture at most 120, 240 or 480 px wide (N rounded up), else the original (ADR-0951)
 	"grimmory-sync",           // /integrations/grimmory: connect, libraries, sync now; the server mirrors Grimmory and records each book's file types (ADR-0955)
+	"ratings",                 // the reader's own book and audiobook ratings in half stars, with the source's inherited where there is none (ADR-0956)
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)
 }
 

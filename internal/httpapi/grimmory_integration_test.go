@@ -8,8 +8,8 @@ package httpapi
 // fields they answer, the book routes and the sync feed it checks the result through, and grimmoryfake, a Grimmory in memory on
 // a real loopback port (so the client's real transport runs). Exceptions, each because no request can show the thing: the
 // tokens kept in grimmory_connections.refresh_token (the API never returns them, on purpose), the bytes of the database files
-// (to ask "was the password kept"), and grimmory_editions' read_status and ratings (kept and applied to nothing, so no route
-// shows them: that they are KEPT is the point of the case).
+// (to ask "was the password kept"), and grimmory_editions' read_status and ratings (the ratings reach the API only as inherited
+// values, which grimmory_ratings_test.go checks; that they are KEPT as read is the point of this case).
 //
 // NOTHING HERE PROVES GRIMMORY DOES WHAT THE FAKE DOES. The fake was written from the published API reference and a guess at
 // the sign-in shape (ADR-0955), so these cases prove what this code does with those shapes.
@@ -348,7 +348,7 @@ func TestGrimmoryABookJoinsOneIAlreadyHaveByTitleOrByIsbnAndNeverOverwritesWhatI
 	}
 }
 
-func TestGrimmoryWhatGrimmoryHoldsIsKeptAndAppliedToNothingAndNothingIsWrittenToIt(t *testing.T) {
+func TestGrimmoryWhatGrimmoryHoldsIsKeptItsReadStatusIsTakenOntoTheShelfAndNothingIsWrittenToIt(t *testing.T) {
 	w := newGrimWorld(t)
 	w.addDune()
 	w.addSapiens()
@@ -382,11 +382,14 @@ func TestGrimmoryWhatGrimmoryHoldsIsKeptAndAppliedToNothingAndNothingIsWrittenTo
 	if s := got["12"]; s.mine != nil || s.status != "" {
 		t.Fatalf("Sapiens has no rating and no status: %+v", s)
 	}
-	// Applied to nothing: the book's own status is not Grimmory's "READING".
-	if st := w.books()["Dune"].Status; st != "" {
-		t.Fatalf("Grimmory's read status was applied to the book: %q", st)
+	// Grimmory's READING is taken onto the shelf (ADR-0957), and the rating it holds is NOT copied into the book's own.
+	if st := w.books()["Dune"].Status; st != "reading" {
+		t.Fatalf("Grimmory's read status was not applied to the book: %q", st)
 	}
-	// And nothing was sent to Grimmory but the sign-in.
+	// And, with pushing off, nothing was sent to Grimmory but the sign-in.
+	if n := w.fk.WriteCount(); n != 0 {
+		t.Fatalf("%d writes reached Grimmory with pushing off", n)
+	}
 	for _, c := range w.fk.Calls {
 		if !strings.HasPrefix(c, "GET ") && !strings.HasPrefix(c, "POST /api/v1/auth/") {
 			t.Fatalf("something other than a read reached Grimmory: %s (all: %v)", c, w.fk.Calls)

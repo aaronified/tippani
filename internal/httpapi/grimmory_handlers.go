@@ -8,6 +8,7 @@ package httpapi
 //	GET    /integrations/grimmory/libraries  the libraries on Grimmory, each with whether it is chosen
 //	PUT    /integrations/grimmory/libraries  {libraries: [id, ...]} the ones to mirror
 //	POST   /integrations/grimmory/sync       run a sync now, as a job
+//	PATCH  /integrations/grimmory            {rating_scale?: 0|5|10, push?: bool} how Grimmory counts stars, and whether to send
 //
 // The same shape as the Audiobookshelf routes (abs_handlers.go), so a screen for one is a screen for the other. A failure
 // answers {error} in plain words, as every route does. A refusal from Grimmory is never a 401: the web app reads a 401 as
@@ -43,6 +44,13 @@ type grimmoryStatus struct {
 	Missing     int      `json:"missing"`
 	Syncing     bool     `json:"syncing"`
 	JobID       int64    `json:"job_id,omitempty"`
+	// RatingScale is how many stars Grimmory's own rating counts to (5 or 10), 0 until the reader says. RatingWords says in
+	// plain words which rating a book inherits meanwhile. Push is the reader's switch for sending Tippani's changes to
+	// Grimmory; PushWords says what it will and will not send (ADR-0957).
+	RatingScale int    `json:"rating_scale"`
+	RatingWords string `json:"rating_words,omitempty"`
+	Push        bool   `json:"push"`
+	PushWords   string `json:"push_words,omitempty"`
 }
 
 // grimmoryFailure answers an error from Grimmory in the status a client can act on, with words a reader can.
@@ -88,6 +96,7 @@ func (s *Server) handleGrimmoryStatus(w http.ResponseWriter, r *http.Request) {
 		st.Libraries = c.Libraries
 	}
 	st.LastRunAt, st.LastOutcome, st.LastMessage = c.LastRunAt, c.LastOutcome, c.LastMessage
+	st.RatingScale, st.RatingWords, st.Push, st.PushWords = c.RatingScale, ratingScaleWords(c.RatingScale), c.Push, grimPushWords(c)
 	if err := s.Store.DB.QueryRow(`SELECT
 		COALESCE(SUM(state = 'linked'), 0), COALESCE(SUM(state = 'missing'), 0) FROM grimmory_editions WHERE user_id = ?`, uid).
 		Scan(&st.Linked, &st.Missing); err != nil {
@@ -312,4 +321,74 @@ func (s *Server) handleGrimmorySync(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeJSON(w, http.StatusAccepted, map[string]any{"job_id": id, "running": false})
 	}
+}
+
+// grimPushWords says what the push switch does, in the state it is in.
+func grimPushWords(c *grimConn) string {
+	switch {
+	case !c.Push:
+		return "Nothing is sent to Grimmory. Turn this on to send your reading state and ratings at each sync."
+	case c.RatingScale == 0:
+		return "Your reading state is sent to Grimmory at each sync. Your ratings are not, until you say how many stars Grimmory counts to."
+	}
+	return "Your reading state and your book ratings are sent to Grimmory at each sync."
+}
+
+// handleGrimmorySettings is PATCH /integrations/grimmory. A key that is absent keeps its setting. Saying how many stars
+// Grimmory counts to changes what every linked book inherits; turning push on changes nothing until the next sync.
+func (s *Server) handleGrimmorySettings(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		RatingScale *int  `json:"rating_scale"`
+		Push        *bool `json:"push"`
+	}
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	if req.RatingScale == nil && req.Push == nil {
+		writeErr(w, http.StatusBadRequest, "Send rating_scale (0, 5 or 10), push (true or false), or both.")
+		return
+	}
+	if req.RatingScale != nil && *req.RatingScale != 0 && *req.RatingScale != 5 && *req.RatingScale != 10 {
+		writeErr(w, http.StatusBadRequest, "Grimmory counts stars out of 5 or out of 10. Send 5, 10, or 0 for not said.")
+		return
+	}
+	uid := userID(r)
+	c, err := s.grimConnOf(uid)
+	if err != nil {
+		internalError(w, r, "grimmory settings: read", err)
+		return
+	}
+	if c == nil {
+		writeErr(w, http.StatusConflict, "Grimmory is not connected.")
+		return
+	}
+	scale, push := c.RatingScale, c.Push
+	if req.RatingScale != nil {
+		scale = *req.RatingScale
+	}
+	if req.Push != nil {
+		push = *req.Push
+	}
+	// A new scale means a rating already sent was counted by the old one: the next sync sends it again, by the new.
+	if scale != c.RatingScale {
+		if _, err := s.Store.DB.Exec(`UPDATE grimmory_editions SET rating_pushed = 0 WHERE user_id = ?`, uid); err != nil {
+			internalError(w, r, "grimmory settings: reset sent ratings", err)
+			return
+		}
+	}
+	// Two statements, because SQLite fires an UPDATE OF rating_scale trigger for every statement that names the column, changed
+	// or not, and that trigger marks every linked book as changed for the phone.
+	if scale != c.RatingScale {
+		if _, err := s.Store.DB.Exec(`UPDATE grimmory_connections SET rating_scale = ? WHERE user_id = ?`, scale, uid); err != nil {
+			internalError(w, r, "grimmory settings: save the scale", err)
+			return
+		}
+	}
+	if push != c.Push {
+		if _, err := s.Store.DB.Exec(`UPDATE grimmory_connections SET push = ? WHERE user_id = ?`, push, uid); err != nil {
+			internalError(w, r, "grimmory settings: save push", err)
+			return
+		}
+	}
+	s.handleGrimmoryStatus(w, r)
 }

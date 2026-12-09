@@ -309,11 +309,16 @@ func (c *Client) authed(ctx context.Context, method, path string, query url.Valu
 }
 
 func (c *Client) authedURL(ctx context.Context, method, u string) (any, []byte, *http.Response, error) {
+	return c.authedBody(ctx, method, u, nil)
+}
+
+// authedBody is authedURL with a JSON body, for the two writes.
+func (c *Client) authedBody(ctx context.Context, method, u string, body any) (any, []byte, *http.Response, error) {
 	t := c.Tokens()
 	if t == nil {
 		return nil, nil, nil, &Error{Kind: Unauthorised}
 	}
-	resp, data, err := c.sendURL(ctx, method, u, nil, t.Access)
+	resp, data, err := c.sendURL(ctx, method, u, body, t.Access)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -322,7 +327,7 @@ func (c *Client) authedURL(ctx context.Context, method, u string) (any, []byte, 
 		if err != nil {
 			return nil, nil, nil, err
 		}
-		if resp, data, err = c.sendURL(ctx, method, u, nil, fresh.Access); err != nil {
+		if resp, data, err = c.sendURL(ctx, method, u, body, fresh.Access); err != nil {
 			return nil, nil, nil, err
 		}
 	}

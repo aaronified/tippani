@@ -36,27 +36,29 @@ Per reader, as the Audiobookshelf integration does: the reader gives Tippani the
 - **Ratings**, bidirectionally and per format: a rating the reader sets in Tippani is written to Grimmory's `personalRating` for a book, and to Audiobookshelf for an audiobook.
 - **Read status**, when the reader changes it in Tippani.
 - Not pushed: quotes. Grimmory's annotation model is EPUB-position-based and Tippani's quotes are not; writing them back is a separate decision.
+- **Pushing is gated** (ADR-0957): off until the reader turns it on; a rating is sent only once they have said how many stars Grimmory counts to; every write is checked against Grimmory's answer, and one that is refused or answered with another value stops the pushing and switches it off. The percent of progress, and a cleared rating, are not sent.
 
 ## Ratings, as the owner decided
 
 - Tippani's own rating is final: one reader-set value.
 - Where the reader has not rated, the value from Grimmory (for a book) or Audiobookshelf (for an audiobook) is **inherited** and shown as such until the reader rates it.
 - A work can have a **book rating and an audiobook rating**, each sent to its own source. Grimmory's `personalRating` is an integer with an undocumented range; Tippani holds half stars (0 to 10), so the mapping is confirmed against the owner's server before any rating is written, and a rating is never written if the mapping is not known.
-- The server's `books.rating` column is a leftover from 0006 and has a 0 to 5 check, so it cannot hold half stars. The rating work adds its own columns for the book and the audiobook in a new migration.
+- The server's `books.rating` column is a leftover from 0006 and has a 0 to 5 check, so it cannot hold half stars. The rating work added its own columns for the book and the audiobook (migration 0102).
+- **Audiobookshelf has no rating of a user's own**, so "inherit from Audiobookshelf and send back to it" cannot be done for audiobooks; an audiobook rating is inherited from a Grimmory audiobook where there is one and otherwise lives in Tippani alone (ADR-0956).
 
 ## Order
 
 Each is its own pull request, in this order, and each is useful alone.
 
-1. **The client and the connection.** `internal/grimmory` (sign-in, refresh, books, a cover, forgiving shapes), `grimmoryfake` for tests, the `/integrations/grimmory` routes (status, connect, disconnect, libraries, sync) and a `grimmory.sync` job. Pull of books, file types, metadata and covers. Capability `grimmory-sync`.
-2. **Ratings and read state**, both ways, with the book and audiobook rating columns and the inheritance rule; the app and web page get the fields.
+1. **The client and the connection.** Built ([ADR-0955](ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md), API revision 21): `internal/grimmory`, `grimmoryfake`, the `/integrations/grimmory` routes, the `grimmory.sync` job, and the pull of books, file types, metadata and covers. Read only.
+2. **Ratings and read state, both ways.** Built ([ADR-0956](ADR-0956-A-Work-Has-One-Rating-Of-The-Readers-Own-For-The-Book-And-One-For-The-Audiobook.md), [ADR-0957](ADR-0957-Grimmory-Reading-State-Comes-In-By-The-Three-Way-Compare-And-Goes-Back-Only-When-The-Reader-Switches-Pushing-On.md), API revision 22, feature `ratings`, server side): the reader's own book and audiobook ratings in half stars (`PUT /books/{id}/ratings`), the rating inherited from Grimmory where there is none (`ratings` on every book), Grimmory's read status taken onto the shelf by the three-way compare, and, only when the reader has switched pushing on, the shelf's status and the book rating sent back, each write checked against Grimmory's answer. The phone's side (the `formats` and `ratings` fields, the pills, the rating screens) is built in the app against this contract. **Audiobookshelf has no user rating**, so an audiobook rating is not inherited from it or sent to it.
 3. **Annotations**, pulled.
-4. **A settings card** on the web page and a screen in the app, like the Audiobookshelf ones.
+4. **A settings card** on the web page and a screen in the app, like the Audiobookshelf ones: connect, libraries, sync now, the stars setting and the push switch (the routes exist; the screens do not).
 5. **The two audiobooks question** (Grimmory and Audiobookshelf both holding one), once both are connected on a real server.
 
 ## Not verified
 
-Nothing here ran against a real Grimmory. The login and refresh shapes, the rating range, the read-status write values and how a book from two libraries appears are all to be confirmed on the owner's server. The first pull is read only until they are.
+Nothing here ran against a real Grimmory. The login and refresh shapes, the rating range (`personalRating`), the read-status write values, whether a progress percentage is 0 to 100, and how a book from two libraries appears are all to be confirmed on the owner's server. The first pull is read only, and pushing stays off, until they are.
 
 ## What this does not do
 
