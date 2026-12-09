@@ -48,22 +48,18 @@ type bookRatings struct {
 
 // inheritedHalfStars turns what a Grimmory edition holds into half stars from 1 to 10, or 0 for none.
 //
-// With the reader's scale said (5 or 10) it is their own Grimmory rating, personal (a whole number in that scale; 0 and
-// absent are none). Otherwise, and when they have not rated it there, it is Grimmory's public rating, a number from 0 to 5
-// that its metadata carries from the sites it reads: that scale is known, so it is safe to use before the reader has said
-// how Grimmory counts their own.
-func inheritedHalfStars(personal *int, public float64, scale int) int {
-	if scale == 5 || scale == 10 {
-		if personal != nil && *personal > 0 {
-			v := *personal
-			if scale == 5 {
-				v *= 2
-			}
-			return min(v, 10)
+// It is the reader's OWN Grimmory rating, personal (a whole number in the scale they said, 5 or 10; 0 and absent are none),
+// and nothing else. Until they say the scale nothing is inherited, because a whole number whose range is not known cannot be
+// turned into half stars. The public ratings of the sites Grimmory looks a book up on are NOT a stand-in for it: they are
+// provider ratings, kept and shown as such (provider_ratings, 0104, ADR-0963). The owner, 9 December 2026: "Public rating can
+// be added in Tippani, as provider ratings. Will come via grimmory".
+func inheritedHalfStars(personal *int, scale int) int {
+	if (scale == 5 || scale == 10) && personal != nil && *personal > 0 {
+		v := *personal
+		if scale == 5 {
+			v *= 2
 		}
-	}
-	if public > 0 {
-		return max(1, min(10, int(math.Round(public*2))))
+		return min(v, 10)
 	}
 	return 0
 }
@@ -74,7 +70,7 @@ func inheritedHalfStars(personal *int, public float64, scale int) int {
 // rated as the book.
 func (s *Server) bookRatings(uid int64, only []int64) (map[int64]bookRatings, error) {
 	onlyClause, onlyArgs := onlyIDs("b.id", only)
-	rows, err := s.Store.DB.Query(`SELECT b.id, b.rating_book, b.rating_audio, e.personal_rating, e.rating, COALESCE(c.rating_scale, 0),
+	rows, err := s.Store.DB.Query(`SELECT b.id, b.rating_book, b.rating_audio, e.personal_rating, COALESCE(c.rating_scale, 0),
 		EXISTS(SELECT 1 FROM grimmory_formats f WHERE f.edition_id = e.id AND f.format <> 'audiobook'),
 		EXISTS(SELECT 1 FROM grimmory_formats f WHERE f.edition_id = e.id AND f.format = 'audiobook'),
 		e.id IS NOT NULL
@@ -91,9 +87,8 @@ func (s *Server) bookRatings(uid int64, only []int64) (map[int64]bookRatings, er
 		var id int64
 		var own, ownAudio, scale int
 		var personal sql.NullInt64
-		var public sql.NullFloat64
 		var hasText, hasAudio, linked bool
-		if err := rows.Scan(&id, &own, &ownAudio, &personal, &public, &scale, &hasText, &hasAudio, &linked); err != nil {
+		if err := rows.Scan(&id, &own, &ownAudio, &personal, &scale, &hasText, &hasAudio, &linked); err != nil {
 			olog.Warnf(olog.CodeBookRowScan, "[book] rating row scan failed: %v", err)
 			continue
 		}
@@ -112,7 +107,7 @@ func (s *Server) bookRatings(uid int64, only []int64) (map[int64]bookRatings, er
 				v := int(personal.Int64)
 				p = &v
 			}
-			if v := inheritedHalfStars(p, public.Float64, scale); v > 0 {
+			if v := inheritedHalfStars(p, scale); v > 0 {
 				side := &r.Book
 				if hasAudio && !hasText {
 					side = &r.Audio
@@ -198,11 +193,11 @@ func (s *Server) handleSetBookRatings(w http.ResponseWriter, r *http.Request) {
 	writeErr(w, http.StatusBadRequest, msg)
 }
 
-// ratingScaleWords says in plain words where the inherited rating comes from while the reader has not yet said how many
+// ratingScaleWords says in plain words what is inherited from Grimmory while the reader has not yet said how many
 // stars Grimmory's own rating counts to.
 func ratingScaleWords(scale int) string {
 	if scale == 5 || scale == 10 {
 		return fmt.Sprintf("Your own Grimmory rating is read as out of %d.", scale)
 	}
-	return "Grimmory's public rating is shown until you say how many stars your own Grimmory rating counts to."
+	return "Nothing is taken from Grimmory as your rating until you say how many stars your own Grimmory rating counts to. The ratings of the sites it looks books up on are kept as provider ratings, not as yours."
 }

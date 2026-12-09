@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -237,6 +238,8 @@ type bookDetail struct {
 	Formats []bookFormat `json:"formats"`
 	// The reader's own ratings and the ones inherited, as on the list row (0102, ADR-0956).
 	Ratings bookRatings `json:"ratings"`
+	// What the sites a source looks the book up on rate it, as on the list row (0104, ADR-0963).
+	ProviderRatings []bookProviderRating `json:"provider_ratings"`
 }
 
 func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
@@ -272,6 +275,12 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 		return nil, rerr
 	} else {
 		b.Ratings = rm[id]
+	}
+	b.ProviderRatings = []bookProviderRating{}
+	if pm, perr := s.bookProviderRatings(uid, []int64{id}); perr != nil {
+		return nil, perr
+	} else if ps := pm[id]; ps != nil {
+		b.ProviderRatings = ps
 	}
 	b.Genres = []string{}
 	rows, err := s.Store.DB.Query(`
@@ -530,6 +539,57 @@ type bookListItem struct {
 	// The reader's own ratings, one for the book and one for the audiobook, in half stars, and the ones inherited from a
 	// source where there is none of their own (0102, ADR-0956). Null where there is none; see ratings.go.
 	Ratings bookRatings `json:"ratings"`
+	// What the sites a source looks the book up on (Goodreads, Hardcover, ...) rate it (0104, ADR-0963). Empty for a book no
+	// source has a rating of. They are the provider's opinion and are never the reader's own rating or a stand-in for it.
+	ProviderRatings []bookProviderRating `json:"provider_ratings"`
+}
+
+// bookProviderRating is what one provider rates a book: `value` out of `scale` (5 or 10), the mean of `count` ratings (0 when
+// the source does not say), and who told Tippani (`grimmory`).
+type bookProviderRating struct {
+	Provider string  `json:"provider"`
+	Value    float64 `json:"value"`
+	Scale    int     `json:"scale"`
+	Count    int     `json:"count"`
+	Source   string  `json:"source"`
+}
+
+// providerOrder keeps one book's provider ratings in a fixed order, the one the client reads them in, so a list row does
+// not reshuffle between two answers.
+var providerOrder = []string{"goodreads", "hardcover", "amazon", "audible", "applebooks", "douban", "lubimyczytac", "ranobedb"}
+
+// bookProviderRatings maps book id -> its provider ratings, for the reader's books or the ones named, in one query.
+func (s *Server) bookProviderRatings(uid int64, only []int64) (map[int64][]bookProviderRating, error) {
+	onlyClause, onlyArgs := onlyIDs("book_id", only)
+	rows, err := s.Store.DB.Query(`SELECT book_id, provider, value, scale, rating_count, source FROM provider_ratings
+		WHERE user_id = ?`+onlyClause+` ORDER BY book_id, provider, source`, append([]any{uid}, onlyArgs...)...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[int64][]bookProviderRating{}
+	for rows.Next() {
+		var id int64
+		var p bookProviderRating
+		if err := rows.Scan(&id, &p.Provider, &p.Value, &p.Scale, &p.Count, &p.Source); err != nil {
+			olog.Warnf(olog.CodeBookRowScan, "[book] provider rating row scan failed: %v", err)
+			continue
+		}
+		out[id] = append(out[id], p)
+	}
+	for id, l := range out {
+		rank := func(p string) int {
+			for i, n := range providerOrder {
+				if n == p {
+					return i
+				}
+			}
+			return len(providerOrder)
+		}
+		sort.SliceStable(l, func(i, j int) bool { return rank(l[i].Provider) < rank(l[j].Provider) })
+		out[id] = l
+	}
+	return out, rows.Err()
 }
 
 // bookFormat is one file type a book is held in: Grimmory's own `bookType` in lower case (pdf, epub, cbx, fb2, mobi,
@@ -643,8 +703,16 @@ func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any)
 	if err != nil {
 		return nil, fmt.Errorf("ratings: %w", err)
 	}
+	providers, err := s.bookProviderRatings(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("provider ratings: %w", err)
+	}
 	for i := range items {
 		items[i].Ratings = ratings[items[i].ID]
+		items[i].ProviderRatings = []bookProviderRating{}
+		if ps := providers[items[i].ID]; ps != nil {
+			items[i].ProviderRatings = ps
+		}
 		if gs := byBook[items[i].ID]; gs != nil {
 			items[i].Genres = gs
 		}

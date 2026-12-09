@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Provider ratings: what Goodreads, Hardcover, Amazon and the other sites rate a book.**
+  Grimmory carries them in a book's metadata; a sync now keeps them per book (replaced as a set,
+  so one Grimmory stops carrying goes away) and the book list, the book and the phone's change
+  feed carry them as `provider_ratings`: `[{provider, value, scale, count, source}]`, empty for
+  a book with none. Goodreads, Hardcover, Amazon, Audible and Apple Books are out of 5; Douban,
+  Lubimyczytac and RanobeDB out of 10. They are what the site thinks, never your rating or a
+  stand-in for it. API revision 23, feature `provider-ratings`. ADR-0963.
+
 - **Grimmory syncs by itself, and Audiobookshelf wins an audiobook both hold.** The
   fifteen-minute run that keeps Audiobookshelf in step now also syncs each connected Grimmory
   (one clock, two queues), and does nothing while the server is offline or a sign-in is refused.
@@ -17,6 +25,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   neither read nor sent for it. An audiobook rating stays in Tippani, because Audiobookshelf has
   nowhere to keep one. The sync's words say how many audiobooks were left to Audiobookshelf.
   ADR-0960, ADR-0961, ADR-0962.
+
+### Changed
+
+- **Grimmory's public rating is no longer inherited as your rating.** Only your own Grimmory
+  rating is inherited, once you say how many stars Grimmory counts to; until then nothing is.
+  Your own rating stays Tippani's. The sites' ratings are kept as provider ratings instead.
+  (Revises ADR-0956 point 6; ADR-0963.)
+
+### Fixed
+
+- **Grimmory's paged book list is read the way a real Grimmory sends it.** Read against the
+  owner's Grimmory v3.5.1: the paging is in a `page` object beside `content`, which the sync had
+  looked for at the top level, so the total and the last page were wrong. Also, the real answer
+  carries no top-level rating, personal rating or read status until one is set, which the sync
+  already read as none.
 
 ## [3.16.0] - 2026-12-09
 

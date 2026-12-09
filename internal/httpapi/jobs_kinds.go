@@ -187,13 +187,13 @@ var builtinJobKinds = []queuedKind{
 		counts: countsNamed("created", "linked", "missing", "to_shelf", "to_abs", "failed"), run: runABSSync},
 	//
 	// {}: sync the reader's Grimmory (grimmory_sync.go, ADR-0955). Queued by POST /integrations/grimmory/sync, never through
-	// POST /jobs. Result {created, linked, already, missing, covers, details, formats, skipped, failed, state_to_shelf,
+	// POST /jobs. Result {created, linked, already, missing, covers, details, formats, provider_ratings, skipped, failed, state_to_shelf,
 	// state_to_grimmory, ratings_sent, audio_left_to_abs, push_stopped, stopped, possible_duplicates}; counts {created, linked,
-	// missing, formats, failed, state_to_shelf, state_to_grimmory, ratings_sent, audio_left_to_abs, annotations_staged,
-	// annotations_skipped, annotations_updated, annotations_failed} (ADR-0957, ADR-0958, ADR-0961). Also queued every fifteen
+	// missing, formats, provider_ratings, failed, state_to_shelf, state_to_grimmory, ratings_sent, audio_left_to_abs,
+	// annotations_staged, annotations_skipped, annotations_updated, annotations_failed} (ADR-0957, ADR-0958, ADR-0961, ADR-0963). Also queued every fifteen
 	// minutes by the one clock (grimmory_schedule.go, ADR-0962). Run again after success: Grimmory has moved on.
 	{name: grimSyncKind, rerunnable: true, againAfterSuccess: true,
-		counts: countsNamed("created", "linked", "missing", "formats", "failed", "state_to_shelf", "state_to_grimmory", "ratings_sent", "audio_left_to_abs",
+		counts: countsNamed("created", "linked", "missing", "formats", "provider_ratings", "failed", "state_to_shelf", "state_to_grimmory", "ratings_sent", "audio_left_to_abs",
 			"annotations_staged", "annotations_skipped", "annotations_updated", "annotations_failed"), run: runGrimmorySync},
 	//
 	// {id}: fetch one speech model's files from Hugging Face, once, and keep each only when its sha256 is the pinned one

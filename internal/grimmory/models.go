@@ -97,8 +97,12 @@ type Book struct {
 	// documented). HasPersonalRating is false when the field was absent or null, which is not a rating of 0.
 	PersonalRating    int
 	HasPersonalRating bool
-	// Rating is the rating Grimmory's metadata holds (a public one), 0 when it has none.
+	// Rating is a top-level `rating` or `metadata.rating`, which the owner's Grimmory v3.5.1 never sent (every book had it
+	// null on 9 December 2026), so it is 0 there. It is kept as read and NOT inherited as the reader's own: the public
+	// ratings are ProviderRatings (ADR-0963).
 	Rating float64
+	// ProviderRatings are the ratings of the sites Grimmory looks the book up on, from its metadata. Empty when there are none.
+	ProviderRatings []ProviderRating
 	// TextPercent and AudioPercent are how far the reader is, 0 to 100, from the progress object of the book's text formats
 	// (epub, pdf, cbx, KOReader, Kobo; the furthest one) and of its audiobook. They are read as a percentage from 0 to 100,
 	// which the reference does not say (UNVERIFIED), and 0 when the answer has none. HasTextPercent and HasAudioPercent say
@@ -109,6 +113,54 @@ type Book struct {
 	// HasMeta says the answer carried a metadata object, so a list that leaves it out is told from one that has nothing to
 	// say. A book without it needs one request of its own before its details can be filled in.
 	HasMeta bool
+}
+
+// ProviderRating is what one site Grimmory looks a book up on says of it: Goodreads, Hardcover and so on. It is not the
+// reader's rating and is never used as a stand-in for it (ADR-0963); it is kept and shown beside the book as what that
+// provider thinks. Scale is what the value is out of (5 or 10) and Count how many ratings it is the mean of, 0 when
+// Grimmory does not say.
+type ProviderRating struct {
+	Provider string  `json:"provider"`
+	Value    float64 `json:"value"`
+	Scale    int     `json:"scale"`
+	Count    int     `json:"count"`
+}
+
+// providerFields are the metadata ratings Grimmory carries, in the order they are kept, with the scale each is out of and
+// the field that holds how many ratings it is the mean of ("" when there is none). Goodreads, Hardcover and Amazon were
+// read on the owner's Grimmory v3.5.1 on 9 December 2026 (values like 4.41, out of 5). Audible and Apple Books are out of 5
+// by their own sites and the three out of 10 (Douban, Lubimyczytac, RanobeDB) by theirs, but none of those five had a value
+// on that server: their scales and field names are UNVERIFIED, from Grimmory's published reference.
+var providerFields = []struct {
+	provider, field, count string
+	scale                  int
+}{
+	{"goodreads", "goodreadsRating", "goodreadsReviewCount", 5},
+	{"hardcover", "hardcoverRating", "hardcoverReviewCount", 5},
+	{"amazon", "amazonRating", "amazonReviewCount", 5},
+	{"audible", "audibleRating", "audibleReviewCount", 5},
+	{"applebooks", "applebooksRating", "applebooksReviewCount", 5},
+	{"douban", "doubanRating", "doubanReviewCount", 10},
+	{"lubimyczytac", "lubimyczytacRating", "", 10},
+	{"ranobedb", "ranobedbRating", "", 10},
+}
+
+// providerRatings reads the metadata's ratings, forgivingly: a missing, null or zero value is no rating, and so is one
+// above its own scale (a mark that cannot be right is not shown as one).
+func providerRatings(meta map[string]any) []ProviderRating {
+	var out []ProviderRating
+	for _, f := range providerFields {
+		v := num(meta[f.field])
+		if v <= 0 || v > float64(f.scale) {
+			continue
+		}
+		n := 0
+		if f.count != "" {
+			n = max(0, int(num(meta[f.count])))
+		}
+		out = append(out, ProviderRating{Provider: f.provider, Value: v, Scale: f.scale, Count: n})
+	}
+	return out
 }
 
 // Author is the authors as one credit line, as the library keeps them.
@@ -215,6 +267,7 @@ func bookFrom(j any) Book {
 	if b.Rating == 0 {
 		b.Rating = num(meta["rating"])
 	}
+	b.ProviderRatings = providerRatings(meta)
 	b.DurationSeconds = int64(num(obj(meta["audiobookMetadata"])["durationSeconds"]))
 	for _, k := range []string{"epubProgress", "pdfProgress", "cbxProgress", "koreaderProgress", "koboProgress"} {
 		if p, ok := m[k].(map[string]any); ok {

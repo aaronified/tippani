@@ -182,6 +182,10 @@ func (s *Server) handleGrimmoryConnect(w http.ResponseWriter, r *http.Request) {
 			internalError(w, r, "grimmory connect: clear formats", err)
 			return
 		}
+		if _, err := s.Store.DB.Exec(`DELETE FROM provider_ratings WHERE user_id = ?`, uid); err != nil {
+			internalError(w, r, "grimmory connect: clear provider ratings", err)
+			return
+		}
 		if _, err := s.Store.DB.Exec(`UPDATE grimmory_editions SET state = 'missing' WHERE user_id = ? AND state = 'linked'`, uid); err != nil {
 			internalError(w, r, "grimmory connect: unlink", err)
 			return

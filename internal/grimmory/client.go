@@ -387,6 +387,18 @@ func itemsOf(j any) (items []any, total int, last bool, ok bool) {
 		}
 	}
 	last, _ = m["last"].(bool)
+	// Grimmory v3.5.1 puts the paging in a `page` object ({number, size, totalElements, totalPages, cursor}) beside the
+	// `content`, not at the top level (read on the owner's server, 9 December 2026).
+	if pg, has := m["page"].(map[string]any); has {
+		if t, ok := pg["totalElements"].(float64); ok {
+			total = int(t)
+		}
+		if n, ok := pg["number"].(float64); ok {
+			if pages, ok := pg["totalPages"].(float64); ok {
+				last = int(n)+1 >= int(pages)
+			}
+		}
+	}
 	return items, total, last, true
 }
 

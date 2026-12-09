@@ -34,6 +34,7 @@ var syncFeeders = map[string][]string{
 	"tags":             {"UPDATE"}, // a rename; a deleted tag cascades into the joins above
 	"book_genres":      {"INSERT", "UPDATE", "DELETE"},
 	"grimmory_formats": {"INSERT", "UPDATE", "DELETE"}, // a book's file types, which its list row carries (0101)
+	"provider_ratings": {"INSERT", "UPDATE", "DELETE"}, // a book's provider ratings, which its list row carries (0104)
 	"movie_genres":     {"INSERT", "UPDATE", "DELETE"},
 	"genres":           {"UPDATE"},
 	"item_reviews":     {"INSERT", "UPDATE", "DELETE"}, // every quote row reports its review state

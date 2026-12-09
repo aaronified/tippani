@@ -188,15 +188,17 @@ func TestRatingsGrimmorysIsInheritedWhereIHaveNoneAndNeverCopiedIn(t *testing.T)
 	rows := w.rows()
 	dune, sap, dra := rows["Dune"], rows["Sapiens"], rows["Dracula"]
 
-	// Until the reader says how many stars Grimmory counts to, only its public rating (a known 0 to 5) is used.
-	if s := w.settings(); s.RatingScale != 0 || !strings.Contains(s.RatingWords, "public rating") {
+	// Until the reader says how many stars Grimmory counts to, NOTHING is inherited: the public rating the books carry (4.3 and
+	// 3.9 here) is a provider rating, not the reader's (ADR-0963), and a whole number of an unknown range cannot be turned into
+	// half stars.
+	if s := w.settings(); s.RatingScale != 0 || !strings.Contains(s.RatingWords, "Nothing is taken from Grimmory as your rating") {
 		t.Fatalf("the scale before it is said: %+v", s)
 	}
-	wantSide(t, "Dune book, public 4.3", dune.Ratings.Book, nil, 9) // 4.3 stars is 8.6 half stars
+	wantSide(t, "Dune book, before the scale", dune.Ratings.Book, nil, 0)
 	wantSide(t, "Dune audio: a book held with a text file is rated as the book", dune.Ratings.Audio, nil, 0)
 	wantSide(t, "Sapiens", sap.Ratings.Book, nil, 0)
 	wantSide(t, "Dracula book", dra.Ratings.Book, nil, 0)
-	wantSide(t, "Dracula audio, public 3.9: an audio-only book rates the audiobook", dra.Ratings.Audio, nil, 8)
+	wantSide(t, "Dracula audio, before the scale", dra.Ratings.Audio, nil, 0)
 
 	cursor := fetchSyncPage(t, w.c, "", 0).Next
 	// Out of 10: the reader's own Grimmory rating is the half-star number itself.
