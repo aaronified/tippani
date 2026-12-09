@@ -1162,5 +1162,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0961](ADR-0961-Audiobookshelf-Wins-An-Audiobook-That-Grimmory-Holds-Too-Its-Position-And-Status-Are-The-Audiobook-s.md): Audiobookshelf wins an audiobook that Grimmory holds too: its position and status are the audiobook's
 - [ADR-0962](ADR-0962-Grimmory-Syncs-On-The-Same-Fifteen-Minute-Clock-As-Audiobookshelf-Which-Is-Still-One-Clock.md): Grimmory syncs on the same fifteen-minute clock as Audiobookshelf, which is still one clock
 - [ADR-0963](ADR-0963-Public-Ratings-Are-Provider-Ratings-Kept-Beside-A-Book-And-Never-Stand-In-For-The-Readers-Own.md): Public ratings are provider ratings, kept beside a book, and never stand in for the reader's own
+- [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md): Grimmory is read from its own database first, through a read-only user Tippani makes itself, and written only through its API
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

@@ -22,6 +22,7 @@ import (
 	"tippani/internal/abs"
 	"tippani/internal/auth"
 	"tippani/internal/grimmory"
+	"tippani/internal/grimmory/gdb"
 	"tippani/internal/i18n"
 	"tippani/internal/jobs"
 	"tippani/internal/metadata"
@@ -198,7 +199,13 @@ type Server struct {
 	grimHTTP    *http.Client
 	grimMu      sync.Mutex
 	grimRunning map[int64]bool
-	grimClients map[int64]*grimmory.Client
+	// Grimmory's own database, read before its API when the reader has set it up (ADR-0964). grimDBFor opens the reader's view
+	// of it with the read-only login stored on their connection; grimProvision and grimDropUser are the two administrative acts
+	// (make the user, remove it). All three are fields so a test can supply a database.
+	grimDBFor     func(ctx context.Context, c *grimConn) (grimDBSource, func(), error)
+	grimProvision func(ctx context.Context, a gdb.Admin) (gdb.Provisioned, error)
+	grimDropUser  func(ctx context.Context, a gdb.Admin, userHost string) error
+	grimClients   map[int64]*grimmory.Client
 
 	// The speech models phones download (speech_models.go, ADR-0941). speechStore is the folder they live in;
 	// speechBase, speechCatalog and speechWait are what a test replaces (the address Hugging Face is asked at, the models
@@ -246,6 +253,9 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
 		grimHTTP:      abs.NewHTTPClient(),
+		grimDBFor:     realGrimDB,
+		grimProvision: gdb.Provision,
+		grimDropUser:  gdb.DropUser,
 		translator:    translate.New(os.Getenv("TIPPANI_TRANSLATE_COMMAND"), filepath.Join(dataDir, "translate"), outbound.Off),
 		speechStore:   speechmodels.NewStore(dataDir),
 		speechClient:  speechmodels.NewClient(),
@@ -371,6 +381,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PUT /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryChooseLibraries))
 	mux.Handle("POST /integrations/grimmory/sync", s.requireAuth(s.handleGrimmorySync))
 	mux.Handle("PATCH /integrations/grimmory", s.requireAuth(s.handleGrimmorySettings))
+	// Reading its database with a read-only login Tippani makes for itself (grimmory_dbsetup.go, ADR-0964).
+	mux.Handle("PUT /integrations/grimmory/database", s.requireAuth(s.handleGrimmoryDBSetup))
+	mux.Handle("DELETE /integrations/grimmory/database", s.requireAuth(s.handleGrimmoryDBOff))
 	// The speech models a phone downloads once and then runs itself (speech_models.go, ADR-0941).
 	mux.Handle("GET /models/speech", s.requireAuth(s.handleSpeechModels))
 	mux.Handle("GET /models/speech/{id}/files/{name}", s.requireAuth(s.handleSpeechFile))

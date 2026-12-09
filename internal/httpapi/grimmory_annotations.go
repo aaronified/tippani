@@ -167,7 +167,7 @@ func (r *grimRun) syncAnnotations(ctx context.Context) error {
 			r.res.Stopped = true
 			break
 		}
-		anns, err := r.cl.Annotations(ctx, e.Item)
+		anns, err := r.reads.Annotations(ctx, e.Item)
 		switch {
 		case err == nil:
 		case grimmory.KindOf(err) == grimmory.NotFound:

@@ -7,7 +7,7 @@ Source of truth: this wiki page.
 
 **What was decided.**
 
-1. **The REST API, not MariaDB.** [Roadmap §19](Roadmap.md) planned to read Grimmory's MariaDB directly, with Tippani on the same compose file. That is replaced by Grimmory's documented API under `/api/v1`, signed in as the reader, like the [Audiobookshelf integration](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md).
+1. **The REST API, not MariaDB.** *(Amended on 9 December 2026 by [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md): the owner asked for the database to be read first. The API stays as the fallback, the sign-in and the only way anything is written.)* [Roadmap §19](Roadmap.md) planned to read Grimmory's MariaDB directly, with Tippani on the same compose file. That is replaced by Grimmory's documented API under `/api/v1`, signed in as the reader, like the [Audiobookshelf integration](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md).
 2. **The server does it.** The reader signs in once through Tippani; tokens are kept, the password never. A job pulls and pushes. The phone and the web page get a settings card only.
 3. **Ratings.** Tippani's rating is final and per format (a book rating and an audiobook rating). Where the reader has not rated, the Grimmory (book) or Audiobookshelf (audiobook) value is inherited and shown as inherited. A rating the reader sets is sent back to its own source.
 4. **Built in parts**, each a pull request: client and connection with books, file types, metadata and covers first; then ratings and read state both ways; then annotations pulled; then the settings screens.
