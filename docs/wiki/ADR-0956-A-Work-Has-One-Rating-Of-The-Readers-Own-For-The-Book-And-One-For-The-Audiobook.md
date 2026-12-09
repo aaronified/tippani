@@ -24,3 +24,5 @@ Source of truth: this wiki page.
 **What it costs.** Two more columns on every book, read in the list row's one query. The phone must learn the new field; an older phone ignores it. Nothing is read from Audiobookshelf. The public-rating fallback means a book shows a rating the reader never set until they say how Grimmory counts, which the status words explain.
 
 **Not verified.** That Grimmory's public `rating` is a 0 to 5 number (the reference types it as a double and does not state a range). That `personalRating` is a whole number in whichever scale the reader says. Nothing has run against a real Grimmory.
+
+**Confirmed (9 December 2026).** Asked what to do with audiobook ratings, since Audiobookshelf has no rating of its own, the owner chose "Keep them in Tippani only (Recommended)": see [ADR-0960](ADR-0960-An-Audiobook-Rating-Stays-In-Tippani-Because-Audiobookshelf-Has-Nowhere-To-Keep-One.md).

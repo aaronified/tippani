@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Grimmory syncs by itself, and Audiobookshelf wins an audiobook both hold.** The
+  fifteen-minute run that keeps Audiobookshelf in step now also syncs each connected Grimmory
+  (one clock, two queues), and does nothing while the server is offline or a sign-in is refused.
+  Where a book is held by Audiobookshelf and Grimmory also holds it as an audiobook file, the
+  audiobook's status and position come from Audiobookshelf only, as you chose; Grimmory's are
+  neither read nor sent for it. An audiobook rating stays in Tippani, because Audiobookshelf has
+  nowhere to keep one. The sync's words say how many audiobooks were left to Audiobookshelf.
+  ADR-0960, ADR-0961, ADR-0962.
+
 ## [3.16.0] - 2026-12-09
 
 ### Added

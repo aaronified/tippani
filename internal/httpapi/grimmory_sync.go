@@ -173,6 +173,9 @@ type grimResult struct {
 	StateToShelf    int `json:"state_to_shelf"`
 	StateToGrimmory int `json:"state_to_grimmory"`
 	RatingsSent     int `json:"ratings_sent"`
+	// AudioLeftToABS counts audio-only Grimmory editions whose audiobook status and position were left to Audiobookshelf,
+	// because it holds the same book (ADR-0961).
+	AudioLeftToABS int `json:"audio_left_to_abs"`
 	// Annotations (0103, ADR-0958): staged into the import queue, left out (a place marked with nothing written, or an edit to
 	// a quote already accepted or discarded), a waiting quote changed by an edit, and books whose annotations could not be read.
 	AnnotationsStaged  int      `json:"annotations_staged"`
@@ -192,6 +195,9 @@ func (r grimResult) summary() string {
 	}
 	if r.StateToShelf > 0 || r.StateToGrimmory > 0 || r.RatingsSent > 0 {
 		parts = append(parts, fmt.Sprintf("reading state: %d taken from Grimmory, %d sent to it; %d ratings sent", r.StateToShelf, r.StateToGrimmory, r.RatingsSent))
+	}
+	if r.AudioLeftToABS > 0 {
+		parts = append(parts, fmt.Sprintf("%s left to Audiobookshelf, which holds them too", countOf(r.AudioLeftToABS, "audiobook", "audiobooks")))
 	}
 	if r.AnnotationsStaged > 0 || r.AnnotationsUpdated > 0 || r.AnnotationsSkipped > 0 {
 		line := fmt.Sprintf("%s waiting in the import queue", countOf(r.AnnotationsStaged, "annotation", "annotations"))

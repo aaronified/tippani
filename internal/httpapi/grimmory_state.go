@@ -15,6 +15,10 @@ package httpapi
 // does not give, so nothing is sent for it. base_progress therefore keeps the percent Grimmory last REPORTED, so a percent
 // that Tippani could not send never reads as Grimmory moving.
 //
+// AUDIOBOOKSHELF WINS (ADR-0961). When Grimmory holds only an audiobook file for a book that a linked Audiobookshelf edition
+// also holds, the audiobook's status and position come from Audiobookshelf alone: nothing is read from or sent to Grimmory for
+// the audiobook form, and its base is left as it was. The book form, and the audiobook rating, are not affected.
+//
 // WHICH SIDE OF THE BOOK. A Grimmory book gives its state to the book's text form (status, progress) unless it holds only an
 // audiobook file, which gives it to the audiobook form (audio_status, audio_progress), the same rule that places its rating.
 //
@@ -185,12 +189,16 @@ type grimStateEdition struct {
 	RatingPushed int
 	Personal     sql.NullInt64
 	AudioOnly    bool
+	// AudioFromABS is true when this is an audio-only Grimmory edition of a book that Audiobookshelf also holds (a linked abs
+	// edition). Audiobookshelf then owns the audiobook's status and position (ADR-0961).
+	AudioFromABS bool
 }
 
 func (s *Server) grimStateEditions(uid int64) ([]grimStateEdition, error) {
 	rows, err := s.Store.DB.Query(`SELECT e.id, e.item_id, e.book_id, e.has_base, e.base_status, e.base_progress, e.rating_pushed, e.personal_rating,
 		EXISTS(SELECT 1 FROM grimmory_formats f WHERE f.edition_id = e.id AND f.format = 'audiobook')
-		  AND NOT EXISTS(SELECT 1 FROM grimmory_formats f WHERE f.edition_id = e.id AND f.format <> 'audiobook')
+		  AND NOT EXISTS(SELECT 1 FROM grimmory_formats f WHERE f.edition_id = e.id AND f.format <> 'audiobook'),
+		EXISTS(SELECT 1 FROM abs_editions a WHERE a.user_id = e.user_id AND a.book_id = e.book_id AND a.state = 'linked')
 		FROM grimmory_editions e JOIN books b ON b.id = e.book_id AND b.user_id = e.user_id
 		WHERE e.user_id = ? AND e.state = 'linked' ORDER BY e.id`, uid)
 	if err != nil {
@@ -201,7 +209,7 @@ func (s *Server) grimStateEditions(uid int64) ([]grimStateEdition, error) {
 	for rows.Next() {
 		var e grimStateEdition
 		var hb int
-		if err := rows.Scan(&e.ID, &e.ItemID, &e.BookID, &hb, &e.BaseStatus, &e.BaseProgress, &e.RatingPushed, &e.Personal, &e.AudioOnly); err != nil {
+		if err := rows.Scan(&e.ID, &e.ItemID, &e.BookID, &hb, &e.BaseStatus, &e.BaseProgress, &e.RatingPushed, &e.Personal, &e.AudioOnly, &e.AudioFromABS); err != nil {
 			return nil, err
 		}
 		e.HasBase = hb != 0
@@ -251,7 +259,11 @@ func (r *grimRun) syncState(ctx context.Context) error {
 		if !ok {
 			continue // not listed this run (another library): left for a run that lists it
 		}
-		if err := r.stateOne(ctx, e, it); err != nil {
+		if e.AudioOnly && e.AudioFromABS {
+			// Audiobookshelf holds this audiobook too and wins (ADR-0961): its status and position are the audiobook's, so
+			// Grimmory's are neither read nor written. The rating below is not state and is handled as before.
+			r.res.AudioLeftToABS++
+		} else if err := r.stateOne(ctx, e, it); err != nil {
 			if grimFatal(err) {
 				return err
 			}

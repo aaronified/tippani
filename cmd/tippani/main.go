@@ -277,8 +277,9 @@ func serve() {
 	srv.Jobs, srv.Logbook = runner, lb
 	// The kinds a person can start, on the queue before the first request.
 	srv.RegisterJobKinds()
-	// The 15-minute Audiobookshelf run (ADR-0937): queues a sync for each connected reader, and is stopped first at shutdown.
-	stopABS := srv.StartABSSchedule(0)
+	// The 15-minute run (ADR-0937, ADR-0962): queues a sync for each reader connected to Audiobookshelf and each connected to
+	// Grimmory, on one clock, and is stopped first at shutdown.
+	stopABS := srv.StartSchedule(0)
 	// The uploads waiting for their imports: kept for the ones Boot just marked
 	// interrupted, so they can be run again, and gone for everything else.
 	srv.SweepSpool()
