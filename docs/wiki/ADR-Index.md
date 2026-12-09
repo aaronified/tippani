@@ -1152,5 +1152,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0951](ADR-0951-A-Cover-Can-Be-Asked-For-Small-And-The-Small-Copy-Is-Kept-Until-Its-Cover-Goes.md): A cover can be asked for small, and the small copy is kept until its cover goes
 - [ADR-0952](ADR-0952-A-Picture-Is-Served-Only-To-The-Reader-Whose-It-Is.md): A picture is served only to the reader whose it is
 - [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md): A KOReader has its own credential, and sends its place and its notes
+- [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md): Grimmory is synced through its REST API as the reader, not by reading its database
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
