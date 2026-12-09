@@ -75,6 +75,9 @@ type Server struct {
 	OIDCLinkByUsername bool
 	oidc               oidcState
 
+	// FwdAuth is sign-in by the reverse proxy's header (forward_auth.go); nil is off, the default.
+	FwdAuth *ForwardAuth
+
 	// PushoverToken is the operator's Pushover application token, used for any
 	// reader who has not brought their own. PushoverAPI is the endpoint, a seam
 	// for tests. See notify.go.
@@ -868,11 +871,15 @@ func (s *Server) Handler() http.Handler {
 	root.HandleFunc("GET /healthz", s.handleHealthz)
 	root.Handle("/", s.spaHandler())
 
+	// Sign-in by the proxy's header, when the operator switched it on: outermost of the routes, so every handler below sees
+	// the session it made and none sees the header (forward_auth.go).
+	var top http.Handler = s.forwardAuth(root)
+
 	csrf := http.NewCrossOriginProtection()
 	// gzip sits inside logRequests so the logged byte count is what actually
 	// went over the wire, not the pre-compression size. running.track sits
 	// inside it too, so it sees the request id logRequests assigned.
-	return s.logRequests(s.running.track(gzipResponses(securityHeaders(exceptBearer(csrf.Handler(root), root)))))
+	return s.logRequests(s.running.track(gzipResponses(securityHeaders(exceptBearer(csrf.Handler(top), top)))))
 }
 
 // exceptBearer routes requests that carry an Authorization: Bearer credential

@@ -660,7 +660,7 @@ func TestGrimmoryASignInGrimmoryNoLongerAcceptsAsksMeToConnectAgain(t *testing.T
 		JobID int64 `json:"job_id"`
 	}](t, w.c.mustDo("POST", "/integrations/grimmory/sync", nil, http.StatusAccepted))
 	j := w.c.jobEnded(out.JobID)
-	if j.State != "failed" || !strings.Contains(j.Error, "Connect again with your password") {
+	if j.State != "failed" || !strings.Contains(j.Error, "Connect again with your Grimmory password") {
 		t.Fatalf("the sync: %s %q", j.State, j.Error)
 	}
 	if st := w.status(); !st.NeedsLogin || st.LastOutcome != "failed" {

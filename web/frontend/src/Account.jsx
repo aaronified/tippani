@@ -299,7 +299,10 @@ export function Profile({ user, onUser, logout }) {
               <p className="text-sm font-semibold">{t('account.logout.title')}</p>
               <InfoDot title={t('account.logout.info.title')} text={t('account.logout.info.body')} />
             </div>
-            {logout && (
+            {logout && user?.forward_auth?.state === 'signed_in' && (
+              <p className="max-w-md text-sm" style={{ color: 'var(--faint)' }}>{t('account.logout.proxy')}</p>
+            )}
+            {logout && user?.forward_auth?.state !== 'signed_in' && (
               <GhostButton icon={<IconLogout />} keepLabel onClick={logout}>
                 {t('account.logout.action')}
               </GhostButton>

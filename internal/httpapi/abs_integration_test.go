@@ -547,7 +547,7 @@ func TestASignInAudiobookshelfNoLongerAcceptsAsksMeToConnectAgain(t *testing.T) 
 		JobID int64 `json:"job_id"`
 	}](t, w.c.mustDo("POST", "/integrations/abs/sync", nil, http.StatusAccepted))
 	j := w.c.jobEnded(out.JobID)
-	if j.State != "failed" || !strings.Contains(j.Error, "Connect again with your password") {
+	if j.State != "failed" || !strings.Contains(j.Error, "Connect again with your Audiobookshelf password") {
 		t.Fatalf("the sync: %s %q", j.State, j.Error)
 	}
 	st := w.status()
