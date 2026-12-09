@@ -53,8 +53,13 @@ type Book struct {
 	ReadStatus   string
 	// PersonalRating is nil for a book the user has not rated, which the server writes as null.
 	PersonalRating *int
-	// Rating is the metadata rating.
-	Rating          float64
+	// Rating is a top-level rating, which a real Grimmory v3.5.1 never sends (it is 0 there); left in to prove it is not inherited.
+	Rating float64
+	// ProviderRatings are the sites' ratings in the metadata, by the provider's lower-case name (goodreads, hardcover, amazon,
+	// audible, applebooks, douban, lubimyczytac, ranobedb), written as `<provider>Rating`; ProviderCounts are written as
+	// `<provider>ReviewCount`. A zero or absent entry is left out, as the real server does.
+	ProviderRatings map[string]float64
+	ProviderCounts  map[string]int
 	DurationSeconds int64
 	NoCover         bool
 	Shelves         []string
@@ -285,6 +290,14 @@ func (b *Book) wire(full bool) map[string]any {
 	if full {
 		meta["description"], meta["publisher"], meta["narrator"] = b.Description, b.Publisher, b.Narrator
 	}
+	for p, v := range b.ProviderRatings {
+		if v != 0 {
+			meta[p+"Rating"] = v
+			if n := b.ProviderCounts[p]; n > 0 {
+				meta[p+"ReviewCount"] = n
+			}
+		}
+	}
 	if b.DurationSeconds > 0 {
 		meta["audiobookMetadata"] = map[string]any{"durationSeconds": b.DurationSeconds}
 	}
@@ -444,7 +457,10 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		for _, b := range s.books[from:to] {
 			rows = append(rows, s.listRow(b))
 		}
-		writeJSON(w, map[string]any{"content": nonNilAny(rows), "totalElements": len(s.books), "number": page, "last": to >= len(s.books)})
+		pages := max(1, (len(s.books)+size-1)/size)
+		// the shape the owner's Grimmory v3.5.1 gave: the paging is in a `page` object beside `content`
+		writeJSON(w, map[string]any{"content": nonNilAny(rows), "links": []any{},
+			"page": map[string]any{"number": page, "size": size, "totalElements": len(s.books), "totalPages": pages}})
 	case path == "/api/v1/books":
 		s.gate()
 		var rows []any

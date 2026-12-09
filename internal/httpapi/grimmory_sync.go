@@ -168,6 +168,7 @@ type grimResult struct {
 	Covers          int `json:"covers"`
 	Details         int `json:"details"`
 	Formats         int `json:"formats"`
+	ProviderRatings int `json:"provider_ratings"`
 	Skipped         int `json:"skipped"`
 	Failed          int `json:"failed"`
 	StateToShelf    int `json:"state_to_shelf"`
@@ -190,6 +191,9 @@ type grimResult struct {
 func (r grimResult) summary() string {
 	parts := []string{fmt.Sprintf("%d books made, %d joined to books you had, %d missing from Grimmory", r.Created, r.Linked, r.Missing)}
 	parts = append(parts, fmt.Sprintf("%d covers and %d sets of details filled in, file types set on %d", r.Covers, r.Details, r.Formats))
+	if r.ProviderRatings > 0 {
+		parts = append(parts, fmt.Sprintf("provider ratings set on %d", r.ProviderRatings))
+	}
 	if r.Skipped > 0 {
 		parts = append(parts, fmt.Sprintf("%d skipped because they carry no library", r.Skipped))
 	}
@@ -478,9 +482,12 @@ func (r *grimRun) mirror(ctx context.Context, libraryIDs []string) error {
 		if _, err := s.Store.DB.Exec(`UPDATE grimmory_editions SET state = 'missing' WHERE id = ?`, e.ID); err != nil {
 			return fmt.Errorf("a book could not be marked missing: %w", err)
 		}
-		// A book Grimmory no longer holds is held in no format by it.
+		// A book Grimmory no longer holds is held in no format by it, and no provider's rating comes through it.
 		if _, err := s.Store.DB.Exec(`DELETE FROM grimmory_formats WHERE edition_id = ?`, e.ID); err != nil {
 			return fmt.Errorf("a book's file types could not be cleared: %w", err)
+		}
+		if _, err := s.Store.DB.Exec(`DELETE FROM provider_ratings WHERE edition_id = ?`, e.ID); err != nil {
+			return fmt.Errorf("a book's provider ratings could not be cleared: %w", err)
 		}
 		r.res.Missing++
 	}
@@ -609,7 +616,78 @@ func (r *grimRun) record(editionID, bookID int64, it grimmory.Book) error {
 	if changed {
 		r.res.Formats++
 	}
+	if it.HasMeta {
+		changed, err = s.grimSetProviderRatings(r.uid, editionID, bookID, it.ProviderRatings)
+		if err != nil {
+			return err
+		}
+		if changed {
+			r.res.ProviderRatings++
+		}
+	}
 	return nil
+}
+
+// grimSetProviderRatings makes the provider ratings recorded for an edition the ones Grimmory's metadata carries now, as a
+// set: one it stopped carrying goes away, and it says whether anything changed. An answer that has no metadata object at
+// all changes nothing (the caller does not ask), because it cannot be told from a book with no rating, and wrongly clearing
+// what a reader sees is worse than keeping it until the next time. They are the provider's opinion (ADR-0963): nothing
+// here reads or writes the reader's own rating.
+func (s *Server) grimSetProviderRatings(uid, editionID, bookID int64, ratings []grimmory.ProviderRating) (bool, error) {
+	type row struct {
+		value        float64
+		scale, count int
+	}
+	want := map[string]row{}
+	for _, p := range ratings {
+		want[p.Provider] = row{p.Value, p.Scale, p.Count}
+	}
+	tx, err := s.Store.DB.Begin()
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback()
+	rows, err := tx.Query(`SELECT provider, value, scale, rating_count FROM provider_ratings WHERE edition_id = ? AND source = 'grimmory'`, editionID)
+	if err != nil {
+		return false, err
+	}
+	have := map[string]row{}
+	for rows.Next() {
+		var p string
+		var r row
+		if err := rows.Scan(&p, &r.value, &r.scale, &r.count); err != nil {
+			rows.Close()
+			return false, err
+		}
+		have[p] = r
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return false, err
+	}
+	changed := false
+	for p := range have {
+		if _, keep := want[p]; !keep {
+			if _, err := tx.Exec(`DELETE FROM provider_ratings WHERE edition_id = ? AND provider = ? AND source = 'grimmory'`, editionID, p); err != nil {
+				return false, err
+			}
+			changed = true
+		}
+	}
+	for p, w := range want {
+		if h, ok := have[p]; ok && h == w {
+			continue
+		}
+		if _, err := tx.Exec(`INSERT INTO provider_ratings (user_id, edition_id, book_id, provider, value, scale, rating_count, source)
+			VALUES (?, ?, ?, ?, ?, ?, ?, 'grimmory')
+			ON CONFLICT(book_id, provider, source) DO UPDATE SET user_id = excluded.user_id, edition_id = excluded.edition_id,
+			  value = excluded.value, scale = excluded.scale, rating_count = excluded.rating_count`,
+			uid, editionID, bookID, p, w.value, w.scale, w.count); err != nil {
+			return false, err
+		}
+		changed = true
+	}
+	return changed, tx.Commit()
 }
 
 // grimSetFormats makes the formats recorded for an edition the ones Grimmory lists now, and says whether anything

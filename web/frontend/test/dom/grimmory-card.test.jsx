@@ -22,7 +22,7 @@ let CALLS
 let REFUSE // path+method → error words the fake server answers with
 
 const RATING_WORDS = {
-  0: "Grimmory's public rating is shown until you say how many stars your own Grimmory rating counts to.",
+  0: "Nothing is taken from Grimmory as your rating until you say how many stars your own Grimmory rating counts to. The ratings of the sites it looks books up on are kept as provider ratings, not as yours.",
   5: 'Your own Grimmory rating is read as out of 5.',
   10: 'Your own Grimmory rating is read as out of 10.',
 }

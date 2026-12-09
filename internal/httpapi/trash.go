@@ -970,6 +970,9 @@ var accountTables = []string{
 	// grimmory_editions and grimmory_formats (0101) the same way, in this order because a format row points at its edition.
 	// The reader's Grimmory connection is in accountSkipTables, for the same reason as the Audiobookshelf one.
 	"grimmory_editions", "grimmory_formats",
+	// provider_ratings (0104) after its edition too: the sites' ratings of a book, which a sync would only set again, but a
+	// restored account should show them before the next one.
+	"provider_ratings",
 	// grimmory_annotations (0103) after its edition: which of Grimmory's annotations were already staged, so a restored account
 	// does not stage them a second time.
 	"grimmory_annotations",

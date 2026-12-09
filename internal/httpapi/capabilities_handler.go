@@ -190,7 +190,16 @@ import (
 // rating_words, push and push_words. A sync takes Grimmory's read status onto the shelf, and sends the shelf's status and the
 // own book rating back only while push is on (and, for a rating, rating_scale is set). Feature `ratings`. An older client
 // reads the new names as absent.
-const apiRevision = 22
+//
+// 23: provider ratings (ADR-0963). Book JSON (the list row, so also GET /sync/changes, and the detail) gains `provider_ratings`,
+// an array of {provider, value, scale, count, source}: what the sites a source looks the book up on rate it (goodreads,
+// hardcover, amazon, audible, applebooks out of 5; douban, lubimyczytac, ranobedb out of 10), `count` how many ratings the
+// value is the mean of (0 when not said), `source` who told Tippani (`grimmory`); empty for a book with none, and the feed
+// carries a book again when they change. They are the provider's opinion and are never the reader's own rating or inherited as
+// it (this revises revision 22, where Grimmory's public rating was inherited until the scale was said: now nothing is inherited
+// until the reader says the scale, and then only their own Grimmory rating). Feature `provider-ratings`. An older client reads
+// the new name as absent.
+const apiRevision = 23
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -300,6 +309,7 @@ var apiFeatures = []string{
 	"cover-thumbnails",        // GET /covers/{file}?w=N: a picture at most 120, 240 or 480 px wide (N rounded up), else the original (ADR-0951)
 	"grimmory-sync",           // /integrations/grimmory: connect, libraries, sync now; the server mirrors Grimmory and records each book's file types (ADR-0955)
 	"ratings",                 // the reader's own book and audiobook ratings in half stars, with the source's inherited where there is none (ADR-0956)
+	"provider-ratings",        // a book's ratings by the sites a source looks it up on, beside and never instead of the reader's own (ADR-0963)
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)
 }
 
