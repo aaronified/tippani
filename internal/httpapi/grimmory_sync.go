@@ -57,7 +57,7 @@ type grimConn struct {
 	// switch for sending Tippani's rating and reading state to Grimmory; off until they turn it on (ADR-0957).
 	RatingScale int
 	Push        bool
-	// The read-only database login Tippani made for itself (migration 0104, ADR-0964). DBState is "" (not set up), "ready" or
+	// The read-only database login Tippani made for itself (migration 0105, ADR-0964). DBState is "" (not set up), "ready" or
 	// "failed"; DBWords is why the last setup failed. The administrator login that made the user is never here.
 	DBState, DBWords, DBHost, DBName, DBUser, DBUserHost, DBPassword string
 	DBPort                                                           int

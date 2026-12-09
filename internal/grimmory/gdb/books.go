@@ -304,6 +304,27 @@ func fillMeta(b *grimmory.Book, m map[string]string) {
 	b.Pages = int(i64(m["page_count"]))
 	b.Narrator = m["narrator"]
 	b.Rating = f64(m["rating"])
+	b.ProviderRatings = grimmory.ProviderRatingsOf(apiNames(m))
+}
+
+// apiNames re-keys the metadata columns the way Grimmory's API names them, so the API path's reading of the provider ratings is
+// the one used: goodreads_rating becomes goodreadsRating, goodreads_review_count goodreadsReviewCount, and so on. Only the
+// rating and count columns are needed.
+func apiNames(m map[string]string) map[string]any {
+	out := map[string]any{}
+	for k, v := range m {
+		if !strings.HasSuffix(k, "_rating") && !strings.HasSuffix(k, "_review_count") {
+			continue
+		}
+		parts := strings.Split(k, "_")
+		for i := 1; i < len(parts); i++ {
+			if parts[i] != "" {
+				parts[i] = strings.ToUpper(parts[i][:1]) + parts[i][1:]
+			}
+		}
+		out[strings.Join(parts, "")] = f64(v)
+	}
+	return out
 }
 
 // yearOf is the year of "2008-03-04" or "2008", 0 when there is none.

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"tippani/internal/grimmory"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -359,5 +361,30 @@ func TestNothingHereWrites(t *testing.T) {
 	var n int
 	if err := db.QueryRow("SELECT COUNT(*) FROM book").Scan(&n); err != nil || n != 3 {
 		t.Fatalf("books = %d err=%v; a refused write changed something", n, err)
+	}
+}
+
+func TestProviderRatingsAreReadFromTheColumnsAsTheAPIPathReadsThem(t *testing.T) {
+	r, _ := testReader(t, "UPDATE book_metadata SET goodreads_review_count = 1234, hardcover_review_count = 87, amazon_rating = 7.5, amazon_review_count = 9 WHERE book_id = 1")
+	src, _ := r.For(context.Background(), "aro")
+	p, _ := src.Books(context.Background(), 0, 100)
+	got := p.Books[0].ProviderRatings
+	// the same input through the API path's own reader
+	want := grimmory.ProviderRatingsOf(map[string]any{
+		"goodreadsRating": 4.3, "goodreadsReviewCount": 1234.0, "hardcoverRating": 4.2, "hardcoverReviewCount": 87.0, "amazonRating": 7.5, "amazonReviewCount": 9.0,
+	})
+	if len(got) != 2 || len(got) != len(want) {
+		t.Fatalf("got %+v want %+v (an Amazon 7.5 is out of its scale of 5 and is not a rating)", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("rating %d: database %+v, API path %+v", i, got[i], want[i])
+		}
+	}
+	if got[0].Provider != "goodreads" || got[0].Value != 4.3 || got[0].Count != 1234 || got[1].Provider != "hardcover" || got[1].Count != 87 {
+		t.Fatalf("ratings = %+v", got)
+	}
+	if none := p.Books[1].ProviderRatings; len(none) != 0 {
+		t.Fatalf("a book with no ratings got %+v", none)
 	}
 }

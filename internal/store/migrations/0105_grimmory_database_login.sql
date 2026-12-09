@@ -1,4 +1,4 @@
--- 0104: the read-only database login Tippani makes for itself when a reader connects Grimmory's database, ADR-0964.
+-- 0105: the read-only database login Tippani makes for itself when a reader connects Grimmory's database, ADR-0964.
 --
 -- The reader gives a database administrator login ONCE; Tippani uses it in memory to make one user of its own with SELECT on
 -- Grimmory's one database and nothing else, and keeps only that new login here, on the reader's Grimmory connection. The
