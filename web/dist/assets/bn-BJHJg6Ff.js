@@ -917,6 +917,7 @@ shell.login.toast.welcome = ফিরে এলেন, {name}
 # What the toast calls somebody whose account has no username to read.
 shell.login.reader.fallback = পাঠক
 shell.login.sso.cta = {name} দিয়ে লগ ইন
+shell.login.proxy.unknown = আপনার সাইন-ইন প্রক্সি আপনাকে {name} হিসেবে লগ ইন করেছে, কিন্তু Tippani-তে ওই নামের কোনো অ্যাকাউন্ট নেই। একজন অ্যাডমিনকে অ্যাকাউন্ট যোগ করতে বলুন, অথবা এখানে পাসওয়ার্ড দিয়ে লগ ইন করুন।
 # The busy screen: the database door refused a request (TIP-HTTP-002, issue #40).
 shell.busy.title = ব্যস্ত আছি
 shell.busy.body = ডেটাবেসে কানেক্ট করার চেষ্টা চলছে
@@ -2719,6 +2720,7 @@ account.logout.title = লগ আউট
 account.logout.info.title = লগ আউট
 account.logout.info.body = শুধু এই ব্রাউজার থেকে বেরোয়। অন্য ব্রাউজারে লগ ইন থেকে যায়।
 account.logout.action = লগ আউট
+account.logout.proxy = আপনি আপনার সাইন-ইন প্রক্সির মাধ্যমে লগ ইন করা আছেন, তাই Tippani আপনাকে লগ আউট করতে পারে না: সে আপনাকে সঙ্গে সঙ্গে আবার লগ ইন করিয়ে দেবে। এর বদলে প্রক্সি (Authelia, Authentik বা যেটিই হোক) থেকে লগ আউট করুন।
 
 
 
