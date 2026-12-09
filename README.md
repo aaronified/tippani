@@ -401,7 +401,7 @@ The key is shown once, and it can only read those numbers: no names, paths or ti
 <details>
 <summary><strong>Without Docker</strong></summary>
 
-Go 1.26+ builds it. Node is only needed to rebuild the interface.
+Go 1.27+ builds it. Node is only needed to rebuild the interface.
 
 ```sh
 make build                                                        # -> bin/tippani

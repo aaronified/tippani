@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Go 1.27.5 and `golang.org/x/crypto` 0.61.0.** The image scan of 3.16.1 found two things: CVE-2026-97050 in the
+  Go standard library, fixed only in Go 1.27.5 (1.26.12 is the last 1.26), and GO-2026-5932 in `golang.org/x/crypto`
+  0.56.0. The server now builds with Go 1.27 (`go.mod`, the Dockerfile and CI) and uses `x/crypto` 0.61.0 and the
+  `x/sys` it needs. Both were rated "unknown", with no critical, high, medium or low finding.
+
 ## [3.16.1] - 2026-12-09
 
 ### Added
