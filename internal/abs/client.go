@@ -78,7 +78,7 @@ func Words(err error) string {
 	case Timeout:
 		return "Audiobookshelf took too long to answer"
 	case Unauthorised:
-		return "Audiobookshelf did not accept the sign-in. Connect again with your password"
+		return "Audiobookshelf did not accept the sign-in. Tippani signs in to Audiobookshelf with an Audiobookshelf username and password, so an account that only has single sign-on there needs a password set in Audiobookshelf first. Signing in to Tippani with Authelia does not change that. Connect again with your Audiobookshelf password"
 	case Forbidden:
 		return "Audiobookshelf says this account may not do that"
 	case RateLimited:

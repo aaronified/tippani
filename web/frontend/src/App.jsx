@@ -114,6 +114,7 @@ import { takeSearchSeed } from './facets.js'
 import { PasswordForm, Profile } from './Account.jsx'
 import { PageHelp, ScreenHelpSheet } from './help.jsx'
 import { t, tNodes } from './i18n.js'
+import ProxyNotice from './proxyNotice.jsx'
 import { UserAvatar } from './avatar.jsx'
 import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, sniffArchiveKey } from './secret.js'
 import { bookPasses, moviePasses } from './libraryGaps.js'
@@ -154,6 +155,8 @@ export default function App() {
   const [onboardBackup, setOnboardBackup] = useState(null)
   // The operator's single sign-on provider ({name}) or null, from /auth/status.
   const [oidc, setOIDC] = useState(null)
+  // The reverse proxy's forward-auth, from /auth/status: {state:'unknown', user} when it signed the reader in as a name Tippani has no account for.
+  const [fwd, setFwd] = useState(null)
   const [checking, setChecking] = useState(true)
   // The database door refused a request (TIP-HTTP-002, issue #40), and whether it
   // was the boot's own question, which only a reload asks again.
@@ -169,6 +172,7 @@ export default function App() {
       setNeedsOnboarding(s.needs_onboarding)
       setOnboardBackup(s.backup || null)
       setOIDC(s.oidc || null)
+      setFwd(s.forward_auth || null)
     })
 
   useEffect(() => {
@@ -279,7 +283,7 @@ export default function App() {
       )
     }
     else if (needsOnboarding) screen = <Onboarding onDone={setUser} backup={onboardBackup} />
-    else screen = <Login onLogin={setUser} oidc={oidc} />
+    else screen = <Login onLogin={setUser} oidc={oidc} fwd={fwd} />
   }
   if (busy) {
     // Over whatever the reader was doing, so a half-filled form is still there when
@@ -612,7 +616,7 @@ export function Onboarding({ onDone, backup }) {
 
 // Login — film-dark strip with sprockets + frame code + Bengali subtitle (§8.2).
 // Exported for the same reason as Onboarding, above.
-export function Login({ onLogin, oidc = null }) {
+export function Login({ onLogin, oidc = null, fwd = null }) {
   useEffect(() => {
     applyTheme({ materialSet: 'film-assembly', theme: 'dark' })
   }, [])
@@ -647,7 +651,10 @@ export function Login({ onLogin, oidc = null }) {
               </>
             }
             action="/auth/login"
-            footer={oidc && <SingleSignOnButton name={oidc.name} />}
+            footer={(<>
+              <ProxyNotice fwd={fwd} />
+              {oidc && <SingleSignOnButton name={oidc.name} />}
+            </>)}
             cta={t('shell.login.cta.label')}
             microcopy={t('shell.login.microcopy.prose')}
             onSuccess={onLogin}

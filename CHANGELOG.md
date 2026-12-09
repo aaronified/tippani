@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Sign in by your reverse proxy (forward-auth).** If Authelia, Authentik or Tinyauth guards Tippani at your
+  proxy, set `TIPPANI_FORWARD_AUTH_USER_HEADER` (Authelia's is `Remote-User`) with `TIPPANI_TRUSTED_PROXY=1` and
+  `TIPPANI_FORWARD_AUTH_PROXIES` (the proxy's address), and a request through the proxy signs that reader in as the
+  Tippani account of that name. It is off unless all three are set, trusts the header only from the listed address,
+  strips it from everything else, never touches a phone's or KOReader's device token, and refuses a name Tippani has
+  no account for with words on the sign-in screen (`TIPPANI_FORWARD_AUTH_CREATE=1` makes the account instead). Log out
+  gives way to words saying to sign out of the proxy. Passwords and single sign-on work as before. README has a
+  Caddy sketch that has not been run. ADR-0965.
+
+### Changed
+
+- **A refused Grimmory or Audiobookshelf sign-in says what to do.** Tippani signs in to both with their own
+  username and password, so an account that only has single sign-on there needs a password set in Grimmory's or
+  Audiobookshelf's own user settings first, and signing in to Tippani with Authelia does not change that.
+
 ### Security
 
 - **Go 1.27.5 and `golang.org/x/crypto` 0.61.0.** The image scan of 3.16.1 found two things: CVE-2026-97050 in the

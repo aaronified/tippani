@@ -84,7 +84,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		internalError(w, r, "count users", err)
 		return
 	}
-	resp := map[string]any{"needs_onboarding": n == 0, "oidc": s.oidcStatus()}
+	resp := map[string]any{"needs_onboarding": n == 0, "oidc": s.oidcStatus(), "forward_auth": s.forwardAuthStatus(r)}
 	if n == 0 {
 		resp["backup"] = nil
 		if name, info := s.newestBackup(); name != "" {
@@ -181,6 +181,11 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
+	// The proxy signs the reader straight back in, so ending the session here would look like nothing happened.
+	if st, ok := fwdOf(r); ok && st.State == fwdSignedIn {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "forward_auth": true, "words": signedInByProxyWords})
+		return
+	}
 	if c, err := r.Cookie(sessionCookie); err == nil {
 		_ = s.Sessions.Delete(c.Value)
 	}
@@ -207,6 +212,8 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		// account is linked to it — the Settings row needs both.
 		"oidc":        s.oidcStatus(),
 		"oidc_linked": linked,
+		// Signed in by the reverse proxy: Log out gives way to words (forward_auth.go).
+		"forward_auth": s.forwardAuthStatus(r),
 		// Set when an admin chose this account's password; the app shows nothing
 		// but "choose your own" until it is cleared (requireAuth enforces it).
 		"must_change_password": mustChangePassword(s.Store.DB, userID(r)),

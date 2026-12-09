@@ -78,7 +78,7 @@ func Words(err error) string {
 	case Timeout:
 		return "Grimmory took too long to answer"
 	case Unauthorised:
-		return "Grimmory did not accept the sign-in. Connect again with your password"
+		return "Grimmory did not accept the sign-in. Tippani signs in to Grimmory with a Grimmory username and password, so an account that only has single sign-on in Grimmory needs a password set in Grimmory's own user settings first. Signing in to Tippani with Authelia does not change that. Connect again with your Grimmory password"
 	case Forbidden:
 		return "Grimmory says this account may not do that"
 	case RateLimited:

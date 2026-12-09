@@ -164,6 +164,8 @@ const (
 
 	// AUTH — single sign-on (OpenID Connect).
 	CodeOIDC Code = "TIP-AUTH-001" // an OIDC sign-in could not start or its answer failed validation
+	// AUTH — sign-in by the reverse proxy (forward-auth, ADR-0965).
+	CodeForwardAuth Code = "TIP-AUTH-002" // forward-auth could not be switched on, or a request it should have trusted was refused
 
 	// NOTIFY — Pushover messages.
 	CodeNotifySend Code = "TIP-NOTIFY-001" // a Pushover message was not accepted
@@ -301,8 +303,9 @@ var Registry = map[Code]string{
 	CodeBackupCarry:    "A restore could not carry the job history and system log over from the database it replaced; the restore itself went ahead, with no history.",
 	CodeBackupStalled:  "An uploaded restore archive stopped arriving (nothing came for a minute), so the upload was given up; nothing was changed, and jobs can start again.",
 
-	CodeOIDC:       "A single sign-on could not start (provider unreachable, discovery mismatch) or its answer failed validation (issuer, audience, expiry, nonce).",
-	CodeNotifySend: "A Pushover message was not accepted (network, TIPPANI_OFFLINE, or a bad user key / app token). The action that triggered it still completed.",
+	CodeForwardAuth: "Forward-auth (sign-in by the reverse proxy) was configured but not switched on (it needs TIPPANI_TRUSTED_PROXY=1 and a TIPPANI_FORWARD_AUTH_PROXIES list), or a proxy named a reader Tippani could not sign in. The line says which; no header value is ever logged.",
+	CodeOIDC:        "A single sign-on could not start (provider unreachable, discovery mismatch) or its answer failed validation (issuer, audience, expiry, nonce).",
+	CodeNotifySend:  "A Pushover message was not accepted (network, TIPPANI_OFFLINE, or a bad user key / app token). The action that triggered it still completed.",
 
 	CodeLogPanic:    "The log writer stopped on an internal error and restarted; the lines it was writing at the time were not kept in the database (stdout and stderr still have them).",
 	CodeLogWrite:    "A batch of log lines could not be written to the database (the write lock was held past every retry, or the write failed); those lines were not kept there, and stdout and stderr still have them.",

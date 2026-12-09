@@ -926,6 +926,8 @@ shell.login.toast.welcome = welcome back, {name}
 shell.login.reader.fallback = reader
 # {name} is the operator's provider, TIPPANI_OIDC_NAME — "Authelia", "Authentik".
 shell.login.sso.cta = Sign in with {name}
+# Shown on the sign-in screen when the reverse proxy (forward-auth, TIPPANI_FORWARD_AUTH_*) signed the reader in as a name Tippani has no account for. {name} is the name the proxy gave.
+shell.login.proxy.unknown = Your sign-in proxy signed you in as {name}, but Tippani has no account with that name. Ask an admin to add one, or sign in here with a password.
 # The busy screen: the database door refused a request (TIP-HTTP-002, issue #40).
 shell.busy.title = Busy for a moment
 shell.busy.body = Tippani's database isn't answering, so this change wasn't saved. Try again shortly; if it lasts, restart Tippani.
@@ -2787,6 +2789,8 @@ account.logout.title = Log out
 account.logout.info.title = Log out
 account.logout.info.body = Signs out this browser only. Other browsers stay signed in.
 account.logout.action = Log out
+# In place of the Log out button when the reverse proxy signed the reader in: Tippani cannot end that, because the proxy would sign them straight back in.
+account.logout.proxy = You are signed in by your sign-in proxy, so Tippani cannot sign you out: it would sign you straight back in. Sign out of the proxy (Authelia, Authentik or whichever it is) instead.
 
 
 

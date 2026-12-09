@@ -278,6 +278,15 @@ func (s *Server) oidcAccount(c auth.Claims) (int64, string, error) {
 	if !ok {
 		want = "reader"
 	}
+	return s.createUnknownPasswordAccount(want, c.Subject)
+}
+
+// createUnknownPasswordAccount makes an account whose password nobody knows, so it can only be entered through
+// whatever vouched for it: a single sign-on provider (subject is its identity) or the reverse proxy (subject nil,
+// forward_auth.go). The first account is the admin, the same rule onboarding and `tippani user add` follow; every
+// later one is a reader. A taken name gets -2, -3, ... after it.
+func (s *Server) createUnknownPasswordAccount(want string, subject any) (int64, string, error) {
+	var id int64
 	// No password anyone knows: a random one, hashed, so the account can only
 	// be entered through the provider until an admin resets it.
 	pw, _, err := auth.NewToken()
@@ -297,7 +306,7 @@ func (s *Server) oidcAccount(c auth.Claims) (int64, string, error) {
 		// `tippani user add` follow.
 		res, err := s.Store.DB.Exec(`INSERT INTO users (username, password_hash, is_admin, oidc_subject, password_unknown)
 			SELECT ?, ?, CASE WHEN NOT EXISTS (SELECT 1 FROM users) THEN 1 ELSE 0 END, ?, 1
-			WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = ?)`, name, hash, c.Subject, name)
+			WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = ?)`, name, hash, subject, name)
 		if err != nil {
 			return 0, "", err
 		}

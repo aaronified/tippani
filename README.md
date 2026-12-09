@@ -225,6 +225,7 @@ save always wins. A binary you build yourself has no built-in key until you pass
 | `TIPPANI_TRUSTED_PROXY` | `0` | Set `1` to trust `X-Forwarded-*` headers from your proxy. |
 | `TIPPANI_OFFLINE` | `0` | Set `1` to block every outside connection except sign-in to your own identity provider. Your library still works. |
 | `TIPPANI_OIDC_*` | unset | Single sign-on. See below. |
+| `TIPPANI_FORWARD_AUTH_USER_HEADER` / `_PROXIES` / `_CREATE` | unset | Sign in by your reverse proxy (Authelia, Authentik, Tinyauth). Off unless the header, `TIPPANI_TRUSTED_PROXY=1` and the proxy's address are all set. See below. |
 | `TIPPANI_PUSHOVER_TOKEN` | unset | A shared Pushover app token, so each reader only needs their own user key. |
 | `TIPPANI_DOCKER_HOST` | unset | Docker Engine address for one-click updates, e.g. `tcp://dockerproxy:2375`. |
 | `TIPPANI_LOG_LEVEL` | `info` | `debug` for detailed logs. Every `TIP-*` code is in [Troubleshooting](https://github.com/aaronified/tippani/wiki/Troubleshooting). |
@@ -347,6 +348,55 @@ Any OpenID Connect provider works: Authelia, Authentik, Keycloak, Pocket ID, Zit
 Optional: `TIPPANI_OIDC_AUTO_CREATE=1` creates accounts for new identities, and `TIPPANI_OIDC_LINK_USERNAME=1`
 links an identity to the account with the same username. Only use the second if people can't choose their own
 username at the provider. A failed sign-in logs `TIP-AUTH-001` with the reason.
+
+</details>
+
+<details>
+<summary><strong>Sign in by your proxy (Authelia forward-auth)</strong></summary>
+
+If Authelia (or Authentik, Tinyauth) already guards Tippani at your reverse proxy, Tippani can take the name it
+passes along and sign that reader in with no second screen. It is **off** unless all three of these are set:
+
+```yaml
+environment:
+  TIPPANI_TRUSTED_PROXY: "1"
+  TIPPANI_FORWARD_AUTH_USER_HEADER: "Remote-User"          # Authelia's. Authentik: X-authentik-username
+  TIPPANI_FORWARD_AUTH_PROXIES: "172.18.0.0/16"            # the proxy's address as Tippani sees it
+```
+
+- **The header is trusted from the proxy's address and from nowhere else.** A header is only a claim, and anything
+  that can reach Tippani's port can type one, so Tippani refuses to switch this on without the address list and says
+  so once in its log (`TIP-AUTH-002`). The address is the one the connection comes from; `X-Forwarded-For` is not
+  used for this.
+- **The name must match an existing account** (letters in any case). A name Tippani does not know is refused with
+  words on the sign-in screen, and nothing is created, unless you also set `TIPPANI_FORWARD_AUTH_CREATE=1`. That
+  makes a reader whose password nobody knows; on an empty server the first one becomes the admin, as it does for
+  single sign-on, which is why this is its own switch.
+- **Phones and KOReader keep their device token.** A request that carries `Authorization: Bearer` is never changed by
+  the header. Let those through the proxy without the Authelia check, because a phone cannot answer a login page.
+- **Log out gives way to words.** Tippani cannot end a session the proxy keeps vouching for, so Profile says to sign
+  out of the proxy instead.
+- Passwords and single sign-on keep working either way.
+
+A Caddy sketch, from the Caddy and Authelia documentation. **It has not been run against a real Caddy**, so check the
+`uri` against your Authelia version:
+
+```caddy
+tippani.example.com {
+	# a phone or KOReader sends a device token: no login page for them
+	@token header Authorization Bearer*
+	handle @token {
+		reverse_proxy tippani:8080
+	}
+	handle {
+		forward_auth authelia:9091 {
+			uri /api/authz/forward-auth
+			copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+		}
+		reverse_proxy tippani:8080
+	}
+}
+```
 
 </details>
 
