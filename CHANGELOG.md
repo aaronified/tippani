@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.16.4] - 2026-12-10
+
 ### Changed
 
 - **Grimmory's rating is always out of 10, and there is no setting for it.** The choice of 5 stars, 10 stars or "not said"
