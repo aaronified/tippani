@@ -394,3 +394,29 @@ func TestGrimmoryDBAServerWithNoDatabaseSetUpNeverTriesOne(t *testing.T) {
 		t.Fatalf("a reader with no database setup is told about one: %q", msg)
 	}
 }
+
+// The owner's phone sent "http://192.168.0.75" as the database address and the setup said the host name was not found
+// (9 December 2026). A whole address is read as the host it names.
+func TestAWholeAddressTypedAsTheDatabaseHostIsReadAsItsHost(t *testing.T) {
+	for _, c := range []struct {
+		in   string
+		host string
+		port int
+	}{
+		{"192.168.0.75", "192.168.0.75", 0},
+		{"http://192.168.0.75", "192.168.0.75", 0},
+		{"https://db.example.net/", "db.example.net", 0},
+		{"http://192.168.0.75:3014/path?x=1", "192.168.0.75", 3014},
+		{"mariadb:3306", "mariadb", 3306},
+		{"  MariaDB  ", "MariaDB", 0},
+		{"user:secret@db.internal", "db.internal", 0},
+		{"[::1]:3306", "::1", 3306},
+		{"fe80::1", "fe80::1", 0},
+		{"", "", 0},
+	} {
+		host, port := cleanDBHost(c.in)
+		if host != c.host || port != c.port {
+			t.Errorf("cleanDBHost(%q) = %q, %d; want %q, %d", c.in, host, port, c.host, c.port)
+		}
+	}
+}
