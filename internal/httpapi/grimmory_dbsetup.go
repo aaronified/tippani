@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -95,6 +96,13 @@ func (s *Server) handleGrimmoryDBSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Host, req.Name, req.AdminUser = strings.TrimSpace(req.Host), strings.TrimSpace(req.Name), strings.TrimSpace(req.AdminUser)
+	// A whole address typed as the host (http://192.168.0.75, db:3306/) is read as the host it names: a scheme, a path or a
+	// user name is no part of a database host, and a port in it is used only when none was sent.
+	host, inPort := cleanDBHost(req.Host)
+	req.Host = host
+	if req.Port == 0 && inPort > 0 {
+		req.Port = inPort
+	}
 	switch {
 	case req.Host == "":
 		writeErr(w, http.StatusBadRequest, "Enter the database host, for example mariadb or 192.168.1.20.")
@@ -262,4 +270,36 @@ func (c *statusCapture) status() int {
 		return http.StatusOK
 	}
 	return c.code
+}
+
+// cleanDBHost is the host in what a reader typed for the database's address, and the port written after it, 0 when there is
+// none. It drops a scheme, a path, a query and a user name, and reads a bracketed IPv6 address. An address with
+// several colons and no brackets is an IPv6 address and is returned as it is.
+func cleanDBHost(raw string) (host string, port int) {
+	h := strings.TrimSpace(raw)
+	if i := strings.Index(h, "://"); i >= 0 {
+		h = h[i+3:]
+	}
+	if i := strings.IndexAny(h, "/?#"); i >= 0 {
+		h = h[:i]
+	}
+	if i := strings.LastIndex(h, "@"); i >= 0 {
+		h = h[i+1:]
+	}
+	if strings.HasPrefix(h, "[") {
+		if end := strings.Index(h, "]"); end > 0 {
+			rest := h[end+1:]
+			h = h[1:end]
+			if strings.HasPrefix(rest, ":") {
+				port, _ = strconv.Atoi(rest[1:])
+			}
+			return h, port
+		}
+	}
+	if strings.Count(h, ":") == 1 {
+		i := strings.Index(h, ":")
+		port, _ = strconv.Atoi(h[i+1:])
+		h = h[:i]
+	}
+	return h, port
 }

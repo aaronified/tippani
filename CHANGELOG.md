@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A whole address typed as the database host is read as its host.** The phone sent `http://192.168.0.75` as the database
+  address and the setup said "that host name was not found". The server now drops a scheme, a path, a query and a user name
+  from the database host, reads a bracketed IPv6 address, and uses a port written after the host only when no port was sent.
+
 ## [3.16.2] - 2026-12-09
 
 ### Added
