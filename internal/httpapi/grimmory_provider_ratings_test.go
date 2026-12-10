@@ -59,7 +59,6 @@ func TestProviderRatingsComeFromTheMetadataAndAreReplacedAsASetAndNeverTheReader
 		b.ProviderCounts = map[string]int{"goodreads": 1234, "hardcover": 87}
 	})
 	w.connect()
-	w.patch(map[string]any{"rating_scale": 0}) // before the scale is said
 	job := w.sync()
 	if job.Counts["provider_ratings"] != 1.0 {
 		t.Fatalf("counts: %v", job.Counts)
@@ -80,11 +79,9 @@ func TestProviderRatingsComeFromTheMetadataAndAreReplacedAsASetAndNeverTheReader
 	detail := decode[providerRow](t, w.c.mustDo("GET", "/books/"+itoa(rows["Dune"].ID), nil, http.StatusOK))
 	wantProviders(t, "Dune detail", detail.ProviderRatings, rows["Dune"].ProviderRatings...)
 
-	// They are not the reader's rating: nothing is inherited before the scale is said, and when it is, only the reader's own
-	// Grimmory rating (8 of 10), never the provider ones; the stored own rating stays none.
-	wantSide(t, "Dune before the scale", rows["Dune"].Ratings.Book, nil, 0)
-	w.patch(map[string]any{"rating_scale": 10})
-	wantSide(t, "Dune after the scale", w.providerRows()["Dune"].Ratings.Book, nil, 8)
+	// They are not the reader's rating: only the reader's own Grimmory rating (8 of 10) is inherited, never the provider ones;
+	// the stored own rating stays none.
+	wantSide(t, "Dune", rows["Dune"].Ratings.Book, nil, 8)
 	var stored int
 	if err := w.srv.Store.DB.QueryRow(`SELECT rating_book FROM books WHERE id = ?`, rows["Dune"].ID).Scan(&stored); err != nil || stored != 0 {
 		t.Fatalf("a provider rating was written as the reader's own: %d %v", stored, err)

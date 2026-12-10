@@ -63,6 +63,9 @@ type grimConn struct {
 	DBPort                                                           int
 }
 
+// grimmoryRatingScale is how many points Grimmory's own rating counts to (ADR-0966).
+const grimmoryRatingScale = 10
+
 // grimConnOf reads a reader's connection, or nil when they have none.
 func (s *Server) grimConnOf(uid int64) (*grimConn, error) {
 	c := &grimConn{UserID: uid}
@@ -76,6 +79,7 @@ func (s *Server) grimConnOf(uid int64) (*grimConn, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
+	c.RatingScale = grimmoryRatingScale // whatever an old backup says: Grimmory counts out of 10 (ADR-0966)
 	if err != nil {
 		return nil, err
 	}

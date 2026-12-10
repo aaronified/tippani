@@ -1164,5 +1164,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0963](ADR-0963-Public-Ratings-Are-Provider-Ratings-Kept-Beside-A-Book-And-Never-Stand-In-For-The-Readers-Own.md): Public ratings are provider ratings, kept beside a book, and never stand in for the reader's own
 - [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md): Grimmory is read from its own database first, through a read-only user Tippani makes itself, and written only through its API
 - [ADR-0965](ADR-0965-Tippani-Can-Sign-A-Reader-In-By-The-Reverse-Proxy-s-Header-From-The-Proxy-s-Address-Only.md): Tippani can sign a reader in by the reverse proxy's header, from the proxy's address only, and says plainly what a refused Grimmory or Audiobookshelf sign-in needs
+- [ADR-0966](ADR-0966-Grimmory-Counts-Its-Own-Rating-Out-Of-Ten-And-There-Is-No-Setting-For-It.md): Grimmory counts its own rating out of ten, and there is no setting for it
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

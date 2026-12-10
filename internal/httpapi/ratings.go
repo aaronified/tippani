@@ -70,7 +70,7 @@ func inheritedHalfStars(personal *int, scale int) int {
 // rated as the book.
 func (s *Server) bookRatings(uid int64, only []int64) (map[int64]bookRatings, error) {
 	onlyClause, onlyArgs := onlyIDs("b.id", only)
-	rows, err := s.Store.DB.Query(`SELECT b.id, b.rating_book, b.rating_audio, e.personal_rating, COALESCE(c.rating_scale, 0),
+	rows, err := s.Store.DB.Query(`SELECT b.id, b.rating_book, b.rating_audio, e.personal_rating, CASE WHEN c.user_id IS NULL THEN 0 ELSE 10 END,
 		EXISTS(SELECT 1 FROM grimmory_formats f WHERE f.edition_id = e.id AND f.format <> 'audiobook'),
 		EXISTS(SELECT 1 FROM grimmory_formats f WHERE f.edition_id = e.id AND f.format = 'audiobook'),
 		e.id IS NOT NULL
@@ -193,11 +193,8 @@ func (s *Server) handleSetBookRatings(w http.ResponseWriter, r *http.Request) {
 	writeErr(w, http.StatusBadRequest, msg)
 }
 
-// ratingScaleWords says in plain words what is inherited from Grimmory while the reader has not yet said how many
-// stars Grimmory's own rating counts to.
+// ratingScaleWords says in plain words how Grimmory's own rating is read. It counts out of 10 (ADR-0966), so the scale is
+// no setting; the argument stays for the callers.
 func ratingScaleWords(scale int) string {
-	if scale == 5 || scale == 10 {
-		return fmt.Sprintf("Your own Grimmory rating is read as out of %d.", scale)
-	}
-	return "Nothing is taken from Grimmory as your rating until you say how many stars your own Grimmory rating counts to. The ratings of the sites it looks books up on are kept as provider ratings, not as yours."
+	return fmt.Sprintf("Your Grimmory rating is out of %d.", grimmoryRatingScale)
 }
