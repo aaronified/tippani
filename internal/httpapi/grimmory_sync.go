@@ -180,7 +180,7 @@ type grimResult struct {
 	Formats         int `json:"formats"`
 	ProviderRatings int `json:"provider_ratings"`
 	// SeriesSet is how many books were given a series this run, from what the list row carried (ADR-0967).
-	SeriesSet int `json:"series_set"`
+	SeriesSet       int `json:"series_set"`
 	Skipped         int `json:"skipped"`
 	Failed          int `json:"failed"`
 	StateToShelf    int `json:"state_to_shelf"`
