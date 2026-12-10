@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Grimmory's rating is always out of 10, and there is no setting for it.** The choice of 5 stars, 10 stars or "not said"
+  is gone from the web card, and every connection counts out of 10 (migration 0106). Your own Grimmory rating is inherited
+  at once. An older app that still sends the setting is answered with the status unchanged.
+- **Shorter words on the Grimmory and Audiobookshelf cards.** The long introductions and warnings are cut to a line each, and
+  the server's own words about ratings and sending are shorter.
+
 ## [3.16.3] - 2026-12-10
 
 ### Fixed

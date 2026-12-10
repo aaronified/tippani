@@ -183,76 +183,40 @@ func TestRatingsGrimmorysIsInheritedWhereIHaveNoneAndNeverCopiedIn(t *testing.T)
 	w.addSapiens()        // a PDF; rated by nobody
 	w.addDracula()        // an audiobook only; personal 4, public 3.9
 	w.connect()
-	w.patch(map[string]any{"rating_scale": 0}) // a new connection counts out of 10; this test is about before it is said
 	w.sync()
 	rows := w.rows()
 	dune, sap, dra := rows["Dune"], rows["Sapiens"], rows["Dracula"]
 
-	// Until the reader says how many stars Grimmory counts to, NOTHING is inherited: the public rating the books carry (4.3 and
-	// 3.9 here) is a provider rating, not the reader's (ADR-0963), and a whole number of an unknown range cannot be turned into
-	// half stars.
-	if s := w.settings(); s.RatingScale != 0 || !strings.Contains(s.RatingWords, "Nothing is taken from Grimmory as your rating") {
-		t.Fatalf("the scale before it is said: %+v", s)
+	// Grimmory counts its own rating out of 10 (ADR-0966), so the reader's own Grimmory rating is the half-star number
+	// itself. The public rating the books carry (4.3 and 3.9 here) is a provider rating, not the reader's (ADR-0963).
+	if s := w.settings(); s.RatingScale != 10 || !strings.Contains(s.RatingWords, "out of 10") {
+		t.Fatalf("the scale: %+v", s)
 	}
-	wantSide(t, "Dune book, before the scale", dune.Ratings.Book, nil, 0)
+	wantSide(t, "Dune book", dune.Ratings.Book, nil, 8)
 	wantSide(t, "Dune audio: a book held with a text file is rated as the book", dune.Ratings.Audio, nil, 0)
 	wantSide(t, "Sapiens", sap.Ratings.Book, nil, 0)
 	wantSide(t, "Dracula book", dra.Ratings.Book, nil, 0)
-	wantSide(t, "Dracula audio, before the scale", dra.Ratings.Audio, nil, 0)
-
-	cursor := fetchSyncPage(t, w.c, "", 0).Next
-	// Out of 10: the reader's own Grimmory rating is the half-star number itself.
-	if s := w.patch(map[string]any{"rating_scale": 10}); s.RatingScale != 10 || !strings.Contains(s.RatingWords, "out of 10") {
-		t.Fatalf("after saying 10: %+v", s)
-	}
-	rows = w.rows()
-	wantSide(t, "Dune out of 10", rows["Dune"].Ratings.Book, nil, 8)
-	wantSide(t, "Dracula out of 10", rows["Dracula"].Ratings.Audio, nil, 4)
-	// Saying it changes what every linked book inherits, so every one reaches the phone.
-	page := fetchSyncPage(t, w.c, cursor, 0)
-	heard := map[int64]ratingsOut{}
-	for _, raw := range page.Rows["books"] {
-		var row ratedRow
-		mustUnmarshal(t, raw, &row)
-		heard[row.ID] = row.Ratings
-	}
-	if r, ok := heard[dune.ID]; !ok {
-		t.Fatalf("Dune did not reach the feed: %+v", page.Rows)
-	} else {
-		wantSide(t, "Dune in the feed", r.Book, nil, 8)
-	}
-	if _, ok := heard[dra.ID]; !ok {
-		t.Fatalf("Dracula did not reach the feed: %+v", page.Rows)
-	}
-	// Out of 5: whole stars, so 4 is 8 half stars. (A value above the scale is held to the top of it.)
-	w.patch(map[string]any{"rating_scale": 5})
-	rows = w.rows()
-	wantSide(t, "Dune out of 5", rows["Dune"].Ratings.Book, nil, 10)
-	wantSide(t, "Dracula out of 5", rows["Dracula"].Ratings.Audio, nil, 8)
+	wantSide(t, "Dracula audio", dra.Ratings.Audio, nil, 4)
 
 	// My own rating hides the inherited one, and is never overwritten by it; clearing it brings the inherited one back.
 	got := w.rate(dune.ID, map[string]any{"book": 6})
 	wantSide(t, "Dune with my own", got.Ratings.Book, own(6), 0)
 	got = w.rate(dune.ID, map[string]any{"book": nil})
-	wantSide(t, "Dune cleared", got.Ratings.Book, nil, 10)
+	wantSide(t, "Dune cleared", got.Ratings.Book, nil, 8)
 	// It follows Grimmory until I rate it: a new rating there is a new inherited value here.
 	w.fk.Set(fkDune.ID, func(b *grimmoryfake.Book) { b.PersonalRating = grimmoryfake.Rating(2) })
 	w.sync()
-	wantSide(t, "Dune after Grimmory changed", w.rows()["Dune"].Ratings.Book, nil, 4)
+	wantSide(t, "Dune after Grimmory changed", w.rows()["Dune"].Ratings.Book, nil, 2)
 	// Never copied in: the stored own rating is still none.
 	var stored int
 	if err := w.srv.Store.DB.QueryRow(`SELECT rating_book FROM books WHERE id = ?`, dune.ID).Scan(&stored); err != nil || stored != 0 {
 		t.Fatalf("an inherited rating was written as the reader's own: %d %v", stored, err)
 	}
-
-	// Bad settings are told in plain words.
-	for _, body := range []map[string]any{{"rating_scale": 7}, {"rating_scale": -5}, {}} {
-		if rec := w.c.do("PATCH", "/integrations/grimmory", body); rec.Code != http.StatusBadRequest {
-			t.Fatalf("%v: %d %s", body, rec.Code, rec.Body)
-		}
+	// An empty settings request is told in plain words.
+	if rec := w.c.do("PATCH", "/integrations/grimmory", map[string]any{}); rec.Code != http.StatusBadRequest {
+		t.Fatalf("an empty request: %d %s", rec.Code, rec.Body)
 	}
 }
-
 func TestGrimmoryReadStateComesOntoTheShelfByTheThreeWayCompareAndNothingIsSentWhilePushIsOff(t *testing.T) {
 	w := newGrimWorld(t)
 	dune := w.addDune()
@@ -354,7 +318,6 @@ func TestGrimmoryPushSendsOnlyWhatTheReaderAllowedAndOnlyOnce(t *testing.T) {
 	dra := w.addDracula()
 	w.fk.Set(dra.ID, func(b *grimmoryfake.Book) { b.PersonalRating = nil })
 	w.connect()
-	w.patch(map[string]any{"rating_scale": 0}) // a new connection counts out of 10; this test is about before it is said
 	w.sync()
 	duneID, draID := w.rows()["Dune"].ID, w.rows()["Dracula"].ID
 	w.rate(duneID, map[string]any{"book": 7})
@@ -374,73 +337,54 @@ func TestGrimmoryPushSendsOnlyWhatTheReaderAllowedAndOnlyOnce(t *testing.T) {
 	if n := w.fk.WriteCount(); n != 0 {
 		t.Fatalf("turning push on wrote to Grimmory")
 	}
-	// On, but Grimmory's scale not said: the state goes, no rating does.
+	// On: the state goes, and so do the ratings, as they are (Grimmory counts out of 10, as half stars do). An audio-only book
+	// is sent the audiobook rating.
 	job := w.sync()
-	if job.Counts["state_to_grimmory"] != 1.0 || job.Counts["ratings_sent"] != 0.0 {
+	if job.Counts["state_to_grimmory"] != 1.0 || job.Counts["ratings_sent"] != 2.0 {
 		t.Fatalf("counts: %v", job.Counts)
 	}
-	if n := w.fk.WriteCount(); n != 1 {
+	if n := w.fk.WriteCount(); n != 3 {
 		t.Fatalf("writes: %+v", w.fk.Writes)
 	}
-	if lw := w.fk.LastWrite(); lw.Method != "POST" || lw.Path != "/api/v1/books/status" || lw.Body["status"] != "READ" {
-		t.Fatalf("the state written: %+v", lw)
-	}
-	if st := w.settings(); !strings.Contains(st.PushWords, "ratings are not") {
-		t.Fatalf("push words without a scale: %q", st.PushWords)
-	}
-	// Sent once: the same state is not sent at the next run.
-	w.sync()
-	if n := w.fk.WriteCount(); n != 1 {
-		t.Fatalf("the state was sent again: %+v", w.fk.Writes)
-	}
-
-	// Out of 5: 7 half stars is three and a half, which rounds up to 4. An audio-only book is sent the audiobook rating.
-	w.patch(map[string]any{"rating_scale": 5})
-	job = w.sync()
-	if job.Counts["ratings_sent"] != 2.0 {
-		t.Fatalf("counts: %v", job.Counts)
-	}
 	byBook := map[int]int{}
-	for _, wr := range w.fk.Writes[1:] {
-		if wr.Path != "/api/v1/books/personal-rating" || wr.Method != "PUT" {
+	sawStatus := false
+	for _, wr := range w.fk.Writes {
+		switch {
+		case wr.Method == "POST" && wr.Path == "/api/v1/books/status":
+			sawStatus = wr.Body["status"] == "READ"
+		case wr.Method == "PUT" && wr.Path == "/api/v1/books/personal-rating":
+			byBook[wr.Body["ids"].([]int)[0]] = wr.Body["rating"].(int)
+		default:
 			t.Fatalf("an unexpected write: %+v", wr)
 		}
-		byBook[wr.Body["ids"].([]int)[0]] = wr.Body["rating"].(int)
 	}
-	if byBook[11] != 4 || byBook[13] != 5 {
-		t.Fatalf("the ratings written (book id to stars): %v", byBook)
+	if !sawStatus || byBook[11] != 7 || byBook[13] != 9 {
+		t.Fatalf("status %v, ratings written (book id to points): %v", sawStatus, byBook)
 	}
-	// What Grimmory holds now is what it was sent, and sending is not repeated.
 	if r := w.rows()["Dune"].Ratings; r.Book.Own == nil || *r.Book.Own != 7 {
 		t.Fatalf("my own rating changed: %+v", r)
 	}
+	// Sent once: the same state and ratings are not sent at the next run.
 	w.sync()
 	if n := w.fk.WriteCount(); n != 3 {
-		t.Fatalf("a rating was sent again: %+v", w.fk.Writes)
+		t.Fatalf("something was sent again: %+v", w.fk.Writes)
 	}
-	// A rating that rounds to what Grimmory already holds is not sent (8 is also four stars).
-	w.rate(duneID, map[string]any{"book": 8})
+	// A new rating is sent, once.
+	w.rate(duneID, map[string]any{"book": 9})
 	w.sync()
-	if n := w.fk.WriteCount(); n != 3 {
-		t.Fatalf("a rating Grimmory already holds was sent: %+v", w.fk.Writes)
+	if n := w.fk.WriteCount(); n != 4 {
+		t.Fatalf("a changed rating was not sent once: %+v", w.fk.Writes)
+	}
+	if last := w.fk.LastWrite(); last.Path != "/api/v1/books/personal-rating" || last.Body["rating"].(int) != 9 {
+		t.Fatalf("the changed rating: %+v", last)
 	}
 	// A cleared rating is not sent: Grimmory has no way to say "no rating" here.
 	w.rate(duneID, map[string]any{"book": nil})
 	w.sync()
-	if n := w.fk.WriteCount(); n != 3 {
+	if n := w.fk.WriteCount(); n != 4 {
 		t.Fatalf("a cleared rating was written: %+v", w.fk.Writes)
 	}
-
-	// Saying the scale is 10 sends again, by the new scale: 9 half stars is 9.
-	w.rate(duneID, map[string]any{"book": 9})
-	w.patch(map[string]any{"rating_scale": 10})
-	w.sync()
-	last := w.fk.LastWrite()
-	if last.Path != "/api/v1/books/personal-rating" || last.Body["rating"].(int) != 9 {
-		t.Fatalf("after the scale changed: %+v (all: %+v)", last, w.fk.Writes)
-	}
 }
-
 func TestGrimmoryPushStopsAndSwitchesItselfOffWhenGrimmoryDoesNotTakeAWrite(t *testing.T) {
 	// A write Grimmory refuses (here a rating out of its range) stops the pushing at the first one, says why, and leaves the
 	// sync itself succeeded and the reading state taken from Grimmory as usual.
@@ -501,23 +445,24 @@ func TestGrimmoryPushStopsAndSwitchesItselfOffWhenGrimmoryDoesNotTakeAWrite(t *t
 	})
 }
 
-// The owner confirmed Grimmory counts its own rating out of 10 (9 December 2026), so a NEW connection starts there; one that
-// already exists keeps whatever it has, and sending stays off until the reader switches it on.
-func TestANewGrimmoryConnectionCountsOutOfTenAndAnOldOneKeepsItsScale(t *testing.T) {
+// The owner confirmed Grimmory counts its own rating out of 10, so there is no scale to choose (ADR-0966); sending stays off
+// until the reader switches it on.
+func TestAGrimmoryConnectionAlwaysCountsOutOfTenAndTheOldSettingIsIgnored(t *testing.T) {
 	w := newGrimWorld(t)
 	w.connect()
 	s := w.settings()
 	if s.RatingScale != 10 || !strings.Contains(s.RatingWords, "out of 10") || s.Push {
 		t.Fatalf("a new connection: %+v", s)
 	}
-	w.patch(map[string]any{"rating_scale": 5})
-	w.connect() // signing in again over the same connection
-	if s := w.settings(); s.RatingScale != 5 {
-		t.Fatalf("signing in again changed the scale the reader chose: %+v", s)
+	// An older app may still send rating_scale: it is accepted, changes nothing and gets the status back.
+	if s := w.patch(map[string]any{"rating_scale": 5}); s.RatingScale != 10 {
+		t.Fatalf("the old setting changed the scale: %+v", s)
 	}
-	w.patch(map[string]any{"rating_scale": 0})
-	w.connect()
-	if s := w.settings(); s.RatingScale != 0 {
-		t.Fatalf("signing in again put back a scale the reader had cleared: %+v", s)
+	if s := w.patch(map[string]any{"rating_scale": 0}); s.RatingScale != 10 {
+		t.Fatalf("the old setting cleared the scale: %+v", s)
+	}
+	w.connect() // signing in again over the same connection
+	if s := w.settings(); s.RatingScale != 10 {
+		t.Fatalf("signing in again: %+v", s)
 	}
 }

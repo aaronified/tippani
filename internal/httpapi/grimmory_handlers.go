@@ -357,29 +357,24 @@ func (s *Server) handleGrimmorySync(w http.ResponseWriter, r *http.Request) {
 func grimPushWords(c *grimConn) string {
 	switch {
 	case !c.Push:
-		return "Nothing is sent to Grimmory. Turn this on to send your reading state and ratings at each sync."
-	case c.RatingScale == 0:
-		return "Your reading state is sent to Grimmory at each sync. Your ratings are not, until you say how many stars Grimmory counts to."
+		return "Nothing is sent to Grimmory."
 	}
-	return "Your reading state and your book ratings are sent to Grimmory at each sync."
+	return "Your reading state and book ratings are sent at each sync."
 }
 
-// handleGrimmorySettings is PATCH /integrations/grimmory. A key that is absent keeps its setting. Saying how many stars
-// Grimmory counts to changes what every linked book inherits; turning push on changes nothing until the next sync.
+// handleGrimmorySettings is PATCH /integrations/grimmory {push?: bool}. A key that is absent keeps its setting; turning push
+// on changes nothing until the next sync. Grimmory counts its rating out of 10 (ADR-0966), so rating_scale is no setting any
+// more: an older app that still sends it gets the status back unchanged.
 func (s *Server) handleGrimmorySettings(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		RatingScale *int  `json:"rating_scale"`
+		RatingScale *int  `json:"rating_scale"` // ignored, kept so an older app's request is not refused
 		Push        *bool `json:"push"`
 	}
 	if !decodeBody(w, r, &req) {
 		return
 	}
 	if req.RatingScale == nil && req.Push == nil {
-		writeErr(w, http.StatusBadRequest, "Send rating_scale (0, 5 or 10), push (true or false), or both.")
-		return
-	}
-	if req.RatingScale != nil && *req.RatingScale != 0 && *req.RatingScale != 5 && *req.RatingScale != 10 {
-		writeErr(w, http.StatusBadRequest, "Grimmory counts stars out of 5 or out of 10. Send 5, 10, or 0 for not said.")
+		writeErr(w, http.StatusBadRequest, "Send push (true or false).")
 		return
 	}
 	uid := userID(r)
@@ -392,30 +387,8 @@ func (s *Server) handleGrimmorySettings(w http.ResponseWriter, r *http.Request) 
 		writeErr(w, http.StatusConflict, "Grimmory is not connected.")
 		return
 	}
-	scale, push := c.RatingScale, c.Push
-	if req.RatingScale != nil {
-		scale = *req.RatingScale
-	}
-	if req.Push != nil {
-		push = *req.Push
-	}
-	// A new scale means a rating already sent was counted by the old one: the next sync sends it again, by the new.
-	if scale != c.RatingScale {
-		if _, err := s.Store.DB.Exec(`UPDATE grimmory_editions SET rating_pushed = 0 WHERE user_id = ?`, uid); err != nil {
-			internalError(w, r, "grimmory settings: reset sent ratings", err)
-			return
-		}
-	}
-	// Two statements, because SQLite fires an UPDATE OF rating_scale trigger for every statement that names the column, changed
-	// or not, and that trigger marks every linked book as changed for the phone.
-	if scale != c.RatingScale {
-		if _, err := s.Store.DB.Exec(`UPDATE grimmory_connections SET rating_scale = ? WHERE user_id = ?`, scale, uid); err != nil {
-			internalError(w, r, "grimmory settings: save the scale", err)
-			return
-		}
-	}
-	if push != c.Push {
-		if _, err := s.Store.DB.Exec(`UPDATE grimmory_connections SET push = ? WHERE user_id = ?`, push, uid); err != nil {
+	if req.Push != nil && *req.Push != c.Push {
+		if _, err := s.Store.DB.Exec(`UPDATE grimmory_connections SET push = ? WHERE user_id = ?`, *req.Push, uid); err != nil {
 			internalError(w, r, "grimmory settings: save push", err)
 			return
 		}

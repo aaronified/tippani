@@ -25,11 +25,6 @@ import { t } from './i18n.js'
 const soft = { fontSize: 'var(--type-ui-13)', color: 'var(--soft)' }
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--row)' }
 const POLL_MS = 3000
-const SCALES = [
-  [0, 'settings.grimmory.scale.none'],
-  [5, 'settings.grimmory.scale.five'],
-  [10, 'settings.grimmory.scale.ten'],
-]
 
 const books = (n) => (n === 1 ? t('settings.grimmory.linked.one') : t('settings.grimmory.linked.other', { n }))
 
@@ -151,7 +146,6 @@ export function GrimmoryCard() {
   const pill = needsLogin ? 'needs-login' : status.connected ? 'connected' : 'off'
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const hasRun = !!when(status.last_run_at)
-  const scale = status.rating_scale || 0
 
   return (
     <Card>
@@ -247,13 +241,6 @@ export function GrimmoryCard() {
 
             <fieldset style={{ ...stack, border: 0, padding: 0, margin: 0 }}>
               <legend className="pref-row-label">{t('settings.grimmory.ratings.label')}</legend>
-              <Toggle
-                ariaLabel={t('settings.grimmory.scale.label')}
-                value={String(scale)}
-                onChange={(v) => Number(v) !== scale && save({ rating_scale: Number(v) }, t('settings.grimmory.scale.saved'))}
-                options={SCALES.map(([n, key]) => [String(n), t(key)])}
-              />
-              {status.rating_words && <p style={soft}>{status.rating_words}</p>}
               <span className="pref-row-label">{t('settings.grimmory.push.label')}</span>
               <Toggle
                 ariaLabel={t('settings.grimmory.push.label')}

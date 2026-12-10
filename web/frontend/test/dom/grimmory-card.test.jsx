@@ -23,11 +23,10 @@ let REFUSE // path+method → error words the fake server answers with
 
 const RATING_WORDS = {
   0: "Nothing is taken from Grimmory as your rating until you say how many stars your own Grimmory rating counts to. The ratings of the sites it looks books up on are kept as provider ratings, not as yours.",
-  5: 'Your own Grimmory rating is read as out of 5.',
-  10: 'Your own Grimmory rating is read as out of 10.',
+  10: 'Your Grimmory rating is out of 10.',
 }
-const PUSH_OFF = 'Nothing is sent to Grimmory. Turn this on to send your reading state and ratings at each sync.'
-const PUSH_ON = 'Your reading state and your book ratings are sent to Grimmory at each sync.'
+const PUSH_OFF = 'Nothing is sent to Grimmory.'
+const PUSH_ON = 'Your reading state and book ratings are sent at each sync.'
 const words = (s) => ({ ...s, rating_words: RATING_WORDS[s.rating_scale ?? 0], push_words: s.push ? PUSH_ON : PUSH_OFF })
 
 vi.mock('../../src/api.js', async (orig) => ({
@@ -86,9 +85,9 @@ describe('the Grimmory card', () => {
     expect(await screen.findByText('Not connected')).toBeTruthy()
     expect(screen.getByLabelText('Server address')).toBeTruthy()
     expect(screen.getByLabelText('Username')).toBeTruthy()
-    expect(screen.getByPlaceholderText('Only needed to connect or sign in again')).toBeTruthy()
+    expect(screen.getByPlaceholderText('To connect or sign in again')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy()
-    expect(screen.getByText(/does not keep your password/)).toBeTruthy()
+    expect(screen.getByText(/your password is not kept/)).toBeTruthy()
   })
 
   it('connect sends the address, username and password, then empties the password field', async () => {
@@ -125,7 +124,7 @@ describe('the Grimmory card', () => {
     STATUS = connected({ needs_login: true })
     render(<GrimmoryCard />)
     expect(await screen.findByText('Needs signing in again')).toBeTruthy()
-    expect(screen.getByText(/no longer accepts the saved sign-in/)).toBeTruthy()
+    expect(screen.getByText(/refused the saved sign-in/)).toBeTruthy()
     expect(screen.getByLabelText('Server address').value).toBe('https://grimmory.example.com')
     expect(screen.getByLabelText('Username').value).toBe('aro')
     fill('Password', 'new-secret')
@@ -139,7 +138,7 @@ describe('the Grimmory card', () => {
   it('offline mode shows its warning', async () => {
     STATUS = { connected: false, offline: true, libraries: [], linked: 0, missing: 0, syncing: false }
     render(<GrimmoryCard />)
-    expect(await screen.findByText('The server is in offline mode, so it will not contact Grimmory until that is turned off.')).toBeTruthy()
+    expect(await screen.findByText('Offline mode is on, so Grimmory is not contacted.')).toBeTruthy()
   })
 
   it('connected: lists the libraries ticked as the server has them, and the last sync in words', async () => {
@@ -188,28 +187,17 @@ describe('the Grimmory card', () => {
   it('a failed sync says why, in the words the server kept', async () => {
     STATUS = connected({ last_outcome: 'failed', last_message: 'Grimmory did not answer. Check the address and that the server is running' })
     render(<GrimmoryCard />)
-    expect(await screen.findByText(/The last sync did not finish: Grimmory did not answer/)).toBeTruthy()
+    expect(await screen.findByText(/Last sync failed: Grimmory did not answer/)).toBeTruthy()
   })
 
-  it("shows the scale a new connection starts with, and the server's words for what it inherits", async () => {
+  it('has no rating scale to choose: Grimmory counts out of 10', async () => {
     STATUS = connected({ rating_scale: 10 })
     render(<GrimmoryCard />)
-    expect(await screen.findByText(RATING_WORDS[10])).toBeTruthy()
-    expect(screen.getByRole('tab', { name: '10 stars' }).getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByRole('tab', { name: '5 stars' }).getAttribute('aria-selected')).toBe('false')
-  })
-
-  it('choosing a scale sends one PATCH and shows the words the server answers with', async () => {
-    STATUS = connected({ rating_scale: 10 })
-    render(<GrimmoryCard />)
-    await screen.findByText(RATING_WORDS[10])
-    fireEvent.click(screen.getByRole('tab', { name: '5 stars' }))
-    expect(await screen.findByText(RATING_WORDS[5])).toBeTruthy()
-    expect(sent('PATCH', '/integrations/grimmory').map((c) => c.body)).toEqual([{ rating_scale: 5 }])
-    expect(screen.getByText('Rating scale saved.')).toBeTruthy()
-    // Pressing the one already chosen asks for nothing.
-    fireEvent.click(screen.getByRole('tab', { name: '5 stars' }))
-    expect(sent('PATCH', '/integrations/grimmory').length).toBe(1)
+    expect(await screen.findByText(PUSH_OFF)).toBeTruthy()
+    expect(screen.queryByRole('tab', { name: '10 stars' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: '5 stars' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Not said' })).toBeNull()
+    expect(screen.queryByText(RATING_WORDS[10])).toBeNull()
   })
 
   it('sending is off at first, says what it does, and one press switches it on', async () => {
@@ -220,7 +208,7 @@ describe('the Grimmory card', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'On' }))
     expect(await screen.findByText(PUSH_ON)).toBeTruthy()
     expect(sent('PATCH', '/integrations/grimmory').map((c) => c.body)).toEqual([{ push: true }])
-    expect(screen.getByText('Sending is on.')).toBeTruthy()
+    expect(screen.getByText('Sending on.')).toBeTruthy()
   })
 
   it("a refused setting stays on the screen in the server's words", async () => {
