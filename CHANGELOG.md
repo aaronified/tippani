@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.16.3] - 2026-12-10
+
 ### Fixed
 
 - **A whole address typed as the database host is read as its host.** The phone sent `http://192.168.0.75` as the database
