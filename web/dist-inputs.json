@@ -13,8 +13,8 @@
     "web/frontend/vite.config.js"
   ],
   "sha256": {
-    "internal/i18n/bn.txt": "81b95917ce7a99a6f66f2ecbaa06a9df7b8a8c758aa4ade8fa4bb1c5f4232927",
-    "internal/i18n/en.txt": "df5991c21f8baa6d1e8d7842c4b4edc74fccd26a3458e25882f6a78c0873b023",
+    "internal/i18n/bn.txt": "43655cf11ff89969b19293b88f45189c7520d2d0e751d37f6d4330bcf0d93b6b",
+    "internal/i18n/en.txt": "01d430ca684c9e8d9f0695417d2c5aeb403b5bb9307760f5a5bf8c7f2f967b1c",
     "web/frontend/index.html": "42e41a6b69d7501db725f4155be47258cca70d45a378bf48c10b8a04ab2f4f3f",
     "web/frontend/package-lock.json": "bb11669a318d0aef1ad6a2c77c07ee7a608a94cd5ef5e5972c77e25e62161028",
     "web/frontend/package.json": "65aff2f062a2002df4af3a02b9c85dd02b937b14c33624c0f49898245fddf404",
@@ -79,7 +79,7 @@
     "web/frontend/src/fonts.js": "4444431f3a3bd13a497474a52c18cf6e9c49d9f83598288040ff8c4ad00391ad",
     "web/frontend/src/frames.js": "bbb87b7f6b6b521570ba6f63cb85851206f5581d11a3a11b0bd4d40f7c5035bf",
     "web/frontend/src/glassLens.js": "17debf85f33334444f12f3b36f83cc2152a40f23da7571a2fe3245789d9c70e1",
-    "web/frontend/src/grimmoryCard.jsx": "e7f61a37c6d60d82ae760107e35542ff8483e9f32a9aef8e08ee7e57577ef782",
+    "web/frontend/src/grimmoryCard.jsx": "48ed6357c13be7d3edd4134bd245e6df89c6b01edba8d71ceb62ffdd8621a1b2",
     "web/frontend/src/help.jsx": "3173fb7a073958fa04362d80493675dac8c7d6a8a36441040e705df4a7fba88d",
     "web/frontend/src/history.js": "7feecd52ff1cc71b41888c2cfdabc906c430c113c87c4d4771239b33cf820704",
     "web/frontend/src/i18n.js": "e067660e8fae15f93360f7dd4c016fc355b6f307c9703b8c9507223f834dbddd",
