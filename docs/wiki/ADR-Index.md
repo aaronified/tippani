@@ -1165,5 +1165,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md): Grimmory is read from its own database first, through a read-only user Tippani makes itself, and written only through its API
 - [ADR-0965](ADR-0965-Tippani-Can-Sign-A-Reader-In-By-The-Reverse-Proxy-s-Header-From-The-Proxy-s-Address-Only.md): Tippani can sign a reader in by the reverse proxy's header, from the proxy's address only, and says plainly what a refused Grimmory or Audiobookshelf sign-in needs
 - [ADR-0966](ADR-0966-Grimmory-Counts-Its-Own-Rating-Out-Of-Ten-And-There-Is-No-Setting-For-It.md): Grimmory counts its own rating out of ten, and there is no setting for it
+- [ADR-0967](ADR-0967-A-Books-Series-And-The-Other-Details-A-Grimmory-List-Row-Carries-Are-Put-On-The-Book-On-Every-Sync.md): A book's series, and the other details a Grimmory list row carries, are put on the book on every sync
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
