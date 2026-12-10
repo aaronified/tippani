@@ -179,6 +179,8 @@ type grimResult struct {
 	Details         int `json:"details"`
 	Formats         int `json:"formats"`
 	ProviderRatings int `json:"provider_ratings"`
+	// SeriesSet is how many books were given a series this run, from what the list row carried (ADR-0967).
+	SeriesSet       int `json:"series_set"`
 	Skipped         int `json:"skipped"`
 	Failed          int `json:"failed"`
 	StateToShelf    int `json:"state_to_shelf"`
@@ -213,6 +215,9 @@ func (r grimResult) summary() string {
 		parts = append(parts, "read through Grimmory's API ("+r.SourceNote+")")
 	}
 	parts = append(parts, fmt.Sprintf("%d covers and %d sets of details filled in, file types set on %d", r.Covers, r.Details, r.Formats))
+	if r.SeriesSet > 0 {
+		parts = append(parts, fmt.Sprintf("series set on %d", r.SeriesSet))
+	}
 	if r.ProviderRatings > 0 {
 		parts = append(parts, fmt.Sprintf("provider ratings set on %d", r.ProviderRatings))
 	}
@@ -650,8 +655,43 @@ func (r *grimRun) record(editionID, bookID int64, it grimmory.Book) error {
 		if changed {
 			r.res.ProviderRatings++
 		}
+		// What the list row carries costs no request, so it is put on the book on EVERY run, for every listed book, and not
+		// only as the cover requests allow (ADR-0967): the owner's whole Arsène Lupin series showed on two books because the
+		// details were filled in a hundred requests a run and the series waited behind the covers.
+		set, err := s.grimFreeFill(r.uid, bookID, it)
+		if err != nil {
+			return err
+		}
+		if set {
+			r.res.SeriesSet++
+		}
 	}
 	return nil
+}
+
+// grimBookFill is what Grimmory knows of a book, as the fill takes it.
+func grimBookFill(it grimmory.Book) bookFill {
+	return bookFill{Author: it.Author(), Description: it.Description, Publisher: it.Publisher,
+		Subtitle: it.Subtitle, Series: it.Series, SeriesIndex: it.SeriesIndex, ISBN: it.ISBN, Language: it.Language,
+		Narrator: it.Narrator, Year: it.Year, Pages: it.Pages, Genres: it.Genres}
+}
+
+// grimFreeFill puts the details a list row carries on a book, each only where the book has none (what is there is the
+// reader's or another source's), and says whether it gave the book a series it had none of. It reads nothing from Grimmory.
+func (s *Server) grimFreeFill(uid, bookID int64, it grimmory.Book) (seriesSet bool, err error) {
+	var before string
+	if it.Series != "" {
+		if err := s.Store.DB.QueryRow(`SELECT COALESCE(series, '') FROM books WHERE id = ? AND user_id = ?`, bookID, uid).Scan(&before); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return false, nil
+			}
+			return false, err
+		}
+	}
+	if err := s.fillBook(uid, bookID, grimBookFill(it)); err != nil {
+		return false, err
+	}
+	return it.Series != "" && before == "", nil
 }
 
 // grimSetProviderRatings makes the provider ratings recorded for an edition the ones Grimmory's metadata carries now, as a
@@ -872,9 +912,7 @@ func (r *grimRun) fillOne(ctx context.Context, editionID, bookID int64, it grimm
 			return false, err
 		}
 	}
-	if err := s.fillBook(r.uid, bookID, bookFill{Author: it.Author(), Description: it.Description, Publisher: it.Publisher,
-		Subtitle: it.Subtitle, Series: it.Series, SeriesIndex: it.SeriesIndex, ISBN: it.ISBN, Language: it.Language,
-		Narrator: it.Narrator, Year: it.Year, Pages: it.Pages, Genres: it.Genres}); err != nil {
+	if err := s.fillBook(r.uid, bookID, grimBookFill(it)); err != nil {
 		return false, err
 	}
 	r.res.Details++

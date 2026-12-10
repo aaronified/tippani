@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A whole series now shows after one Grimmory sync.** The series of a book, and the publisher, language, genres,
+  description and ISBN Grimmory's list carries, were put on books only as the hundred cover and detail requests a run
+  allowed, so in a library of hundreds a collection (the owner's Arsène Lupin books) filled over an hour and a half. They
+  are now put on every listed book on every run, with no limit, and never over what you typed. The sync says "series set
+  on N".
+
 ## [3.16.4] - 2026-12-10
 
 ### Changed
