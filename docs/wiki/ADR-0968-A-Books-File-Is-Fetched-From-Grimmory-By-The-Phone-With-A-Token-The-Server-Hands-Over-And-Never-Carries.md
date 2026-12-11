@@ -12,7 +12,7 @@ Source of truth: this wiki page.
 3. The url is Grimmory's `GET /api/v1/books/{id}/content?bookType=…`, which serves any of a book's files by type (the plain `/download` serves only the primary file). The token is the reader's own Grimmory access token, renewed first if it has under a minute left. It is sent `Cache-Control: no-store`, is not logged, and is not kept by the app beyond the download.
 4. The pills: a book's file types are drawn on its page beside the audiobook's, one tile each, and a tile is how the file is downloaded.
 
-**What this does not do.** It does not open the file: the app has no reader of its own (ADR-0010 in the app's wiki) and hands the file to whichever program the phone has for it. It does not send a book's file to Grimmory.
+**What this does not do.** It does not open the file: the server has no reader, and the app first handed the file to whichever program the phone had for it. The Android app has since gained a reader of its own for downloaded files; that is the app's decision and does not change what the server does. It does not send a book's file to Grimmory.
 
 **Not verified:** against a real Grimmory. The route and the `bookType` parameter were read from Grimmory's source (`BookController.getBookContent`), and the tests prove what this server does with a fake that answers as that source does.
 

@@ -46,7 +46,7 @@
   </tr>
 </table>
 
-<p align="center"><sub>Shot from a real library with its notes and tags replaced. The <a href="https://aaronified.github.io/tippani/demo/">demo</a> is always the latest interface.</sub></p>
+<p align="center"><sub>Shot from a real library with its notes and tags replaced. The <a href="https://aaronified.github.io/tippani/demo/">demo</a> is always the latest interface. These shots date from September: since 3.13.0 the web app is cut down for the iPhone, and Stats, the Daily Quiz and review now live in the <a href="https://github.com/aaronified/tippani/wiki/Android-App">Android app</a>.</sub></p>
 
 ## What it does
 
@@ -211,264 +211,17 @@ Optional: to scan your own book and film folders, mount them read-only, for exam
 
 ## Configuration
 
-Metadata keys (TMDB, TheTVDB, Google Books) are set **in the app**, under Metadata › Sources. The published
-images include built-in TMDB and TheTVDB credentials, so films and shows work with nothing configured; a key you
-save always wins. A binary you build yourself has no built-in key until you pass
-`make build TMDB_TOKEN=… TVDB_TOKEN=…`.
+Settings are environment variables and the in-app Metadata › Sources page. The ones most people touch:
 
 | Setting | Default | What it does |
 | :-- | :-- | :-- |
-| `/data` volume | `tippani-data` | Everything Tippani keeps: the database (your library, and 30 days of jobs and logs), covers, translations and backups. Must be writable by uid 65532. |
-| `TIPPANI_BIND` | `0.0.0.0:8080` in the image | Listen address. Publish `127.0.0.1:8080:8080` to keep it local behind a proxy or VPN. |
-| `TIPPANI_TLS_CERT` / `TIPPANI_TLS_KEY` | unset | A PEM certificate and key. Tippani then serves HTTPS itself and picks up renewals automatically. |
-| `TIPPANI_COOKIE_SECURE` | `0` | Set `1` when a proxy in front handles HTTPS. |
-| `TIPPANI_TRUSTED_PROXY` | `0` | Set `1` to trust `X-Forwarded-*` headers from your proxy. |
-| `TIPPANI_OFFLINE` | `0` | Set `1` to block every outside connection except sign-in to your own identity provider. Your library still works. |
-| `TIPPANI_OIDC_*` | unset | Single sign-on. See below. |
-| `TIPPANI_FORWARD_AUTH_USER_HEADER` / `_PROXIES` / `_CREATE` | unset | Sign in by your reverse proxy (Authelia, Authentik, Tinyauth). Off unless the header, `TIPPANI_TRUSTED_PROXY=1` and the proxy's address are all set. See below. |
-| `TIPPANI_PUSHOVER_TOKEN` | unset | A shared Pushover app token, so each reader only needs their own user key. |
-| `TIPPANI_DOCKER_HOST` | unset | Docker Engine address for one-click updates, e.g. `tcp://dockerproxy:2375`. |
-| `TIPPANI_LOG_LEVEL` | `info` | `debug` for detailed logs. Every `TIP-*` code is in [Troubleshooting](https://github.com/aaronified/tippani/wiki/Troubleshooting). |
+| `/data` volume | `tippani-data` | Everything Tippani keeps: the database, covers and backups. Back it up. |
+| `TIPPANI_BIND` | `0.0.0.0:8080` in the image | Listen address. |
+| `TIPPANI_COOKIE_SECURE` / `TIPPANI_TRUSTED_PROXY` | `0` | Set both to `1` behind an HTTPS reverse proxy. |
+| `TIPPANI_OFFLINE` | `0` | `1` blocks every outside connection except sign-in to your own identity provider. |
 
-**Commands** (`docker exec -i tippani /tippani …`): `user add <name>`, `user passwd <name>`, `user del <name>`
-(passwords read from stdin), `notify daily`, `healthcheck`, `version`.
-
-<details>
-<summary><strong>More settings</strong></summary>
-
-| Setting | Default | What it does |
-| :-- | :-- | :-- |
-| `TIPPANI_DATA` | `/data` in the image | Data directory. |
-| `TIPPANI_DOCKER_SOCK` | `/var/run/docker.sock` | Where a mounted Docker socket is. |
-| `TIPPANI_UPDATER_IMAGE` | `nickfedor/watchtower` | The one-shot image an update uses to recreate the container. |
-| `TIPPANI_OIDC_REDIRECT_URL` | derived | Set it if your proxy rewrites the host and is not trusted. |
-| `TIPPANI_OIDC_SCOPES` | `profile email` | Extra scopes beside `openid`. |
-| `GOMAXPROCS` · `GOMEMLIMIT` · `GOGC` | Go defaults | Runtime limits for a busy NAS. |
-
-**TheTVDB's free key needs your subscriber PIN** beside it; both fields are in Metadata › Sources.
-
-**Plain-file backup.** On the host: `sqlite3 tippani.db "VACUUM INTO 'backup.db'"` against the `/data` folder.
-
-</details>
-
-<details>
-<summary><strong>One-click updates</strong></summary>
-
-Settings › Server can pull the new image and restart the container. Give it Docker access through a socket proxy
-rather than the socket itself:
-
-```yaml
-services:
-  dockerproxy:
-    image: tecnativa/docker-socket-proxy
-    restart: unless-stopped
-    environment:
-      CONTAINERS: 1
-      IMAGES: 1
-      POST: 1
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks: [tippani-internal]
-
-  tippani:
-    image: ghcr.io/aaronified/tippani:latest
-    restart: unless-stopped
-    ports:
-      - "8080:8080"
-    volumes:
-      - tippani-data:/data
-    environment:
-      TIPPANI_DOCKER_HOST: tcp://dockerproxy:2375
-    networks: [default, tippani-internal]
-
-networks:
-  tippani-internal:
-    internal: true
-
-volumes:
-  tippani-data:
-```
-
-Or mount the socket directly: `-v /var/run/docker.sock:/var/run/docker.sock:ro` plus
-`group_add: ["<your docker group id>"]` (`stat -c %g /var/run/docker.sock` prints it), since the image does not run as root.
-One-click updates only work on a moving tag such as `:latest`.
-
-> [!WARNING]
-> Updating means creating and starting containers, which is powerful access to your Docker host. The proxy narrows
-> it (no socket in Tippani's container, most endpoints blocked) but does not remove it. Only turn it on if you
-> want one-click updates.
-
-</details>
-
-<details>
-<summary><strong>Single sign-on (Authelia example)</strong></summary>
-
-Any OpenID Connect provider works: Authelia, Authentik, Keycloak, Pocket ID, Zitadel.
-
-1. **Register Tippani with your provider**, with the redirect URI `https://<your tippani>/api/auth/oidc/callback`,
-   PKCE `S256`, and client auth `client_secret_basic`. For Authelia:
-
-   ```yaml
-   identity_providers:
-     oidc:
-       clients:
-         - client_id: 'tippani'
-           client_name: 'Tippani'
-           client_secret: '$pbkdf2-sha512$310000$…'   # the digest, see below
-           public: false
-           authorization_policy: 'two_factor'
-           require_pkce: true
-           pkce_challenge_method: 'S256'
-           redirect_uris:
-             - 'https://tippani.example.com/api/auth/oidc/callback'
-           scopes: ['openid', 'profile', 'email']
-           response_types: ['code']
-           grant_types: ['authorization_code']
-           token_endpoint_auth_method: 'client_secret_basic'
-   ```
-
-   `authelia crypto hash generate pbkdf2 --variant sha512 --random --random.length 72 --random.charset rfc3986`
-   prints a password (for Tippani) and its digest (for `client_secret`).
-
-2. **Point Tippani at it:**
-
-   ```yaml
-   environment:
-     TIPPANI_OIDC_ISSUER: "https://auth.example.com"
-     TIPPANI_OIDC_CLIENT_ID: "tippani"
-     TIPPANI_OIDC_CLIENT_SECRET: "<the password from step 1>"
-     TIPPANI_OIDC_NAME: "Authelia"
-     TIPPANI_COOKIE_SECURE: "1"
-     TIPPANI_TRUSTED_PROXY: "1"
-   ```
-
-3. **Each reader links their account once:** sign in with your password, open Profile › Single sign-on, and press
-   **Link Authelia**. After that, "Sign in with Authelia" works. Your password keeps working too.
-
-Optional: `TIPPANI_OIDC_AUTO_CREATE=1` creates accounts for new identities, and `TIPPANI_OIDC_LINK_USERNAME=1`
-links an identity to the account with the same username. Only use the second if people can't choose their own
-username at the provider. A failed sign-in logs `TIP-AUTH-001` with the reason.
-
-</details>
-
-<details>
-<summary><strong>Sign in by your proxy (Authelia forward-auth)</strong></summary>
-
-If Authelia (or Authentik, Tinyauth) already guards Tippani at your reverse proxy, Tippani can take the name it
-passes along and sign that reader in with no second screen. It is **off** unless all three of these are set:
-
-```yaml
-environment:
-  TIPPANI_TRUSTED_PROXY: "1"
-  TIPPANI_FORWARD_AUTH_USER_HEADER: "Remote-User"          # Authelia's. Authentik: X-authentik-username
-  TIPPANI_FORWARD_AUTH_PROXIES: "172.18.0.0/16"            # the proxy's address as Tippani sees it
-```
-
-- **The header is trusted from the proxy's address and from nowhere else.** A header is only a claim, and anything
-  that can reach Tippani's port can type one, so Tippani refuses to switch this on without the address list and says
-  so once in its log (`TIP-AUTH-002`). The address is the one the connection comes from; `X-Forwarded-For` is not
-  used for this.
-- **The name must match an existing account** (letters in any case). A name Tippani does not know is refused with
-  words on the sign-in screen, and nothing is created, unless you also set `TIPPANI_FORWARD_AUTH_CREATE=1`. That
-  makes a reader whose password nobody knows; on an empty server the first one becomes the admin, as it does for
-  single sign-on, which is why this is its own switch.
-- **Phones and KOReader keep their device token.** A request that carries `Authorization: Bearer` is never changed by
-  the header. Let those through the proxy without the Authelia check, because a phone cannot answer a login page.
-- **Log out gives way to words.** Tippani cannot end a session the proxy keeps vouching for, so Profile says to sign
-  out of the proxy instead.
-- Passwords and single sign-on keep working either way.
-
-A Caddy sketch, from the Caddy and Authelia documentation. **It has not been run against a real Caddy**, so check the
-`uri` against your Authelia version:
-
-```caddy
-tippani.example.com {
-	# a phone or KOReader sends a device token: no login page for them
-	@token header Authorization Bearer*
-	handle @token {
-		reverse_proxy tippani:8080
-	}
-	handle {
-		forward_auth authelia:9091 {
-			uri /api/authz/forward-auth
-			copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
-		}
-		reverse_proxy tippani:8080
-	}
-}
-```
-
-</details>
-
-<details>
-<summary><strong>Pushover notifications</strong></summary>
-
-1. Create an app at [pushover.net/apps/build](https://pushover.net/apps/build) and copy its token. Set it once as
-   `TIPPANI_PUSHOVER_TOKEN`, or let each reader paste their own.
-2. In Profile › Notifications, paste your Pushover user key, save, and send a test.
-3. Choose what reaches you: the daily review, large imports, long metadata fetches, and (for admins) backups.
-
-The daily message needs one line in the host's cron, since Tippani has no timer of its own:
-
-```cron
-0 8 * * * docker exec tippani /tippani notify daily
-```
-
-</details>
-
-<details>
-<summary><strong>Dashboard widget (gethomepage)</strong></summary>
-
-Shows numbers from your library: works, quotes, forgotten and mastered, and two about the library scan: `found`
-(files the scan proposed that nobody has accepted or refused yet) and `scanning` (scans queued or running now, 0 when idle).
-In Profile › Dashboard widget press **Make a key**, then copy the YAML it shows into gethomepage's `services.yaml`.
-The key is shown once, and it can only read those numbers: no names, paths or titles.
-
-<p align="center">
-  <img src="docs/img/homepage-widget.png" width="560" alt="The Tippani widget on a gethomepage dashboard, marked healthy: 41 works, 863 quotes, 39 forgot, 19 mastered">
-</p>
-
-```yaml
-- Tippani:
-    href: https://tippani.example.com
-    widget:
-      type: customapi
-      url: https://tippani.example.com/api/widget
-      headers:
-        X-API-Key: tpw_…
-      mappings:
-        - { field: works, label: Works }
-        - { field: quotes, label: Quotes }
-        - { field: forgot, label: Forgot }
-        - { field: mastered, label: Mastered }
-        # optional:
-        # - { field: found, label: Found files }
-        # - { field: scanning, label: Scanning }
-```
-
-</details>
-
-<details>
-<summary><strong>Without Docker</strong></summary>
-
-Go 1.27+ builds it. Node is only needed to rebuild the interface.
-
-```sh
-make build                                                        # -> bin/tippani
-./bin/tippani serve                                               # http://127.0.0.1:8080
-printf '%s\n' 'a-long-password' | ./bin/tippani user add alice   # or create the admin from the CLI
-```
-
-[`deploy/tippani.service`](deploy/tippani.service) is a hardened systemd unit, and
-[`deploy/Caddyfile.example`](deploy/Caddyfile.example) puts HTTPS in front. To build, change or fork it, see
-[Developing](https://github.com/aaronified/tippani/wiki/Developing). Release history is in [`CHANGELOG.md`](CHANGELOG.md).
-
-</details>
-
-> [!CAUTION]
-> **Amazon cookie (optional, at your own risk).** An admin can paste an Amazon session cookie in Metadata ›
-> Sources to fetch book descriptions and genres. It is stored write-only, but it gives access to your Amazon
-> account, and scraping is against Amazon's terms. Covers and Kindle import work without it.
+Every other setting, one-click updates, single sign-on, sign-in by your proxy, Pushover, the dashboard widget and running
+without Docker are in [Configuration and deployment](https://github.com/aaronified/tippani/wiki/Configuration).
 
 ## The Android app
 
@@ -481,6 +234,19 @@ same portraits, makes the same share picture, reads in English or Bengali, and l
 - **Download:** the [latest release](https://github.com/aaronified/tippani-app/releases/latest), a `tippani-app-vX.Y.Z.apk`. It updates itself.
 - **Details:** [the app's page in the wiki](https://github.com/aaronified/tippani/wiki/Android-App), and [what's new](https://github.com/aaronified/tippani-app/blob/main/CHANGELOG.md).
 - Free software (GPL-3.0), Android only. Issues for the app go to [its repository](https://github.com/aaronified/tippani-app/issues).
+
+## Documentation
+
+Research, standards, plans and decisions live in the [wiki](https://github.com/aaronified/tippani/wiki), not here.
+
+- [Configuration and deployment](https://github.com/aaronified/tippani/wiki/Configuration): every setting, one-click updates, single sign-on, sign-in by your proxy, Pushover, the widget, running without Docker.
+- [Library folders](https://github.com/aaronified/tippani/wiki/Library-Folders) and [Source files and context](https://github.com/aaronified/tippani/wiki/Source-Files-And-Context): mounting your own books and films.
+- [Troubleshooting](https://github.com/aaronified/tippani/wiki/Troubleshooting): what each `TIP-*` log code means.
+- [Roadmap](https://github.com/aaronified/tippani/wiki/Roadmap) and [Plans](https://github.com/aaronified/tippani/wiki/Plans-Index): what is built and what is next.
+- [Decisions](https://github.com/aaronified/tippani/wiki/ADR-Index) and [Design decisions](https://github.com/aaronified/tippani/wiki/Design-decisions): why it is the way it is.
+- [Developing](https://github.com/aaronified/tippani/wiki/Developing), [Testing](https://github.com/aaronified/tippani/wiki/Testing) and [Releasing](https://github.com/aaronified/tippani/wiki/Releasing): build, test and ship it.
+- [The Android app](https://github.com/aaronified/tippani/wiki/Android-App) and [KOReader plugin plan](https://github.com/aaronified/tippani/wiki/Plan-KOReader-Sync).
+- [UI glossary](https://github.com/aaronified/tippani/wiki/UI-Glossary) · [Spaced repetition](https://github.com/aaronified/tippani/wiki/Spaced-repetition) · [How this was written](https://github.com/aaronified/tippani/wiki/How-this-was-written).
 
 ## Coming next
 
@@ -534,7 +300,7 @@ Tippani is three repositories.
 | --- | --- |
 | [tippani](https://github.com/aaronified/tippani) | The server: one Go binary with the web app inside, for your library, search, quizzes and backups. |
 | [tippani-app](https://github.com/aaronified/tippani-app) | The Android app, on its own or paired with the server. |
-| [tippani.koreader](https://github.com/aaronified/tippani.koreader) | The KOReader plugin that syncs progress and notes and delivers books. Planned; the repository is private until the first version works. |
+| [tippani.koreader](https://github.com/aaronified/tippani.koreader) | The KOReader plugin that keeps your place and sends your notes. [v0.1.0-alpha](https://github.com/aaronified/tippani.koreader/releases), not yet run on a device. |
 
 ## Contributing and security
 
