@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are now put on every listed book on every run, with no limit, and never over what you typed. The sync says "series set
   on N".
 
+### Added
+
+- **A book's file can be downloaded from Grimmory by the phone.** `GET
+  /books/{id}/grimmory-file?format=EPUB` tells the phone where to fetch one of the book's files
+  and gives it the reader's own short-lived Grimmory token, so the bytes go from Grimmory to the
+  phone and never through this server. Another reader's book, a file the book lacks, and the
+  audiobook (Audiobookshelf's way) are refused. API revision 25, feature `grimmory-files`
+  (ADR-0968).
+
 ## [3.16.4] - 2026-12-10
 
 ### Changed

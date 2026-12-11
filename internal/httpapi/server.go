@@ -384,6 +384,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PUT /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryChooseLibraries))
 	mux.Handle("POST /integrations/grimmory/sync", s.requireAuth(s.handleGrimmorySync))
 	mux.Handle("PATCH /integrations/grimmory", s.requireAuth(s.handleGrimmorySettings))
+	// Where the phone fetches one of a book's files from, with a token, so the bytes skip this server (grimmory_files.go, ADR-0968).
+	mux.Handle("GET /books/{id}/grimmory-file", s.requireAuth(s.handleGrimmoryFile))
 	// Reading its database with a read-only login Tippani makes for itself (grimmory_dbsetup.go, ADR-0964).
 	mux.Handle("PUT /integrations/grimmory/database", s.requireAuth(s.handleGrimmoryDBSetup))
 	mux.Handle("DELETE /integrations/grimmory/database", s.requireAuth(s.handleGrimmoryDBOff))
