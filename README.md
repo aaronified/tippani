@@ -46,7 +46,7 @@
   </tr>
 </table>
 
-<p align="center"><sub>Shot from a real library with its notes and tags replaced. The <a href="https://aaronified.github.io/tippani/demo/">demo</a> is always the latest interface.</sub></p>
+<p align="center"><sub>Shot from a real library with its notes and tags replaced. The <a href="https://aaronified.github.io/tippani/demo/">demo</a> is always the latest interface. These shots date from September: since 3.13.0 the web app is cut down for the iPhone, and Stats, the Daily Quiz and review now live in the <a href="https://github.com/aaronified/tippani/wiki/Android-App">Android app</a>.</sub></p>
 
 ## What it does
 
