@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-11
+
 ### Added
 
 - **What the app's ebook reader keeps is the server's too (ADR-0970).** A word saved from the
