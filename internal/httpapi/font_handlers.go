@@ -36,6 +36,9 @@ import (
 	"strings"
 
 	"crypto/rand"
+	"crypto/sha256"
+	"unicode"
+	"unicode/utf8"
 
 	"tippani/internal/olog"
 )
@@ -104,13 +107,62 @@ func fontName(filename string) string {
 }
 
 type fontRow struct {
-	ID        int64  `json:"id"`
+	ID int64 `json:"id"`
+	// Name is the family again, kept because the web picker has always read it.
 	Name      string `json:"name"`
+	Family    string `json:"family"`
+	Style     string `json:"style"`
+	Weight    int    `json:"weight"`
 	Format    string `json:"format"`
+	Size      int64  `json:"size"`
+	Sha256    string `json:"sha256"`
 	CreatedAt string `json:"created_at"`
 	// Token is what a preference stores, composed here so no client has to know
 	// how the two halves are joined. `upload:12`.
 	Token string `json:"token"`
+}
+
+const fontCols = `id, family, style, weight, format, COALESCE(size, 0), COALESCE(sha256, ''), created_at, path`
+
+// scanFont reads fontCols. The stored path is returned beside the row and never serialised.
+func scanFont(sc interface{ Scan(...any) error }) (fontRow, string, error) {
+	var f fontRow
+	var path string
+	err := sc.Scan(&f.ID, &f.Family, &f.Style, &f.Weight, &f.Format, &f.Size, &f.Sha256, &f.CreatedAt, &path)
+	f.Name = f.Family
+	f.Token = fontToken(f.ID)
+	return f, path, err
+}
+
+// fillFontDigest gives a row older than migration 0107 its size and sha256, from the file, once. A missing
+// file leaves them empty: the serve path answers that 404 and the list should not fail over it.
+func (s *Server) fillFontDigest(f *fontRow, path string) {
+	if f.Sha256 != "" {
+		return
+	}
+	data, err := os.ReadFile(filepath.Join(s.fontsDir(), filepath.Base(path)))
+	if err != nil {
+		return
+	}
+	sum := sha256.Sum256(data)
+	f.Sha256, f.Size = hex.EncodeToString(sum[:]), int64(len(data))
+	if _, err := s.Store.DB.Exec(`UPDATE user_fonts SET sha256 = ?, size = ? WHERE id = ?`, f.Sha256, f.Size, f.ID); err != nil {
+		olog.Warnf(olog.CodeFontStore, "[font] could not record the digest of font %d: %v", f.ID, err)
+	}
+}
+
+// fontFamilyOK: 1..80 runes after trimming, no control characters.
+func fontFamilyOK(family string) bool {
+	n := utf8.RuneCountInString(family)
+	if n < 1 || n > 80 {
+		return false
+	}
+	for _, r := range family {
+		if unicode.IsControl(r) {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *Server) fontsDir() string { return s.coversDir() }
@@ -156,44 +208,107 @@ func (s *Server) handleUploadFont(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "that file isn't a font (expected WOFF2, WOFF, OpenType or TrueType)")
 		return
 	}
+	family := strings.TrimSpace(r.FormValue("family"))
+	if family == "" {
+		family = fontName(hdr.Filename)
+	}
+	if !fontFamilyOK(family) {
+		writeErr(w, http.StatusBadRequest, "the family name must be 1 to 80 characters with no control characters")
+		return
+	}
+	style := strings.TrimSpace(r.FormValue("style"))
+	if style == "" {
+		style = "normal"
+	}
+	if style != "normal" && style != "italic" {
+		writeErr(w, http.StatusBadRequest, "style must be normal or italic")
+		return
+	}
+	weight := 400
+	if v := strings.TrimSpace(r.FormValue("weight")); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 100 || n > 900 {
+			writeErr(w, http.StatusBadRequest, "weight must be a number from 100 to 900")
+			return
+		}
+		weight = n
+	}
 	stored, err := s.storeFontFile(data, format)
 	if err != nil {
-		internalError(w, r, "store font", err)
+		codedError(w, r, olog.CodeFontStore, "store font", err)
 		return
 	}
-	name := fontName(hdr.Filename)
-	res, err := s.Store.DB.Exec(
-		`INSERT INTO user_fonts (user_id, name, path, format) VALUES (?, ?, ?, ?)`, uid, name, stored, format)
+	sum := sha256.Sum256(data)
+	digest := hex.EncodeToString(sum[:])
+
+	// The same family, style and weight is the same face: replace it, and keep its id so a preference naming it
+	// still resolves. The old file is removed only after the row points at the new one.
+	var oldPath string
+	err = s.Store.DB.QueryRow(
+		`SELECT path FROM user_fonts WHERE user_id = ? AND family = ? AND style = ? AND weight = ?`,
+		uid, family, style, weight).Scan(&oldPath)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		_ = os.Remove(filepath.Join(s.fontsDir(), stored))
+		codedError(w, r, olog.CodeFontStore, "look up font", err)
+		return
+	}
+	var id int64
+	if err == nil {
+		err = s.Store.DB.QueryRow(
+			`UPDATE user_fonts SET name = ?, path = ?, format = ?, size = ?, sha256 = ?, created_at = datetime('now')
+			  WHERE user_id = ? AND family = ? AND style = ? AND weight = ? RETURNING id`,
+			family, stored, format, len(data), digest, uid, family, style, weight).Scan(&id)
+	} else {
+		err = s.Store.DB.QueryRow(
+			`INSERT INTO user_fonts (user_id, name, family, style, weight, path, format, size, sha256)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+			uid, family, family, style, weight, stored, format, len(data), digest).Scan(&id)
+	}
 	if err != nil {
 		_ = os.Remove(filepath.Join(s.fontsDir(), stored))
-		internalError(w, r, "insert font", err)
+		codedError(w, r, olog.CodeFontStore, "save font", err)
 		return
 	}
-	id, _ := res.LastInsertId()
-	writeJSON(w, http.StatusCreated, fontRow{ID: id, Name: name, Format: format, Token: fontToken(id)})
+	if oldPath != "" && oldPath != stored {
+		_ = os.Remove(filepath.Join(s.fontsDir(), filepath.Base(oldPath)))
+	}
+	made, _, err := scanFont(s.Store.DB.QueryRow(`SELECT `+fontCols+` FROM user_fonts WHERE id = ? AND user_id = ?`, id, uid))
+	if err != nil {
+		codedError(w, r, olog.CodeFontStore, "reload font", err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, made)
 }
 
 func fontToken(id int64) string { return "upload:" + strconv.FormatInt(id, 10) }
 
-// handleListFonts: GET /fonts.
+// handleListFonts: GET /fonts, ordered by family, weight, style. Never carries the bytes.
 func (s *Server) handleListFonts(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
 	rows, err := s.Store.DB.Query(
-		`SELECT id, name, format, created_at FROM user_fonts WHERE user_id = ? ORDER BY id`, uid)
+		`SELECT `+fontCols+` FROM user_fonts WHERE user_id = ? ORDER BY family, weight, style`, uid)
 	if err != nil {
-		internalError(w, r, "list fonts", err)
+		codedError(w, r, olog.CodeFontStore, "list fonts", err)
 		return
 	}
-	defer rows.Close()
-	out := []fontRow{}
+	type held struct {
+		f    fontRow
+		path string
+	}
+	var got []held
 	for rows.Next() {
-		var f fontRow
-		if err := rows.Scan(&f.ID, &f.Name, &f.Format, &f.CreatedAt); err != nil {
-			internalError(w, r, "scan font", err)
-			return
+		f, path, err := scanFont(rows)
+		if err != nil {
+			olog.Warnf(olog.CodeFontStore, "[font] skipped an unreadable font row: %v", err)
+			continue
 		}
-		f.Token = fontToken(f.ID)
-		out = append(out, f)
+		got = append(got, held{f, path})
+	}
+	rows.Close()
+	out := []fontRow{}
+	for _, h := range got {
+		s.fillFontDigest(&h.f, h.path)
+		out = append(out, h.f)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"fonts": out})
 }
@@ -210,15 +325,14 @@ func (s *Server) handleFontFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	uid := userID(r)
-	var path, format string
-	err := s.Store.DB.QueryRow(
-		`SELECT path, format FROM user_fonts WHERE id = ? AND user_id = ?`, id, uid).Scan(&path, &format)
+	f, path, err := scanFont(s.Store.DB.QueryRow(
+		`SELECT `+fontCols+` FROM user_fonts WHERE id = ? AND user_id = ?`, id, uid))
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		writeErr(w, http.StatusNotFound, "font not found")
 		return
 	case err != nil:
-		internalError(w, r, "load font", err)
+		codedError(w, r, olog.CodeFontStore, "load font", err)
 		return
 	}
 	full := filepath.Join(s.fontsDir(), filepath.Base(path))
@@ -227,9 +341,24 @@ func (s *Server) handleFontFile(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "font not found")
 		return
 	}
-	w.Header().Set("Content-Type", fontMime(format))
-	// Immutable: the bytes behind an id never change — an edit is a new upload.
-	w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+	if f.Sha256 == "" {
+		s.fillFontDigest(&f, path)
+	}
+	// NOT immutable any more: a second upload of the same family, style and weight keeps the id and changes the
+	// bytes, so the id no longer names fixed content. The ETag is the digest and a revalidation costs a 304.
+	etag := `"` + f.Sha256 + `"`
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Cache-Control", "private, no-cache")
+	w.Header().Set("Content-Type", fontMime(f.Format))
+	if inm := r.Header.Get("If-None-Match"); inm != "" {
+		for _, tag := range strings.Split(inm, ",") {
+			if strings.TrimPrefix(strings.TrimSpace(tag), "W/") == etag {
+				w.Header().Set("X-Content-Type-Options", "nosniff")
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+		}
+	}
 	// The one header that matters here. A font is served to be parsed by the
 	// browser's font engine and by nothing else; without this a crafted file
 	// could be re-interpreted as something a sniffer likes better.
@@ -260,11 +389,11 @@ func (s *Server) handleDeleteFont(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "font not found")
 		return
 	case err != nil:
-		internalError(w, r, "load font", err)
+		codedError(w, r, olog.CodeFontStore, "load font", err)
 		return
 	}
 	if _, err := s.Store.DB.Exec(`DELETE FROM user_fonts WHERE id = ? AND user_id = ?`, id, uid); err != nil {
-		internalError(w, r, "delete font", err)
+		codedError(w, r, olog.CodeFontStore, "delete font", err)
 		return
 	}
 	// The row is gone; a leftover file is untidy, not broken.

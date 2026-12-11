@@ -1,0 +1,14 @@
+Libron, Atkinson Hyperlegible and Literata, as bundled here
+============================================================
+
+The twelve .woff2 files beside this note (regular, italic, bold and bold italic of each
+family, Latin subset) are distributed under the SIL Open Font License, Version 1.1.
+The licence text is at https://openfontlicense.org/open-font-license-official-text/
+and travels with the fonts upstream. The fonts are used unmodified.
+
+Libron          Nico Verbruggen          https://github.com/nicoverbruggen/libron
+Atkinson Hyperlegible   the Braille Institute of America
+Literata        TypeTogether
+
+OFL 1.1 permits using, embedding and redistributing these files, including with
+software, provided they are not sold by themselves and this notice is kept.

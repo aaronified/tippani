@@ -15,6 +15,7 @@ import { SystemLogsCard } from './jobsSection.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
 import { GrimmoryCard } from './grimmoryCard.jsx'
 import { SpeechModelsCard } from './speechModelsCard.jsx'
+import { FontsCard } from './fontsCard.jsx'
 
 // Settings: Theme, Language, and (admin only) Server — the update control and the
 // system logs. Appearance applies instantly via applyTheme and persists via
@@ -60,7 +61,7 @@ const WIKI_BASE = 'https://github.com/aaronified/tippani/wiki/'
 // what draws it, and a reader has no business with the server's own log.
 // 'abs' and 'grimmory' are every reader's (each connection is the signed-in account's own, ADR-0937 and ADR-0959) and
 // 'speech' the admin's (the server holds one copy for every phone, ADR-0944).
-export const SETTINGS_CARDS = ['server', 'abs', 'grimmory', 'speech', 'logs']
+export const SETTINGS_CARDS = ['fonts', 'server', 'abs', 'grimmory', 'speech', 'logs']
 
 // ---- THE SIX SECTIONS -------------------------------------------------------
 //
@@ -109,7 +110,7 @@ export const SECTION_GLYPH = {
 
 export const SECTION_CARDS = {
   theme: ['appearance'],
-  lang: ['language'],
+  lang: ['language', 'fonts'],
   // The server card and the log are the admin's; Audiobookshelf and Grimmory are every reader's, so a reader who is not
   // an admin has this section with those two cards. Speech models are the admin's.
   server: ['server', 'abs', 'grimmory', 'speech', 'logs'],
@@ -290,6 +291,7 @@ export function sectionOfCard(cardKey) {
 // the reader nothing.
 const SETTINGS_PREFIX = {
   appearance: 'settings.appearance.',
+  fonts: 'settings.fonts.',
   // THREE PREFIXES FOR ONE CARD. Server is a single tile holding Updates, Backup
   // and What changed, so the words a reader might search for live under three roots.
   server: ['settings.updates.', 'settings.backup.', 'settings.changelog.'],
@@ -438,6 +440,7 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
   }
   const cardsByKey = { appearance: <Appearance prefs={user.preferences} onPreferences={onPreferences} part="theme" />,
       language: <Appearance prefs={user.preferences} onPreferences={onPreferences} part="lang" />,
+      fonts: <FontsCard />,
     ...cards }
 
   // WHAT THE TYPED WORD DOES TO A SECTIONED PAGE, and it is not what it did to a
