@@ -3541,6 +3541,34 @@ settings.speech.fetch.action = Fetch to server
 settings.speech.remove.action = Remove from server
 settings.speech.removed = Removed from the server. Phones that already downloaded it keep it.
 settings.speech.disk = Disk used: {n} MB. Models are not included in backups.
+settings.fonts.title = Fonts
+settings.fonts.sub = Fonts you add are kept on the server and appear on every device.
+settings.fonts.builtin.title = Built in
+settings.fonts.builtin.note = Built in. Regular, italic, bold and bold italic.
+settings.fonts.yours.title = Yours
+settings.fonts.yours.empty = You have not added a font yet.
+settings.fonts.detail = {style} · {weight} · {format} · {size}
+settings.fonts.style.normal = Upright
+settings.fonts.style.italic = Italic
+settings.fonts.delete.label = Delete font
+settings.fonts.delete.confirm = Delete {name}? Phones lose it the next time they sync.
+settings.fonts.upload.label = Upload fonts
+settings.fonts.upload.tip = Choose TTF, OTF or WOFF2 files
+settings.fonts.dialog.title = Add {name}
+settings.fonts.family.label = Family name
+settings.fonts.family.blocked = Give the family a name
+settings.fonts.style.label = Style
+settings.fonts.weight.label = Weight
+settings.fonts.weight.thin = Thin
+settings.fonts.weight.extralight = Extra light
+settings.fonts.weight.light = Light
+settings.fonts.weight.regular = Regular
+settings.fonts.weight.medium = Medium
+settings.fonts.weight.semibold = Semibold
+settings.fonts.weight.bold = Bold
+settings.fonts.weight.extrabold = Extra bold
+settings.fonts.weight.black = Black
+settings.fonts.save.tip = Upload this font
 
 # ---------------------------------------------------------------------------
 # THE BIN, AS A TILE. The list is a page of its own (bin.*), and the tile draws

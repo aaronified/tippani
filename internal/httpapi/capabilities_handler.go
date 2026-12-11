@@ -212,7 +212,13 @@ import (
 // to the phone and not through this server. The format must be one the book has (the `formats` of its row, not the audiobook,
 // which is Audiobookshelf's way): 404 for a file the book lacks, a book that is not the reader's or is not held in Grimmory,
 // 400 with no format, 409 when Grimmory is not connected or needs signing in again. Feature `grimmory-files`.
-const apiRevision = 25
+//
+// 26: fonts the reader uploads are synced between the app and the server (ADR-0969). GET /fonts answers {fonts:[{id, family, style,
+// weight, format, size, sha256, created_at, name, token}]} ordered by family, weight, style; POST /fonts (multipart `file`, optional
+// `family`, `style`, `weight`) stores one and answers 201 with that object, and a second upload of the same family, style and weight
+// REPLACES the first and keeps its id; GET /fonts/{id}/file serves the bytes with an ETag (the sha256) and answers If-None-Match with
+// 304; DELETE /fonts/{id} answers 204. Another reader's id is 404. Feature `fonts`.
+const apiRevision = 26
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -323,6 +329,7 @@ var apiFeatures = []string{
 	"grimmory-sync",           // /integrations/grimmory: connect, libraries, sync now; the server mirrors Grimmory and records each book's file types (ADR-0955)
 	"grimmory-database",       // /integrations/grimmory/database: a read-only database login Tippani makes for itself, so a sync reads Grimmory's own database (ADR-0964)
 	"grimmory-files",          // /books/{id}/grimmory-file: where to fetch one of a book's files from, and with what token (ADR-0968)
+	"fonts",                   // /fonts: the reader's uploaded typefaces by family, style and weight; the same list on the server and the phone (ADR-0969)
 	"ratings",                 // the reader's own book and audiobook ratings in half stars, with the source's inherited where there is none (ADR-0956)
 	"provider-ratings",        // a book's ratings by the sites a source looks it up on, beside and never instead of the reader's own (ADR-0963)
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)

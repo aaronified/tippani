@@ -1167,5 +1167,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0966](ADR-0966-Grimmory-Counts-Its-Own-Rating-Out-Of-Ten-And-There-Is-No-Setting-For-It.md): Grimmory counts its own rating out of ten, and there is no setting for it
 - [ADR-0967](ADR-0967-A-Books-Series-And-The-Other-Details-A-Grimmory-List-Row-Carries-Are-Put-On-The-Book-On-Every-Sync.md): A book's series, and the other details a Grimmory list row carries, are put on the book on every sync
 - [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md): A book's file is fetched from Grimmory by the phone, with a token the server hands over and never carries
+- [ADR-0969](ADR-0969-A-Typeface-Is-A-Family-A-Style-And-A-Weight-And-The-Same-List-Is-The-Servers-And-The-Phones.md): A typeface is a family, a style and a weight, and the same list is the server's and the phone's
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

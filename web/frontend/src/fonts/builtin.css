@@ -1,0 +1,15 @@
+/* The three ebook faces the app ships (ADR-0969), self-hosted like ADR-0552's families: the CSP is
+   default-src 'self', so a font CDN is not an option. Latin subset, OFL-1.1 (see builtin/LICENSE.txt).
+   font-display: swap so a row that prints its own name never waits on its file. */
+@font-face { font-family: 'Libron'; font-style: normal; font-weight: 400; font-display: swap; src: url('./builtin/libron-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Libron'; font-style: italic; font-weight: 400; font-display: swap; src: url('./builtin/libron-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Libron'; font-style: normal; font-weight: 700; font-display: swap; src: url('./builtin/libron-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Libron'; font-style: italic; font-weight: 700; font-display: swap; src: url('./builtin/libron-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap; src: url('./builtin/atkinson-hyperlegible-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: italic; font-weight: 400; font-display: swap; src: url('./builtin/atkinson-hyperlegible-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap; src: url('./builtin/atkinson-hyperlegible-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: italic; font-weight: 700; font-display: swap; src: url('./builtin/atkinson-hyperlegible-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Literata'; font-style: normal; font-weight: 400; font-display: swap; src: url('./builtin/literata-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Literata'; font-style: italic; font-weight: 400; font-display: swap; src: url('./builtin/literata-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Literata'; font-style: normal; font-weight: 700; font-display: swap; src: url('./builtin/literata-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Literata'; font-style: italic; font-weight: 700; font-display: swap; src: url('./builtin/literata-700-italic.woff2') format('woff2'); }

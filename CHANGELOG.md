@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Fonts you upload are one list on the server and the phone (ADR-0969). A font is a family, a
+  style and a weight; uploading the same three again replaces the first, so the two never
+  disagree, and `GET /fonts` lists them with a checksum the app can compare (API revision 26,
+  feature `fonts`). Settings, Language and font, has a Fonts card: Libron, Atkinson Hyperlegible
+  and Literata are built in, your own are each printed in their own typeface, and a file's name
+  pre-answers its family, style and weight. Rejected: a second `fonts` table, which would be two
+  lists of one reader's typefaces.
+
 ## [3.17.0] - 2026-12-11
 
 ### Fixed
