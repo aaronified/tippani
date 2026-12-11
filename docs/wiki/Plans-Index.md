@@ -23,7 +23,7 @@ builds.
    (`reorder.js`, built with the anthologies); reuse it.
 3. [Design consistency](Plan-Design-Consistency.md): last; an adversarial pass over the design against the owner's principles.
 4. [The web app, stripped](Plan-Phone-Web.md): the PWA cut to eight jobs for iPhone users. Added at the owner's request on 23
-   November; the owner has not yet placed it in the order.
+   November; the owner has not yet placed it in the order. Most of it shipped in 3.13.0 (see the page's status); the page is kept for the part left.
 
 ## Partly built
 
@@ -35,8 +35,8 @@ builds.
 
 ## Proposed, not yet in the queue
 
-- [KOReader sync and delivery](Plan-KOReader-Sync.md): a Tippani-owned KOReader plugin (own repository, tippani.koreader) that syncs progress and notes and fetches books over HTTPS, a device API, and a real OPDS feed. Asked for on 4 December 2026; the first alpha (credential, place, notes) is built, ADR-0953; most questions are answered, and the Grimmory question and a first spike remain.
-- [Grimmory sync](Plan-Grimmory-Sync.md): the server syncs a reader's Grimmory through its REST API (books, file types, metadata, covers, ratings both ways, read state, annotations), in parts. Asked for on 9 December 2026; ADR-0954. Nothing has run against a real Grimmory.
+- [KOReader sync and delivery](Plan-KOReader-Sync.md): a Tippani-owned KOReader plugin (own repository, tippani.koreader) that syncs progress and notes and fetches books over HTTPS, a device API, and a real OPDS feed. Asked for on 4 December 2026; the first alpha (credential, place, notes) is built, ADR-0953, and released as plugin v0.1.0-alpha on 11 December 2026 (not yet run on a device); shelf, book download, notes down and OPDS are not built.
+- [Grimmory sync](Plan-Grimmory-Sync.md): the server syncs a reader's Grimmory through its REST API (books, file types, metadata, covers, ratings both ways, read state, annotations), in parts. Asked for on 9 December 2026; ADR-0954. All five parts are built and it has run against the owner's Grimmory (3.16.1); the page is kept for the research and for what is left to decide.
 
 ## Left out of the queue by the owner
 

@@ -21,6 +21,8 @@ version itself when it opens. It is free software under the GPL-3.0, and Android
 - **Shows the same people.** Portraits of authors, speakers, characters and actors on every quote, and a page for each person and character.
 - **Makes the same share picture.** The quote, the credit, the signature and the backdrop, as the server draws them.
 - **Reads in English or Bengali,** from the same language files as the web, so a correction here reaches the phone.
+- **Reads the books it downloads.** A book held in the reader's Grimmory shows a tile per file type, and a downloaded EPUB, MOBI, AZW3, FB2, CBZ or PDF opens in the app's own reader. This is the app's decision alone: the server still has no reader and never serves a book file itself ([ADR-0010](ADR-0010-No-Built-In-Reader-No-OPDS-No-File-Sync-Annotations-Are-Wanted.md), [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md)).
+- **Listens to audiobooks** from the reader's Audiobookshelf, through the server's gateway.
 - **Runs the server from the phone** for an admin account: readers, backups, sources, metadata, cover search and the people console.
 
 Without a server the app still keeps books, films, shows and games, quotes with their speakers, tags and colours, the daily quiz, anthologies
