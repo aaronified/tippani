@@ -9,6 +9,7 @@ package grimmory
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"tippani/internal/outbound"
 )
@@ -529,4 +531,43 @@ func (c *Client) Cover(ctx context.Context, b Book) ([]byte, error) {
 		}
 	}
 	return nil, last
+}
+
+// AccessToken is a token that works now, for a caller that hands it to a phone so the bytes of a file go from Grimmory to
+// the phone and not through this server. A token with more than a minute left is returned as it is; one without is
+// renewed by the cheapest call there is, which is the only way a refresh happens here. exp is zero when the token carries
+// no time. The token is a credential: never log it.
+func (c *Client) AccessToken(ctx context.Context) (string, time.Time, error) {
+	if t := c.Tokens(); t != nil {
+		if exp := jwtExpiry(t.Access); !exp.IsZero() && time.Until(exp) > time.Minute {
+			return t.Access, exp, nil
+		}
+	}
+	if _, err := c.Libraries(ctx); err != nil {
+		return "", time.Time{}, err
+	}
+	t := c.Tokens()
+	if t == nil || t.Access == "" {
+		return "", time.Time{}, &Error{Kind: Unauthorised}
+	}
+	return t.Access, jwtExpiry(t.Access), nil
+}
+
+// jwtExpiry reads the `exp` claim of a JWT without checking it, or the zero time when there is none to read.
+func jwtExpiry(tok string) time.Time {
+	parts := strings.Split(tok, ".")
+	if len(parts) != 3 {
+		return time.Time{}
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
+	if err != nil {
+		return time.Time{}
+	}
+	var claims struct {
+		Exp float64 `json:"exp"`
+	}
+	if json.Unmarshal(raw, &claims) != nil || claims.Exp <= 0 {
+		return time.Time{}
+	}
+	return time.Unix(int64(claims.Exp), 0)
 }
