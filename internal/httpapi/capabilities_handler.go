@@ -218,7 +218,17 @@ import (
 // `family`, `style`, `weight`) stores one and answers 201 with that object, and a second upload of the same family, style and weight
 // REPLACES the first and keeps its id; GET /fonts/{id}/file serves the bytes with an ETag (the sha256) and answers If-None-Match with
 // 304; DELETE /fonts/{id} answers 204. Another reader's id is 404. Feature `fonts`.
-const apiRevision = 26
+//
+// 27: what the app's ebook reader keeps is synced (ADR-0970). GET /saved-words[?language=] answers {saved_words:[{id, language, word,
+// note, entry, work_id, created_at, updated_at}]} newest first; POST /saved-words (language, word, optional note, entry as JSON text,
+// work_id) is an upsert by language and lower-cased word, 201 new and 200 existing; PATCH /saved-words/{id} sets the note;
+// DELETE answers 204. GET /bookmarks[?work_id=] answers {bookmarks:[{id, work_id, location, label, pin, excerpt, chapter, fraction,
+// created_at}]}; POST /bookmarks is an upsert by work_id and location (201 or 200); PATCH /bookmarks/{id} sets label and pin; DELETE
+// answers 204. GET /reading-progress/{work_id}[?format=] answers {work_id, format, location, fraction, device, updated_at} or 404;
+// PUT /reading-progress/{work_id} (format, location, fraction, device, optional updated_at) keeps the row only when newer than the one
+// held and answers 200 with the winner. A work in a body that is not the reader's is 400; another reader's row or work is 404.
+// Features `saved-words`, `bookmarks`, `reading-progress`.
+const apiRevision = 27
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -329,6 +339,9 @@ var apiFeatures = []string{
 	"grimmory-sync",           // /integrations/grimmory: connect, libraries, sync now; the server mirrors Grimmory and records each book's file types (ADR-0955)
 	"grimmory-database",       // /integrations/grimmory/database: a read-only database login Tippani makes for itself, so a sync reads Grimmory's own database (ADR-0964)
 	"grimmory-files",          // /books/{id}/grimmory-file: where to fetch one of a book's files from, and with what token (ADR-0968)
+	"saved-words",             // /saved-words: the words the reader saved from the dictionary, with their notes and entries (ADR-0970)
+	"bookmarks",               // /bookmarks: pages the reader marked in a book, by location (ADR-0970)
+	"reading-progress",        // /reading-progress/{work_id}: where the reader is in each file of a work, newest stamp wins (ADR-0970)
 	"fonts",                   // /fonts: the reader's uploaded typefaces by family, style and weight; the same list on the server and the phone (ADR-0969)
 	"ratings",                 // the reader's own book and audiobook ratings in half stars, with the source's inherited where there is none (ADR-0956)
 	"provider-ratings",        // a book's ratings by the sites a source looks it up on, beside and never instead of the reader's own (ADR-0963)

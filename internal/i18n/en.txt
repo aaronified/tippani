@@ -3569,6 +3569,17 @@ settings.fonts.weight.bold = Bold
 settings.fonts.weight.extrabold = Extra bold
 settings.fonts.weight.black = Black
 settings.fonts.save.tip = Upload this font
+settings.savedwords.title = Saved words
+settings.savedwords.sub = Words you save while reading in the app, by language. Notes you write here are on the phone after its next sync.
+settings.savedwords.empty = You have not saved a word yet.
+settings.savedwords.edit.label = Edit note
+settings.savedwords.edit.aria = Edit note for {word}
+settings.savedwords.delete.aria = Delete word {word}
+settings.savedwords.delete.label = Delete word
+settings.savedwords.delete.confirm = Delete {word}? Phones lose it the next time they sync.
+settings.savedwords.dialog.title = Note for {word}
+settings.savedwords.note.label = Note
+settings.savedwords.save.tip = Save this note
 
 # ---------------------------------------------------------------------------
 # THE BIN, AS A TILE. The list is a page of its own (bin.*), and the tile draws

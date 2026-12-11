@@ -927,6 +927,8 @@ var syncRouteVerdicts = map[string]string{
 	"DELETE /import/staged":                            "the staging queue; nothing there is in the library yet",
 	"DELETE /sources/{id}":                             "a work's source file record; no list row shows it",
 	"DELETE /fonts/{id}":                               "a font, not library content",
+	"DELETE /saved-words/{id}":                         "a saved dictionary word, kept in its own list the app reads whole (ADR-0970), not library content",
+	"DELETE /bookmarks/{id}":                           "a bookmark, kept in its own list the app reads whole (ADR-0970), not library content",
 	"DELETE /auth/oidc/link":                           "a sign-in link, not library content",
 	"DELETE /auth/widget-key":                          "a widget key, not library content",
 	"DELETE /auth/me/avatar":                           "the reader's avatar, not library content",
