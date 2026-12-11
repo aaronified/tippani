@@ -4,6 +4,7 @@
 - [Source files and context](Source-Files-And-Context.md)
 - [Library folders](Library-Folders.md)
 - [Spaced repetition](Spaced-repetition.md)
+- [Configuration](Configuration.md)
 - [Troubleshooting](Troubleshooting.md)
 - [The Android app](Android-App.md)
 
