@@ -536,6 +536,7 @@ func (s *Server) Handler() http.Handler {
 	// The picture a reader chose from that strip, as bytes the page can frame (nothing kept).
 	mux.Handle("POST /images/preview", s.requireAuth(s.handleImagePreview))
 	mux.Handle("POST /books/lookup", s.requireAuth(s.handleBookLookup))
+	mux.Handle("GET /lookup/wiki", s.requireAuth(s.handleWikiLookup))
 	mux.Handle("POST /books", s.requireAuth(s.handleCreateBook))
 	mux.Handle("GET /books", s.requireAuth(s.handleListBooks))
 	mux.Handle("GET /books/{id}", s.requireAuth(s.handleGetBook))

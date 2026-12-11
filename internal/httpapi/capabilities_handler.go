@@ -228,7 +228,13 @@ import (
 // PUT /reading-progress/{work_id} (format, location, fraction, device, optional updated_at) keeps the row only when newer than the one
 // held and answers 200 with the winner. A work in a body that is not the reader's is 400; another reader's row or work is 404.
 // Features `saved-words`, `bookmarks`, `reading-progress`.
-const apiRevision = 27
+//
+// 28: a wiki lookup for the reader (ADR-0971). GET /lookup/wiki?q=&lang=&work_id= answers 200 {wikipedia: {title, extract, url,
+// image} | null, fandom: {wiki, title, extract, url, image} | null}. q is trimmed, empty or over 200 characters is 400; lang
+// defaults to en and must be a language code (400); work_id is a movie, show or game of the reader's and selects that work's Fandom
+// wiki (another reader's is 404; without one, fandom is null). A wiki that does not answer, or offline mode, is null for that side,
+// never a 5xx. Feature `wiki-lookup`.
+const apiRevision = 28
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -343,6 +349,7 @@ var apiFeatures = []string{
 	"bookmarks",               // /bookmarks: pages the reader marked in a book, by location (ADR-0970)
 	"reading-progress",        // /reading-progress/{work_id}: where the reader is in each file of a work, newest stamp wins (ADR-0970)
 	"fonts",                   // /fonts: the reader's uploaded typefaces by family, style and weight; the same list on the server and the phone (ADR-0969)
+	"wiki-lookup",             // GET /lookup/wiki: what a phrase means on Wikipedia and on a work's own Fandom wiki (ADR-0971)
 	"ratings",                 // the reader's own book and audiobook ratings in half stars, with the source's inherited where there is none (ADR-0956)
 	"provider-ratings",        // a book's ratings by the sites a source looks it up on, beside and never instead of the reader's own (ADR-0963)
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)

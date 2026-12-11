@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A phone can look a word up on Wikipedia and on a work's own Fandom wiki.** `GET
+  /lookup/wiki?q=&lang=&work_id=` answers what each wiki says about it, null for a side that has
+  nothing or cannot be reached (API revision 28, feature `wiki-lookup`). Fill gaps and Re-verify
+  also take a description or a picture from Wikipedia, beside Fandom, for a work pinned to a
+  catalogue and only into a field it has empty, never over a word you wrote.
+
 - **What the app's ebook reader keeps is the server's too (ADR-0970).** A word saved from the
   dictionary, a bookmarked page and the place reached in each file of a book are three
   per-reader lists on the server, so one added on the phone is on the web and one added on the
