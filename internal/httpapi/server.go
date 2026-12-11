@@ -734,6 +734,17 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /fonts", s.requireAuth(s.handleUploadFont))
 	mux.Handle("GET /fonts/{id}/file", s.requireAuth(s.handleFontFile))
 	mux.Handle("DELETE /fonts/{id}", s.requireAuth(s.handleDeleteFont))
+	// What the ebook reader keeps, synced with the app (ADR-0970): reader_sync_handlers.go.
+	mux.Handle("GET /saved-words", s.requireAuth(s.handleListSavedWords))
+	mux.Handle("POST /saved-words", s.requireAuth(s.handleSaveWord))
+	mux.Handle("PATCH /saved-words/{id}", s.requireAuth(s.handlePatchSavedWord))
+	mux.Handle("DELETE /saved-words/{id}", s.requireAuth(s.handleDeleteSavedWord))
+	mux.Handle("GET /bookmarks", s.requireAuth(s.handleListBookmarks))
+	mux.Handle("POST /bookmarks", s.requireAuth(s.handleAddBookmark))
+	mux.Handle("PATCH /bookmarks/{id}", s.requireAuth(s.handlePatchBookmark))
+	mux.Handle("DELETE /bookmarks/{id}", s.requireAuth(s.handleDeleteBookmark))
+	mux.Handle("GET /reading-progress/{work_id}", s.requireAuth(s.handleGetReadingProgress))
+	mux.Handle("PUT /reading-progress/{work_id}", s.requireAuth(s.handlePutReadingProgress))
 	// The file a work's quotes came from (sources.go). There is deliberately no
 	// GET that returns the bytes: a source is extracted from, never served.
 	mux.Handle("GET /sources", s.requireAuth(s.handleGetSource))

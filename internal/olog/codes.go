@@ -186,10 +186,11 @@ const (
 	CodeJobQueueBusy Code = "TIP-JOBS-004" // a job could not be queued in time because the database or the queue was busy; the press was answered 503 and nothing was queued
 
 	// SYNC — the phone's incremental sync, GET /sync/changes (ADR-0950).
-	CodeSyncChanges Code = "TIP-SYNC-001" // GET /sync/changes could not read the change log or build the changed rows; answered 500
-	CodeSyncPrune   Code = "TIP-SYNC-002" // old tombstones could not be pruned; the sync went on and the prune is retried on the next one
-	CodeSyncState   Code = "TIP-SYNC-003" // the phones' sync cursors could not be cleared after a restore or recovery
-	CodeFontStore   Code = "TIP-FONT-001" // a reader's uploaded font could not be stored, listed, served or deleted
+	CodeSyncChanges Code = "TIP-SYNC-001"   // GET /sync/changes could not read the change log or build the changed rows; answered 500
+	CodeSyncPrune   Code = "TIP-SYNC-002"   // old tombstones could not be pruned; the sync went on and the prune is retried on the next one
+	CodeSyncState   Code = "TIP-SYNC-003"   // the phones' sync cursors could not be cleared after a restore or recovery
+	CodeFontStore   Code = "TIP-FONT-001"   // a reader's uploaded font could not be stored, listed, served or deleted
+	CodeReaderSync  Code = "TIP-READER-001" // a saved word, bookmark or reading place could not be read or written
 )
 
 // Registry maps every Code to a one-line description. It is the machine-readable
@@ -322,5 +323,6 @@ var Registry = map[Code]string{
 	CodeSyncChanges: "A phone asked what changed since its last sync and the server could not read the change log or build the changed rows, so it answered 500 and the phone will ask again on its next sync. Nothing was changed.",
 	CodeSyncPrune:   "Deletions older than the retention window could not be pruned from the change log. The sync itself went on; the prune is tried again on the next sync, and until then the log is only larger.",
 	CodeFontStore:   "A reader's uploaded font could not be written to the database or the MediaCover directory, read back, or removed, so the request was answered 500 (or, for a digest that could not be recorded, the list went on without it).",
+	CodeReaderSync:  "A reader's saved word, bookmark or reading place could not be read from or written to the database, so the request was answered 500 and nothing was changed. The app tries again on its next sync.",
 	CodeSyncState:   "After a restore or a recovery the phones' sync cursors could not be cleared. A phone holding a cursor from before may then miss what the restore changed until it next does a full sync.",
 }

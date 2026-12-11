@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **What the app's ebook reader keeps is the server's too (ADR-0970).** A word saved from the
+  dictionary, a bookmarked page and the place reached in each file of a book are three
+  per-reader lists on the server, so one added on the phone is on the web and one added on the
+  web is on the phone at its next sync. `/saved-words`, `/bookmarks` and
+  `/reading-progress/{work_id}` carry them (API revision 27, features `saved-words`,
+  `bookmarks`, `reading-progress`); the newest stamp wins a reading place, and another reader's
+  row is a 404. Settings, Language and font, has a Saved words card: the words by language, a
+  note to edit and a delete that asks first. Rejected: reusing the KOReader table, which is
+  keyed by a file's hash and ordered by the server's clock.
+
 - Fonts you upload are one list on the server and the phone (ADR-0969). A font is a family, a
   style and a weight; uploading the same three again replaces the first, so the two never
   disagree, and `GET /fonts` lists them with a checksum the app can compare (API revision 26,

@@ -963,6 +963,9 @@ var accountTables = []string{
 	"genres", "tags", "stickers", "people", "person_kinds", "characters",
 	"person_alias", "character_alias",
 	"books", "movies",
+	// What the app's ebook reader keeps (0108, ADR-0970), after the books they point at. The reader's own words, marks and
+	// places: nothing else holds them.
+	"saved_words", "bookmarks", "reading_progress",
 	// abs_editions (0096) after the books they point at. The reader's Audiobookshelf connection is NOT here, it is in
 	// accountSkipTables below: a restored account keeps which items were linked to which books, so connecting again
 	// resumes with no duplicate books, but not a sign-in.
