@@ -894,6 +894,7 @@ func (s *Server) Handler() http.Handler {
 	root := http.NewServeMux()
 	root.Handle("/api/", s.admitDB(http.StripPrefix("/api", mux)))
 	root.HandleFunc("GET /healthz", s.handleHealthz)
+	s.registerOPDS(root) // the OPDS catalogue, outside /api (ADR-0973)
 	root.Handle("/", s.spaHandler())
 
 	// Sign-in by the proxy's header, when the operator switched it on: outermost of the routes, so every handler below sees

@@ -342,6 +342,13 @@ func (s *Server) handleKOFile(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "no such book on this shelf")
 		return
 	}
+	s.serveKOFile(w, r, uid, id)
+}
+
+// serveKOFile streams reader uid's ebook of book id, whichever door asked: the device API (after its
+// shelf check) and the OPDS catalogue (which has none). The book is looked up by reader, so another
+// reader's book is the same 404 as one with no file.
+func (s *Server) serveKOFile(w http.ResponseWriter, r *http.Request, uid, id int64) {
 	f, ok := s.koFileFor(uid, id)
 	if !ok {
 		writeErr(w, http.StatusNotFound, "no such book on this shelf")
