@@ -71,6 +71,7 @@ import {
   IconBack,
 } from './ui.jsx'
 import { workDetailsPanel } from './WorkDetails.jsx'
+import { KOReaderControl } from './koreaderShelf.jsx'
 import { openCharacterDoor } from './identity.jsx'
 import { usePersonOpener } from './personOpen.jsx'
 import {
@@ -611,6 +612,8 @@ export default function WorkDetail({
                 onClick={() => openDetails()}
                 tooltip={t(spec.detail.detailsTip)}
               />
+              {/* A BOOK'S SHELF ON A KOREADER: books only, because a film has no ebook to hand over. */}
+              {spec.side === 'book' && <KOReaderControl stack={detailsStack} book={item} />}
             </>
           )
         }

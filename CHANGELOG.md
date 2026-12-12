@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The web has a KOReader card in Settings, Server, and a KOReader button on a book
+  (ADR-0974).** The card makes a pairing code, shows the server address, the KOReader menu path,
+  four steps that tick from what Tippani has heard from the device, the paired devices with when
+  each was last seen, and the catalogue address for KOReader's OPDS browser. A book's page has a
+  KOReader button that opens a tick box per device to put the book on its shelf or take it off;
+  a book with no ebook in a library folder says why its boxes are greyed. Run in a browser
+  against a real server, not on a device.
+
 - **Tippani serves an OPDS catalogue of the reader's ebooks (ADR-0973).** KOReader's own
   catalogue browser, or any reader app that speaks OPDS 1.2, can be pointed at `/opds/` with a
   KOReader credential as the basic-auth password (the username is ignored; the app's credential
