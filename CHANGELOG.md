@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Tippani serves an OPDS catalogue of the reader's ebooks (ADR-0973).** KOReader's own
+  catalogue browser, or any reader app that speaks OPDS 1.2, can be pointed at `/opds/` with a
+  KOReader credential as the basic-auth password (the username is ignored; the app's credential
+  is refused) and browse this device's shelf, all books, authors, series and a search, and
+  download a book with resume from the read-only library folder. Read-only, and another reader's
+  book is a 404 (API revision 30, feature `opds`). Not yet run against a real OPDS client. Note:
+  a KOReader credential now reaches every ebook in a library folder, not only its shelf;
+  deleting the device ends it.
+
 - **A KOReader can have a shelf of books, fetch them, and be handed back its notes (ADR-0972).**
   A reader puts books whose ebook is in a library folder on a named KOReader's shelf (`PUT
   /koreader/devices/{id}/shelf/{book}`), and the device lists its shelf (`GET

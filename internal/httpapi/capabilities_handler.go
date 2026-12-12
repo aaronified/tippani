@@ -245,7 +245,12 @@ import (
 // partial MD5 in X-Tippani-MD5; GET books/{doc}/annotations?since= answers {book:{id, title, authors}, annotations:[{id, text, note,
 // chapter, color, datetime, updated_at}], next_since, more}. GET books/{doc}/progress gains book_id. Features `koreader-shelf`,
 // `koreader-setup`.
-const apiRevision = 29
+//
+// 30: an OPDS 1.2 catalogue at /opds/, outside /api (ADR-0973): feeds for this device's shelf, all books, authors, series and search
+// (?q=, with an OpenSearch description at /opds/opensearch.xml), a book's file at /opds/books/{id}/file (with Range) and its cover at
+// /opds/books/{id}/cover. HTTP basic auth, the password a KOReader-scope credential (the username is ignored); the app's credential is
+// refused. Read-only and per reader; another reader's book is 404. Feature `opds`.
+const apiRevision = 30
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -366,6 +371,7 @@ var apiFeatures = []string{
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)
 	"koreader-shelf",          // /koreader/devices/{id}/shelf/{book}, and /koreader/v1/shelf, books/{id}/file and books/{doc}/annotations: a device's shelf, its books and its notes down (ADR-0972)
 	"koreader-setup",          // /koreader/setup: the pairing code, the address and what Tippani has heard from the device (ADR-0972)
+	"opds",                    // /opds/: an OPDS 1.2 catalogue of the reader's ebooks, basic auth with a KOReader-scope credential (ADR-0973)
 }
 
 // minClientRevision is the oldest client API revision this server still serves
