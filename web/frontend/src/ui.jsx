@@ -10115,6 +10115,8 @@ export function CheckBox({ checked, onChange, ariaLabel, disabled = false }) {
       checked={!!checked}
       disabled={disabled}
       aria-label={ariaLabel}
+      // Said in the attribute too, so a journey's `chosen` can ask a box whether it is ticked as it asks a latch.
+      aria-checked={!!checked}
       onChange={(e) => onChange?.(e.target.checked)}
     />
   );

@@ -1172,5 +1172,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0971](ADR-0971-A-Reader-Can-Look-A-Phrase-Up-On-Wikipedia-And-A-Works-Fandom-Wiki-And-A-Pinned-Works-Gaps-Are-Filled-From-Them.md): A reader can look a phrase up on Wikipedia and a work's Fandom wiki, and a pinned work's gaps are filled from them, never over a word the reader wrote
 - [ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md): A KOReader has a shelf per device, fetches its books from the read-only library folder, and is handed back the notes it lacks
 - [ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md): Tippani serves an OPDS catalogue of the reader's ebooks to any reader app holding a KOReader credential
+- [ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md): The web has a KOReader card in Settings and a KOReader button on a book that opens a panel of tick boxes
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
