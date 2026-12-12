@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.19.0] - 2026-12-12
+
 ### Added
 
 - **The web has a KOReader card in Settings, Server, and a KOReader button on a book
