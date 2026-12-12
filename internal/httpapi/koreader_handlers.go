@@ -5,7 +5,7 @@ package httpapi
 // scope "koreader", minted by pairing: POST /auth/devices/pair {"scope":"koreader"}, then
 // POST /auth/devices/claim). It checks the credential, keeps a book's furthest position, and
 // takes a book's notes into the import queue (ADR-0953); the shelf, the book download and the
-// notes coming down are in koreader_shelf.go (ADR-0972). OPDS is later.
+// notes coming down are in koreader_shelf.go (ADR-0972); the OPDS catalogue, which takes the same credential as a basic-auth password, is opds.go (ADR-0973).
 
 import (
 	"context"
@@ -49,22 +49,36 @@ func (s *Server) requireKOReader(next http.HandlerFunc) http.Handler {
 			writeErr(w, http.StatusUnauthorized, "not logged in")
 			return
 		}
-		uid, uname, admin, device, err := s.Devices.ValidateScoped(token, auth.ScopeKOReader)
-		if err != nil {
-			writeErr(w, http.StatusUnauthorized, "not logged in")
+		r2, status := s.koAdmit(r, token)
+		if status != 0 {
+			if status == http.StatusForbidden {
+				writeErr(w, status, "choose your own password first")
+			} else {
+				writeErr(w, status, "not logged in")
+			}
 			return
 		}
-		noteRequestUser(r, uname)
-		if mustChangePassword(s.Store.DB, uid) {
-			writeErr(w, http.StatusForbidden, "choose your own password first")
-			return
-		}
-		ctx := context.WithValue(r.Context(), ctxUserID, uid)
-		ctx = context.WithValue(ctx, ctxUsername, uname)
-		ctx = context.WithValue(ctx, ctxIsAdmin, admin)
-		ctx = context.WithValue(ctx, ctxKODevice{}, device)
-		next(w, r.WithContext(ctx))
+		next(w, r2)
 	})
+}
+
+// koAdmit resolves a KOReader-scope credential, however it arrived (a bearer header on the device API,
+// a basic-auth password on the OPDS catalogue), to the request that carries its reader and device. A
+// non-zero status is the refusal.
+func (s *Server) koAdmit(r *http.Request, token string) (*http.Request, int) {
+	uid, uname, admin, device, err := s.Devices.ValidateScoped(token, auth.ScopeKOReader)
+	if err != nil {
+		return nil, http.StatusUnauthorized
+	}
+	noteRequestUser(r, uname)
+	if mustChangePassword(s.Store.DB, uid) {
+		return nil, http.StatusForbidden
+	}
+	ctx := context.WithValue(r.Context(), ctxUserID, uid)
+	ctx = context.WithValue(ctx, ctxUsername, uname)
+	ctx = context.WithValue(ctx, ctxIsAdmin, admin)
+	ctx = context.WithValue(ctx, ctxKODevice{}, device)
+	return r.WithContext(ctx), 0
 }
 
 func koDevice(r *http.Request) int64 { v, _ := r.Context().Value(ctxKODevice{}).(int64); return v }
