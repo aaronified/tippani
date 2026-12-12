@@ -1170,5 +1170,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0969](ADR-0969-A-Typeface-Is-A-Family-A-Style-And-A-Weight-And-The-Same-List-Is-The-Servers-And-The-Phones.md): A typeface is a family, a style and a weight, and the same list is the server's and the phone's
 - [ADR-0970](ADR-0970-What-The-Ebook-Reader-Keeps-Is-Three-Lists-On-The-Server-So-An-Added-Word-Is-The-Same-On-The-Phone-And-The-Web.md): What the ebook reader keeps is three lists on the server, so a word, a bookmark or a place is the same on the phone and the web
 - [ADR-0971](ADR-0971-A-Reader-Can-Look-A-Phrase-Up-On-Wikipedia-And-A-Works-Fandom-Wiki-And-A-Pinned-Works-Gaps-Are-Filled-From-Them.md): A reader can look a phrase up on Wikipedia and a work's Fandom wiki, and a pinned work's gaps are filled from them, never over a word the reader wrote
+- [ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md): A KOReader has a shelf per device, fetches its books from the read-only library folder, and is handed back the notes it lacks
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

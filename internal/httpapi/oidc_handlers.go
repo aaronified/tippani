@@ -103,6 +103,13 @@ func (s *Server) oidcRedirectURL(r *http.Request) string {
 	if s.OIDC.RedirectURL != "" {
 		return s.OIDC.RedirectURL
 	}
+	return s.requestOrigin(r) + "/api/auth/oidc/callback"
+}
+
+// requestOrigin is the scheme and host this request was addressed to, as the reader's browser or
+// device reached it: what an address handed to another device should start with. Forwarded headers
+// are read only behind a proxy the operator vouched for.
+func (s *Server) requestOrigin(r *http.Request) string {
 	scheme, host := "http", r.Host
 	if r.TLS != nil {
 		scheme = "https"
@@ -115,7 +122,7 @@ func (s *Server) oidcRedirectURL(r *http.Request) string {
 			host = strings.TrimSpace(strings.Split(h, ",")[0])
 		}
 	}
-	return scheme + "://" + host + "/api/auth/oidc/callback"
+	return scheme + "://" + host
 }
 
 // oidcFail sends the browser back to the app with a reason the login screen

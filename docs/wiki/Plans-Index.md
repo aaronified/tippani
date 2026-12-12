@@ -35,7 +35,7 @@ builds.
 
 ## Proposed, not yet in the queue
 
-- [KOReader sync and delivery](Plan-KOReader-Sync.md): a Tippani-owned KOReader plugin (own repository, tippani.koreader) that syncs progress and notes and fetches books over HTTPS, a device API, and a real OPDS feed. Asked for on 4 December 2026; the first alpha (credential, place, notes) is built, ADR-0953, and released as plugin v0.1.0-alpha on 11 December 2026 (not yet run on a device); shelf, book download, notes down and OPDS are not built.
+- [KOReader sync and delivery](Plan-KOReader-Sync.md): a Tippani-owned KOReader plugin (own repository, tippani.koreader) that syncs progress and notes and fetches books over HTTPS, a device API, and a real OPDS feed. Asked for on 4 December 2026; the first alpha (credential, place, notes) is built, ADR-0953, and released as plugin v0.1.0-alpha on 11 December 2026 (not yet run on a device); the server half of the shelf, book download, notes down, hashing and the setup page's backend is built, ADR-0972; the OPDS feed, the setup page itself and the plugin's use of the new routes are not.
 - [Grimmory sync](Plan-Grimmory-Sync.md): the server syncs a reader's Grimmory through its REST API (books, file types, metadata, covers, ratings both ways, read state, annotations), in parts. Asked for on 9 December 2026; ADR-0954. All five parts are built and it has run against the owner's Grimmory (3.16.1); the page is kept for the research and for what is left to decide.
 
 ## Left out of the queue by the owner

@@ -818,6 +818,17 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PUT /koreader/v1/books/{doc}/progress", s.requireKOReader(s.handleKOPutProgress))
 	mux.Handle("GET /koreader/v1/books/{doc}/progress", s.requireKOReader(s.handleKOGetProgress))
 	mux.Handle("PUT /koreader/v1/books/{doc}/annotations", s.requireKOReader(s.handleKOPutNotes))
+	// Its shelf, a book's file from the read-only library folder, and the notes Tippani holds that it lacks (koreader_shelf.go, ADR-0972).
+	mux.Handle("GET /koreader/v1/shelf", s.requireKOReader(s.handleKOShelf))
+	mux.Handle("GET /koreader/v1/books/{id}/file", s.requireKOReader(s.handleKOFile))
+	mux.Handle("GET /koreader/v1/books/{doc}/annotations", s.requireKOReader(s.handleKONotesDown))
+	// The reader's side of it: which books sit on which KOReader's shelf, and the setup page's state.
+	mux.Handle("GET /koreader/devices", s.requireAuth(s.handleKODevices))
+	mux.Handle("GET /koreader/devices/{id}/shelf", s.requireAuth(s.handleKOGetShelf))
+	mux.Handle("PUT /koreader/devices/{id}/shelf/{book}", s.requireAuth(s.handleKOAssign))
+	mux.Handle("DELETE /koreader/devices/{id}/shelf/{book}", s.requireAuth(s.handleKOUnassign))
+	mux.Handle("GET /koreader/setup", s.requireAuth(s.handleKOSetup))
+	mux.Handle("POST /koreader/setup", s.requireAuth(s.handleKOSetupCode))
 
 	// Export (PLAN §6b): single-item markdown + whole-library zip.
 	mux.Handle("GET /books/{id}/export", s.requireAuth(s.handleExportBook))

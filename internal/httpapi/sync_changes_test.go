@@ -932,6 +932,7 @@ var syncRouteVerdicts = map[string]string{
 	"DELETE /auth/oidc/link":                           "a sign-in link, not library content",
 	"DELETE /auth/widget-key":                          "a widget key, not library content",
 	"DELETE /auth/me/avatar":                           "the reader's avatar, not library content",
+	"DELETE /koreader/devices/{id}/shelf/{book}":       "a book taken off a KOReader's shelf; the shelf is its own list, read through GET /koreader/devices/{id}/shelf, and no list row shows it (ADR-0972)",
 	"DELETE /auth/devices/{id}":                        "a device token; the phone holding it can no longer ask",
 	"DELETE /integrations/abs":                         "the Audiobookshelf connection; the linked books stay as they are",
 	"DELETE /integrations/grimmory":                    "the Grimmory connection; the linked books and the file types they were given stay as they are",

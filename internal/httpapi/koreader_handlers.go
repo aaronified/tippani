@@ -3,8 +3,9 @@ package httpapi
 // THE KOREADER DEVICE API (ADR-0953). /api/koreader/v1/ is what Tippani's own KOReader
 // plugin talks to, signed by a credential that opens this and nothing else (a token of
 // scope "koreader", minted by pairing: POST /auth/devices/pair {"scope":"koreader"}, then
-// POST /auth/devices/claim). Alpha: it checks the credential, keeps a book's furthest
-// position, and takes a book's notes into the import queue. Books and OPDS are later.
+// POST /auth/devices/claim). It checks the credential, keeps a book's furthest position, and
+// takes a book's notes into the import queue (ADR-0953); the shelf, the book download and the
+// notes coming down are in koreader_shelf.go (ADR-0972). OPDS is later.
 
 import (
 	"context"
@@ -91,6 +92,9 @@ type koProgress struct {
 	Percentage float64 `json:"percentage"`
 	Device     string  `json:"device,omitempty"`
 	UpdatedAt  string  `json:"updated_at,omitempty"`
+	// BookID is the book of the reader's whose file has this hash, once Tippani knows it (ADR-0972). Absent
+	// until then; a plugin that does not read it loses nothing.
+	BookID int64 `json:"book_id,omitempty"`
 }
 
 // handleKOPutProgress keeps the newest write: by this server's clock, because an
@@ -118,18 +122,27 @@ func (s *Server) handleKOPutProgress(w http.ResponseWriter, r *http.Request) {
 		internalError(w, r, "koreader device name", err)
 		return
 	}
+	// Only a hash already kept links here: a write is frequent and must not read a library. A hash worked
+	// out later links the row then (koLinkProgress).
+	var book sql.NullInt64
+	if id, ok := s.koBookForDoc(userID(r), doc, true); ok {
+		book = sql.NullInt64{Int64: id, Valid: true}
+	}
 	var out koProgress
+	var linked sql.NullInt64
 	err := s.Store.DB.QueryRow(`
-		INSERT INTO koreader_progress (user_id, doc, position, percentage, device_name, updated_at)
-		VALUES (?, ?, ?, ?, ?, datetime('now'))
+		INSERT INTO koreader_progress (user_id, doc, position, percentage, device_name, updated_at, book_id)
+		VALUES (?, ?, ?, ?, ?, datetime('now'), ?)
 		ON CONFLICT(user_id, doc) DO UPDATE SET position = excluded.position, percentage = excluded.percentage,
-		  device_name = excluded.device_name, updated_at = excluded.updated_at
-		RETURNING position, percentage, device_name, updated_at`,
-		userID(r), doc, req.Position, req.Percentage, device).Scan(&out.Position, &out.Percentage, &out.Device, &out.UpdatedAt)
+		  device_name = excluded.device_name, updated_at = excluded.updated_at, book_id = COALESCE(excluded.book_id, book_id)
+		RETURNING position, percentage, device_name, updated_at, book_id`,
+		userID(r), doc, req.Position, req.Percentage, device, book).Scan(&out.Position, &out.Percentage, &out.Device, &out.UpdatedAt, &linked)
 	if err != nil {
 		internalError(w, r, "koreader progress write", err)
 		return
 	}
+	out.BookID = linked.Int64
+	s.koHeard(r, "ko_progress_at")
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -141,9 +154,11 @@ func (s *Server) handleKOGetProgress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var out koProgress
+	var linked sql.NullInt64
 	err := s.Store.DB.QueryRow(`
-		SELECT position, percentage, device_name, updated_at FROM koreader_progress WHERE user_id = ? AND doc = ?`,
-		userID(r), doc).Scan(&out.Position, &out.Percentage, &out.Device, &out.UpdatedAt)
+		SELECT position, percentage, device_name, updated_at, book_id FROM koreader_progress WHERE user_id = ? AND doc = ?`,
+		userID(r), doc).Scan(&out.Position, &out.Percentage, &out.Device, &out.UpdatedAt, &linked)
+	out.BookID = linked.Int64
 	switch {
 	case err == sql.ErrNoRows:
 		writeErr(w, http.StatusNotFound, "no position kept for this book")
@@ -204,14 +219,18 @@ func (s *Server) handleKOPutNotes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	uid := userID(r)
+	s.koHeard(r, "ko_notes_at")
 	seen, err := s.koSent(uid, doc)
 	if err != nil {
 		internalError(w, r, "koreader sent hashes", err)
 		return
 	}
+	// A note Tippani already holds in the library is not staged again: it is what came down to this
+	// device, or what the reader approved from an earlier send, and a second copy is only a row to refuse.
+	library := s.koLibraryHashes(uid, doc)
 	res := &importer.Result{Book: importer.Book{Title: title, Author: strings.TrimSpace(req.Authors)}}
 	var fresh []string
-	skipped := 0
+	skipped, known := 0, 0
 	for _, n := range req.Notes {
 		n.Text, n.Note = strings.TrimSpace(n.Text), strings.TrimSpace(n.Note)
 		if n.Text == "" && n.Note == "" {
@@ -220,6 +239,10 @@ func (s *Server) handleKOPutNotes(w http.ResponseWriter, r *http.Request) {
 		}
 		h := koNoteHash(n)
 		if seen[h] {
+			continue
+		}
+		if library[h] {
+			known++
 			continue
 		}
 		seen[h] = true // two equal notes in one request stage once
@@ -234,7 +257,7 @@ func (s *Server) handleKOPutNotes(w http.ResponseWriter, r *http.Request) {
 		fresh = append(fresh, h)
 	}
 	if len(res.Annotations) == 0 {
-		writeJSON(w, http.StatusOK, map[string]any{"staged": 0, "skipped": skipped, "unchanged": true})
+		writeJSON(w, http.StatusOK, map[string]any{"staged": 0, "skipped": skipped, "known": known, "unchanged": true})
 		return
 	}
 	ans := s.stageBooks(r.Context(), uid, koreaderSource, title, []*importer.Result{res}, nil)
@@ -246,7 +269,7 @@ func (s *Server) handleKOPutNotes(w http.ResponseWriter, r *http.Request) {
 	if err := s.koRemember(uid, doc, fresh); err != nil {
 		olog.Warnf(olog.CodeKOReader, "[koreader] could not record %d sent notes for %s: %v", len(fresh), doc, err)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"staged": len(fresh), "skipped": skipped, "batch_id": ans.Body["batch_id"]})
+	writeJSON(w, http.StatusOK, map[string]any{"staged": len(fresh), "skipped": skipped, "known": known, "batch_id": ans.Body["batch_id"]})
 }
 
 func (s *Server) koSent(uid int64, doc string) (map[string]bool, error) {
@@ -278,4 +301,31 @@ func (s *Server) koRemember(uid int64, doc string, hashes []string) error {
 		}
 	}
 	return tx.Commit()
+}
+
+// koLibraryHashes are the hashes (koNoteHash) of the annotations the reader's library already holds for
+// the book whose file has this hash. Empty when no book is known by it.
+func (s *Server) koLibraryHashes(uid int64, doc string) map[string]bool {
+	out := map[string]bool{}
+	book, ok := s.koBookForDoc(uid, doc, true)
+	if !ok {
+		return out
+	}
+	rows, err := s.Store.DB.Query(`
+		SELECT COALESCE(a.quote, ''), COALESCE(a.note, '') FROM annotations a JOIN books b ON b.id = a.book_id
+		WHERE b.id = ? AND b.user_id = ?`, book, uid)
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var q, n string
+		if rows.Scan(&q, &n) == nil {
+			out[koNoteHash(koNote{Text: q, Note: n})] = true
+			if q != "" && n == "" {
+				out[koNoteHash(koNote{Note: q})] = true
+			}
+		}
+	}
+	return out
 }
