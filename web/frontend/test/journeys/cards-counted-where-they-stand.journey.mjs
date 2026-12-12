@@ -30,7 +30,7 @@ it('Settings counts its cards in order', async () => {
   await app.goto('/settings/server')
   await app.see('1 · Updates')
   await app.see('3 · Grimmory')
-  await app.see('5 · System logs')
+  await app.see('6 · System logs')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })
 
