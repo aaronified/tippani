@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A KOReader can have a shelf of books, fetch them, and be handed back its notes (ADR-0972).**
+  A reader puts books whose ebook is in a library folder on a named KOReader's shelf (`PUT
+  /koreader/devices/{id}/shelf/{book}`), and the device lists its shelf (`GET
+  /koreader/v1/shelf`), downloads a book (`GET /koreader/v1/books/{id}/file`, streamed from the
+  read-only folder with `Range`, no copy kept) and asks for the approved notes it lacks (`GET
+  /koreader/v1/books/{doc}/annotations?since=`). Tippani works out KOReader's partial MD5 of
+  each attached ebook, so a place or a note sent under a hash finds its book. `GET` and `POST
+  /koreader/setup` answer the pairing code, the address and which steps Tippani has heard from
+  the device (API revision 29, features `koreader-shelf`, `koreader-setup`). No screen for it
+  yet, and the plugin does not use the new routes yet. Rejected: keying a shelf by the
+  credential, which a restore does not bring back.
+
 ## [3.18.0] - 2026-12-11
 
 ### Added

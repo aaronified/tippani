@@ -1059,6 +1059,8 @@ var accountTables = []string{
 	// A KOReader's kept positions and the hashes of notes already sent on (0100): library data, and the hashes are what
 	// stop a restored account re-staging every note it ever sent.
 	"koreader_progress", "koreader_sent",
+	// Which books sit on which KOReader's shelf (0109), by the device's name: a device paired again finds its shelf.
+	"koreader_shelf",
 }
 
 // accountSkipTables are the user-owned tables a restore deliberately does NOT put

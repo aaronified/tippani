@@ -2,7 +2,7 @@
 
 Source of truth: this wiki page.
 
-**Alpha built, the rest designed.** The first alpha is [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md): a credential of its own, a book's furthest place, and a book's notes into the import queue, with the plugin in [tippani.koreader](https://github.com/aaronified/tippani.koreader). The plugin was released as v0.1.0-alpha on 11 December 2026 and has not yet been run on a device. The shelf, the book download, notes coming down, the OPDS feed and the setup page below are not built.
+**Alpha and the device API built, the OPDS feed, the plugin's half and the setup page designed.** The first alpha is [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md): a credential of its own, a book's furthest place, and a book's notes into the import queue, with the plugin in [tippani.koreader](https://github.com/aaronified/tippani.koreader). The plugin was released as v0.1.0-alpha on 11 December 2026 and has not yet been run on a device. The server half of the shelf, the book download, notes coming down, hashing and the setup page's backend is built ([ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md), 12 December 2026, tested through the real handlers and not with a plugin or a device). The OPDS feed, the setup page itself and the plugin's use of the new routes are not built.
 
 **Designed, not built (the rest).** The owner, 4 December 2026: "add a plan to interface with koreaders remotely and sync them. So tippani will become the koreader sync service (grimmory can do this too, but fails too often because naming issues or whatnot and cannot sync bookmarks/notes). Tippani will download books from the nas, and serve them to koreaders via the localsend.koplugin (use that to interface so we do not need to maintain everything). Plan only."
 
@@ -46,7 +46,7 @@ New routes under `/api/koreader/v1/`, used only by Tippani's plugin, signed by t
 - **Notes down.** `GET .../books/{document}/annotations?since=` returns annotations Tippani holds that the device lacks, including notes that came from elsewhere (a Kindle, the web page).
 - **An OPDS feed.** Tippani also serves a standard OPDS 1.2 catalogue (outside `/api`, at `/opds/`): this device's shelf, all books, authors, series and search, with acquisition links to the same ranged download route. It uses HTTP basic auth with the per-device credential, because KOReader's built-in catalogue browser supports that. This is how a reader **browses** the library from a device: KOReader's own catalogue browser, and any other reader app that speaks OPDS, with no plugin involved. The owner's words, 4 December 2026: "A shelf to assign books and a browse via opds type system", then "A real OPDS feed from Tippani". It reverses ADR-0010's "no OPDS".
 - **Progress.** `PUT .../books/{document}/progress` and `GET .../books/{document}/progress` carry position (KOReader's position string, and the percentage), device, device id and a server timestamp, keyed by the book's partial MD5 and linked to the book when Tippani knows it. Same last-write-wins rule as kosync, but with a per-device credential and JSON, so there is no unsalted MD5 key and no filename-versus-hash mix-up: the plugin always uses the file's content hash.
-- The library scan computes each book's partial MD5 (about 12 KiB read per book), and later scans skip unchanged files.
+- The library scan computes each book's partial MD5 (about 12 KiB read per book), and later scans skip unchanged files. **Built as** a hash taken when a mounted ebook is attached and lazily for the rest, kept with the size and modification time it was taken at ([ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md)); the scan only proposes, so it does not hash what it has not attached. The shelf, the file route and notes down are built there too, with the shapes the plugin builds against; they send only the approved library, never the import queue.
 
 ### C. Tippani's own KOReader plugin
 
@@ -79,7 +79,7 @@ Each is its own release, in this order, and each is useful alone.
 2. **The device API** (part B): progress, shelf, book download, notes up and down, plus the §8 importer.
 3. **The OPDS feed**, over the same book download route.
 4. **The plugin** (part C), first on KOReader's Linux emulator and then on the devices the owner has, one device at a time. Progress first, then books, then notes.
-5. **The "Set up a KOReader" page**, with its ticks. A first version can come with part 2.
+5. **The "Set up a KOReader" page**, with its ticks. The backend (`/koreader/setup`, ticked from what Tippani has heard) is built with part 2; the page in the web app and the phone app is not.
 6. **The spike on placing text-only notes into a book** from the plugin, before notes from elsewhere are promised to a device.
 
 ## What the owner has decided, and what is still open

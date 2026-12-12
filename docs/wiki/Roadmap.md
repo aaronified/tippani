@@ -109,7 +109,10 @@ The files a work's quotes came from, which the app used to refuse to hold:
 - **KOReader, alpha** (3.15.2, [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md)): a pairing code
   for a KOReader, a credential that opens only `/api/koreader/v1/`, a book's furthest place and its notes into the import queue. The
   plugin is [tippani.koreader](https://github.com/aaronified/tippani.koreader), released as v0.1.0-alpha on 11 December 2026; it has not
-  yet been run on a device, and shelf, book download, notes down and OPDS are not built ([plan](Plan-KOReader-Sync.md)).
+  yet been run on a device. The server half of the rest is built since ([ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md)):
+  each library ebook's KOReader hash, a shelf per device, the book streamed from the read-only folder with `Range`, approved notes
+  coming down, and the setup page's backend. The OPDS feed, the setup page itself and the plugin's use of these routes are not built
+  ([plan](Plan-KOReader-Sync.md)).
 - **Grimmory** (3.16.0 to 3.17.0; [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md)
   to [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md)):
   books, file types, metadata, series, ratings, reading state and annotations are synced through its API, or read from its database with

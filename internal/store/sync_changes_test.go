@@ -63,6 +63,8 @@ var syncNotFeeders = map[string]string{
 	"bookmarks":             "the reader's bookmarks; their own list, read whole, and no list row shows them (ADR-0970)",
 	"reading_progress":      "where the reader is in each file of a work; their own route, and no list row shows it (ADR-0970)",
 	"work_person":           "a work's credited people records; the list row carries the credit TEXT, which is the work's own column",
+	"koreader_progress":     "where a KOReader left a book, keyed by the file's hash; read on the device's own route, and no list row shows it (ADR-0972)",
+	"koreader_shelf":        "which books sit on which KOReader's shelf; its own list on its own route, and no list row shows it (ADR-0972)",
 	"work_sources":          "where a work's file came from; not part of any list row",
 	"work_field_source":     "which provider filled each field; not part of any list row",
 	"character_alias":       "a character record's other names; the chip shows the record's name",

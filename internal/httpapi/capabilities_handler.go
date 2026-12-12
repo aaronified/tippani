@@ -234,7 +234,18 @@ import (
 // defaults to en and must be a language code (400); work_id is a movie, show or game of the reader's and selects that work's Fandom
 // wiki (another reader's is 404; without one, fandom is null). A wiki that does not answer, or offline mode, is null for that side,
 // never a 5xx. Feature `wiki-lookup`.
-const apiRevision = 28
+//
+// 29: a KOReader's shelf and setup (ADR-0972). The reader's side: GET /koreader/devices answers {devices:[{id, name, created_at,
+// last_seen_at, progress_at, notes_at, shelf_count}]}; GET /koreader/devices/{id}/shelf answers {device:{id, name}, books:[{book_id,
+// title, authors, format, filename, size, md5, added_at, available}]}; PUT and DELETE /koreader/devices/{id}/shelf/{book} put a book on
+// the shelf (409 when it has no ebook in a library folder) or take it off, both idempotent; GET /koreader/setup answers {server_address,
+// api_base, devices, steps:{paired, connected, progress_sent, notes_sent}} and POST /koreader/setup the same with {code, expires_at}
+// (201). A device or book that is not the reader's is 404. The device's side, under /koreader/v1/ with its own credential: GET shelf
+// answers {books:[{id, title, authors, format, size, md5, filename}]}; GET books/{id}/file streams the file with Range, with the
+// partial MD5 in X-Tippani-MD5; GET books/{doc}/annotations?since= answers {book:{id, title, authors}, annotations:[{id, text, note,
+// chapter, color, datetime, updated_at}], next_since, more}. GET books/{doc}/progress gains book_id. Features `koreader-shelf`,
+// `koreader-setup`.
+const apiRevision = 29
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -353,6 +364,8 @@ var apiFeatures = []string{
 	"ratings",                 // the reader's own book and audiobook ratings in half stars, with the source's inherited where there is none (ADR-0956)
 	"provider-ratings",        // a book's ratings by the sites a source looks it up on, beside and never instead of the reader's own (ADR-0963)
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)
+	"koreader-shelf",          // /koreader/devices/{id}/shelf/{book}, and /koreader/v1/shelf, books/{id}/file and books/{doc}/annotations: a device's shelf, its books and its notes down (ADR-0972)
+	"koreader-setup",          // /koreader/setup: the pairing code, the address and what Tippani has heard from the device (ADR-0972)
 }
 
 // minClientRevision is the oldest client API revision this server still serves

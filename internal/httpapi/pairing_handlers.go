@@ -117,13 +117,26 @@ func (s *Server) handleStartPairing(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "unknown scope")
 		return
 	}
-	code, err := newPairingCode()
+	code, expires, err := s.mintPairingCode(uid, scope)
 	if err != nil {
 		internalError(w, r, "generate pairing code", err)
 		return
 	}
-	expires := time.Now().Add(pairingTTL)
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"code":       code,
+		"expires_at": expires.UTC().Format(time.RFC3339),
+	})
+}
 
+// mintPairingCode keeps a new one-shot code for userID that a device claims for a credential of scope,
+// and returns it with when it expires. The handler for a phone's pairing and the KOReader setup page
+// both come through here, so a code is evicted, aged and spent by one set of rules.
+func (s *Server) mintPairingCode(uid int64, scope string) (string, time.Time, error) {
+	code, err := newPairingCode()
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	expires := time.Now().Add(pairingTTL)
 	s.pairingMu.Lock()
 	if s.pairingCodes == nil {
 		s.pairingCodes = map[string]pairingCode{}
@@ -158,10 +171,7 @@ func (s *Server) handleStartPairing(w http.ResponseWriter, r *http.Request) {
 	s.pairingMu.Unlock()
 
 	olog.Tracef("[pair] code minted uid=%d", uid)
-	writeJSON(w, http.StatusCreated, map[string]any{
-		"code":       code,
-		"expires_at": expires.UTC().Format(time.RFC3339),
-	})
+	return code, expires, nil
 }
 
 // takePairingCode redeems a code, removing it so it can never be spent twice.

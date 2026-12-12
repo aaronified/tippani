@@ -206,6 +206,7 @@ jobs:
           - ./internal/i18n
           - ./internal/importer
           - ./internal/jobs
+          - ./internal/koreader
           - ./internal/metadata
           - ./internal/mount
           - ./internal/olog
