@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.20.0] - 2026-12-14
+
 ### Added
 
 - **Readest can sync its reading place with Tippani.** Tippani now speaks the kosync protocol at
