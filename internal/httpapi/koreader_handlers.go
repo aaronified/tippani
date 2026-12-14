@@ -131,10 +131,23 @@ func (s *Server) handleKOPutProgress(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "percentage is a share from 0 to 1")
 		return
 	}
-	var device string
-	if err := s.Store.DB.QueryRow(`SELECT name FROM device_tokens WHERE id = ?`, koDevice(r)).Scan(&device); err != nil {
-		internalError(w, r, "koreader device name", err)
+	out, err := s.koWriteProgress(r, doc, req.Position, req.Percentage, "", "")
+	if err != nil {
+		internalError(w, r, "koreader progress write", err)
 		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// koWriteProgress is the one write of a book's place, for the plugin's door and the kosync door alike (ADR-0975):
+// two things that save a place save it the same way. A blank [device] is the credential's own name, and [deviceID]
+// is what a kosync client calls itself, kept so it can tell its own earlier write from another device's.
+func (s *Server) koWriteProgress(r *http.Request, doc, position string, pct float64, device, deviceID string) (koProgress, error) {
+	var out koProgress
+	if device == "" {
+		if err := s.Store.DB.QueryRow(`SELECT name FROM device_tokens WHERE id = ?`, koDevice(r)).Scan(&device); err != nil {
+			return out, err
+		}
 	}
 	// Only a hash already kept links here: a write is frequent and must not read a library. A hash worked
 	// out later links the row then (koLinkProgress).
@@ -142,22 +155,21 @@ func (s *Server) handleKOPutProgress(w http.ResponseWriter, r *http.Request) {
 	if id, ok := s.koBookForDoc(userID(r), doc, true); ok {
 		book = sql.NullInt64{Int64: id, Valid: true}
 	}
-	var out koProgress
 	var linked sql.NullInt64
 	err := s.Store.DB.QueryRow(`
-		INSERT INTO koreader_progress (user_id, doc, position, percentage, device_name, updated_at, book_id)
-		VALUES (?, ?, ?, ?, ?, datetime('now'), ?)
+		INSERT INTO koreader_progress (user_id, doc, position, percentage, device_name, device_id, updated_at, book_id)
+		VALUES (?, ?, ?, ?, ?, ?, datetime('now'), ?)
 		ON CONFLICT(user_id, doc) DO UPDATE SET position = excluded.position, percentage = excluded.percentage,
-		  device_name = excluded.device_name, updated_at = excluded.updated_at, book_id = COALESCE(excluded.book_id, book_id)
+		  device_name = excluded.device_name, device_id = excluded.device_id, updated_at = excluded.updated_at,
+		  book_id = COALESCE(excluded.book_id, book_id)
 		RETURNING position, percentage, device_name, updated_at, book_id`,
-		userID(r), doc, req.Position, req.Percentage, device, book).Scan(&out.Position, &out.Percentage, &out.Device, &out.UpdatedAt, &linked)
+		userID(r), doc, position, pct, device, deviceID, book).Scan(&out.Position, &out.Percentage, &out.Device, &out.UpdatedAt, &linked)
 	if err != nil {
-		internalError(w, r, "koreader progress write", err)
-		return
+		return out, err
 	}
 	out.BookID = linked.Int64
 	s.koHeard(r, "ko_progress_at")
-	writeJSON(w, http.StatusOK, out)
+	return out, nil
 }
 
 // handleKOGetProgress answers the furthest position kept for the book, or a 404 when

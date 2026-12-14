@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Readest can sync its reading place with Tippani.** Tippani now speaks the kosync protocol at
+  `/api/kosync`, so Readest's KOReader sync, pointed at that address with a KOReader credential
+  as the password, saves and reads the same place your KOReader does.
+
 ## [3.19.0] - 2026-12-12
 
 ### Added
