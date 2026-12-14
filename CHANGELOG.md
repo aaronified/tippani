@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Each KOReader and Readest has a name of its own.** Pairing a second device under a name
+  already used gives it a number (`Kobo 2`), so each device's shelf can be told apart.
+
 ## [3.20.0] - 2026-12-14
 
 ### Added

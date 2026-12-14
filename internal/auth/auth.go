@@ -9,6 +9,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -197,12 +199,53 @@ func (d DeviceTokens) CreateScoped(userID int64, name, scope string) (token stri
 	if err != nil {
 		return "", err
 	}
+	if scope == ScopeKOReader {
+		// A reader's KOReaders and Readests each have a shelf named for them (ADR-0976), so two may not share a name.
+		if name, err = d.uniqueName(userID, name, scope); err != nil {
+			return "", err
+		}
+	}
 	_, err = d.DB.Exec(
 		`INSERT INTO device_tokens (token_hash, user_id, name, scope) VALUES (?, ?, ?, ?)`, th, userID, name, scope)
 	if err != nil {
 		return "", err
 	}
 	return token, nil
+}
+
+// uniqueName is name, or name with the first number from 2 that no other credential of this reader's and scope already
+// wears ("Kobo", "Kobo 2"). Case is ignored, so "kobo" does not stand beside "Kobo". The result stays within the 64
+// characters a name may have: the base is cut to make room for the number.
+func (d DeviceTokens) uniqueName(userID int64, name, scope string) (string, error) {
+	rows, err := d.DB.Query(`SELECT name FROM device_tokens WHERE user_id = ? AND scope = ?`, userID, scope)
+	if err != nil {
+		return "", err
+	}
+	defer rows.Close()
+	taken := map[string]bool{}
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			return "", err
+		}
+		taken[strings.ToLower(n)] = true
+	}
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	if !taken[strings.ToLower(name)] {
+		return name, nil
+	}
+	for i := 2; ; i++ {
+		suffix := " " + strconv.Itoa(i)
+		base := []rune(name)
+		if len(base)+len(suffix) > 64 {
+			base = base[:64-len(suffix)]
+		}
+		if cand := string(base) + suffix; !taken[strings.ToLower(cand)] {
+			return cand, nil
+		}
+	}
 }
 
 // Validate resolves a phone's bearer token to (userID, username, isAdmin), refreshing

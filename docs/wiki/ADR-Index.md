@@ -1174,5 +1174,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md): Tippani serves an OPDS catalogue of the reader's ebooks to any reader app holding a KOReader credential
 - [ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md): The web has a KOReader card in Settings and a KOReader button on a book that opens a panel of tick boxes
 - [ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md): Tippani speaks the kosync protocol to Readest, over a book's one place
+- [ADR-0976](ADR-0976-Every-KOReader-And-Readest-Has-A-Name-Of-Its-Own-And-A-Shelf-Named-For-It.md): Every KOReader and Readest has a name of its own, and a shelf named for it
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

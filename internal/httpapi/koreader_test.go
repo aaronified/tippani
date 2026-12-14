@@ -157,3 +157,35 @@ func TestAKOReadersNotesWaitInTheImportQueueOnce(t *testing.T) {
 
 	kobo.mustDo("PUT", "/koreader/v1/books/"+koBook+"/annotations", map[string]any{"annotations": []any{}}, http.StatusBadRequest)
 }
+
+// TWO E-READERS PAIRED UNDER ONE NAME ARE TOLD APART (ADR-0976): each has a shelf named for it, so the second Kobo is
+// "Kobo 2", and another reader's "Kobo" is its own.
+func TestTwoKOReadersNeverShareAName(t *testing.T) {
+	srv := newTestServer(t)
+	h := srv.Handler()
+	alice := signupAdmin(t, h)
+	bob := addUser(t, h, alice, "bob")
+	koDeviceFor(t, srv, alice, "Kobo")
+	koDeviceFor(t, srv, alice, "kobo")
+	koDeviceFor(t, srv, alice, "Kobo")
+	koDeviceFor(t, srv, bob, "Kobo")
+
+	names := func(c *testClient) []string {
+		got := decode[struct {
+			Devices []struct {
+				Name string `json:"name"`
+			} `json:"devices"`
+		}](t, c.mustDo("GET", "/koreader/devices", nil, http.StatusOK))
+		var out []string
+		for _, d := range got.Devices {
+			out = append(out, d.Name)
+		}
+		return out
+	}
+	if got := strings.Join(names(alice), ","); got != "Kobo 3,kobo 2,Kobo" {
+		t.Fatalf("Alice's devices are named %q, want Kobo 3,kobo 2,Kobo (newest first)", got)
+	}
+	if got := strings.Join(names(bob), ","); got != "Kobo" {
+		t.Fatalf("Bob's devices are named %q, want his own Kobo", got)
+	}
+}
