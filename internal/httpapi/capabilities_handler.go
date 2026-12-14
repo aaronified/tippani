@@ -250,7 +250,8 @@ import (
 // (?q=, with an OpenSearch description at /opds/opensearch.xml), a book's file at /opds/books/{id}/file (with Range) and its cover at
 // /opds/books/{id}/cover. HTTP basic auth, the password a KOReader-scope credential (the username is ignored); the app's credential is
 // refused. Read-only and per reader; another reader's book is 404. Feature `opds`.
-const apiRevision = 30
+// 31: the kosync protocol at /kosync/ (users/auth, syncs/progress), ADR-0975. Feature `kosync`.
+const apiRevision = 31
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -371,6 +372,7 @@ var apiFeatures = []string{
 	"koreader-device-api",     // /koreader/v1/: a KOReader's own credential (pairing scope "koreader"), a book's furthest place, its notes into the queue (ADR-0953)
 	"koreader-shelf",          // /koreader/devices/{id}/shelf/{book}, and /koreader/v1/shelf, books/{id}/file and books/{doc}/annotations: a device's shelf, its books and its notes down (ADR-0972)
 	"koreader-setup",          // /koreader/setup: the pairing code, the address and what Tippani has heard from the device (ADR-0972)
+	"kosync",                  // /kosync/: the kosync protocol over a book's one place, basic auth with a KOReader-scope credential, for Readest (ADR-0975)
 	"opds",                    // /opds/: an OPDS 1.2 catalogue of the reader's ebooks, basic auth with a KOReader-scope credential (ADR-0973)
 }
 

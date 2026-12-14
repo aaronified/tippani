@@ -822,6 +822,11 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /koreader/v1/shelf", s.requireKOReader(s.handleKOShelf))
 	mux.Handle("GET /koreader/v1/books/{id}/file", s.requireKOReader(s.handleKOFile))
 	mux.Handle("GET /koreader/v1/books/{doc}/annotations", s.requireKOReader(s.handleKONotesDown))
+	// The same place, spoken in the kosync protocol for Readest and its kind (kosync.go, ADR-0975); the credential is the same one, as a basic-auth password.
+	mux.Handle("GET /kosync/users/auth", s.requireKOSync(s.handleKOSyncAuth))
+	mux.Handle("POST /kosync/users/create", http.HandlerFunc(s.handleKOSyncCreate))
+	mux.Handle("PUT /kosync/syncs/progress", s.requireKOSync(s.handleKOSyncPut))
+	mux.Handle("GET /kosync/syncs/progress/{doc}", s.requireKOSync(s.handleKOSyncGet))
 	// The reader's side of it: which books sit on which KOReader's shelf, and the setup page's state.
 	mux.Handle("GET /koreader/devices", s.requireAuth(s.handleKODevices))
 	mux.Handle("GET /koreader/devices/{id}/shelf", s.requireAuth(s.handleKOGetShelf))
