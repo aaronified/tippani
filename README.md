@@ -48,6 +48,30 @@
 
 <p align="center"><sub>Shot from a real library with its notes and tags replaced. The <a href="https://aaronified.github.io/tippani/demo/">demo</a> is always the latest interface. These shots date from September: since 3.13.0 the web app is cut down for the iPhone, and Stats, the Daily Quiz and review now live in the <a href="https://github.com/aaronified/tippani/wiki/Android-App">Android app</a>.</sub></p>
 
+**The web app now**, from 3.21.0:
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/app/phone-library-light.png" width="230" alt="The Library on a phone, light theme: a grid of book covers with their authors and quote counts"></td>
+    <td align="center"><img src="docs/img/app/phone-catalogue-dark.png" width="230" alt="The Catalogue on a phone, dark theme: film and show posters with their directors and line counts"></td>
+    <td align="center"><img src="docs/img/app/phone-book-light.png" width="230" alt="A book's page on a phone, light theme: Moby-Dick with its status, Details and KOReader buttons, and its highlights"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/app/phone-search-dark.png" width="230" alt="Search on a phone, dark theme: the word whale found in a book's title"></td>
+    <td align="center"><img src="docs/img/app/phone-koreader-light.png" width="230" alt="The KOReader card in Settings, Server: the server address, a button to make a pairing code, and the setup steps"></td>
+    <td align="center"><img src="docs/img/app/phone-book-dark.png" width="230" alt="A book's page on a phone, dark theme: Pride and Prejudice, completed, with two highlights"></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/app/desktop-library-light.png" width="100%" alt="The Library on a desktop, light theme: a shelf of book covers with filters"></td>
+    <td width="50%"><img src="docs/img/app/desktop-catalogue-dark.png" width="100%" alt="The Catalogue on a desktop, dark theme: rows of film and show posters"></td>
+  </tr>
+</table>
+
+<p align="center"><sub>Shot on 3.21.0 in Chromium, with the repository's screenshot harness helpers, against its seeded fixture of public-domain works (no book cover art, since the harness cannot fetch any, and no real notes). Film and show posters are public domain.</sub></p>
+
 ## What it does
 
 <!-- ONE TABLE PER FEATURE, so each keeps its own column widths: in one shared table the
@@ -163,8 +187,10 @@
 </table>
 
 **And also:** several accounts on one server, sign-in through your own identity provider (Authelia, Authentik,
-Keycloak…), Pushover notifications, a [gethomepage](https://gethomepage.dev) widget, detailed stats, full
-export, and encrypted backups.
+Keycloak…) or your reverse proxy, Pushover notifications, a [gethomepage](https://gethomepage.dev) widget, detailed stats,
+full export, and encrypted backups. It can also keep step with your own Audiobookshelf and Grimmory, sync your reading
+place with KOReader and Readest, and serve an OPDS catalogue of your ebooks (the KOReader plugin is an alpha that has not yet
+run on a device). See [Configuration](https://github.com/aaronified/tippani/wiki/Configuration).
 
 ## Light on your server
 
@@ -220,7 +246,7 @@ Settings are environment variables and the in-app Metadata › Sources page. The
 | `TIPPANI_COOKIE_SECURE` / `TIPPANI_TRUSTED_PROXY` | `0` | Set both to `1` behind an HTTPS reverse proxy. |
 | `TIPPANI_OFFLINE` | `0` | `1` blocks every outside connection except sign-in to your own identity provider. |
 
-Every other setting, one-click updates, single sign-on, sign-in by your proxy, Pushover, the dashboard widget and running
+Every other setting, one-click updates, single sign-on, sign-in by your proxy, Pushover, connecting Audiobookshelf, Grimmory, KOReader and Readest, the dashboard widget and running
 without Docker are in [Configuration and deployment](https://github.com/aaronified/tippani/wiki/Configuration).
 
 ## The Android app

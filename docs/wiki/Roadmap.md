@@ -10,7 +10,7 @@ into an ADR and its page is deleted.
 
 ## Built
 
-Up to 3.17.0, see the changelog. In brief:
+Up to 3.21.0, see the changelog. In brief:
 
 - A self-hosted home for book highlights, film and show dialogue, and quotes from anywhere else, in one static Go binary with
   the app embedded. Import from Kindle, Readest, Bookcision, Hardcover, Goodreads and IMDb; export and round-trip as Markdown.
@@ -91,7 +91,7 @@ The files a work's quotes came from, which the app used to refuse to hold:
 - **3.6.2:** Attach from folder on Metadata > Source files, search and folding on the Stray marks tab, the Accept all body cap on
   Checks, and a dismissable phone search dropdown.
 
-## Built in 3.8.0 to 3.17.0
+## Built in 3.8.0 to 3.21.0
 
 - **Anthologies look like a book** (3.8.0 to 3.10.0): a landscape poster, a description, and a passage that can show or say its own
   parts for that anthology only. **Change one surface yourself** on Settings › Theme (3.10.0; [Plan: tile slots](Plan-Tile-Slots.md)
@@ -112,7 +112,19 @@ The files a work's quotes came from, which the app used to refuse to hold:
   yet been run on a device. The server half of the rest is built since ([ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md)):
   each library ebook's KOReader hash, a shelf per device, the book streamed from the read-only folder with `Range`, approved notes
   coming down, and the setup page's backend. The OPDS catalogue at `/opds/` is built after that ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md); basic auth with a KOReader credential, tested with an XML parser and not yet with an OPDS client). The web's KOReader card in Settings and a book's KOReader shelf button are built ([ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md); run in a browser, not with a device). The app's screen and the plugin's use of these routes are not built
-  ([plan](Plan-KOReader-Sync.md)).
+  ([plan](Plan-KOReader-Sync.md)). **Readest** (3.20.0, [ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md)):
+  Tippani answers the kosync protocol at `/api/kosync`, so Readest's KOReader sync, given a KOReader credential as its password,
+  saves and reads the same place a KOReader does; no Readest has been run against it yet. **A name of its own** (3.21.0,
+  [ADR-0976](ADR-0976-Every-KOReader-And-Readest-Has-A-Name-Of-Its-Own-And-A-Shelf-Named-For-It.md)): pairing a second device under a name
+  already used numbers it (`Kobo 2`), so each device's shelf can be told apart; a shelf is where a book is put and a status
+  (reading, paused, abandoned, finished) is where the reader is with it, and the apps draw them as two controls (the web still labels
+  status "Shelf" and follows later).
+- **Also in 3.18.0:** a word saved from the ebook reader, a bookmark and the place reached in each file of a book are kept on the
+  server, so the phone and the web agree ([ADR-0970](ADR-0970-What-The-Ebook-Reader-Keeps-Is-Three-Lists-On-The-Server-So-An-Added-Word-Is-The-Same-On-The-Phone-And-The-Web.md));
+  a phone can look a phrase up on Wikipedia and a work's Fandom wiki, and Fill gaps takes a description or picture from them
+  ([ADR-0971](ADR-0971-A-Reader-Can-Look-A-Phrase-Up-On-Wikipedia-And-A-Works-Fandom-Wiki-And-A-Pinned-Works-Gaps-Are-Filled-From-Them.md));
+  and one list of typefaces serves the server and the phone, with a Fonts card
+  ([ADR-0969](ADR-0969-A-Typeface-Is-A-Family-A-Style-And-A-Weight-And-The-Same-List-Is-The-Servers-And-The-Phones.md)).
 - **Grimmory** (3.16.0 to 3.17.0; [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md)
   to [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md)):
   books, file types, metadata, series, ratings, reading state and annotations are synced through its API, or read from its database with
@@ -124,7 +136,7 @@ The files a work's quotes came from, which the app used to refuse to hold:
 
 ## Where things stand
 
-The latest release is **3.17.0** and `[Unreleased]` is empty. Work is taken one pull request at a time
+The latest release is **3.21.0** and `[Unreleased]` is empty. Work is taken one pull request at a time
 ([ADR-0925](ADR-0925-Work-Goes-Through-Pull-Requests-And-The-Release-Rebuilds-Dist.md)); CI on `main` is green.
 
 **What is left, in order:**
@@ -414,7 +426,7 @@ Getting Tippani discoverable where self-hosters actually browse. No code here �
 
 ### §19 Grimmory sync (self-hosted, direct MariaDB) ([#35](https://github.com/aaronified/tippani/issues/35))
 
-**Built (3.16.0 to 3.17.0), by the REST API and then the database (see Built in 3.8.0 to 3.17.0 above).** The paragraph below is the original idea and is kept for the record. **Superseded in method (9 December 2026):** the sync now goes through Grimmory's REST API as the reader, not its database. See [Plan: Grimmory sync](Plan-Grimmory-Sync.md) and [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md). The text below is the original plan. On 9 December 2026 the owner asked for the database to be read first after all, with the API as the fallback and the only way anything is written: [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md).
+**Built (3.16.0 to 3.17.0), by the REST API and then the database (see Built in 3.8.0 to 3.21.0 above).** The paragraph below is the original idea and is kept for the record. **Superseded in method (9 December 2026):** the sync now goes through Grimmory's REST API as the reader, not its database. See [Plan: Grimmory sync](Plan-Grimmory-Sync.md) and [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md). The text below is the original plan. On 9 December 2026 the owner asked for the database to be read first after all, with the API as the fallback and the only way anything is written: [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md).
 
 A pull source for anyone already running **Grimmory** self-hosted: point Tippani at that instance's MariaDB database and sync straight from its tables, with no export file in the loop. It reads book covers, edition metadata and annotations directly from Grimmory's schema and folds them into the same idempotent, cross-source dedupe as the file importers, so a re-sync never doubles a passage. Covers come across too, which needs read access to Grimmory's cover store — so the plan assumes both services sit in the **same compose file**: Tippani is handed the Grimmory DSN plus the relevant media path, wired through the environment. Read-only and opt-in — nothing runs without a configured DSN. A first pass is a one-shot pull, with a scheduled re-sync as the follow-up. Unverified until I can test it against a real Grimmory box.
 
