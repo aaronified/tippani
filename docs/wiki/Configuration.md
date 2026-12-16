@@ -2,7 +2,7 @@
 
 Source of truth: this wiki page.
 
-Everything about running Tippani past the one-line quick start in the [README](https://github.com/aaronified/tippani#quick-start): the settings, one-click updates, single sign-on, sign-in by a reverse proxy, Pushover, the dashboard widget and running without Docker. What was decided and why is in the [ADRs](ADR-Index.md); a log code (`TIP-*`) is in [Troubleshooting](Troubleshooting.md).
+Everything about running Tippani past the one-line quick start in the [README](https://github.com/aaronified/tippani#quick-start): the settings, one-click updates, single sign-on, sign-in by a reverse proxy, Pushover, connecting your Audiobookshelf, Grimmory, KOReader and Readest, the dashboard widget and running without Docker. What was decided and why is in the [ADRs](ADR-Index.md); a log code (`TIP-*`) is in [Troubleshooting](Troubleshooting.md).
 
 Metadata keys (TMDB, TheTVDB, Google Books) are set **in the app**, under Metadata › Sources. The published
 images include built-in TMDB and TheTVDB credentials, so films and shows work with nothing configured; a key you
@@ -238,6 +238,35 @@ The key is shown once, and it can only read those numbers: no names, paths or ti
         # - { field: found, label: Found files }
         # - { field: scanning, label: Scanning }
 ```
+
+</details>
+
+<details>
+<summary><strong>Your own Audiobookshelf, Grimmory, KOReader and Readest</strong></summary>
+
+Each reader connects their own, from Settings › Server; nothing here is on unless a reader does it.
+
+- **Audiobookshelf and Grimmory** each have a card there. Tippani signs in as the reader, and a fifteen-minute run keeps a
+  connected one in step (the only clock the server has, and it queues nothing while `TIPPANI_OFFLINE` is on). An address that
+  is plain `http` and not on a private network is refused, because a password would cross the internet in the clear; set
+  `TIPPANI_ABS_ALLOW_HTTP=1` or `TIPPANI_GRIMMORY_ALLOW_HTTP=1` to allow it
+  ([ADR-0937](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md),
+  [ADR-0955](ADR-0955-The-Grimmory-Sync-Starts-Read-Only-With-Its-Sign-In-Shape-Guessed-In-One-File.md)).
+- **KOReader** has a card too: make a pairing code, type it into the plugin
+  ([tippani.koreader](https://github.com/aaronified/tippani.koreader), alpha, not yet run on a device), and the card shows the
+  steps as Tippani hears from the device. Books in a library folder can be put on a device's shelf. Pairing a second device
+  under a name already used numbers it (`Kobo 2`), so each device's shelf is told apart
+  ([ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md),
+  [ADR-0976](ADR-0976-Every-KOReader-And-Readest-Has-A-Name-Of-Its-Own-And-A-Shelf-Named-For-It.md)).
+- **Readest** uses the same credential in its KOReader sync screen: the server address followed by `/api/kosync`, any
+  username, the credential as the password. Only the reading place is synced
+  ([ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md)).
+- **The OPDS catalogue** at `/opds/` lists a reader's ebooks from the library folders for KOReader's catalogue browser or any
+  OPDS 1.2 app, with the same credential as the basic-auth password
+  ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md)).
+  A KOReader credential reaches every ebook in a library folder, so delete a device's credential when it is gone.
+- **Behind a login proxy**, let `/opds/`, `/api/kosync` and `/api/koreader/` through without the proxy's check: an e-reader
+  cannot answer a login page.
 
 </details>
 
