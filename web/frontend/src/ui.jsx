@@ -7689,6 +7689,9 @@ export function InlineField({
   display,
   placeholder,
   hint,
+  // `limited` is the sentence saying Grimmory holds only a nearest form of this field's value while Tippani keeps the true
+  // one (ADR-0978). Absent on every row but the few that are, and then it draws an info dot beside the hint and nothing else.
+  limited,
   multiline = false,
   inputMode,
   maxLength,
@@ -7784,6 +7787,7 @@ export function InlineField({
       <div className="inline-field-head">
         <MonoLabel>{label}</MonoLabel>
         {hint && <InfoDot text={hint} title={label} />}
+        {limited && <InfoDot text={limited} title={t("work.grimmory.limited.title", { field: label })} />}
         <span className="flex-1" />
         {/* WHO WROTE THIS FIELD, on the field's own row and nowhere else. It sits
             before the pencil, and only at rest: while you are editing, the row's
@@ -7873,13 +7877,14 @@ export function InlineField({
 // only what the pencil OPENS differs. A reader is not being asked to learn which
 // rows are cheap; the size of the thing decides where it opens and says nothing
 // about it beforehand.
-export function BigField({ label, display, placeholder, hint, source, sourceAt, sourceOpen, onOpen, disabled = false, editLabel, half = false }) {
+export function BigField({ label, display, placeholder, hint, limited, source, sourceAt, sourceOpen, onOpen, disabled = false, editLabel, half = false }) {
   const filled = display != null && display !== "" && !(Array.isArray(display) && display.length === 0);
   return (
     <div className={"inline-field" + (half ? " is-half" : "")}>
       <div className="inline-field-head">
         <MonoLabel>{label}</MonoLabel>
         {hint && <InfoDot text={hint} title={label} />}
+        {limited && <InfoDot text={limited} title={t("work.grimmory.limited.title", { field: label })} />}
         <span className="flex-1" />
         {source ? <FieldSourceTag source={source} at={sourceAt} onOpen={sourceOpen} disabled={disabled} /> : null}
         {!disabled && (

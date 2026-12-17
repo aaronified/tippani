@@ -240,6 +240,8 @@ type bookDetail struct {
 	Ratings bookRatings `json:"ratings"`
 	// What the sites a source looks the book up on rate it, as on the list row (0104, ADR-0963).
 	ProviderRatings []bookProviderRating `json:"provider_ratings"`
+	// The fields Grimmory holds only in a nearest form, while this book keeps the true value (0111, ADR-0978). Empty, never null.
+	GrimmoryLimited []grimmoryLimit `json:"grimmory_limited"`
 }
 
 func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
@@ -281,6 +283,12 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 		return nil, perr
 	} else if ps := pm[id]; ps != nil {
 		b.ProviderRatings = ps
+	}
+	b.GrimmoryLimited = []grimmoryLimit{}
+	if lm, lerr := s.bookGrimmoryLimits(uid, []int64{id}); lerr != nil {
+		return nil, lerr
+	} else if ls := lm[id]; ls != nil {
+		b.GrimmoryLimited = ls
 	}
 	b.Genres = []string{}
 	rows, err := s.Store.DB.Query(`
@@ -542,6 +550,8 @@ type bookListItem struct {
 	// What the sites a source looks the book up on (Goodreads, Hardcover, ...) rate it (0104, ADR-0963). Empty for a book no
 	// source has a rating of. They are the provider's opinion and are never the reader's own rating or a stand-in for it.
 	ProviderRatings []bookProviderRating `json:"provider_ratings"`
+	// The fields Grimmory holds only in a nearest form, while this book keeps the true value (0111, ADR-0978). Empty, never null.
+	GrimmoryLimited []grimmoryLimit `json:"grimmory_limited"`
 }
 
 // bookProviderRating is what one provider rates a book: `value` out of `scale` (5 or 10), the mean of `count` ratings (0 when
@@ -707,8 +717,16 @@ func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any)
 	if err != nil {
 		return nil, fmt.Errorf("provider ratings: %w", err)
 	}
+	limits, err := s.bookGrimmoryLimits(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("grimmory limits: %w", err)
+	}
 	for i := range items {
 		items[i].Ratings = ratings[items[i].ID]
+		items[i].GrimmoryLimited = []grimmoryLimit{}
+		if ls := limits[items[i].ID]; ls != nil {
+			items[i].GrimmoryLimited = ls
+		}
 		items[i].ProviderRatings = []bookProviderRating{}
 		if ps := providers[items[i].ID]; ps != nil {
 			items[i].ProviderRatings = ps

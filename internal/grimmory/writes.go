@@ -78,3 +78,34 @@ func (c *Client) SetReadStatus(ctx context.Context, id, status string) (got stri
 	s := strings.ToUpper(trimmed(e["readStatus"]))
 	return s, s != "", nil
 }
+
+// SetMetadata writes the given metadata fields of a book (ADR-0978), under the names Grimmory's own BookMetadata object
+// uses (title, subtitle, publisher, publishedDate as "YYYY-MM-DD", description, seriesName, seriesNumber, isbn13, pageCount,
+// categories), and returns what the book's metadata holds AFTER the write, which the caller compares with what it sent.
+//
+// The route is PUT /api/v1/books/{id}/metadata, read from Grimmory's source (MetadataController.updateMetadata on
+// grimmory-tools/grimmory at 4b33e3a). It takes {metadata, clearFlags} and two query parameters, and BOTH ARE SET HERE ON
+// PURPOSE: the default replace mode, REPLACE_ALL, writes every field the body leaves out as empty, so a body of one field
+// would wipe the rest of the book's metadata. REPLACE_WHEN_PROVIDED sets only the fields that are present and not blank, and
+// mergeCategories=false makes a category list replace the book's own instead of being added to it. Nothing is cleared: no
+// clearFlags are sent, so a field emptied in Tippani is not emptied in Grimmory.
+//
+// The route is the one Grimmory's own editor uses, so it also does what an edit there does: a field the Grimmory user LOCKED
+// is overwritten by it (the caller leaves a locked field out), and a Grimmory set up to write metadata into the book's file,
+// into a sidecar, or to move files to a naming pattern will do that for this edit too.
+func (c *Client) SetMetadata(ctx context.Context, id string, fields map[string]any) (got Book, ok bool, err error) {
+	n, err := bookNumber(id)
+	if err != nil {
+		return Book{}, false, err
+	}
+	u := c.base + "/api/v1/books/" + strconv.FormatInt(n, 10) + "/metadata?replaceMode=REPLACE_WHEN_PROVIDED&mergeCategories=false"
+	j, _, _, err := c.authedBody(ctx, "PUT", u, map[string]any{"metadata": fields, "clearFlags": map[string]any{}})
+	if err != nil {
+		return Book{}, false, err
+	}
+	m, isObj := j.(map[string]any)
+	if !isObj || len(m) == 0 {
+		return Book{}, false, nil
+	}
+	return MetadataFrom(m), true, nil
+}

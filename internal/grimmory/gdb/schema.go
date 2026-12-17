@@ -46,6 +46,9 @@ var metadataOptional = []string{
 	"goodreads_rating", "goodreads_review_count", "hardcover_rating", "hardcover_review_count", "amazon_rating", "amazon_review_count",
 	"audible_rating", "audible_review_count", "applebooks_rating", "applebooks_review_count",
 	"douban_rating", "douban_review_count", "lubimyczytac_rating", "ranobedb_rating",
+	// The locks the Grimmory user set on the fields Tippani can send (ADR-0978): a locked field is not written to.
+	"title_locked", "subtitle_locked", "publisher_locked", "published_date_locked", "description_locked", "series_name_locked",
+	"series_number_locked", "isbn_13_locked", "page_count_locked", "categories_locked",
 }
 
 // annotationTables are what the annotation pull reads. They are checked on their own: a Grimmory without one of them still

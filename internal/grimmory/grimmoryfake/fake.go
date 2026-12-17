@@ -67,6 +67,9 @@ type Book struct {
 	TextPercent, AudioPercent *float64
 	// Annotations are the highlights and notes the reader made in this book, as GET /api/v1/annotations/book/{id} sends them.
 	Annotations []Annotation
+	// Locked names the metadata fields the user locked on the server (title, subtitle, publisher, published_date, description,
+	// series_name, series_number, isbn_13, page_count, categories), written as `<field>Locked` in camel case.
+	Locked map[string]bool
 }
 
 // Annotation is one highlight or note on a fake book. A zero ID is the next number; UpdatedAt defaults to CreatedAt.
@@ -83,6 +86,8 @@ func Percent(p float64) *float64 { return &p }
 type Write struct {
 	Method, Path string
 	Body         map[string]any
+	// Query is the raw query string of the request (a metadata write carries replaceMode and mergeCategories there).
+	Query string
 }
 
 // Library is a library on the fake.
@@ -141,6 +146,9 @@ type Server struct {
 	// stores a different number from the one sent (a scale it converts). StatusEcho does the same for read status.
 	RatingEcho *int
 	StatusEcho string
+	// TruncateTo, when above 0, makes a metadata write store every text field cut to that many characters and answer with
+	// the cut value: a server that shortens what it is given and says so only in what it answers.
+	TruncateTo int
 
 	n       int
 	access  string
@@ -283,6 +291,11 @@ func (b *Book) wire(full bool) map[string]any {
 	}
 	if b.PublishedDate != "" {
 		meta["publishedDate"] = b.PublishedDate
+	}
+	for f, on := range b.Locked {
+		if on {
+			meta[lockName(f)] = true
+		}
 	}
 	if b.SeriesName != "" {
 		meta["seriesName"], meta["seriesNumber"] = b.SeriesName, b.SeriesNumber
@@ -474,6 +487,8 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.rateBooks(w, r)
 	case path == "/api/v1/books/status" && r.Method == http.MethodPost:
 		s.setStatus(w, r)
+	case strings.HasPrefix(path, "/api/v1/books/") && strings.HasSuffix(path, "/metadata") && r.Method == http.MethodPut:
+		s.putMetadata(w, r, strings.TrimSuffix(strings.TrimPrefix(path, "/api/v1/books/"), "/metadata"))
 	case strings.HasPrefix(path, "/api/v1/media/book/"):
 		rest := strings.TrimPrefix(path, "/api/v1/media/book/")
 		id, _ := strconv.Atoi(strings.SplitN(rest, "/", 2)[0])
@@ -559,7 +574,7 @@ func (s *Server) rateBooks(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad body", http.StatusBadRequest)
 		return
 	}
-	s.Writes = append(s.Writes, Write{"PUT", r.URL.Path, map[string]any{"ids": b.IDs, "rating": *b.Rating}})
+	s.Writes = append(s.Writes, Write{"PUT", r.URL.Path, map[string]any{"ids": b.IDs, "rating": *b.Rating}, r.URL.RawQuery})
 	if s.RefuseWrites {
 		http.Error(w, "Forbidden", http.StatusForbidden)
 		return
@@ -594,7 +609,7 @@ func (s *Server) setStatus(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad body", http.StatusBadRequest)
 		return
 	}
-	s.Writes = append(s.Writes, Write{"POST", r.URL.Path, map[string]any{"bookIds": b.IDs, "status": b.Status}})
+	s.Writes = append(s.Writes, Write{"POST", r.URL.Path, map[string]any{"bookIds": b.IDs, "status": b.Status}, r.URL.RawQuery})
 	if s.RefuseWrites {
 		http.Error(w, "Forbidden", http.StatusForbidden)
 		return
@@ -634,4 +649,134 @@ func (s *Server) LastWrite() Write {
 		return Write{}
 	}
 	return s.Writes[len(s.Writes)-1]
+}
+
+// lockName is the metadata flag of a locked field: "published_date" is "publishedDateLocked", "isbn_13" "isbn13Locked".
+func lockName(field string) string {
+	parts := strings.Split(strings.ReplaceAll(field, "isbn_13", "isbn13"), "_")
+	for i := 1; i < len(parts); i++ {
+		parts[i] = strings.ToUpper(parts[i][:1]) + parts[i][1:]
+	}
+	return strings.Join(parts, "") + "Locked"
+}
+
+// DateFloor is the earliest date the fake's database takes, which is MariaDB's documented DATE range (1000-01-01 to
+// 9999-12-31): an earlier date is refused with a 500, as a column that cannot hold it would be.
+const DateFloor = "1000-01-01"
+
+// putMetadata is PUT /api/v1/books/{id}/metadata?replaceMode=&mergeCategories= {metadata, clearFlags}, as Grimmory's
+// MetadataController.updateMetadata does it: with the default replaceMode (REPLACE_ALL) every field the body leaves out is
+// written as empty; with REPLACE_WHEN_PROVIDED only the fields given and not blank are set; a field the user locked is written
+// all the same (the route is the editor's, userEdit); and a value that does not fit its column fails the whole write with a
+// 500. The column sizes are the ones Grimmory's migrations give: title, subtitle, publisher and series name 1000 characters,
+// description TEXT (65535 bytes), isbn 64, a category name 255. Called with Mu held.
+func (s *Server) putMetadata(w http.ResponseWriter, r *http.Request, rawID string) {
+	id, err := strconv.Atoi(rawID)
+	var body struct {
+		Metadata map[string]any `json:"metadata"`
+	}
+	if err != nil || json.NewDecoder(r.Body).Decode(&body) != nil || body.Metadata == nil {
+		http.Error(w, "bad body", http.StatusBadRequest)
+		return
+	}
+	s.Writes = append(s.Writes, Write{"PUT", r.URL.Path, body.Metadata, r.URL.RawQuery})
+	if s.RefuseWrites {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+	b := s.byID(id)
+	if b == nil {
+		http.NotFound(w, r)
+		return
+	}
+	mode := r.URL.Query().Get("replaceMode")
+	if mode == "" {
+		mode = "REPLACE_ALL"
+	}
+	m := body.Metadata
+	text := func(key string, limit int) (string, bool, bool) {
+		v, has := m[key].(string)
+		if !has {
+			return "", false, true
+		}
+		if limit > 0 && len([]rune(v)) > limit {
+			return "", true, false
+		}
+		if s.TruncateTo > 0 && len([]rune(v)) > s.TruncateTo {
+			v = string([]rune(v)[:s.TruncateTo])
+		}
+		return v, true, true
+	}
+	set := func(key string, limit int, dst *string) bool {
+		v, has, ok := text(key, limit)
+		if !ok {
+			return false
+		}
+		switch {
+		case has && (v != "" || mode == "REPLACE_ALL"):
+			*dst = v
+		case !has && mode == "REPLACE_ALL":
+			*dst = ""
+		}
+		return true
+	}
+	tooLong := func(what string) {
+		http.Error(w, "could not execute statement: Data too long for column '"+what+"'", http.StatusInternalServerError)
+	}
+	next := *b
+	for _, f := range []struct {
+		key   string
+		limit int
+		dst   *string
+	}{{"title", 1000, &next.Title}, {"subtitle", 1000, &next.Subtitle}, {"publisher", 1000, &next.Publisher},
+		{"seriesName", 1000, &next.SeriesName}, {"isbn13", 64, &next.ISBN13}} {
+		if !set(f.key, f.limit, f.dst) {
+			tooLong(f.key)
+			return
+		}
+	}
+	if d, has := m["description"].(string); has && len(d) > 65535 {
+		tooLong("description")
+		return
+	}
+	if !set("description", 0, &next.Description) {
+		return
+	}
+	if v, has := m["publishedDate"].(string); has && v != "" {
+		if len(v) != 10 || v[4] != '-' || v[7] != '-' {
+			http.Error(w, "bad date", http.StatusBadRequest)
+			return
+		}
+		if v < DateFloor {
+			http.Error(w, "could not execute statement: Incorrect date value: '"+v+"' for column 'published_date'", http.StatusInternalServerError)
+			return
+		}
+		next.PublishedDate = v
+	} else if mode == "REPLACE_ALL" {
+		next.PublishedDate = ""
+	}
+	if v, has := m["seriesNumber"].(float64); has {
+		next.SeriesNumber = float64(float32(v))
+	}
+	if v, has := m["pageCount"].(float64); has {
+		next.PageCount = int(v)
+	}
+	if cats, has := m["categories"].([]any); has && len(cats) > 0 {
+		var out []string
+		for _, c := range cats {
+			name, _ := c.(string)
+			if len([]rune(name)) > 255 {
+				tooLong("category.name")
+				return
+			}
+			out = append(out, name)
+		}
+		next.Categories = out
+	} else if mode == "REPLACE_ALL" {
+		next.Categories = nil
+	}
+	*b = next
+	meta := b.wire(true)["metadata"].(map[string]any)
+	meta["bookId"] = b.ID
+	writeJSON(w, meta)
 }
