@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.22.0] - 2026-12-17
+
 ### Added
 
 - **A book's details can be sent to Grimmory, and what it cannot hold is marked.** A new "Send
