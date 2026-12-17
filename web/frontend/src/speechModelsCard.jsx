@@ -27,9 +27,14 @@ const soft = { fontSize: 'var(--type-ui-13)', color: 'var(--soft)' }
 const bad = { fontSize: 'var(--type-ui-13)', color: 'var(--error)' }
 const POLL_MS = 3000
 
-// The two models the server offers (ADR-0941), by the word the card gives each. An id this table does not know is shown
+// The models the server offers (ADR-0941, ADR-0977), by the word the card gives each. An id this table does not know is shown
 // as the server names it.
-const NAME = { 'whisper-tiny.en-int8': 'tiny', 'whisper-base.en-int8': 'base' }
+const NAME = {
+  'whisper-tiny.en-int8': 'tiny',
+  'whisper-base.en-int8': 'base',
+  'whisper-tiny-attention-int8': 'tiny-timed',
+  'whisper-base-attention-int8': 'base-timed',
+}
 
 const megabytes = (bytes) => t('settings.speech.size', { n: Math.round((bytes || 0) / 1e6) })
 
