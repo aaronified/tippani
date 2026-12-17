@@ -4,8 +4,8 @@ The speech models the Android app downloads from this server and runs itself. Th
 [ADR-0941](../../docs/wiki/ADR-0941-The-Server-Holds-The-Speech-Models-And-Phones-Download-Them-From-It.md). `internal/httpapi/speech_models.go` has the routes and the
 `models.fetch` job.
 
-- `catalog.go`: the models compiled into the server (`whisper-tiny.en-int8`, `whisper-base.en-int8`). Each has its files with name, Hugging Face repository, size and
-  sha256, the Silero voice-activity file every model shares, and the licences. A file name is only ever looked up here (`Model.File`), never built from a request.
+- `catalog.go`: the models compiled into the server (`whisper-tiny.en-int8`, `whisper-base.en-int8`, and the multilingual attention exports `whisper-tiny-attention-int8`, `whisper-base-attention-int8`, ADR-0977). Each has its files with name, Hugging Face repository (pinned to a commit when it is not the sherpa-onnx project's), the name at the source when it differs (`Remote`), size and
+  sha256, the Silero voice-activity file and the two speaker-voice files (segmentation, embedding) every model shares, and the licences. A file name is only ever looked up here (`Model.File`), never built from a request.
 - `store.go`: `Store`, the folder `<data dir>/models/speech/<id>/<file>`. A file is ready only when it is whole and its sha256 is the pinned one (`FileReady`), read
   again only when its size or time changes, so state comes from the disk and survives a restart. `Ready` is every file. `Remove` deletes a model, partial downloads
   included.

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The server can hold the files the Android app needs to name who is speaking and to time each
+  word.** Every speech model now comes with two more files, a speaker segmentation model and a
+  speaker embedding model, and two new models, Small and Larger "word times" (multilingual
+  Whisper exports with attention outputs), are on offer on the Speech models card. A model you
+  already fetched needs Fetch pressed once more, which downloads only the two new files. The two
+  word-times models come from a third party's Hugging Face repository, pinned by checksum.
+
 ## [3.21.0] - 2026-12-15
 
 ### Changed

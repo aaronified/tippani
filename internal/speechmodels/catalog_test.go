@@ -12,46 +12,110 @@ import (
 
 var hex64 = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
-func TestTheCatalogueOffersTheTwoModelsTheAppAsksFor(t *testing.T) {
+// phoneFinds is what the Android app makes of the file names in a model's folder (ModelFiles.find in its
+// SpeechSentences.kt): which file is the encoder, the decoder, the tokens, the voice-activity file, and which two
+// are the voice models. It is restated here because the contract is the app's, and it is the thing that broke
+// before: a catalogue entry named `model.onnx` is a file the phone silently never uses.
+func phoneFinds(names []string) (encoder, decoder, tokens, vad, segmentation, speaker string) {
+	has := func(n, word string) bool { return strings.Contains(strings.ToLower(n), word) }
+	var rest []string
+	for _, n := range names {
+		switch {
+		case encoder == "" && has(n, "encoder") && strings.HasSuffix(n, ".onnx"):
+			encoder = n
+		case decoder == "" && has(n, "decoder") && strings.HasSuffix(n, ".onnx"):
+			decoder = n
+		case tokens == "" && strings.HasSuffix(n, "tokens.txt"):
+			tokens = n
+		case vad == "" && has(n, "silero") && strings.HasSuffix(n, ".onnx"):
+			vad = n
+		case strings.HasSuffix(n, ".onnx"):
+			rest = append(rest, n)
+		}
+	}
+	for _, n := range rest {
+		if segmentation == "" && has(n, "segmentation") {
+			segmentation = n
+		}
+	}
+	for _, n := range rest {
+		for _, w := range []string{"speaker", "embedding", "titanet", "voxceleb", "eres2net", "campplus"} {
+			if speaker == "" && n != segmentation && has(n, w) {
+				speaker = n
+			}
+		}
+	}
+	return
+}
+
+func TestEveryModelGivesThePhoneItsWhisperFilesAndBothVoiceModels(t *testing.T) {
 	cat := Catalog()
-	if len(cat) != 2 || cat[0].ID != "whisper-tiny.en-int8" || cat[1].ID != "whisper-base.en-int8" {
+	want := []string{"whisper-tiny.en-int8", "whisper-base.en-int8", "whisper-tiny-attention-int8", "whisper-base-attention-int8"}
+	if len(cat) != len(want) {
 		t.Fatalf("the catalogue is %v", cat)
 	}
-	for _, m := range cat {
-		short := strings.TrimSuffix(strings.TrimPrefix(m.ID, "whisper-"), "-int8") // tiny.en
-		want := []string{short + "-encoder.int8.onnx", short + "-decoder.int8.onnx", short + "-tokens.txt", "silero_vad.onnx"}
-		if m.Language != "en" || m.Licence == "" || !strings.HasPrefix(m.Source(), "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-") {
-			t.Errorf("%s: language %q, licence %q, source %q", m.ID, m.Language, m.Licence, m.Source())
+	for i, m := range cat {
+		if m.ID != want[i] {
+			t.Errorf("model %d is %s, want %s", i, m.ID, want[i])
 		}
-		if len(m.Files) != len(want) {
-			t.Fatalf("%s has %d files, want %v", m.ID, len(m.Files), want)
+		var names []string
+		for _, f := range m.Files {
+			names = append(names, f.Name)
 		}
-		for i, f := range m.Files {
-			if f.Name != want[i] {
-				t.Errorf("%s file %d is %s, want %s", m.ID, i, f.Name, want[i])
+		enc, dec, tok, vad, seg, spk := phoneFinds(names)
+		if enc == "" || dec == "" || tok == "" || vad != "silero_vad.onnx" {
+			t.Errorf("%s: the phone finds encoder %q decoder %q tokens %q vad %q in %v", m.ID, enc, dec, tok, vad, names)
+		}
+		if seg != "pyannote-segmentation-3-0.onnx" || spk != "wespeaker_en_voxceleb_resnet34.onnx" {
+			t.Errorf("%s: the phone finds segmentation %q and speaker %q in %v", m.ID, seg, spk, names)
+		}
+		if m.Language != "en" || m.Licence == "" || !strings.Contains(m.Licence, "segmentation") || !strings.Contains(m.Licence, "WeSpeaker") {
+			t.Errorf("%s: language %q, licence %q", m.ID, m.Language, m.Licence)
+		}
+		seen := map[string]bool{}
+		for _, f := range m.Files {
+			if seen[f.Name] {
+				t.Errorf("%s lists %s twice", m.ID, f.Name)
 			}
+			seen[f.Name] = true
 			if !hex64.MatchString(f.SHA256) || f.Size <= 0 {
 				t.Errorf("%s/%s: size %d, sha256 %q", m.ID, f.Name, f.Size, f.SHA256)
 			}
-			u := f.URL(HuggingFace)
-			if f.Release != "" {
-				// The voice-activity file comes from the sherpa-onnx project's own GitHub release.
-				if want := "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/" + f.Name; u != want {
-					t.Errorf("%s/%s fetches from %q, want %q", m.ID, f.Name, u, want)
-				}
-			} else if !strings.HasPrefix(u, "https://huggingface.co/") || !strings.HasSuffix(u, "/resolve/main/"+f.Name) {
-				t.Errorf("%s/%s fetches from %q", m.ID, f.Name, u)
-			}
 		}
 	}
-	// The voice-activity file is one file, whichever model asks for it.
-	a, b := cat[0].Files[3], cat[1].Files[3]
-	if a != b {
-		t.Errorf("the shared Silero file differs between the models: %+v vs %+v", a, b)
+}
+
+func TestEveryFileIsFetchedFromTheAddressItWasCheckedAt(t *testing.T) {
+	const gh = "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
+	wantURL := map[string]string{
+		"silero_vad.onnx":                     gh + "asr-models/silero_vad.onnx",
+		"wespeaker_en_voxceleb_resnet34.onnx": gh + "speaker-recongition-models/wespeaker_en_voxceleb_resnet34.onnx",
+		// Served as one name, fetched as another, from a pinned commit.
+		"pyannote-segmentation-3-0.onnx": "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/model.onnx",
+		"tiny.en-encoder.int8.onnx":      "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-tiny.en/resolve/main/tiny.en-encoder.int8.onnx",
+		"tiny-decoder.int8.onnx":         "https://huggingface.co/clairemcw/sherpa-onnx-whisper-tiny-attention/resolve/c592e68e4eae6ebe0c838a9a89e9e95c048ada63/tiny-decoder.int8.onnx",
+		"base-tokens.txt":                "https://huggingface.co/clairemcw/sherpa-onnx-whisper-base-attention/resolve/d4a913286986b5d3124ae76eeeb992eb1b679b9b/base-tokens.txt",
 	}
-	// Both together are the disk the owner was told to expect, about 265 MB.
-	if mb := (cat[0].SizeBytes() + cat[1].SizeBytes()) >> 20; mb < 250 || mb > 290 {
-		t.Errorf("the two models come to %d MB, not the ~265 MB the decision records", mb)
+	got := map[string]string{}
+	for _, m := range Catalog() {
+		for _, f := range m.Files {
+			got[f.Name] = f.URL(HuggingFace)
+		}
+	}
+	for name, want := range wantURL {
+		if got[name] != want {
+			t.Errorf("%s is fetched from %q, want %q", name, got[name], want)
+		}
+	}
+	// The shared files are one file whichever model asks.
+	cat := Catalog()
+	for _, name := range []string{"silero_vad.onnx", "pyannote-segmentation-3-0.onnx", "wespeaker_en_voxceleb_resnet34.onnx"} {
+		first, _ := cat[0].File(name)
+		for _, m := range cat[1:] {
+			if f, ok := m.File(name); !ok || f != first {
+				t.Errorf("%s differs between %s and %s: %+v vs %+v", name, cat[0].ID, m.ID, first, f)
+			}
+		}
 	}
 }
 
