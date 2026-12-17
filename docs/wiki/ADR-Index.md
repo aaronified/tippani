@@ -1176,5 +1176,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md): Tippani speaks the kosync protocol to Readest, over a book's one place
 - [ADR-0976](ADR-0976-Every-KOReader-And-Readest-Has-A-Name-Of-Its-Own-And-A-Shelf-Named-For-It.md): Every KOReader and Readest has a name of its own, and a shelf named for it
 - [ADR-0977](ADR-0977-Every-Speech-Model-Comes-With-The-Two-Voice-Models-And-Two-More-Are-Whisper-Exports-That-Measure-Word-Times.md): Every speech model comes with the two voice models, and two more are Whisper exports that measure word times
+- [ADR-0978](ADR-0978-A-Books-Details-Can-Be-Sent-To-Grimmory-And-What-It-Cannot-Hold-Is-Sent-In-Its-Nearest-Form-And-Marked-So-A-Pull-Never-Replaces-The-True-Value.md): A book's details can be sent to Grimmory, and what it cannot hold is sent in its nearest form and marked, so a pull never replaces the true value
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

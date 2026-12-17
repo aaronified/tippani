@@ -301,6 +301,17 @@ func fillMeta(b *grimmory.Book, m map[string]string) {
 	b.Series = m["series_name"]
 	b.SeriesIndex = f64(m["series_number"])
 	b.Year = yearOf(m["published_date"])
+	if d := m["published_date"]; len(d) >= 10 {
+		b.PublishedDate = d[:10]
+	}
+	for _, f := range grimmory.LockFields() {
+		if v := m[grimmory.LockFlag(f)]; v == "1" || strings.EqualFold(v, "true") {
+			if b.Locked == nil {
+				b.Locked = map[string]bool{}
+			}
+			b.Locked[f] = true
+		}
+	}
 	b.Pages = int(i64(m["page_count"]))
 	b.Narrator = m["narrator"]
 	b.Rating = f64(m["rating"])

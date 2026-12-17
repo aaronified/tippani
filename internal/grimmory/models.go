@@ -82,9 +82,16 @@ type Book struct {
 	Series                         string
 	SeriesIndex                    float64
 	Year                           int
-	Pages                          int
-	Genres                         []string
-	Narrator                       string
+	// PublishedDate is the metadata's own date as Grimmory holds it, "2020-05-01" (empty when none). Grimmory's date is a full
+	// calendar date, so Year is only its first part; the metadata push compares and records the whole date (ADR-0978).
+	PublishedDate string
+	Pages         int
+	// Locked says which metadata fields the Grimmory user has locked there ("title", "subtitle", "publisher", "published_date",
+	// "description", "series_name", "series_number", "isbn_13", "page_count", "categories"; "all" when the whole book is
+	// locked). A locked field is never written to (ADR-0978).
+	Locked   map[string]bool
+	Genres   []string
+	Narrator string
 	// ThumbnailURL is the cover's address as Grimmory gave it, an absolute URL or a path.
 	ThumbnailURL string
 	// Files is every format the book is held in, the primary file first, each format once.
@@ -235,14 +242,45 @@ func fileFrom(j any) (File, bool) {
 	return f, true
 }
 
-func bookFrom(j any) Book {
-	m := obj(j)
-	meta := obj(m["metadata"])
-	b := Book{ID: trimmed(m["id"]), LibraryID: trimmed(m["libraryId"]), HasMeta: len(meta) > 0}
-	b.Title = trimmed(meta["title"])
-	if b.Title == "" {
-		b.Title = trimmed(m["title"])
+// lockFields are the metadata fields Tippani can send, with the name of the lock flag Grimmory's API carries for each.
+var lockFields = []struct{ field, flag string }{
+	{"title", "titleLocked"}, {"subtitle", "subtitleLocked"}, {"publisher", "publisherLocked"},
+	{"published_date", "publishedDateLocked"}, {"description", "descriptionLocked"}, {"series_name", "seriesNameLocked"},
+	{"series_number", "seriesNumberLocked"}, {"isbn_13", "isbn13Locked"}, {"page_count", "pageCountLocked"},
+	{"categories", "categoriesLocked"},
+}
+
+// LockFlag is the name of the metadata flag for a locked field in Grimmory's database ("title" is "title_locked").
+func LockFlag(field string) string { return field + "_locked" }
+
+// LockFields are the field names of Book.Locked.
+func LockFields() []string {
+	out := make([]string, 0, len(lockFields))
+	for _, f := range lockFields {
+		out = append(out, f.field)
 	}
+	return out
+}
+
+// dateString is a published date as "2020-05-01": the string, the array [2020, 5, 1] a Java date can be written as, or "".
+func dateString(v any) string {
+	switch x := v.(type) {
+	case string:
+		s := strings.TrimSpace(x)
+		if len(s) > 10 {
+			s = s[:10]
+		}
+		return s
+	case []any:
+		if len(x) >= 3 {
+			return fmt.Sprintf("%04d-%02d-%02d", int(num(x[0])), int(num(x[1])), int(num(x[2])))
+		}
+	}
+	return ""
+}
+
+// metaInto reads the metadata object's fields onto b. The list row and the answer of a metadata write carry the same one.
+func metaInto(b *Book, meta map[string]any) {
 	b.Subtitle = trimmed(meta["subtitle"])
 	b.Authors = strList(meta["authors"])
 	b.Publisher = trimmed(meta["publisher"])
@@ -255,9 +293,44 @@ func bookFrom(j any) Book {
 	b.Series = trimmed(meta["seriesName"])
 	b.SeriesIndex = num(meta["seriesNumber"])
 	b.Year = yearOf(meta["publishedDate"])
+	b.PublishedDate = dateString(meta["publishedDate"])
 	b.Pages = int(num(meta["pageCount"]))
 	b.Genres = strList(meta["categories"])
 	b.Narrator = trimmed(meta["narrator"])
+	for _, f := range lockFields {
+		if on, _ := meta[f.flag].(bool); on {
+			if b.Locked == nil {
+				b.Locked = map[string]bool{}
+			}
+			b.Locked[f.field] = true
+		}
+	}
+	if on, _ := meta["allMetadataLocked"].(bool); on {
+		if b.Locked == nil {
+			b.Locked = map[string]bool{}
+		}
+		b.Locked["all"] = true
+	}
+}
+
+// MetadataFrom reads the answer of a metadata write, which is the book's metadata object itself (not a book).
+func MetadataFrom(j any) Book {
+	m := obj(j)
+	b := Book{ID: trimmed(m["bookId"]), HasMeta: len(m) > 0}
+	b.Title = trimmed(m["title"])
+	metaInto(&b, m)
+	return b
+}
+
+func bookFrom(j any) Book {
+	m := obj(j)
+	meta := obj(m["metadata"])
+	b := Book{ID: trimmed(m["id"]), LibraryID: trimmed(m["libraryId"]), HasMeta: len(meta) > 0}
+	b.Title = trimmed(meta["title"])
+	if b.Title == "" {
+		b.Title = trimmed(m["title"])
+	}
+	metaInto(&b, meta)
 	b.ThumbnailURL = trimmed(m["thumbnailUrl"])
 	b.ReadStatus = strings.ToUpper(trimmed(m["readStatus"]))
 	if _, ok := m["personalRating"].(float64); ok {

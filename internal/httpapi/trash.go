@@ -976,6 +976,10 @@ var accountTables = []string{
 	// provider_ratings (0104) after its edition too: the sites' ratings of a book, which a sync would only set again, but a
 	// restored account should show them before the next one.
 	"provider_ratings",
+	// grimmory_pushed (0111) after its edition as well: what was last sent of each field, and which fields Grimmory cannot hold
+	// as they are. It is the marker that keeps a pull from replacing a true value with the limited one, so a restored account
+	// has to bring it back or the first sync after a restore would undo it.
+	"grimmory_pushed",
 	// grimmory_annotations (0103) after its edition: which of Grimmory's annotations were already staged, so a restored account
 	// does not stage them a second time.
 	"grimmory_annotations",

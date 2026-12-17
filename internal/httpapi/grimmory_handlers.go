@@ -8,7 +8,7 @@ package httpapi
 //	GET    /integrations/grimmory/libraries  the libraries on Grimmory, each with whether it is chosen
 //	PUT    /integrations/grimmory/libraries  {libraries: [id, ...]} the ones to mirror
 //	POST   /integrations/grimmory/sync       run a sync now, as a job
-//	PATCH  /integrations/grimmory            {rating_scale?: 0|5|10, push?: bool} how Grimmory counts stars, and whether to send
+//	PATCH  /integrations/grimmory            {push?: bool, push_metadata?: bool} whether to send reading state and rating, and whether to send details
 //
 // The same shape as the Audiobookshelf routes (abs_handlers.go), so a screen for one is a screen for the other. A failure
 // answers {error} in plain words, as every route does. A refusal from Grimmory is never a 401: the web app reads a 401 as
@@ -51,6 +51,9 @@ type grimmoryStatus struct {
 	RatingWords string `json:"rating_words,omitempty"`
 	Push        bool   `json:"push"`
 	PushWords   string `json:"push_words,omitempty"`
+	// PushMetadata is the separate switch for sending a book's details (title, subtitle, publisher, description, series, year,
+	// ISBN, pages, genres) and taking back what is edited in Grimmory; off until the reader turns it on (ADR-0978).
+	PushMetadata bool `json:"push_metadata"`
 	// The database setup (ADR-0964): DBState is not_set_up, ready or failed; DBWords says in plain words what it is and, after a
 	// failure, why and that it can be tried again. They stay until the reader retries or dismisses them. No field carries a
 	// password. On the answer to a disconnect, DBWords says what became of the database user Tippani made.
@@ -108,6 +111,7 @@ func (s *Server) handleGrimmoryStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	st.LastRunAt, st.LastOutcome, st.LastMessage = c.LastRunAt, c.LastOutcome, c.LastMessage
 	st.RatingScale, st.RatingWords, st.Push, st.PushWords = c.RatingScale, ratingScaleWords(c.RatingScale), c.Push, grimPushWords(c)
+	st.PushMetadata = c.PushMetadata
 	grimDBFields(&st, c)
 	if err := s.Store.DB.QueryRow(`SELECT
 		COALESCE(SUM(state = 'linked'), 0), COALESCE(SUM(state = 'missing'), 0) FROM grimmory_editions WHERE user_id = ?`, uid).
@@ -194,6 +198,10 @@ func (s *Server) handleGrimmoryConnect(w http.ResponseWriter, r *http.Request) {
 		}
 		if _, err := s.Store.DB.Exec(`DELETE FROM provider_ratings WHERE user_id = ?`, uid); err != nil {
 			internalError(w, r, "grimmory connect: clear provider ratings", err)
+			return
+		}
+		if _, err := s.Store.DB.Exec(`DELETE FROM grimmory_pushed WHERE user_id = ?`, uid); err != nil {
+			internalError(w, r, "grimmory connect: clear what was sent", err)
 			return
 		}
 		if _, err := s.Store.DB.Exec(`UPDATE grimmory_editions SET state = 'missing' WHERE user_id = ? AND state = 'linked'`, uid); err != nil {
@@ -369,12 +377,13 @@ func (s *Server) handleGrimmorySettings(w http.ResponseWriter, r *http.Request) 
 	var req struct {
 		RatingScale *int  `json:"rating_scale"` // ignored, kept so an older app's request is not refused
 		Push        *bool `json:"push"`
+		PushMeta    *bool `json:"push_metadata"`
 	}
 	if !decodeBody(w, r, &req) {
 		return
 	}
-	if req.RatingScale == nil && req.Push == nil {
-		writeErr(w, http.StatusBadRequest, "Send push (true or false).")
+	if req.RatingScale == nil && req.Push == nil && req.PushMeta == nil {
+		writeErr(w, http.StatusBadRequest, "Send push or push_metadata (true or false).")
 		return
 	}
 	uid := userID(r)
@@ -390,6 +399,12 @@ func (s *Server) handleGrimmorySettings(w http.ResponseWriter, r *http.Request) 
 	if req.Push != nil && *req.Push != c.Push {
 		if _, err := s.Store.DB.Exec(`UPDATE grimmory_connections SET push = ? WHERE user_id = ?`, *req.Push, uid); err != nil {
 			internalError(w, r, "grimmory settings: save push", err)
+			return
+		}
+	}
+	if req.PushMeta != nil && *req.PushMeta != c.PushMetadata {
+		if _, err := s.Store.DB.Exec(`UPDATE grimmory_connections SET push_metadata = ? WHERE user_id = ?`, *req.PushMeta, uid); err != nil {
+			internalError(w, r, "grimmory settings: save push_metadata", err)
 			return
 		}
 	}

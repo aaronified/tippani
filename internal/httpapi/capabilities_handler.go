@@ -251,7 +251,17 @@ import (
 // /opds/books/{id}/cover. HTTP basic auth, the password a KOReader-scope credential (the username is ignored); the app's credential is
 // refused. Read-only and per reader; another reader's book is 404. Feature `opds`.
 // 31: the kosync protocol at /kosync/ (users/auth, syncs/progress), ADR-0975. Feature `kosync`.
-const apiRevision = 31
+//
+// 32: a book's details sent to Grimmory (ADR-0978). PATCH /integrations/grimmory takes {push_metadata?: bool} beside push, and GET
+// /integrations/grimmory answers push_metadata. Book JSON (the list row, so also GET /sync/changes, and the detail) gains
+// `grimmory_limited`: an array of {field, why}, empty and never null, naming each field whose copy in Grimmory is only the
+// nearest form Grimmory can hold while Tippani keeps the true value. `field` is one of title, subtitle, publisher, description,
+// series, series_index, isbn, pages, genres, published_year; `why` is range (outside what Grimmory's column holds: a BCE year is
+// held as 1000-01-01), length (cut to the column's size), circa (Grimmory has no "about"), precision (a series number with more
+// digits than Grimmory keeps) or server (Grimmory answered with a value other than the one sent). The server draws no conclusion
+// from it for the client: it is for an info dot beside the field. Read-only. Feature `grimmory-limits`. An older client reads
+// the new name as absent.
+const apiRevision = 32
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -374,6 +384,7 @@ var apiFeatures = []string{
 	"koreader-setup",          // /koreader/setup: the pairing code, the address and what Tippani has heard from the device (ADR-0972)
 	"kosync",                  // /kosync/: the kosync protocol over a book's one place, basic auth with a KOReader-scope credential, for Readest (ADR-0975)
 	"opds",                    // /opds/: an OPDS 1.2 catalogue of the reader's ebooks, basic auth with a KOReader-scope credential (ADR-0973)
+	"grimmory-limits",         // grimmory_limited on a book: the fields Grimmory holds only in a nearest form, for an info dot (ADR-0978)
 }
 
 // minClientRevision is the oldest client API revision this server still serves

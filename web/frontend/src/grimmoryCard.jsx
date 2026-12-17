@@ -251,6 +251,18 @@ export function GrimmoryCard() {
               {status.push_words && <p style={soft}>{status.push_words}</p>}
               <p style={soft}>{t('settings.grimmory.audio-note')}</p>
             </fieldset>
+
+            <fieldset style={{ ...stack, border: 0, padding: 0, margin: 0 }}>
+              <legend className="pref-row-label">{t('settings.grimmory.details.label')}</legend>
+              <span className="pref-row-label">{t('settings.grimmory.details.send.label')}</span>
+              <Toggle
+                ariaLabel={t('settings.grimmory.details.send.label')}
+                value={status.push_metadata ? 'on' : 'off'}
+                onChange={(v) => (v === 'on') !== !!status.push_metadata && save({ push_metadata: v === 'on' }, v === 'on' ? t('settings.grimmory.details.on') : t('settings.grimmory.details.off'))}
+                options={[['off', t('settings.grimmory.push.off.label')], ['on', t('settings.grimmory.push.on.label')]]}
+              />
+              <p style={soft}>{t(status.push_metadata ? 'settings.grimmory.details.words.on' : 'settings.grimmory.details.words.off')}</p>
+            </fieldset>
           </div>
         )}
 

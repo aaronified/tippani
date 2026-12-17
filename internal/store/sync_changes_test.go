@@ -35,6 +35,7 @@ var syncFeeders = map[string][]string{
 	"book_genres":      {"INSERT", "UPDATE", "DELETE"},
 	"grimmory_formats": {"INSERT", "UPDATE", "DELETE"}, // a book's file types, which its list row carries (0101)
 	"provider_ratings": {"INSERT", "UPDATE", "DELETE"}, // a book's provider ratings, which its list row carries (0104)
+	"grimmory_pushed":  {"INSERT", "UPDATE", "DELETE"}, // the fields Grimmory cannot hold as they are, which the list row names (0111)
 	"movie_genres":     {"INSERT", "UPDATE", "DELETE"},
 	"genres":           {"UPDATE"},
 	"item_reviews":     {"INSERT", "UPDATE", "DELETE"}, // every quote row reports its review state

@@ -57,6 +57,9 @@ type grimConn struct {
 	// switch for sending Tippani's rating and reading state to Grimmory; off until they turn it on (ADR-0957).
 	RatingScale int
 	Push        bool
+	// PushMetadata is the reader's separate switch for sending a book's details (title, series, year, ...), off until they
+	// turn it on (ADR-0978).
+	PushMetadata bool
 	// The read-only database login Tippani made for itself (migration 0105, ADR-0964). DBState is "" (not set up), "ready" or
 	// "failed"; DBWords is why the last setup failed. The administrator login that made the user is never here.
 	DBState, DBWords, DBHost, DBName, DBUser, DBUserHost, DBPassword string
@@ -70,11 +73,11 @@ const grimmoryRatingScale = 10
 func (s *Server) grimConnOf(uid int64) (*grimConn, error) {
 	c := &grimConn{UserID: uid}
 	var libs string
-	var needs, push int
+	var needs, push, pushMeta int
 	err := s.Store.DB.QueryRow(`SELECT address, username, access_token, refresh_token, libraries, needs_login,
-		last_run_at, last_outcome, last_message, rating_scale, push,
+		last_run_at, last_outcome, last_message, rating_scale, push, push_metadata,
 		db_state, db_words, db_host, db_port, db_name, db_user, db_user_host, db_password FROM grimmory_connections WHERE user_id = ?`, uid).
-		Scan(&c.Address, &c.Username, &c.Access, &c.Refresh, &libs, &needs, &c.LastRunAt, &c.LastOutcome, &c.LastMessage, &c.RatingScale, &push,
+		Scan(&c.Address, &c.Username, &c.Access, &c.Refresh, &libs, &needs, &c.LastRunAt, &c.LastOutcome, &c.LastMessage, &c.RatingScale, &push, &pushMeta,
 			&c.DBState, &c.DBWords, &c.DBHost, &c.DBPort, &c.DBName, &c.DBUser, &c.DBUserHost, &c.DBPassword)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -83,7 +86,7 @@ func (s *Server) grimConnOf(uid int64) (*grimConn, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.NeedsLogin, c.Push = needs != 0, push != 0
+	c.NeedsLogin, c.Push, c.PushMetadata = needs != 0, push != 0, pushMeta != 0
 	if json.Unmarshal([]byte(libs), &c.Libraries) != nil {
 		c.Libraries = nil
 	}
@@ -197,8 +200,13 @@ type grimResult struct {
 	AnnotationsFailed  int `json:"annotations_failed"`
 	// Source is where the run read books and annotations from: "database" (Grimmory's own MariaDB, ADR-0964) or "api". When it
 	// is "api" although a database is set up, SourceNote says why the database was not used.
-	Source             string   `json:"source"`
-	SourceNote         string   `json:"source_note,omitempty"`
+	Source     string `json:"source"`
+	SourceNote string `json:"source_note,omitempty"`
+	// MetaSent is how many fields of books were sent to Grimmory, MetaLimited how many of those it holds only in a nearest form,
+	// and MetaTaken how many it had changed that came onto the book (ADR-0978).
+	MetaSent           int      `json:"meta_sent"`
+	MetaLimited        int      `json:"meta_limited"`
+	MetaTaken          int      `json:"meta_taken"`
 	PushStopped        string   `json:"push_stopped,omitempty"`
 	Stopped            bool     `json:"stopped"`
 	PossibleDuplicates []string `json:"possible_duplicates"`
@@ -226,6 +234,16 @@ func (r grimResult) summary() string {
 	}
 	if r.StateToShelf > 0 || r.StateToGrimmory > 0 || r.RatingsSent > 0 {
 		parts = append(parts, fmt.Sprintf("reading state: %d taken from Grimmory, %d sent to it; %d ratings sent", r.StateToShelf, r.StateToGrimmory, r.RatingsSent))
+	}
+	if r.MetaSent > 0 || r.MetaTaken > 0 {
+		line := fmt.Sprintf("details: %d fields sent to Grimmory", r.MetaSent)
+		if r.MetaLimited > 0 {
+			line += fmt.Sprintf(", %d of them held there in a nearest form", r.MetaLimited)
+		}
+		if r.MetaTaken > 0 {
+			line += fmt.Sprintf(", %d taken from Grimmory after an edit there", r.MetaTaken)
+		}
+		parts = append(parts, line)
 	}
 	if r.AudioLeftToABS > 0 {
 		parts = append(parts, fmt.Sprintf("%s left to Audiobookshelf, which holds them too", countOf(r.AudioLeftToABS, "audiobook", "audiobooks")))
@@ -271,6 +289,9 @@ type grimRun struct {
 	scale         int
 	pushStopped   string
 	unknownStatus map[string]bool
+	// pushMeta is the switch for sending a book's details, metaStopped why that stopped in this run (ADR-0978).
+	pushMeta    bool
+	metaStopped string
 }
 
 // grimFatal says a failure stops the whole run: every later call would fail the same way.
@@ -322,7 +343,7 @@ func (r *grimRun) run(ctx context.Context) (err error) {
 		return errors.New("no Grimmory library is chosen yet")
 	}
 	r.cl = s.grimClientFor(conn)
-	r.push, r.scale = conn.Push, conn.RatingScale
+	r.push, r.scale, r.pushMeta = conn.Push, conn.RatingScale, conn.PushMetadata
 	r.reads = r.openReads(ctx, conn)
 	defer r.reads.release()
 
@@ -359,6 +380,15 @@ func (r *grimRun) run(ctx context.Context) (err error) {
 		return err
 	}
 	if r.stopping() {
+		r.res.Stopped = true
+		return nil
+	}
+	// A book's details, both ways, when the reader has switched that on (ADR-0978). After the fill-only step above has given a
+	// book what it lacked, so the compare starts from the same page.
+	if err = r.syncMetadata(ctx); err != nil {
+		return err
+	}
+	if r.stopping() || r.res.Stopped {
 		r.res.Stopped = true
 		return nil
 	}
@@ -519,6 +549,10 @@ func (r *grimRun) mirror(ctx context.Context, libraryIDs []string) error {
 		}
 		if _, err := s.Store.DB.Exec(`DELETE FROM provider_ratings WHERE edition_id = ?`, e.ID); err != nil {
 			return fmt.Errorf("a book's provider ratings could not be cleared: %w", err)
+		}
+		// What was sent to a book Grimmory no longer holds, and the marks of what it held in a nearest form, go with it.
+		if _, err := s.Store.DB.Exec(`DELETE FROM grimmory_pushed WHERE edition_id = ?`, e.ID); err != nil {
+			return fmt.Errorf("what was sent for a book could not be cleared: %w", err)
 		}
 		r.res.Missing++
 	}

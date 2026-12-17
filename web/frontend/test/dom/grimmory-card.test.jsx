@@ -10,11 +10,11 @@
 //
 // DECLARED EXCEPTION: this file knows the network seam every Settings test here fakes — api.js's `json(method, path,
 // body)` — and the addresses and field names the card sends: PUT /integrations/grimmory {address, username, password},
-// PUT .../libraries {libraries}, POST .../sync, PATCH {rating_scale | push}, DELETE. They are the only observable result of
+// PUT .../libraries {libraries}, POST .../sync, PATCH {rating_scale | push | push_metadata}, DELETE. They are the only observable result of
 // pressing Connect, Save or a switch: "it sent the password" cannot be seen on a screen. Every other assertion is on what
 // is shown.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
 let STATUS
 let LIBRARIES
@@ -204,11 +204,23 @@ describe('the Grimmory card', () => {
     STATUS = connected()
     render(<GrimmoryCard />)
     expect(await screen.findByText(PUSH_OFF)).toBeTruthy()
-    expect(screen.getByRole('tab', { name: 'Off' }).getAttribute('aria-selected')).toBe('true')
-    fireEvent.click(screen.getByRole('tab', { name: 'On' }))
+    const ratings = within(screen.getByRole('group', { name: 'Ratings' }))
+    expect(ratings.getByRole('tab', { name: 'Off' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(ratings.getByRole('tab', { name: 'On' }))
     expect(await screen.findByText(PUSH_ON)).toBeTruthy()
     expect(sent('PATCH', '/integrations/grimmory').map((c) => c.body)).toEqual([{ push: true }])
     expect(screen.getByText('Sending on.')).toBeTruthy()
+  })
+
+  it('sending details is its own switch, off at first, and one press switches only it on', async () => {
+    STATUS = connected()
+    render(<GrimmoryCard />)
+    const details = within(await screen.findByRole('group', { name: 'Book details' }))
+    expect(details.getByRole('tab', { name: 'Off' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByText(/Nothing about a book's title, series, year or description is sent/)).toBeTruthy()
+    fireEvent.click(details.getByRole('tab', { name: 'On' }))
+    expect(await screen.findByText('Sending details on.')).toBeTruthy()
+    expect(sent('PATCH', '/integrations/grimmory').map((c) => c.body)).toEqual([{ push_metadata: true }])
   })
 
   it("a refused setting stays on the screen in the server's words", async () => {
@@ -216,7 +228,7 @@ describe('the Grimmory card', () => {
     REFUSE['PATCH /integrations/grimmory'] = 'Grimmory is not connected.'
     render(<GrimmoryCard />)
     await screen.findByText(PUSH_OFF)
-    fireEvent.click(screen.getByRole('tab', { name: 'On' }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Ratings' })).getByRole('tab', { name: 'On' }))
     expect(await screen.findByText('Grimmory is not connected.')).toBeTruthy()
   })
 

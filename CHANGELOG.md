@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A book's details can be sent to Grimmory, and what it cannot hold is marked.** A new "Send
+  details to Grimmory" switch on the Grimmory card, off until you turn it on, sends changes to a
+  book's title, subtitle, publisher, description, series, year, ISBN, pages and genres at each
+  sync, and takes back what is edited in Grimmory. Where Grimmory cannot hold a value (it has no
+  years before 1000, no "about" for a year, and limited text lengths) it is sent the nearest it
+  can, Tippani keeps the true value, a sync never replaces it with the limited one, and an info
+  dot beside the field says so. Books carry the marks as `grimmory_limited`.
+
 - **The server can hold the files the Android app needs to name who is speaking and to time each
   word.** Every speech model now comes with two more files, a speaker segmentation model and a
   speaker embedding model, and two new models, Small and Larger "word times" (multilingual
