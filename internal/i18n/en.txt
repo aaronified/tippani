@@ -1491,7 +1491,9 @@ anthologies.fill.movie.label = A film or show
 anthologies.fill.tag.label = A tag
 anthologies.fill.author.label = An author
 anthologies.fill.colour.label = A colour
-anthologies.fill.shelf.label = A shelf
+# A shelf STATE — reading, paused, completed — and not "a shelf", which read as a
+# board or a list. The word the Library's own help gives it (library.help.shelf-state).
+anthologies.fill.shelf.label = A shelf state
 anthologies.fill.favourite.label = My favourites
 anthologies.fill.dates.label = Saved between
 anthologies.fill.from.label = From

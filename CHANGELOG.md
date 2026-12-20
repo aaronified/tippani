@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The anthology Fill chooser says "A shelf state" instead of "A shelf".** The choice fills an
+  anthology from works that are reading, paused, completed and so on, and "a shelf" read as a
+  board or a list. It now uses the word the Library's help already gives that thing.
+
 ## [3.23.0] - 2026-12-20
 
 ### Added
