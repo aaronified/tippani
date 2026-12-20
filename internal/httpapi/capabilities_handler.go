@@ -261,7 +261,11 @@ import (
 // digits than Grimmory keeps) or server (Grimmory answered with a value other than the one sent). The server draws no conclusion
 // from it for the client: it is for an info dot beside the field. Read-only. Feature `grimmory-limits`. An older client reads
 // the new name as absent.
-const apiRevision = 32
+//
+// 33: `min_app_version` on GET /capabilities itself (ADR-0979): the lowest Tippani Android app version this server still
+// serves, as a dotted version string the app can compare with its own and print. No feature string: the field's presence is
+// the signal, and an older server's answer simply lacks it, which an app reads as "no minimum".
+const apiRevision = 33
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -393,6 +397,19 @@ var apiFeatures = []string{
 // of failing mid-save.
 const minClientRevision = 1
 
+// minAppVersion is the lowest Tippani Android app version this server still
+// serves, sent as `min_app_version` (ADR-0979). It says the same thing as
+// minClientRevision in the words a reader can act on: the app knows its own
+// version and can print "Update the app to 0.2.0 or newer", where a revision
+// number means nothing to anyone holding the phone.
+//
+// 0.2.0 because that is the first app release that asked GET /capabilities at
+// all (its changelog: "The app opens, asks your Tippani server what it is") and
+// so the first that speaks this API; minClientRevision is still 1, so every app
+// since is served. It rises in the same commit as minClientRevision, to the
+// first app release built for the new floor, and never on its own.
+const minAppVersion = "0.2.0"
+
 func (s *Server) handleCapabilities(w http.ResponseWriter, r *http.Request) {
 	features := apiFeatures
 	if s.translateOn() {
@@ -402,6 +419,7 @@ func (s *Server) handleCapabilities(w http.ResponseWriter, r *http.Request) {
 		"version":             buildinfo.Version,
 		"api_revision":        apiRevision,
 		"min_client_revision": minClientRevision,
+		"min_app_version":     minAppVersion,
 		"features":            features,
 		"incremental_sync":    syncProtocol,
 	})
