@@ -482,6 +482,7 @@ func findImportBook(tx *sql.Tx, uid int64, b importer.Book) (int64, error) {
 // whether it had to be created.
 func upsertImportBook(tx *sql.Tx, uid int64, b importer.Book, seps metadata.CreditSeps) (int64, bool, error) {
 	isbn := metadata.NormalizeISBN(b.ISBN)
+	year, circa := importedYear(b.Year, b.YearCirca)
 	id, err := findImportBook(tx, uid, b)
 	if err != nil {
 		return 0, false, err
@@ -513,7 +514,9 @@ func upsertImportBook(tx *sql.Tx, uid int64, b importer.Book, seps metadata.Cred
 			                            subtitle = COALESCE(NULLIF(subtitle, ''), ?),
 			                            publisher = COALESCE(NULLIF(publisher, ''), ?),
 			                            pages = COALESCE(NULLIF(pages, 0), ?),
-			                            links = COALESCE(NULLIF(links, ''), ?)
+			                            links = COALESCE(NULLIF(links, ''), ?),
+			                            published_circa = CASE WHEN COALESCE(published_year, 0) = 0 THEN ? ELSE published_circa END,
+			                            published_year = COALESCE(NULLIF(published_year, 0), ?)
 			                        WHERE id = ?`,
 			nullable(isbn), nullable(b.ASIN), nullable(b.Author),
 			nullable(b.Series), nullableFloat(b.SeriesIndex),
@@ -524,7 +527,11 @@ func upsertImportBook(tx *sql.Tx, uid int64, b importer.Book, seps metadata.Cred
 			b.Translator, b.Editor, b.Language, b.OrigLanguage,
 			// 0061's three take the same NULLIF form, `pages` included: it is NOT NULL
 			// DEFAULT 0, so 0 is its "unset" the way '' is the others'.
-			b.Subtitle, b.Publisher, b.Pages, b.Links, id); err != nil {
+			b.Subtitle, b.Publisher, b.Pages, b.Links,
+			// The year and its circa as ONE fill (ADR-0980): the flag lands only with
+			// the year it qualifies, so a file cannot mark a year the reader typed as
+			// a guess. Both SETs read the row as it was, which is SQLite's rule.
+			circa, nullableInt(year), id); err != nil {
 			return 0, false, err
 		}
 		if err := recordFilled(tx, uid, "book", id, before, store.SourceImport, "", nil); err != nil {
@@ -552,13 +559,13 @@ func upsertImportBook(tx *sql.Tx, uid int64, b importer.Book, seps metadata.Cred
 	if _, err := tx.Exec(
 		`INSERT INTO books (id, updated_at, user_id, title, author, translator, editor,
 		                    language, orig_language, subtitle, publisher, pages, links,
-		                    isbn, asin, series, series_index)
-		 VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		                    isbn, asin, series, series_index, published_year, published_circa)
+		 VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, uid, b.Title, nullable(b.Author), b.Translator, b.Editor,
 		b.Language, b.OrigLanguage, // plain strings: NOT NULL DEFAULT '' (0047)
 		b.Subtitle, b.Publisher, b.Pages, b.Links, // and 0061's and 0062's
 		nullable(isbn), nullable(b.ASIN),
-		nullable(b.Series), nullableFloat(b.SeriesIndex)); err != nil {
+		nullable(b.Series), nullableFloat(b.SeriesIndex), nullableInt(year), circa); err != nil {
 		return 0, false, err
 	}
 	if err := recordFilled(tx, uid, "book", id, nil, store.SourceImport, "", nil); err != nil {

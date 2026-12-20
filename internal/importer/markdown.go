@@ -172,6 +172,16 @@ func parseFrontmatter(lines []string) (*Result, error) {
 			}
 		case "isbn":
 			res.Book.ISBN = val
+		// THE BOOK EXPORT HAS WRITTEN `year:` SINCE THE FIRST ONE AND THIS PARSER
+		// NEVER READ IT, so a library rebuilt from its own export came back with no
+		// years on its books — and could not carry `year_circa:` either, which is
+		// what found it (ADR-0980). A year that is not a number is no year.
+		case "year":
+			if n, err := strconv.Atoi(val); err == nil {
+				res.Book.Year = n
+			}
+		case "year_circa", "year circa", "circa":
+			res.Book.YearCirca = truthy(strings.ToLower(val))
 		case "series":
 			res.Book.Series, res.Book.SeriesIndex = parseSeriesValue(val)
 		case "status":
