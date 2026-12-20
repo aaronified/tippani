@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A year marked as a guess stays a guess through the Markdown export.** A book or film whose
+  year is circa ("c. 380 BCE") exported as a plain year and came back as an exact date. The
+  export now adds a `year_circa: true` line after `year:`; an older server ignores the line and
+  still reads the number. Re-importing a book file also brings its year back, which it never
+  did: the book export wrote `year:` and the importer did not read it. An import fills a year
+  only where the work has none, and its circa with it, so a year you typed keeps its own
+  exactness.
+
+### Changed
+
+- **The anthology Fill chooser says "A shelf state" instead of "A shelf".** The choice fills an
+  anthology from works that are reading, paused, completed and so on, and "a shelf" read as a
+  board or a list. It now uses the word the Library's help already gives that thing.
+
 ## [3.23.0] - 2026-12-20
 
 ### Added

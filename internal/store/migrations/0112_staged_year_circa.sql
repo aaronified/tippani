@@ -1,0 +1,14 @@
+-- 0112: the import queue carries a work's year and whether it is circa, ADR-0980.
+--
+-- A work's year can be a guess (books.published_circa, movies.release_circa, 0030), and the Markdown export now says so in a
+-- `year_circa:` line beside `year:`. Staging sits in the MIDDLE of that round trip — parsed out of the file, held here until
+-- approval, written to the library — so a flag the parser reads and this table cannot hold is lost with a successful import
+-- and matching counts, which is how translator (0034), the cast (0048) and a game's publisher were each lost before.
+--
+-- `release_year` is not renamed and gains no twin. It was written "films/shows" in 0023 because a book file's year was never
+-- read at all; it is the queued work's year from here on, a book's included, and a second column holding the same fact for
+-- the other kind would be one more place for approval to read the wrong half.
+--
+-- A flag and not a text year ("c. 380 BCE"): the library keeps the number and the flag apart so that sorting and the timeline
+-- never see the "c.", and the queue keeps them apart for the same reason.
+ALTER TABLE staged_works ADD COLUMN year_circa INTEGER NOT NULL DEFAULT 0;

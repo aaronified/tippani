@@ -40,6 +40,11 @@ type Book struct {
 	ASIN        string
 	Series      string  // series name, when the file carries one
 	SeriesIndex float64 // position within it (0 = unknown)
+	// The year and whether it is a guess (0030's published_circa), read from a
+	// Tippani export's `year:` and `year_circa:` (ADR-0980). They are one fact: the
+	// flag means nothing without the year, and approval fills them as a pair.
+	Year      int
+	YearCirca bool
 	// Shelf state, round-tripped by the Tippani export (§3f). Status is the
 	// server's own vocabulary ("reading" | "paused" | "abandoned" | "completed");
 	// the parser passes through whatever the file says and lets the server reject
@@ -367,6 +372,7 @@ func castOriginWord(s string) string {
 type MovieHeader struct {
 	Title     string
 	Year      int
+	YearCirca bool   // `year_circa:` — the year is a guess (0030's release_circa), ADR-0980
 	IMDbID    string // as found in the file (ttNNNNN); informational
 	MediaType string // "movie" | "show" | "game"
 	Director  string

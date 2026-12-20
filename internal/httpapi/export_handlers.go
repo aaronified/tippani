@@ -291,6 +291,7 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 		kv{"links", linksFrontmatter(b.Links)},
 		kv{"isbn", b.ISBN},
 		kv{"year", zeroBlank(b.PublishedYear)},
+		kv{"year_circa", circaFrontmatter(b.PublishedYear, b.PublishedCirca)},
 		kv{"genres", strings.Join(b.Genres, ", ")},
 		kv{"series", seriesFrontmatter(b.Series, b.SeriesIndex)},
 		// A BOOK FILE NOW SAYS THAT IT IS A BOOK, unconditionally and in the same
@@ -428,6 +429,7 @@ func (s *Server) renderMovieExport(m *movieDetail) (string, error) {
 		kv{"publisher", m.Publisher},
 		kv{"links", linksFrontmatter(m.Links)},
 		kv{"year", zeroBlank(m.ReleaseYear)},
+		kv{"year_circa", circaFrontmatter(m.ReleaseYear, m.ReleaseCirca)},
 		kv{"genres", strings.Join(m.Genres, ", ")},
 		kv{"collection", seriesFrontmatter(m.Series, m.SeriesIndex)},
 		kv{"type", mediaTypeLine(m.MediaType)}, // always present: it is what routes the re-import
@@ -588,6 +590,21 @@ func writeCirca(sb *strings.Builder, circa bool) {
 	if circa {
 		sb.WriteString("- circa: true\n")
 	}
+}
+
+// circaFrontmatter is the `year_circa:` line's value: "true" when the year is a
+// guess, and nothing otherwise, so a work with an exact year exports
+// byte-for-byte as it did before (ADR-0980).
+//
+// ITS OWN KEY AND NOT A "c." IN `year:`. Every importer that ever read `year:`
+// reads it as a number, so "c. 380" there would be no year at all to a server
+// older than this one; an unknown key is ignored by all of them, which leaves
+// the number readable and loses only the guess.
+func circaFrontmatter(year int, circa bool) string {
+	if year == 0 || !circa {
+		return ""
+	}
+	return "true"
 }
 
 func zeroBlank(n int) string {

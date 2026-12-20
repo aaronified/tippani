@@ -205,6 +205,10 @@ func parseMovieFrontmatter(lines []string) (*MovieResult, error) {
 			if n, err := strconv.Atoi(val); err == nil {
 				res.Movie.Year = n
 			}
+		// Its own key, so a file read by a server older than it still reads the
+		// number and ignores the guess (ADR-0980).
+		case "year_circa", "year circa", "circa":
+			res.Movie.YearCirca = truthy(strings.ToLower(val))
 		case "genres":
 			res.Movie.Genres = splitCSV(val)
 		case "collection", "series", "franchise":

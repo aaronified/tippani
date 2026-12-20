@@ -1178,5 +1178,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0977](ADR-0977-Every-Speech-Model-Comes-With-The-Two-Voice-Models-And-Two-More-Are-Whisper-Exports-That-Measure-Word-Times.md): Every speech model comes with the two voice models, and two more are Whisper exports that measure word times
 - [ADR-0978](ADR-0978-A-Books-Details-Can-Be-Sent-To-Grimmory-And-What-It-Cannot-Hold-Is-Sent-In-Its-Nearest-Form-And-Marked-So-A-Pull-Never-Replaces-The-True-Value.md): A book's details can be sent to Grimmory, and what it cannot hold is sent in its nearest form and marked, so a pull never replaces the true value
 - [ADR-0979](ADR-0979-The-Server-Says-The-Lowest-App-Version-It-Serves-And-What-It-Can-Do-Is-Its-Feature-List.md): The server says the lowest app version it serves, and what it can do is its feature list
+- [ADR-0980](ADR-0980-A-Circa-Year-Is-Exported-As-Its-Own-Key-And-A-Book-Files-Year-Is-Read-Back.md): A circa year is exported as its own key, and a book file's year is read back
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
