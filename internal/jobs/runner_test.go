@@ -31,7 +31,8 @@ import (
 // file, as a sqlite3 shell holds it, and a trigger that refuses a job's
 // finishing write, as a full disk would. A swap is the store's own (Swap, Reset),
 // with nothing to move, and the one error a refused swap answers, ErrNotSwapped. And it reads what the server printed
-// (olog's capture), where that line is the promise. The kinds are the test's own:
+// (olog's capture), where that line is the promise, and parks olog's sink in one
+// test, which says why. The kinds are the test's own:
 // "steps", whose every item waits until the test lets it finish, is how a test
 // holds a job mid-item without a clock. One file here uses the journey tier's
 // seam, TIPPANI_JOBS_HOLD (HoldEnv), and says so at the test that does.
@@ -51,7 +52,7 @@ import (
 // interrupted and nothing resumes by itself; shutdown interrupts what it cannot
 // finish and refuses anything new, and does not wait out a lock held elsewhere to
 // say so; a restore waits for a running job and holds
-// the queue while it runs; only the owner can run a job again, and nobody a job
+// the queue while it runs, and is not held back by one that reads finished; only the owner can run a job again, and nobody a job
 // a restore carried over; a job started
 // twice, or a sixth, is refused with the reason; no job is left waiting with
 // nothing to run it, and a Stop never loses a race with the job starting;
@@ -1169,6 +1170,43 @@ func TestARestoreWaitsForTheRunningJobAndHoldsTheQueueWhileItRuns(t *testing.T) 
 	if _, err := g.r.Enqueue(g.mitra(), "quick", "", map[string]any{"after": 1}, 0, nil); err != nil {
 		t.Fatalf("Enqueue after the restore: %v", err)
 	}
+}
+
+// A JOB THAT READS FINISHED HOLDS NOTHING. A backup that reads succeeded is what
+// a reader presses Restore after, and the restore must not be told a job is
+// running. The instant tested is the one the server prints the job's end line
+// in, after its row was written: olog's sink (SetSink) is parked there, declared
+// as this file's one use of it, because it is the only place outside the package
+// that runs between the row reading succeeded and the worker going back for the
+// next job — the window the restore's press landed in, in CI, on TestRestoreRoundTrip.
+//
+// Mutation: release called from work after run returns, where it was: red,
+// Exclusive answers ErrBusy over a job whose row reads succeeded.
+func TestAJobThatReadsFinishedDoesNotHoldARestoreBack(t *testing.T) {
+	g := newRig(t, jobs.Options{})
+	printing, letGo := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	olog.SetSink(func(e olog.Entry) {
+		if strings.HasPrefix(e.Line, "[jobs] #") && strings.Contains(e.Line, " succeeded in ") {
+			once.Do(func() { close(printing); <-letGo })
+		}
+	})
+	t.Cleanup(func() { olog.SetSink(nil) })
+	unpark := sync.OnceFunc(func() { close(letGo) })
+	defer unpark() // a failure below leaves no worker parked for the rig's Close
+
+	x := g.enqueue(g.mitra(), "quick", map[string]any{"x": 1})
+	<-printing
+	if s := g.state(x); s != "succeeded" {
+		t.Fatalf("the job's end line is printed with its row reading %s", s)
+	}
+	called := false
+	if err := g.r.Exclusive(func() error { called = true; return nil }); err != nil || !called {
+		t.Fatalf("a restore pressed once the job reads succeeded: %v, ran %v; want it to run", err, called)
+	}
+	unpark()
+	// And the queue goes on afterwards.
+	g.waitState(g.enqueue(g.mitra(), "quick", map[string]any{"x": 2}), "succeeded")
 }
 
 // A JOB A RESTORE CARRIED OVER IS NOT RUN AGAIN, whatever its kind: its params

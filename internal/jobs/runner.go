@@ -613,14 +613,28 @@ func (r *Runner) work(idle chan struct{}) {
 		r.running = j
 		r.mu.Unlock()
 
-		r.run(j)
-		j.cancel() // the child is let go of the runner's context once the job is over
-
-		r.mu.Lock()
-		r.running = nil
-		close(j.over)
-		r.mu.Unlock()
+		r.run(j) // finish lets go of the job (release) before it returns
 	}
+}
+
+// release is the worker letting go of a job whose end is written: its context is
+// let go of the runner's, nothing is in hand any more, and WaitOwnerIdle's wait
+// is over.
+//
+// IT IS CALLED THE MOMENT THE END IS IN THE ROW, NOT ONCE THE WORKER IS BACK AT
+// THE TOP OF ITS LOOP. The row is what a reader is shown: a screen that reads the
+// backup succeeded offers Restore, and a press that lands while the worker is
+// still printing the job's line had Exclusive answer "a job is running" over a job
+// whose row said it had finished (TestRestoreRoundTrip, failing in CI with the
+// safety copy's job reading succeeded one request earlier). Released after the
+// write, a Stop finds no job in hand and the row ended, which leaves it as it is,
+// and a row left running by a failed write is released too, for Stop to settle.
+func (r *Runner) release(j *Job) {
+	j.cancel()
+	r.mu.Lock()
+	r.running = nil
+	close(j.over)
+	r.mu.Unlock()
 }
 
 // claim marks the oldest waiting job running and returns it, or nil when none
@@ -771,6 +785,7 @@ func (r *Runner) finish(j *Job, runErr error) {
 		})
 	}
 	r.forget(j.id)
+	r.release(j)
 
 	who := j.owner.Username
 	if who == "" {
