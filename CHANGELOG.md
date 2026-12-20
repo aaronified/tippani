@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-12-20
+
 ### Added
 
 - **The server tells the Android app the lowest app version it supports.** `GET /capabilities`
