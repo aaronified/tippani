@@ -10,6 +10,8 @@ Source of truth: this wiki page.
 
 **Instead of.** Per-route versioning, or probing for 404s.
 
+**Later.** The answer also says the lowest app version the server serves, `min_app_version`: [ADR-0979](ADR-0979-The-Server-Says-The-Lowest-App-Version-It-Serves-And-What-It-Can-Do-Is-Its-Feature-List.md).
+
 <sub>1.1.0 — `internal/httpapi/capabilities_handler.go`</sub>
 
 See also: [ADR Index](ADR-Index.md) · [Design decisions](Design-decisions.md) · [Home](Home.md)

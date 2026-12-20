@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The server tells the Android app the lowest app version it supports.** `GET /capabilities`
+  now answers `min_app_version` (`0.2.0`, the first app release that asks), so the app can tell
+  a reader to update it by name instead of failing. What the server can do is still its
+  `features` list (API revision 33).
+
 ## [3.22.0] - 2026-12-17
 
 ### Added
