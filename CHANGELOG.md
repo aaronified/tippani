@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A restore, reset or update pressed the moment a job finishes is no longer refused as "a job
+  is running".** The Jobs tab could already show the job (a safety copy, a backup) as succeeded
+  while the server still counted it as running for the instant it took to print its last line,
+  and a press in that instant was answered with the busy message. The job now stops counting as
+  running as soon as its end is recorded.
+
 - **A year marked as a guess stays a guess through the Markdown export.** A book or film whose
   year is circa ("c. 380 BCE") exported as a plain year and came back as an exact date. The
   export now adds a `year_circa: true` line after `year:`; an older server ignores the line and
