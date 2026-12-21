@@ -71,6 +71,9 @@ row and never opens a file.
 - **Show more** widens the window for that look only, up to what is stored.
 - **A rescan fills, it never overwrites.** Adding the same file again, or **Rescan** on a work, gives context to quotes added since
   and leaves every existing row alone. A different file is a different edition: its context is cut fresh, never merged with the old.
+- **Checks catches up by itself.** When its times-and-places or corrections section opens, a quote kept after its work's file was
+  attached is looked for in that file first, so it does not wait for a Rescan. A quote the file does not hold is looked for once,
+  and again only when it is edited (or after the server restarts).
 
 ## Times for film lines
 
@@ -87,7 +90,9 @@ number and never a Kindle location, because those are counted differently and wo
 place are grouped and accepted together; a fuzzy match is one press each.
 
 **A highlight that already has a location keeps it.** Kindle imports write one, and it is the better number. For those the file
-proposes the chapter alone, and an exact match can be accepted together like any other. A chapter you typed is never replaced. See
+proposes the chapter alone, and an exact match can be accepted together like any other. A chapter you typed is never replaced.
+The chapter is the name the book's own contents give it, including a chapter that starts partway into one of the book's files (a
+book converted into a single file names every chapter that way). See
 [ADR-0916](ADR-0916-A-Books-Location-Is-A-Percent-Of-This-File.md) and
 [ADR-0919](ADR-0919-A-Highlight-Keeps-Its-Own-Location-And-The-File-Proposes-The-Chapter.md).
 

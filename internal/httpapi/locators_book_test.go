@@ -273,17 +273,14 @@ func TestARefusedPlaceStaysRefusedAcrossARescan(t *testing.T) {
 	}
 }
 
-// A highlight stored before positions existed gets one on the next rescan, and the
-// context the reader may have adjusted is left exactly as it was.
-func TestARescanGivesAnOlderRowItsPositionWithoutTouchingItsContext(t *testing.T) {
+// A highlight stored before positions existed gets one when Checks next lists places, with
+// no Rescan pressed (#58: it used to wait for one, and nothing said so), and the context the
+// reader may have adjusted is left exactly as it was.
+func TestAnOlderRowIsGivenItsPositionWithoutTouchingItsContext(t *testing.T) {
 	f := placeFixtureOf(t)
 	if _, err := f.srv.Store.DB.Exec(`UPDATE source_context SET loc_pct = -1, chapter_title = '', want_before = 0 WHERE subject = 'annotation' AND item_id = ?`, f.exact); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := f.c.proposalFor("annotation", f.exact); ok {
-		t.Fatal("a row with no position proposes nothing")
-	}
-	f.rescan(t)
 	p, ok := f.c.proposalFor("annotation", f.exact)
 	if !ok || p.Proposed != percentBefore(bookParagraphs(), 3) {
 		t.Fatalf("%+v %v", p, ok)

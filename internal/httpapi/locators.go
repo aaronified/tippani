@@ -266,6 +266,8 @@ func (s *Server) loadPlaceProposals(uid int64, only map[locKey]bool, ignored map
 
 // handleLocatorProposals: GET /locators/proposals.
 func (s *Server) handleLocatorProposals(w http.ResponseWriter, r *http.Request) {
+	// Quotes added since their work's file was attached are placed first (#58).
+	s.fillNewContext(userID(r), contextFillBudget)
 	ps, err := s.loadLocatorProposals(userID(r), nil)
 	if err != nil {
 		internalError(w, r, "locator proposals", err)

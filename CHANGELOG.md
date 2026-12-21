@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A book held in one file names each chapter by its own name.** When the contents point at
+  places inside a file rather than at separate files, as a converted book's often do, every
+  highlight in that file was proposed the first chapter's name. Each paragraph now takes the
+  name of the contents entry it follows.
+
+- **Checks proposes a time or a place for a quote kept after its work's file was attached.** A
+  file's lines were placed only when it was attached or when you pressed Rescan on that work, so
+  every highlight imported and every line typed afterwards had no context and no proposal, and
+  nothing said why. Opening Checks now looks for those quotes in the file the work already
+  keeps. A quote the file does not hold is looked for once, not on every visit.
+
 - **A restore, reset or update pressed the moment a job finishes is no longer refused as "a job
   is running".** The Jobs tab could already show the job (a safety copy, a backup) as succeeded
   while the server still counted it as running for the instant it took to print its last line,
