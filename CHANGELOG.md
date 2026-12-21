@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The face on the switch-account form is round at every text size.** At the largest size the
+  sentence beside it squeezed it into an egg with half a letter in it (#46).
+
 - **A restore, reset or update pressed the moment a job finishes is no longer refused as "a job
   is running".** The Jobs tab could already show the job (a safety copy, a backup) as succeeded
   while the server still counted it as running for the instant it took to print its last line,

@@ -3872,6 +3872,17 @@
     line-height: 1.45;
     color: var(--soft);
   }
+  /* THE FACE OF THE ACCOUNT BEING LEFT, a circle at every type size (#46). Its size
+     was a 24px inline style, so it neither grew with the letter in it nor held its
+     width: at 175% the sentence beside it wrapped and squeezed the chip to 12×24, an
+     egg with half a letter in it. `flex: none` keeps the square, and the em keeps
+     the letter inside it. */
+  .switch-from .user-chip {
+    width: max(24px, 1.6em);
+    height: max(24px, 1.6em);
+    flex: none;
+    font-size: var(--type-ui-11);
+  }
   /* A subsection of a card: separated by a rule rather than by a card of its own,
      for content that is a footnote to the card's subject. */
   .settings-subsection { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
