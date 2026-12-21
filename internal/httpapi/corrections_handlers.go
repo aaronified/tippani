@@ -166,6 +166,7 @@ func (s *Server) handleCorrections(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "unknown bucket")
 		return
 	}
+	s.fillNewContext(userID(r), contextFillBudget) // as the Locators section does (#58)
 	ps, wrong, err := s.loadCorrections(userID(r), nil)
 	if err != nil {
 		internalError(w, r, "corrections", err)

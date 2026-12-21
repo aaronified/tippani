@@ -196,10 +196,11 @@ of §7, is filed here as it is taken on.
 
 These are the open [bug issues](https://github.com/aaronified/tippani/issues?q=is%3Aopen+label%3Abug).
 
-- [#14](https://github.com/aaronified/tippani/issues/14): catalogue exports written by 1.1.0 or earlier can re-import as books.
-  1.1.1 made the export always write `type: movie` or `type: show`, which routes a file back to the right importer; older files
-  carry nothing identifying them, and a detector cannot infer what the file never recorded. Re-export it, or add a `type:`
-  line by hand. It stays listed rather than pretending to be fixable.
+- [#14](https://github.com/aaronified/tippani/issues/14): a catalogue export written by 1.1.0 or earlier can re-import as a book
+  into a library that does not hold that film. 1.1.1 made the export always write `type: movie` or `type: show`; older files carry
+  nothing identifying them. Imported back into the library they came from, they now come home: a file that names no kind, whose
+  every title is a film or show of yours and none a book, is read as the catalogue. Into any other library, re-export it or add a
+  `type:` line by hand. That half stays listed, because a detector cannot infer what the file never recorded.
 - [#46](https://github.com/aaronified/tippani/issues/46): Profile at 175% text scrolls 5 px sideways on a phone. (Its
   avatars are circles now.)
 - [#49](https://github.com/aaronified/tippani/issues/49): under CPU throttling the film-line journey's second case lands on

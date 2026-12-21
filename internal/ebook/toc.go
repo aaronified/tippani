@@ -65,12 +65,15 @@ func tocFile(opf []byte) (href string, nav bool) {
 
 // tocTitles maps a spine document's path inside the zip to the first title the table of
 // contents gives it. A fragment ("ch1.xhtml#s2") names a place in a document, so the
-// document keeps the FIRST entry that points into it, in the contents' own order.
-func tocTitles(opf []byte, dir string, read func(string) ([]byte, error)) map[string]string {
+// document keeps the FIRST entry that points into it, in the contents' own order, and
+// marks keeps every fragment's title by document and id: a book converted into one file,
+// or into files cut by size, has its chapters only as places inside a document, and
+// without them every chapter in it took the first one's name (#58).
+func tocTitles(opf []byte, dir string, read func(string) ([]byte, error)) (out map[string]string, marks map[string]map[string]string) {
 	href, isNav := tocFile(opf)
-	out := map[string]string{}
+	out, marks = map[string]string{}, map[string]map[string]string{}
 	if href == "" {
-		return out
+		return out, marks
 	}
 	if u, err := url.PathUnescape(href); err == nil {
 		href = u
@@ -81,7 +84,7 @@ func tocTitles(opf []byte, dir string, read func(string) ([]byte, error)) map[st
 	}
 	b, err := read(full)
 	if err != nil {
-		return out // no readable contents is a book with no chapter names, not a broken one
+		return out, marks // no readable contents is a book with no chapter names, not a broken one
 	}
 	var entries []tocEntry
 	if isNav {
@@ -91,9 +94,9 @@ func tocTitles(opf []byte, dir string, read func(string) ([]byte, error)) map[st
 	}
 	base := path.Dir(full)
 	for _, e := range entries {
-		src := e.src
+		src, frag := e.src, ""
 		if i := strings.IndexByte(src, '#'); i >= 0 {
-			src = src[:i]
+			src, frag = src[:i], src[i+1:]
 		}
 		if u, err := url.PathUnescape(src); err == nil {
 			src = u
@@ -106,8 +109,19 @@ func tocTitles(opf []byte, dir string, read func(string) ([]byte, error)) map[st
 		if _, seen := out[name]; !seen {
 			out[name] = title
 		}
+		if u, err := url.PathUnescape(frag); err == nil {
+			frag = u
+		}
+		if frag != "" {
+			if marks[name] == nil {
+				marks[name] = map[string]string{}
+			}
+			if _, seen := marks[name][frag]; !seen {
+				marks[name][frag] = title
+			}
+		}
 	}
-	return out
+	return out, marks
 }
 
 type tocEntry struct{ src, title string }

@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An old film export imported back into your library comes back as the film.** A film or show
+  exported by 1.1.0 or earlier with no director, no collection and nothing on its lines but the
+  words named nothing that said "film", so importing it staged its lines as a new book. A file
+  that names no kind now comes back as the catalogue when every title in it is a film or show in
+  your library and none is a book. Imported into a library without that title it is still read
+  as a book: re-export it from a current version, or add a `type: movie` line by hand.
+
+- **A book held in one file names each chapter by its own name.** When the contents point at
+  places inside a file rather than at separate files, as a converted book's often do, every
+  highlight in that file was proposed the first chapter's name. Each paragraph now takes the
+  name of the contents entry it follows.
+
+- **Checks proposes a time or a place for a quote kept after its work's file was attached.** A
+  file's lines were placed only when it was attached or when you pressed Rescan on that work, so
+  every highlight imported and every line typed afterwards had no context and no proposal, and
+  nothing said why. Opening Checks now looks for those quotes in the file the work already
+  keeps. A quote the file does not hold is looked for once, not on every visit.
 - **Starting a job while the server is writing something else no longer fails with "database is
   locked".** A press that had waited its five seconds for the database could lose its turn to
   newer writes and be refused, though nothing was wrong. Starting a job now waits and tries

@@ -148,7 +148,7 @@ func Read(data []byte) ([]Paragraph, error) {
 	}
 	dir := path.Dir(opfPath)
 
-	titles := tocTitles(opf, dir, read)
+	titles, marks := tocTitles(opf, dir, read)
 	var out []Paragraph
 	chapter := ""
 	for doc, href := range hrefs {
@@ -165,7 +165,11 @@ func Read(data []byte) ([]Paragraph, error) {
 			// should not cost the other fifty-one.
 			continue
 		}
-		for _, p := range paragraphs(b) {
+		ps, starts := paragraphs(b, marks[name])
+		for i, p := range ps {
+			if starts[i] != "" {
+				chapter = starts[i]
+			}
 			out = append(out, Paragraph{Text: p, Doc: doc, Chapter: chapter})
 		}
 	}
@@ -298,17 +302,23 @@ var skipped = map[string]bool{"script": true, "style": true, "head": true, "titl
 // paragraphs turns one XHTML document into its blocks of text. XHTML is not always
 // well-formed XML in the wild and uses HTML's entities (&nbsp;, &mdash;), so the
 // decoder is non-strict and knows them.
-func paragraphs(doc []byte) []string {
+//
+// marks are the table of contents' places inside this document, by element id. starts
+// answers, beside each paragraph, the title of the last mark met at or before it within
+// this document ("" until the first), so a book held in one file with a chapter per
+// anchor names each chapter rather than lending the first one to the whole book.
+func paragraphs(doc []byte, marks map[string]string) (out, starts []string) {
 	dec := xml.NewDecoder(bytes.NewReader(doc))
 	dec.Strict = false
 	dec.Entity = xml.HTMLEntity
 	dec.CharsetReader = func(_ string, in io.Reader) (io.Reader, error) { return in, nil }
 
-	var out []string
 	var cur strings.Builder
+	mark := ""
 	flush := func() {
 		if t := strings.Join(strings.Fields(cur.String()), " "); t != "" {
 			out = append(out, t)
+			starts = append(starts, mark)
 		}
 		cur.Reset()
 	}
@@ -330,6 +340,15 @@ func paragraphs(doc []byte) []string {
 			case name == "br":
 				cur.WriteByte(' ')
 			}
+			if skip == 0 && len(marks) > 0 {
+				for _, a := range t.Attr {
+					if a.Name.Local == "id" || a.Name.Local == "name" {
+						if title, ok := marks[a.Value]; ok {
+							mark = title
+						}
+					}
+				}
+			}
 		case xml.EndElement:
 			name := strings.ToLower(t.Name.Local)
 			switch {
@@ -348,5 +367,5 @@ func paragraphs(doc []byte) []string {
 		}
 	}
 	flush()
-	return out
+	return out, starts
 }
