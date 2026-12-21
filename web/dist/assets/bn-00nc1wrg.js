@@ -922,6 +922,7 @@ shell.login.proxy.unknown = আপনার সাইন-ইন প্রক্�
 shell.busy.title = ব্যস্ত আছি
 shell.busy.body = ডেটাবেসে কানেক্ট করার চেষ্টা চলছে
 shell.busy.detail = TIP-HTTP-002
+shell.busy.detail.session = TIP-AUTH-003
 # A blocked button prints its reason as a sentence underneath. {reason} is one of
 # the error.validate.* messages, and this key is what puts the full stop on it.
 common.form.reason.sentence = {reason}।
@@ -1480,7 +1481,7 @@ anthologies.fill.movie.label = একটি ছবি বা শো
 anthologies.fill.tag.label = একটি ট্যাগ
 anthologies.fill.author.label = একজন লেখক
 anthologies.fill.colour.label = একটি রং
-anthologies.fill.shelf.label = একটি তাক
+anthologies.fill.shelf.label = একটি তাকের অবস্থা
 anthologies.fill.favourite.label = আমার পছন্দের
 anthologies.fill.dates.label = যে সময়ের মধ্যে রাখা
 anthologies.fill.from.label = থেকে
