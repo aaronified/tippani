@@ -5684,19 +5684,34 @@
 
      The overflow lands on the CHIPS, which is the only part of the row that can
      afford to lose its right edge — a setting that scrolled out of sight would
-     hide the state you filtered by. */
+     hide the state you filtered by.
+
+     AND ON A PHONE IT IS NOT ONE ROW, BECAUSE IT DOES NOT FIT ONE. The favourites
+     chip, the sort and its arrow, and "Capture a quote" are 350px at the default
+     type: on a 360 phone the page slid 21px sideways, and at 175% it slid 151px
+     at 390 with the capture button half off the screen. At 390 it fitted only by
+     squeezing the chip to nothing, so "Sort" was printed over "favourites". So the
+     row wraps once it is full, one control at a time: the chip and the sort stay
+     on the first line while they fit, and "Capture a quote" takes the next one at
+     the right edge, where the eye already finds it on a desk. On a desk the row
+     has room and nothing moves. Rejected: hiding the "Sort" label on a phone,
+     which leaves 175% sliding, where the capture button alone is 272px wide; and
+     wrapping the verbs as one block, which put the sort on a line of its own
+     between the chip and the button — three lines where two do. */
   .board-head {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     padding-bottom: 14px;
   }
   .board-head-left {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex: 1;
+    /* `auto`, NOT `flex: 1`, whose 0 basis told the wrap the chip takes no room:
+       the sort was kept on its line and printed over "favourites". */
+    flex: 1 1 auto;
     min-width: 0;
   }
   /* A hairline between the controls and the chips: one is a setting you change,
@@ -5743,13 +5758,11 @@
     overscroll-behavior: contain;
   }
   .board-head-chips > * { flex: none; }
-  .board-head-verbs {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex: none;
-    margin-left: auto;
-  }
+  /* `contents`, so the sort pair and the capture button are the head's own flex
+     items and wrap one at a time (see .board-head). The pair keeps its 4px. */
+  .board-head-verbs { display: contents; }
+  .board-head-verbs > :last-child { margin-left: auto; }
+  .board-head-sort { display: flex; align-items: center; gap: 4px; flex: none; }
 
   /* ---- a credit, as an object ---------------------------------------------
      The design pack's `personChip`: a pill carrying a small round face and the
@@ -6292,9 +6305,16 @@
 
      Two levels, because IconButton wraps its button in a Tooltip span: the
      wrapper takes its share and the button fills the wrapper. Stretching only the
-     wrapper leaves two content-width buttons floating in two half columns. */
-  .work-hero-actions { display: flex; gap: 8px; }
-  .work-hero-actions > * { flex: 1 1 0; min-width: 0; display: flex; }
+     wrapper leaves two content-width buttons floating in two half columns.
+
+     AND WHEN HALF THE ROW CANNOT HOLD A BUTTON, IT TAKES A LINE OF ITS OWN. A
+     button is never narrower than its words (`min-width: max-content`, because
+     IconButton pins the button's own shrink to 0), so at 175% on a 360 phone
+     "KOReader" was 182px in a 164px half and the page slid 6px sideways. The row
+     wraps then, and each button fills its line; while both fit, they are still an
+     even pair. */
+  .work-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .work-hero-actions > * { flex: 1 1 0; min-width: max-content; display: flex; }
   .work-hero-actions > * > button { flex: 1 1 auto; min-width: 0; justify-content: center; }
 
   /* Two columns from 1180, the pack's own number. Below it the hero is not a
