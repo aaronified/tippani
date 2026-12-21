@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every highlight imported and every line typed afterwards had no context and no proposal, and
   nothing said why. Opening Checks now looks for those quotes in the file the work already
   keeps. A quote the file does not hold is looked for once, not on every visit.
+- **Starting a job while the server is writing something else no longer fails with "database is
+  locked".** A press that had waited its five seconds for the database could lose its turn to
+  newer writes and be refused, though nothing was wrong. Starting a job now waits and tries
+  again, as a running job already does when it records its end, for up to about half a minute
+  before it gives up; a Scan press still answers within its ten seconds.
 
 - **A restore, reset or update pressed the moment a job finishes is no longer refused as "a job
   is running".** The Jobs tab could already show the job (a safety copy, a backup) as succeeded

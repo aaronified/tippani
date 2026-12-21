@@ -58,7 +58,8 @@ import (
 // nothing to run it, and a Stop never loses a race with the job starting;
 // progress is written every half second and always at the end; a job that
 // crashes fails and the next one starts; a write lock held past its wait delays
-// a job's start and end and loses neither; pressing a job that is already
+// a job's press, start and end and loses none of them, and a press with an
+// answer due does not wait past it; pressing a job that is already
 // waiting starts the queue; a job whose end could not be recorded reads running
 // until Stop settles it, and the server does not claim it ended otherwise; a job
 // whose account went is not run for anybody else; the server's line for a job
@@ -1557,6 +1558,54 @@ func TestAWriteLockHeldPastItsWaitDelaysAJobButLosesNothing(t *testing.T) {
 		time.Sleep(6 * time.Second) // the claim's first attempt gives up at five
 		letGo()
 		g.waitState(id, "succeeded")
+	})
+	// The press itself. Under -race this is the nightly's 519 of 520: SQLite's
+	// busy wait is not fair, newer writers kept winning, and the one press that
+	// waited out its five seconds was answered "database is locked".
+	// Mutation: enqueue calling insert once, without busyRetry: red, the press
+	// answers the lock's error at five seconds and no job is queued.
+	t.Run("its press", func(t *testing.T) {
+		t.Parallel()
+		g := newRig(t, jobs.Options{})
+		letGo := holdWriteLock(t, g.st.DB)
+		type pressed struct {
+			id  int64
+			err error
+		}
+		done := make(chan pressed, 1)
+		go func() {
+			id, err := g.r.Enqueue(g.mitra(), "quick", "", nil, 0, nil)
+			done <- pressed{id, err}
+		}()
+		time.Sleep(6 * time.Second) // the insert's first attempt gives up at five
+		letGo()
+		got := <-done
+		if got.err != nil {
+			t.Fatalf("a press while the lock was held past one wait: %v, want the job queued once the lock was let go", got.err)
+		}
+		g.waitState(got.id, "succeeded")
+	})
+	// A press with an answer due does not start a wait it cannot finish in time:
+	// the scan's press answers within its own ten seconds, and a second attempt
+	// running past that would queue a scan the reader was told was not queued.
+	// Mutation: enqueue's giveUp not reading ctx's deadline: red, the press takes
+	// a second five seconds.
+	t.Run("a press with a deadline", func(t *testing.T) {
+		t.Parallel()
+		g := newRig(t, jobs.Options{})
+		letGo := holdWriteLock(t, g.st.DB)
+		defer letGo()
+		ctx, cancel := context.WithTimeout(context.Background(), 7*time.Second)
+		defer cancel()
+		start := time.Now()
+		_, err := g.r.EnqueueContext(ctx, g.mitra(), "quick", "", nil, 0, nil)
+		took := time.Since(start)
+		if !store.IsBusy(err) || took > 6500*time.Millisecond {
+			t.Fatalf("a press due within 7s, the lock held throughout: %v after %s; want the lock's error after one wait", err, took.Round(time.Millisecond))
+		}
+		if n := count(t, g.st.DB, `SELECT count(*) FROM jobs`); n != 0 {
+			t.Fatalf("%d jobs queued by a press that was refused", n)
+		}
 	})
 }
 
