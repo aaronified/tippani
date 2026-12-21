@@ -58,7 +58,7 @@ import {
 } from './routes.js'
 import { jumpBack, navigateBack, noteRoute, popIsOverlay, pushRoute, recentRoutes, seedRoute } from './history.js'
 import { DEMO, apiURL, coverImgURL, json, uploadWithProgress } from './api.js'
-import { DATABASE_BUSY, onDatabaseBusy } from './databaseBusy.js'
+import { SESSION_UNREADABLE, busyCode, onDatabaseBusy } from './databaseBusy.js'
 import {
   useEscape,
   Card,
@@ -160,9 +160,10 @@ export default function App() {
   const [checking, setChecking] = useState(true)
   // The database door refused a request (TIP-HTTP-002, issue #40), and whether it
   // was the boot's own question, which only a reload asks again.
-  const [busy, setBusy] = useState(false)
+  // The refusal's code, or '' while nothing has been refused.
+  const [busy, setBusy] = useState('')
   const bootBusy = useRef(false)
-  useEffect(() => onDatabaseBusy(() => setBusy(true)), [])
+  useEffect(() => onDatabaseBusy((code) => setBusy(code)), [])
 
   // What the signed-out screens need to know: whether this is a first run, the
   // kept backup, and the operator's sign-on provider.
@@ -182,9 +183,10 @@ export default function App() {
         // NOT "signed out". A boot refused at the database door used to read as no
         // session, and the reader got the sign-in form, whose sign-in the door then
         // refused too: about twenty seconds of nothing, then the wrong screen.
-        if (r.status === 503 && (await r.json().catch(() => null))?.code === DATABASE_BUSY) {
+        const refused = r.status === 503 ? (await r.json().catch(() => null))?.code : null
+        if (busyCode(refused)) {
           bootBusy.current = true
-          setBusy(true)
+          setBusy(refused)
           return undefined
         }
         return null
@@ -292,8 +294,8 @@ export default function App() {
     screen = (
       <>
         {!bootBusy.current && screen}
-        <BusyScreen onAnswered={() => {
-          setBusy(false)
+        <BusyScreen code={busy} onAnswered={() => {
+          setBusy('')
           if (bootBusy.current) globalThis.location.reload()
         }} />
       </>
@@ -707,7 +709,7 @@ export function ChooseOwnPassword({ onDone, onLogout }) {
 // aside the moment the database answers, which leaves a half-filled form as it was
 // to be saved again.
 const BUSY_POLL_MS = 5000
-function BusyScreen({ onAnswered }) {
+function BusyScreen({ code, onAnswered }) {
   const answered = useRef(onAnswered)
   answered.current = onAnswered
   useEffect(() => {
@@ -729,7 +731,7 @@ function BusyScreen({ onAnswered }) {
       <Card className="w-full max-w-md text-center">
         <h2 id="busy-title" className="display-title mb-2" style={{ fontSize: 'var(--type-ui-19)' }}>{t('shell.busy.title')}</h2>
         <p id="busy-body">{t('shell.busy.body')}</p>
-        <p className="mt-3 text-sm" style={{ color: 'var(--faint)' }}>{t('shell.busy.detail')}</p>
+        <p className="mt-3 text-sm" style={{ color: 'var(--faint)' }}>{t(code === SESSION_UNREADABLE ? 'shell.busy.detail.session' : 'shell.busy.detail')}</p>
       </Card>
     </div>
   )

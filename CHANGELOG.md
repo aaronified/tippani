@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The face on the switch-account form is round at every text size.** At the largest size the
+  sentence beside it squeezed it into an egg with half a letter in it (#46).
+
+- **A book or a title no longer slides sideways on a phone.** The bar above its quotes
+  (favourites, sort, "Capture a quote") was one row that could not wrap: 21px wider than a 360
+  phone, and 151px wider than a 390 one at the largest text size, with "Sort" printed over
+  "favourites". It now wraps, and "Capture a quote" takes a line of its own at the right.
+  "Details" and "KOReader" do the same at the largest text size on a small phone.
+
+- **A reader who is signed in is no longer shown the sign-in form when the database fails to
+  answer one read.** A session that could not be read from the database was answered as "not
+  logged in", so a page opened at that moment went to the sign-in form though nobody had signed
+  out (#49). It is now the busy screen, which says you are still signed in and steps aside when
+  the database answers, and the server log names it `TIP-AUTH-003`. A phone or a KOReader is
+  answered "busy" in the same case instead of "unpaired".
+
 - **An old film export imported back into your library comes back as the film.** A film or show
   exported by 1.1.0 or earlier with no director, no collection and nothing on its lines but the
   words named nothing that said "film", so importing it staged its lines as a new book. A file

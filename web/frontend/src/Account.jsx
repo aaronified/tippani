@@ -196,7 +196,7 @@ function SwitchAccount({ me }) {
               small avatar and adjacent names, "switch" with no subject is a
               question about a thing you cannot see. */}
           <p className="switch-from">
-            <span className="user-chip" style={{ width: 24, height: 24, fontSize: 'var(--type-ui-11)' }} aria-hidden="true">
+            <span className="user-chip" aria-hidden="true">
               <UserAvatar user={me || {}} />
             </span>
             <span>

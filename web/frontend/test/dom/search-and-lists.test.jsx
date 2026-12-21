@@ -307,4 +307,21 @@ describe('database busy', async () => {
       expect(window.location.reload).toHaveBeenCalled()
     })
   })
+
+  // AND A SESSION THE SERVER COULD NOT READ (#49) is the same database not
+  // answering, met one step later: it used to be a 401, which is the sign-in form.
+  describe('a boot whose session could not be read', () => {
+    it('shows the busy screen, says the reader is still signed in, and offers no sign-in form', async () => {
+      globalThis.fetch = vi.fn(async (url) => {
+        if (String(url).endsWith('/healthz')) return new Response('', { status: 503 })
+        return answer(503, { error: 'Tippani could not read your sign-in from its database.', code: 'TIP-AUTH-003' })
+      })
+      const { default: App } = await import('../../src/App.jsx')
+      render(<App />)
+      const dialog = await screen.findByRole('alertdialog', { name: 'Busy for a moment' })
+      expect(dialog.textContent).toMatch(/still signed in/)
+      expect(dialog.textContent).toMatch(/TIP-AUTH-003/)
+      expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
+    })
+  })
 })

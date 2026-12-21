@@ -10,18 +10,22 @@
 // response.
 
 export const DATABASE_BUSY = 'TIP-HTTP-002'
+// AND A SESSION THE SERVER COULD NOT READ (#49): the same database not answering,
+// met one step later. It used to answer 401, which the app reads as signed out.
+export const SESSION_UNREADABLE = 'TIP-AUTH-003'
 
-export const isDatabaseBusy = (r) => r?.status === 503 && r?.data?.code === DATABASE_BUSY
+export const busyCode = (code) => code === DATABASE_BUSY || code === SESSION_UNREADABLE
+export const isDatabaseBusy = (r) => r?.status === 503 && busyCode(r?.data?.code)
 
 const listeners = new Set()
 
-// onDatabaseBusy(fn) calls fn whenever a request meets the door's refusal, and
-// returns the unsubscribe, which is what a React effect's cleanup wants.
+// onDatabaseBusy(fn) calls fn with the refusal's code whenever a request meets it,
+// and returns the unsubscribe, which is what a React effect's cleanup wants.
 export function onDatabaseBusy(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
 }
 
 export function reportIfDatabaseBusy(r) {
-  if (isDatabaseBusy(r)) for (const fn of listeners) fn()
+  if (isDatabaseBusy(r)) for (const fn of listeners) fn(r.data.code)
 }

@@ -4,6 +4,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net"
@@ -1236,6 +1237,19 @@ func (s *Server) requireAuth(next http.HandlerFunc) http.Handler {
 				return
 			}
 			uid, uname, isAdmin, err = s.Sessions.Validate(c.Value)
+		}
+		if err != nil && !errors.Is(err, auth.ErrInvalidSession) {
+			// THE SESSION COULD NOT BE READ, WHICH IS NOT THE SAME AS NO SESSION (#49).
+			// Answered 401, the app treats it as signed out and shows the sign-in
+			// form to a reader whose cookie is good. 503 with the code beside it is
+			// what the app's busy screen listens for, and the request changed nothing.
+			olog.Errorf(olog.CodeAuthUnreadable, "%s %s%s: could not read the session: %v",
+				r.Method, keptPath(r.URL), reqSuffix(r), err)
+			writeErrDetail(w, http.StatusServiceUnavailable,
+				"Tippani could not read your sign-in from its database, so this request changed nothing. "+
+					"You are still signed in; try again in a minute.",
+				map[string]any{"code": string(olog.CodeAuthUnreadable)})
+			return
 		}
 		if err != nil {
 			writeErr(w, http.StatusUnauthorized, "not logged in")
