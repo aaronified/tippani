@@ -87,6 +87,11 @@ func (s *Store) openPools(create bool) error {
 // ConnWait (health.go) is derived from it, and the two must not drift apart.
 const busyTimeout = 5 * time.Second
 
+// BusyTimeout is busyTimeout for a caller that retries on IsBusy and has to know
+// how long one more attempt can wait before it fails (jobs' Enqueue, against a
+// press's deadline).
+const BusyTimeout = busyTimeout
+
 // openDB builds the library pool (Store.DB) with the standard DSN + pool, verifying
 // it opens. Opened by openPools, at Open and after every swap, and by Recover for
 // its temp file, so every database is configured identically.

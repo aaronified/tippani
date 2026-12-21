@@ -678,15 +678,16 @@ func notKept(n int) string {
 // busy. The swap lock is let go between attempts (each is its own LogWrite), so
 // a restore waiting to start is not held up by a batch waiting on an import.
 func (lb *Logbook) retrying(st *store.Store, write func(db *sql.DB) error) error {
-	return busyRetry(lb.tune.busyAttempts, lb.tune.busyBackoff, lb.tune.busyCeiling, lb.isClosed,
+	return busyRetry(context.Background(), lb.tune.busyAttempts, lb.tune.busyBackoff, lb.tune.busyCeiling, lb.isClosed,
 		func() error { return st.LogWrite(write) })
 }
 
 // How a write that finds SQLite's write lock held is retried, by the logbook's
-// drainer and by the runner's claim and finishing write alike. Every attempt
-// already waits busy_timeout (5 s) for the lock inside SQLite; the pause between
-// attempts (50 ms doubling to 2 s, six attempts, about half a minute in all) lets
-// whoever holds it — a long import, a sqlite3 shell, slow storage — finish.
+// drainer, by the runner's claim and finishing write, and by Enqueue's insert
+// alike. Every attempt already waits busy_timeout (5 s) for the lock inside
+// SQLite; the pause between attempts (50 ms doubling to 2 s, six attempts, about
+// half a minute in all) lets whoever holds it — a long import, a sqlite3 shell,
+// slow storage — finish.
 const (
 	busyBackoff  = 50 * time.Millisecond
 	busyCeiling  = 2 * time.Second
@@ -695,18 +696,26 @@ const (
 
 // busyRetry runs write until it succeeds, fails with anything but SQLite's busy,
 // has been tried attempts times, or giveUp says there is no longer any point. It
-// is the only backoff the drainer and the worker take, and they take it only
-// while somebody else holds the lock. (The worker also waits, up to FlushWait,
-// for a finishing job's last lines to be written; that is a wait on the
-// drainer, not a backoff.)
-func busyRetry(attempts int, backoff, ceiling time.Duration, giveUp func() bool, write func() error) error {
+// is the only backoff the drainer, the worker and Enqueue take, and they take it
+// only while somebody else holds the lock. (The worker also waits, up to
+// FlushWait, for a finishing job's last lines to be written; that is a wait on the
+// drainer, not a backoff.) The pause between attempts ends early when ctx does,
+// and the last error is returned as it was: ctx bounds the pauses, not an attempt
+// already waiting inside SQLite, which ignores it (store.WithLockWait says why).
+func busyRetry(ctx context.Context, attempts int, backoff, ceiling time.Duration, giveUp func() bool, write func() error) error {
 	wait := backoff
 	for attempt := 1; ; attempt++ {
 		err := write()
 		if err == nil || !store.IsBusy(err) || attempt >= attempts || giveUp() {
 			return err
 		}
-		time.Sleep(wait)
+		t := time.NewTimer(wait)
+		select {
+		case <-t.C:
+		case <-ctx.Done():
+			t.Stop()
+			return err
+		}
 		wait = min(wait*2, ceiling)
 	}
 }

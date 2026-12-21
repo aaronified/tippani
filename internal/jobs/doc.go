@@ -26,7 +26,9 @@
 // something and saw it still alive, leaves that job waiting for the next
 // person's press). Neither sleeps, except to back off while SQLite's write lock
 // is held by somebody else (busyRetry): the drainer between attempts at a batch,
-// the worker between attempts at claiming a job or recording its end.
+// the worker between attempts at claiming a job or recording its end. (Enqueue
+// takes the same backoff between attempts at its insert, on the caller's own
+// goroutine, so it starts nothing.)
 //
 // Three pieces:
 //
