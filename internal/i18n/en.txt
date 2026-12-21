@@ -932,6 +932,7 @@ shell.login.proxy.unknown = Your sign-in proxy signed you in as {name}, but Tipp
 shell.busy.title = Busy for a moment
 shell.busy.body = Tippani's database isn't answering, so this change wasn't saved. Try again shortly; if it lasts, restart Tippani.
 shell.busy.detail = The database did not answer within ten seconds (TIP-HTTP-002).
+shell.busy.detail.session = Tippani could not read your sign-in from its database (TIP-AUTH-003). You are still signed in.
 # A blocked button prints its reason as a sentence underneath. {reason} is one of
 # the error.validate.* messages, and this key is what puts the full stop on it.
 common.form.reason.sentence = {reason}.

@@ -12,6 +12,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -67,6 +68,12 @@ func (s *Server) requireKOReader(next http.HandlerFunc) http.Handler {
 // non-zero status is the refusal.
 func (s *Server) koAdmit(r *http.Request, token string) (*http.Request, int) {
 	uid, uname, admin, device, err := s.Devices.ValidateScoped(token, auth.ScopeKOReader)
+	if err != nil && !errors.Is(err, auth.ErrInvalidSession) {
+		// A database that did not answer is not an unpaired device (#49).
+		olog.Errorf(olog.CodeAuthUnreadable, "%s %s%s: could not read the device token: %v",
+			r.Method, keptPath(r.URL), reqSuffix(r), err)
+		return nil, http.StatusServiceUnavailable
+	}
 	if err != nil {
 		return nil, http.StatusUnauthorized
 	}

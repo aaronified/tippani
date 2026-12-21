@@ -94,8 +94,15 @@ func (s Sessions) Validate(token string) (userID int64, username string, isAdmin
 		FROM sessions s JOIN users u ON u.id = s.user_id
 		WHERE s.token_hash = ? AND s.expires_at >= datetime('now')`, th,
 	).Scan(&userID, &username, &isAdmin, &expires)
-	if err != nil {
+	if errors.Is(err, sql.ErrNoRows) {
 		return 0, "", false, ErrInvalidSession
+	}
+	// A DATABASE THAT DID NOT ANSWER IS NOT A SESSION THAT ENDED (#49). Both used to
+	// come back as ErrInvalidSession, so a read that failed under load answered 401,
+	// and the app took a reader who was signed in to the sign-in form. The caller
+	// decides what a failed read is; it is not this function's to call it a logout.
+	if err != nil {
+		return 0, "", false, fmt.Errorf("read session: %w", err)
 	}
 	if t, perr := time.Parse("2006-01-02 15:04:05", expires); perr == nil {
 		if time.Until(t) < sessionRefreshAt {
@@ -266,8 +273,11 @@ func (d DeviceTokens) ValidateScoped(token, scope string) (userID int64, usernam
 		FROM device_tokens t JOIN users u ON u.id = t.user_id
 		WHERE t.token_hash = ? AND t.scope = ?`, th, scope,
 	).Scan(&userID, &username, &isAdmin, &deviceID)
-	if err != nil {
+	if errors.Is(err, sql.ErrNoRows) {
 		return 0, "", false, 0, ErrInvalidSession
+	}
+	if err != nil { // see Sessions.Validate: a failed read is not an unpaired phone
+		return 0, "", false, 0, fmt.Errorf("read device token: %w", err)
 	}
 	// Throttled in SQL so it stays one statement: the write is a no-op unless
 	// last_seen_at is missing or older than the interval. Note the modifier is

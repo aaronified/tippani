@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "favourites". It now wraps, and "Capture a quote" takes a line of its own at the right.
   "Details" and "KOReader" do the same at the largest text size on a small phone.
 
+- **A reader who is signed in is no longer shown the sign-in form when the database fails to
+  answer one read.** A session that could not be read from the database was answered as "not
+  logged in", so a page opened at that moment went to the sign-in form though nobody had signed
+  out (#49). It is now the busy screen, which says you are still signed in and steps aside when
+  the database answers, and the server log names it `TIP-AUTH-003`. A phone or a KOReader is
+  answered "busy" in the same case instead of "unpaired".
+
 - **A restore, reset or update pressed the moment a job finishes is no longer refused as "a job
   is running".** The Jobs tab could already show the job (a safety copy, a backup) as succeeded
   while the server still counted it as running for the instant it took to print its last line,
