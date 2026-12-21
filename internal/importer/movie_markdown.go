@@ -57,6 +57,16 @@ const (
 // quote shape that set is exactly the source locator — chapter/location for a
 // book, character/actor/timestamp for a film, speaker/occasion for a quote.
 func MarkdownKind(data []byte) string {
+	kind, _ := MarkdownKindDecided(data)
+	return kind
+}
+
+// MarkdownKindDecided is MarkdownKind, and whether the file itself decided it. false is
+// the default: nothing in the file names a kind, so it is a book only because a book is
+// the safer guess. A catalogue export written by 1.1.0 or earlier with no director, no
+// collection and nothing on any line but the words is exactly such a file (#14), and the
+// caller may know better from the reader's own library.
+func MarkdownKindDecided(data []byte) (string, bool) {
 	sc := bufio.NewScanner(bytes.NewReader(data))
 	sc.Buffer(make([]byte, 64*1024), 1<<20)
 	for sc.Scan() {
@@ -73,13 +83,13 @@ func MarkdownKind(data []byte) string {
 			// whichever optional heuristic below happened to match, and a game with
 			// no studio and no character on any line fell through to KindBook.
 			case "movie", "film", "show", "game":
-				return KindMovie
+				return KindMovie, true
 			case "book":
-				return KindBook
+				return KindBook, true
 			case "quotes", "quote":
-				return KindQuotes
+				return KindQuotes, true
 			case "anthology":
-				return KindAnthology
+				return KindAnthology, true
 			}
 			continue // an unrecognised type says nothing; keep scanning
 		}
@@ -94,7 +104,7 @@ func MarkdownKind(data []byte) string {
 			// two a HAND-WRITTEN game file carries no catalogue signal at all. Its own
 			// export says `type: game` and never reaches this far.
 			strings.HasPrefix(line, "- act:"), strings.HasPrefix(line, "- quest:"):
-			return KindMovie
+			return KindMovie, true
 		// A quote's locator is who said it and where. "- speaker:" is unique to
 		// this kind; "- occasion:" likewise. Neither appears on a book or a film.
 		// An `anthology:` key names the document this file IS, so it is as decisive
@@ -102,15 +112,15 @@ func MarkdownKind(data []byte) string {
 		// export carries those too — it is a quotes file with prose around it, and
 		// the prose is the whole reason the two parse differently.
 		case strings.HasPrefix(line, "anthology:"):
-			return KindAnthology
+			return KindAnthology, true
 		case strings.HasPrefix(line, "- speaker:"), strings.HasPrefix(line, "- occasion:"):
-			return KindQuotes
+			return KindQuotes, true
 		case strings.HasPrefix(line, "author:"), strings.HasPrefix(line, "isbn:"),
 			strings.HasPrefix(line, "- loc:"), strings.HasPrefix(line, "- location:"):
-			return KindBook
+			return KindBook, true
 		}
 	}
-	return KindBook
+	return KindBook, false
 }
 
 // cutPrefixFold is strings.CutPrefix with an ASCII case-insensitive match, so a

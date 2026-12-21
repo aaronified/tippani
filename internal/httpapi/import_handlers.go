@@ -92,7 +92,15 @@ func (s *Server) stageMarkdownBytes(ctx context.Context, uid int64, data []byte,
 		}
 		return s.stageQuotesFile(ctx, uid, importer.SourceMarkdown, filename, us)
 	}
-	if importer.LooksLikeMovieMarkdown(data) {
+	kind, decided := importer.MarkdownKindDecided(data)
+	if !decided && s.titlesAreFilms(uid, data) {
+		// Nothing in the file says what it is, and every title in it is a film or show of
+		// this reader's and no book of theirs: a catalogue export from before the type line
+		// (#14), coming home. Read as a book it would stage the lines as a new book.
+		noteJob(ctx, jobs.LevelInfo, "nothing in the file names a kind; every title in it is a film or show in your library, so it is read as one")
+		kind = importer.KindMovie
+	}
+	if kind == importer.KindMovie {
 		results, err := importer.MovieMarkdownAll(bytes.NewReader(data))
 		if err != nil {
 			return importRefused(ctx, err.Error())
@@ -187,6 +195,29 @@ func (s *Server) stageKindleClippingsBytes(ctx context.Context, uid int64, data 
 		"notes_merged":      stats.NotesMerged,
 		"near_duplicates":   stats.Duplicates,
 	})
+}
+
+// titlesAreFilms reports whether a file read as books names only titles this reader keeps as a
+// film or show and never as a book. It is asked only of a file that decides nothing by itself.
+func (s *Server) titlesAreFilms(uid int64, data []byte) bool {
+	results, err := importer.MarkdownAll(bytes.NewReader(data))
+	if err != nil || len(results) == 0 {
+		return false
+	}
+	for _, r := range results {
+		title := strings.TrimSpace(r.Book.Title)
+		if title == "" {
+			return false
+		}
+		var films, books int
+		if err := s.Store.DB.QueryRow(
+			`SELECT (SELECT COUNT(*) FROM movies WHERE user_id = ? AND title = ? COLLATE NOCASE),
+			        (SELECT COUNT(*) FROM books  WHERE user_id = ? AND title = ? COLLATE NOCASE)`,
+			uid, title, uid, title).Scan(&films, &books); err != nil || films == 0 || books > 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // importClientError marks a parse-result problem that's the uploaded file's

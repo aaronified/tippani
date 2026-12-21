@@ -60,7 +60,7 @@ func TestTheExtractionRuleIsPinnedChapterTitlesAndPercentsIncluded(t *testing.T)
 		{"0123456789", "The Beginning", 0},
 		{"abcdefghij", "The Beginning", 16},
 		{"01234567890123456789", "The Beginning", 33}, // b is untitled: it stays in the chapter before it
-		{"ABCDEFGHIJ", "The End", 66},                 // first entry into c wins, not the later heading
+		{"ABCDEFGHIJ", "The End", 66},                 // c has no element with either id: its first entry names all of it
 		{"klmnopqrst", "The End", 83},
 	}
 	if len(ps) != len(want) {
@@ -104,5 +104,38 @@ func TestABookWithNoContentsHasPercentsAndNoChapterNames(t *testing.T) {
 	}
 	if ps[3].Percent != 66 {
 		t.Fatalf("%+v", ps[3])
+	}
+}
+
+// A book in one file names its chapters by places inside it: Calibre and Project Gutenberg
+// both write a contents of "book.xhtml#chapter-3". Each chapter takes its own name, from the
+// element the contents points at to the next one; text before the first keeps the first.
+func TestAChapterNamedByAPlaceInsideTheFileNamesTheParagraphsFromThere(t *testing.T) {
+	nav := `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body>
+<nav epub:type="toc"><ol>
+ <li><a href="a.xhtml">The Beginning</a></li>
+ <li><a href="c.xhtml#s1">The End</a><ol><li><a href="c.xhtml#s2">An Epilogue</a></li></ol></li>
+</ol></nav></body></html>`
+	c := `<html><body><p>before any mark</p><h2 id="s1">One</h2><p>ABCDEFGHIJ</p>` +
+		`<div><a name="s2"></a><p>klmnopqrst</p></div><p>uvwxyz</p></body></html>`
+	ps, err := Read(goldenBook(t, goldenOPF3, entry{"OEBPS/nav.xhtml", nav}, entry{"OEBPS/c.xhtml", c}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, p := range ps {
+		got[p.Text] = p.Chapter
+	}
+	want := map[string]string{
+		"before any mark": "The End",
+		"One":             "The End",
+		"ABCDEFGHIJ":      "The End",
+		"klmnopqrst":      "An Epilogue",
+		"uvwxyz":          "An Epilogue",
+	}
+	for text, ch := range want {
+		if got[text] != ch {
+			t.Errorf("%q is in %q, want %q", text, got[text], ch)
+		}
 	}
 }

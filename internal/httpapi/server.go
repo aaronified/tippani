@@ -41,6 +41,12 @@ type Server struct {
 	mountKey     []byte
 	mountKeyOnce sync.Once
 
+	// contextFill and contextTried are the catch-up of quotes added since a file was
+	// attached (source_context_fill.go): one fill at a time, and what each source was
+	// last asked to place, so a quote no file holds is not looked for on every load.
+	contextFill  sync.Mutex
+	contextTried sync.Map // work_sources.id -> fingerprint of the quotes last tried
+
 	Store        *store.Store
 	Sessions     auth.Sessions
 	CookieSecure bool // set true when your reverse proxy terminates TLS

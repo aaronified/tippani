@@ -298,14 +298,19 @@ func (s *Server) extractContextUnits(uid int64, src sourceKey, units []srcmatch.
 		if unit == unitCue {
 			startAt, endAt = clockText(c.Start), clockText(c.End)
 		}
-		if _, err := tx.Exec(
+		if r, err := tx.Exec(
 			`INSERT INTO source_context (user_id, source_id, subject, item_id, before, body, after, unit,
 			        stored_before, stored_after, match_dist, bound_before, bound_after, start_at, end_at,
 			        loc_pct, chapter_title)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			 ON CONFLICT (user_id, subject, item_id) DO NOTHING`,
 			uid, src.id, q.subject, q.id, c.Before, c.Body, c.After, unit,
 			c.TookBefore, c.TookAfter, res.Match.Dist, b2i(c.BoundBefore), b2i(c.BoundAfter), startAt, endAt, pct, chapter); err != nil {
 			return st, err
+		} else if n, _ := r.RowsAffected(); n == 0 {
+			// A quote holds one context, and another of the work's files placed it first.
+			st.Skipped++
+			continue
 		}
 		st.Matched++
 	}
