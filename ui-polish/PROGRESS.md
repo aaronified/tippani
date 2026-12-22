@@ -28,9 +28,9 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 1 | Progress file on this branch | done |
 | 2 | Screenshots of every app screen | done: 994 pictures, 801 distinct, 201 sheets |
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
-| 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web reviewer running (434 sheets, `findings/web.md`; sheets built by `sheets.py`) |
-| 5 | Verify findings, file issues | app done (issues below); web not started |
-| 6 | Close issues one by one (Sonnet) | app started |
+| 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
+| 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; app #318 started |
 
 ## Screenshots
 
@@ -74,11 +74,32 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#339 | Tour, cover search, source search and web review | medium | open |
 | tippani-app#340 | Bengali interface has English strings | medium | open |
 
+Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
+
+| Issue | Area | Severity | State |
+|---|---|---|---|
+| tippani#154 | Source files and metadata headers | high | open |
+| tippani#155 | Large text breaks layouts | high | open |
+| tippani#156 | Share window, export message and quote text | high | open |
+| tippani#157 | KOReader sheet and the Server settings page | high | open |
+| tippani#158 | Work page and Details sheet | high | open |
+| tippani#159 | Person, character and company pages | medium | open |
+| tippani#160 | Metadata lists: works, people and characters | medium | open |
+| tippani#161 | Re-verify and delete dialogs | medium | open |
+| tippani#162 | Metadata sources page | medium | open |
+| tippani#163 | Checks: stray marks and the quote editor | medium | open |
+| tippani#164 | Search | medium | open |
+| tippani#165 | Shelves, boards and quote lists | high | open |
+| tippani#166 | Anthologies | medium | open |
+| tippani#167 | Home, help, menus, sheets and buttons | medium | open |
+| tippani#168 | Settings and Profile | medium | open |
+| tippani#169 | Sign-in, first run and Bengali | medium | open |
+
 ## Still to do (app coverage gap)
 
 No usable pictures yet of: Catalogue with content, the Quotes board; Grimmory, Speech models and Audiobookshelf settings
 past their error states (the fake server lacks the routes); Find a cover, "Which one is it?" and "What the web says" with
-results; paired About and updates. After the web review and with only one fixer running: capture them, send the sheets to
+results; paired About and updates. When a fixer slot is free: capture them, send the sheets to
 the app reviewer (resume it, or one Opus if it is gone), verify, file.
 
 ## Log
@@ -87,3 +108,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-22: app pictures taken (gallery plus a press-every-control pass); app reviewer started.
 - 2026-12-22: web pictures complete; app findings verified.
 - 2026-12-22: app issues filed; web reviewer started; first fixer started.
+- 2026-12-22: web review finished (195); verified; 16 web issues filed.
