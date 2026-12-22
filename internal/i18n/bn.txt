@@ -2976,7 +2976,9 @@ metadata.fetch.flash.covers.one = {n}টা কভার এসেছে বা 
 metadata.fetch.flash.covers.other = {n}টা কভার এসেছে বা ভালো হয়েছে
 metadata.fetch.flash.details.one = {n}টা ঘর ভরেছে
 metadata.fetch.flash.details.other = {n}টা ঘর ভরেছে
-metadata.fetch.flash.skipped = {n}টা যেমন ছিল (আরও স্পষ্ট ছবির সূত্র নেই)
+metadata.fetch.flash.skipped = {n}টা যেমন ছিল
+metadata.fetch.flash.nothing.one = {n}টা কাজের নতুন কিছু পাওয়া গেল না
+metadata.fetch.flash.nothing.other = {n}টা কাজের নতুন কিছু পাওয়া গেল না
 metadata.fetch.flash.failed = {n}টা পারা গেল না
 metadata.fetch.flash.uptodate = সব আগে থেকেই ঠিক আছে
 

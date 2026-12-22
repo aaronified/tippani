@@ -2411,6 +2411,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         {tab === 'checks' && (
           <div data-screen-label="checks">
             <ChecksPage
+              // THE TAB IS IN THE ADDRESS (/checks/files), so a door can open the tab it names (#154).
+              section={detail?.type === 'section' ? detail.id : null}
+              onSection={(id) => go('checks', id ? { type: 'section', id } : null)}
               onOpenBook={openBook}
               onOpenMovie={openMovie}
               onOpenQuotes={() => go('quotes', null)}

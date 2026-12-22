@@ -57,7 +57,7 @@ vi.mock('../../src/api.js', async (orig) => ({
 
 const { default: MetadataPage, PeopleConsole } = await import('../../src/MetadataPage.jsx')
 const { JOB_CAPS } = await import('../../src/jobs.js')
-const { useScreenBarState } = await import('../../src/ui.jsx')
+const { ToastHost, useScreenBarState } = await import('../../src/ui.jsx')
 
 let BAR = { keys: null }
 const Probe = () => {
@@ -97,7 +97,7 @@ afterEach(() => cleanup())
 
 const ADMIN = { username: 'alice', is_admin: true }
 const mount = async () => {
-  render(<><MetadataPage user={ADMIN} onOpenBook={() => {}} onOpenMovie={() => {}} onSearch={() => {}} /><Probe /></>)
+  render(<><MetadataPage user={ADMIN} onOpenBook={() => {}} onOpenMovie={() => {}} onSearch={() => {}} /><Probe /><ToastHost /></>)
   await screen.findByText(WIDTH <= 768 ? 'Works' : 'Duplicate works')
 }
 const fetchButton = () => screen.getByRole('button', { name: 'Fetch missing covers and metadata' })

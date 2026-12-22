@@ -308,7 +308,7 @@ export function parsePath(pathname) {
   // the same review. An unusable id is the bare console, as /books/abc is the
   // bare shelf.
   if (a === 'metadata' && b === 'reverify') return { tab: 'metadata', detail: workID(c) ? { type: 'reverify', id: workID(c) } : null }
-  if ((a === 'settings' || a === 'metadata') && b) return { tab: a, detail: { type: 'section', id: b } }
+  if ((a === 'settings' || a === 'metadata' || a === 'checks') && b) return { tab: a, detail: { type: 'section', id: b } }
   if (a === 'capture') return { tab: 'capture', detail: null }
   if (ROUTE_TABS.includes(a)) return { tab: a, detail: null }
   return { tab: 'home', detail: null }

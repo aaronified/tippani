@@ -213,7 +213,8 @@ export function useSourceActions(onChanged) {
 export function SourceFileRow({ s, withContext = null, quotes = 0, acts }) {
   return (
     <div className="flex flex-wrap items-start gap-3" data-testid="source-line">
-      <div className="min-w-0 flex-1 flex flex-col gap-1">
+      {/* 12em before the verbs take their own row: at flex-1 the name was what gave way, down to a sliver. */}
+      <div className="min-w-0 flex-[1_1_12em] break-words flex flex-col gap-1">
         <p>
           <b>{s.name}</b>
           {s.episode ? ` · ${s.episode.toUpperCase()}` : ''}

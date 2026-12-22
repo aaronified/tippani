@@ -161,8 +161,9 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
   const covers = useKindJob('covers', {
     discover: !!user?.is_admin,
     onSettled: (job) => {
+      // A toast, not a line on the page: the line was accent-red and moved everything down (#154).
       if (job.state === 'failed') setError(job.error || t('error.refetch.covers'))
-      else setFlash(coversFlash(job))
+      else toast(coversFlash(job))
       load()
     },
   })
@@ -206,6 +207,10 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
   }
   const mobile = useIsMobileScreen()
 
+  // THE COVERS FETCH FILLS WORKS, so it is offered on Works, and on the phone's index, which is about every
+  // section. Over People, Sources or Source files it did nothing to the list it sat above (#154). `sect` is
+  // declared below, so this is asked only once a render is through (the ⋯ builder, the rail's aside).
+  const fetchApplies = () => (mobile ? !routed || routed === 'works' : sect === 'works')
 
   // ADMIN-ONLY, AND ABSENT RATHER THAN GREYED for the same reason everywhere else
   // in this menu: a menu row cannot be disabled, so a reader who cannot run this
@@ -215,7 +220,7 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
     // The count that the page header carries on a desk. On a phone the header
     // does not draw, so it goes where the screen's name already is.
     sub: mobile ? t('metadata.counts.mobile') : null,
-    actions: () => (user?.is_admin
+    actions: () => (user?.is_admin && fetchApplies()
       ? [
           { id: 'h-do', heading: t('common.mono.actions.label') },
           { id: 'fetch', icon: <IconMetadata />, label: t('metadata.fetch.label'), onClick: () => fetchMissingCovers(false) },
@@ -229,7 +234,7 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
     // and writing the answers back is not.
     keys: mobile ? [
       { id: 'issues', label: t('metadata.issues.title'), icon: <IconChecks size={24} />, onClick: () => setIssuesOpen(true) },
-      ...(user?.is_admin ? [{
+      ...(user?.is_admin && fetchApplies() ? [{
         id: 'fetch',
         label: t('metadata.fetch.label'),
         icon: <IconMetadata />,
@@ -458,7 +463,7 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
           // THE TABS STAY ON SCREEN over the three long lists, above their stuck
           // toolbar, so a reader 400 rows down can still change section.
           stickyRail={sect === 'works' || sect === 'people' || sect === 'characters'}
-          aside={user?.is_admin ? {
+          aside={user?.is_admin && fetchApplies() ? {
             action: (
               <IconButton
                 icon={<IconMetadata />}
@@ -626,23 +631,22 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
   )
 }
 
-// coversFlash — what a finished covers job did, in the line the fetch has always
-// ended with. Skipped and failed are spelled out so a partial run reads as
-// intentional ("11 left as-is") rather than as nothing having happened; real
-// plural families where the English once hedged with "cover(s)". A run that was
-// stopped or cut short by a restart says so first, because its counts are what
-// it reached rather than the library's answer.
+// coversFlash — what a finished covers job did, as its toast says it. A run that
+// found nothing for the works it could not improve says that in one sentence;
+// otherwise only the counts that are not zero. A run that was stopped or cut
+// short by a restart says so first, because its counts are what it reached
+// rather than the library's answer.
 function coversFlash(job) {
   const { fetched, enriched, skipped, failed } = jobOutcome(job)
   const parts = []
-  if (fetched || enriched || skipped || failed) {
-    parts.push(
-      t('metadata.fetch.flash.covers', { count: fetched, n: fetched }),
-      t('metadata.fetch.flash.details', { count: enriched, n: enriched }),
-    )
+  if (job.state === 'succeeded' && skipped && !fetched && !enriched) {
+    parts.push(t('metadata.fetch.flash.nothing', { count: skipped, n: skipped }))
+  } else {
+    if (fetched) parts.push(t('metadata.fetch.flash.covers', { count: fetched, n: fetched }))
+    if (enriched) parts.push(t('metadata.fetch.flash.details', { count: enriched, n: enriched }))
     if (skipped) parts.push(t('metadata.fetch.flash.skipped', { n: skipped }))
-    if (failed) parts.push(t('metadata.fetch.flash.failed', { n: failed }))
   }
+  if (failed) parts.push(t('metadata.fetch.flash.failed', { n: failed }))
   if (job.state !== 'succeeded') return [jobStateLabel(job.state), ...parts].join(' · ')
   return parts.length ? parts.join(' · ') : t('metadata.fetch.flash.uptodate')
 }

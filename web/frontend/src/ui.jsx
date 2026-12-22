@@ -11938,7 +11938,10 @@ export function ToastHost() {
         // it: a polite live region announces the text, and the button is reachable
         // by keyboard for as long as the pill is up. Dismissing on click is the
         // point — the offer is taken, so the pill has nothing left to say.
-        <div className="toast" key={pill.n} role="status">
+        // THE KEYS NAME THEIR KIND. The pill and the hint below are siblings with
+        // a counter each, so a bare number gave both of them key 1: React then
+        // lost track of the pill and left it on screen for good (#154).
+        <div className="toast" key={`toast-${pill.n}`} role="status">
           {pill.msg}
           {pill.action && (
             <button
@@ -11956,7 +11959,7 @@ export function ToastHost() {
       )}
       {/* Re-keyed per message so a repeat replays the entrance — and so the
           bubble remounts, which re-runs its measure-and-place pass. */}
-      {h.msg && <HintBubble key={h.n} msg={h.msg} rect={h.rect} side={h.side} />}
+      {h.msg && <HintBubble key={`hint-${h.n}`} msg={h.msg} rect={h.rect} side={h.side} />}
     </>
   )
 }

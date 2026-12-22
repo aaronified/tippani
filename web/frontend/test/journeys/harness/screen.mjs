@@ -647,17 +647,21 @@ export function screenVerbs(getPage) {
   // whether or not the control followed the reader down. A toolbar that sticks and
   // a list that fills the screen are both facts about WHERE something is, and this
   // is the one question about where that a person asks without a ruler.
-  async function inReach(name, opts) {
+  // `whole` also asks about the control's top and bottom edges, for a button a bar
+  // slices: its middle is clear and the reader still sees half a button.
+  async function inReach(name, { whole = false, ...opts } = {}) {
     const el = await find('press', name, opts)
     try {
-      return await el.evaluate((node) => {
+      return await el.evaluate((node, whole) => {
         const r = node.getBoundingClientRect()
         const x = r.left + r.width / 2
-        const y = r.top + r.height / 2
-        if (r.width === 0 || y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false
-        const top = document.elementFromPoint(x, y)
-        return !!top && (node === top || node.contains(top) || top.contains(node))
-      })
+        const ys = [r.top + r.height / 2, ...(whole ? [r.top + 0.5, r.bottom - 0.5] : [])]
+        return ys.every((y) => {
+          if (r.width === 0 || y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false
+          const top = document.elementFromPoint(x, y)
+          return !!top && (node === top || node.contains(top) || top.contains(node))
+        })
+      }, whole)
     } finally {
       await el.dispose()
     }

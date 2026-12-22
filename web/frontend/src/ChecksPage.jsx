@@ -77,8 +77,12 @@ function FilesTab({ onOpenBook, onOpenMovie }) {
   )
 }
 
-export default function ChecksPage({ onOpenBook, onOpenMovie, onOpenQuotes }) {
-  const [tab, setTab] = useState('marks')
+export default function ChecksPage({ onOpenBook, onOpenMovie, onOpenQuotes, section = null, onSection = null }) {
+  const [picked, setPicked] = useState('marks')
+  const routed = TABS.some(([id]) => id === section) ? section : null
+  // With an address, the address alone says which tab: a bare /checks is Stray marks, or Back from
+  // /checks/files would leave Files drawn under it.
+  const tab = onSection ? routed || 'marks' : picked
   return (
     <section className="space-y-8" data-screen-label="checks">
       {/* Title only, and it is not drawn — see .page-header h1. The screen is
@@ -88,7 +92,9 @@ export default function ChecksPage({ onOpenBook, onOpenMovie, onOpenQuotes }) {
       <SectionRail
         sections={TABS.map(([id, label, icon]) => ({ id, label: t(label), icon }))}
         value={tab}
-        onChange={setTab}
+        // As Metadata's rail: controlled only where there is an address to control it with.
+        open={onSection ? !!routed : undefined}
+        onChange={(id) => { setPicked(id); onSection?.(id) }}
         ariaLabel={t('checks.tab.aria')}
       >
         <Suspense fallback={null}>
