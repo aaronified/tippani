@@ -6,10 +6,9 @@
 // is also what threw the help pop-up half off the screen). And the "Found files"
 // shortcut opened the Checks menu rather than the found files.
 //
-// THE MUTATIONS, both run. Put `flex-none` back on the two buttons' group (and
-// take the name's 12em basis away) and the first case goes red on the split words
-// and the slide. Point "Found files" back at /checks and the second goes red on
-// the menu.
+// THE MUTATIONS, both run. Put `flex-none` back on the two buttons' group, on a
+// row that does not wrap, and the first case goes red on the split words. Point
+// "Found files" back at /checks and the second goes red on the menu.
 //
 // SETUP KNOWS: PUT /admin/mounts {mounts:[{id,label,path}]}, POST /books {title,authors},
 // POST /annotations {book_id,quote}. An admin mounts folders, and the reader here is one.

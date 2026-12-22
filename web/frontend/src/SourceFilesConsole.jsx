@@ -182,24 +182,25 @@ function WorkFiles({ w, acts, scan, onAdd, onPick, onOpen }) {
   const canPick = onPick && (show || !held)
   return (
     <Card>
-      {/* items-start: with the verbs on their own row the card is taller, and the cover stays by the name. */}
-      <div className="flex items-start gap-3" data-testid="source-work">
-        {/* THE POSTER IS THE WAY INTO THE WORK, as it is on Stray marks. */}
-        <Tooltip label={t('cleanup.row.open.tip')} side="top">
-          <button type="button" className="cleanup-poster" aria-label={t('cleanup.row.open.aria', { label: w.item.title })} onClick={onOpen}>
-            <Cover path={w.cover} title={w.item.title} />
-          </button>
-        </Tooltip>
-        <div className="min-w-0 flex-1 flex flex-col gap-3">
-        {/* THE BUTTONS STAY BESIDE THE NAME, ON THE RIGHT, ONLY WHILE THE NAME KEEPS 12em. They were held on that
-            row at every width, and on a phone (and in a two-column desk card) the title column shrank to one
-            letter a line while the buttons ran off the page (#154). Short of room they take their own row. */}
+      <div className="flex flex-col gap-3" data-testid="source-work">
+        {/* THE BUTTONS STAY BESIDE THE NAME, ON THE RIGHT, ONLY WHILE THE NAME KEEPS ITS ROOM. They were held on
+            that row at every width, and on a phone (and in a two-column desk card) the title column shrank to one
+            letter a line while the buttons ran off the page (#154). Short of room they take their own row, the
+            card's whole width: beside the cover, the longer one stuck out of the card at 175% text. */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="min-w-0 flex-[1_1_12em] break-words">
-            <button type="button" className="tp-link min-w-0 text-start" onClick={onOpen}>
-              <b>{w.item.title}</b>
-            </button>{' '}
-            <span className="microcopy">{kindWord}</span>
+          <div className="flex min-w-0 flex-[1_1_15em] items-start gap-3">
+            {/* THE POSTER IS THE WAY INTO THE WORK, as it is on Stray marks. */}
+            <Tooltip label={t('cleanup.row.open.tip')} side="top">
+              <button type="button" className="cleanup-poster" aria-label={t('cleanup.row.open.aria', { label: w.item.title })} onClick={onOpen}>
+                <Cover path={w.cover} title={w.item.title} />
+              </button>
+            </Tooltip>
+            <div className="min-w-0 flex-1 break-words">
+              <button type="button" className="tp-link min-w-0 text-start" onClick={onOpen}>
+                <b>{w.item.title}</b>
+              </button>{' '}
+              <span className="microcopy">{kindWord}</span>
+            </div>
           </div>
           <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
             {canPick && (
@@ -234,7 +235,6 @@ function WorkFiles({ w, acts, scan, onAdd, onPick, onOpen }) {
             onRefuse={() => scan.refuse([c])}
           />
         ))}
-        </div>
       </div>
     </Card>
   )
