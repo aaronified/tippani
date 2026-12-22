@@ -20,6 +20,9 @@ const VARIANTS = [
   { id: 'desk-dark', width: 1280, height: 900, prefs: { theme: 'dark' } },
   { id: 'phone-big', width: 390, height: 844, phone: true, crawl: true, prefs: { theme: 'light', sizeDisplay: 175, sizeUi: 175, sizeMono: 175, sizeHand: 175 } },
   { id: 'phone-bn', width: 390, height: 844, phone: true, prefs: { theme: 'light', locale: 'bn' } },
+  // in-page states: tabs, pills, switches and expanders, which open nothing over the page
+  { id: 'phone-states', width: 390, height: 844, phone: true, states: true, prefs: { theme: 'light' } },
+  { id: 'desk-states', width: 1280, height: 900, states: true, prefs: { theme: 'light' } },
 ]
 const PLAIN_PREFS = { theme: 'light', sizeDisplay: 100, sizeUi: 100, sizeMono: 100, sizeHand: 100, locale: 'en' }
 
@@ -135,6 +138,97 @@ function routes(x) {
     ['Tags', '/tags'],
     ['Unknown address', '/nowhere'],
   ]
+}
+
+// ---- in-page states -----------------------------------------------------------------
+
+const TOGGLES = 'button, [role="tab"], [role="radio"], [role="switch"], [role="checkbox"], input[type="checkbox"], summary, [aria-expanded], [aria-pressed]'
+
+// what the page says, and which of its controls are on: two states that differ in neither are one picture
+const faceOf = (page) => page.evaluate(() => {
+  const main = document.querySelector('main') || document.body
+  const on = [...main.querySelectorAll('[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"],[aria-expanded="true"],input:checked,.active')]
+    .map((e) => (e.getAttribute('aria-label') || e.innerText || e.name || '').trim().slice(0, 30))
+  return `${main.innerText}|${on.join(',')}`.replace(/\d+/g, '#')
+})
+
+async function states(page, variant, base, screen, route, reset) {
+  await open(page, base, route)
+  const start = await faceOf(page)
+  const faces = new Set([start])
+  const list = sample(await togglesOn(page)).slice(0, 30)
+  for (const c of list) {
+    try {
+      await open(page, base, route)
+      await togglesOn(page)
+      await press(page, c.i)
+      if (await overlay(page)) continue
+      const face = await faceOf(page)
+      if (faces.has(face)) continue
+      faces.add(face)
+      const state = `after pressing ${c.name || 'an unnamed control'}`
+      await shot(page, variant, screen, state)
+      if (route.startsWith('/settings') || route === '/search') await reset()
+    } catch (e) { notes.push(`${variant} ${route} state [${c.name}]: ${e.message.split('\n')[0]}`) }
+  }
+  await reset()
+}
+
+async function togglesOn(page) {
+  return page.evaluate((sel) => {
+    let i = 0
+    document.querySelectorAll('[data-shoot-c]').forEach((e) => e.removeAttribute('data-shoot-c'))
+    const main = document.querySelector('main') || document.body
+    return [...main.querySelectorAll(sel)].flatMap((el) => {
+      const r = el.getBoundingClientRect()
+      const st = getComputedStyle(el)
+      if (!r.width || !r.height || st.visibility === 'hidden' || st.display === 'none' || el.disabled) return []
+      const name = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || el.parentElement?.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+      el.setAttribute('data-shoot-c', String(i))
+      return [{ i: i++, name, cls: el.className && String(el.className).slice(0, 60) }]
+    })
+  }, TOGGLES)
+}
+
+// the screens no press reaches: the picture framer and a finished re-verify
+async function extraScreens(page, variant, base, api, x, picture) {
+  try {
+    await open(page, base, `/books/${x.books[1]}`)
+    await page.getByRole('button', { name: /^details$/i }).first().click({ timeout: 3000 })
+    await page.waitForTimeout(600)
+    await shot(page, variant, 'Book page', 'details, before a cover is chosen')
+    const file = page.locator('input[type="file"]').first()
+    if (await file.count()) {
+      await file.setInputFiles(picture)
+      await page.waitForTimeout(900)
+      await shot(page, variant, 'Book page', 'a wide picture chosen as the cover')
+    }
+  } catch (e) { notes.push(`${variant} cover: ${e.message.split('\n')[0]}`) }
+  try {
+    await open(page, base, '/metadata/people')
+    const name = page.getByText('Albert Einstein', { exact: true }).first()
+    await name.click({ timeout: 3000 })
+    await page.waitForTimeout(700)
+    await shot(page, variant, 'Person record', 'open')
+    const file = page.locator('input[type="file"]').first()
+    if (await file.count()) {
+      await file.setInputFiles(picture)
+      await page.waitForTimeout(900)
+      await shot(page, variant, 'Person record', 'a wide picture chosen as the portrait')
+    }
+  } catch (e) { notes.push(`${variant} portrait: ${e.message.split('\n')[0]}`) }
+  try {
+    const r = await api('POST', '/metadata/reverify', { book_ids: x.books.slice(0, 2), movie_ids: x.movies.slice(0, 1) })
+    const job = r.job_id ?? r.job?.id ?? r.id
+    notes.push(`${variant} reverify answered ${JSON.stringify(r).slice(0, 200)}`)
+    if (job) {
+      await page.waitForTimeout(4000)
+      await open(page, base, `/metadata/reverify/${job}`)
+      await page.waitForTimeout(1000)
+      await shot(page, variant, 'Re-verify review', 'a finished check that reached no catalogue')
+      await scrollShots(page, variant, 'Re-verify review', 'page')
+    }
+  } catch (e) { notes.push(`${variant} reverify: ${e.message.split('\n')[0]}`) }
 }
 
 // ---- the walk -----------------------------------------------------------------------
@@ -342,7 +436,8 @@ async function main() {
   const { api } = apiSession(base)
   await api('POST', '/auth/login', USER)
   await extras(api, library)
-  const list = routes(await ids(api))
+  const x = await ids(api)
+  const list = routes(x)
 
   for (const v of VARIANTS) {
     if (ONLY.length && !ONLY.includes(v.id)) continue
@@ -360,6 +455,20 @@ async function main() {
     await shot(page, v.id, 'Sign in', 'wrong password')
     await signIn(page, base, USER)
 
+    if (v.states) {
+      const reset = () => api('PUT', '/auth/me/preferences', { ...PLAIN_PREFS, ...v.prefs, showAnthologies: true }).catch(() => {})
+      const picture = path.join(library, 'wide.png')
+      execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image, ImageDraw\nim = Image.new("RGB", (1600, 700), (190, 120, 60))\nd = ImageDraw.Draw(im)\nd.ellipse((600, 150, 1000, 550), fill=(40, 60, 90))\nim.save(sys.argv[1])', picture])
+      await extraScreens(page, v.id, base, api, x, picture)
+      for (const [screen, route] of list) {
+        await states(page, v.id, base, screen, route, reset)
+        fs.writeFileSync(path.join(OUT, 'manifest.tsv'), manifest.join('\n') + '\n')
+        fs.writeFileSync(path.join(OUT, 'notes.txt'), notes.join('\n') + '\n')
+        console.log(`${v.id} ${route}: ${shots} pictures`)
+      }
+      await ctx.close()
+      continue
+    }
     for (const [screen, route] of list) {
       try {
         await open(page, base, route)

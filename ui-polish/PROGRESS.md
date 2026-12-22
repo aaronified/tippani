@@ -26,9 +26,9 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | # | Stage | State |
 |---|---|---|
 | 1 | Progress file on this branch | done |
-| 2 | Screenshots of every app screen | running |
-| 3 | Screenshots of every web screen | running |
-| 4 | Two Opus reviewers | not started |
+| 2 | Screenshots of every app screen | done: 994 pictures, 801 distinct, 201 sheets |
+| 3 | Screenshots of every web screen | main walk done (1205 pictures); in-page states running |
+| 4 | Two Opus reviewers | app reviewer running, writing `ui-polish/findings/app.md`; web reviewer waits for the web pictures |
 | 5 | Verify findings, file issues | not started |
 | 6 | Close issues one by one (Sonnet) | not started |
 
@@ -39,6 +39,8 @@ Not committed (large, and regenerable).
 - **Web:** `go build -o /tmp/tippani-bin ./cmd/tippani`, `npm ci` in `web/frontend` and `scripts/screenshots`, then
   `node ui-polish/web/shoot.cjs /tmp/tippani-bin <out> [phone|desk|phone-dark|desk-dark|phone-big|phone-bn]`. One process
   per crawled variant (phone, desk, phone-big) runs in parallel; each boots its own offline server.
+- Sheets: `python3 -I ui-polish/sheets.py <out> <manifest>:<dir> ...` (web manifests are written by `shoot.cjs`; app
+  ones need the file name added as the second column).
 - **App:** see `ui-polish/README.md` on `claude/relaxed-hopper-15k6h7` in `aaronified/tippani-app`.
 - Fixtures: the journeys' curated library plus hostile rows (web); `test/review/review_data.dart` (app). No real backup.
 
@@ -49,3 +51,4 @@ None filed yet.
 ## Log
 
 - 2026-12-22: started.
+- 2026-12-22: app pictures taken (gallery plus a press-every-control pass); app reviewer started.
