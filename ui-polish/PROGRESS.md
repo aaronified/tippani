@@ -28,9 +28,9 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 1 | Progress file on this branch | done |
 | 2 | Screenshots of every app screen | done: 994 pictures, 801 distinct, 201 sheets |
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
-| 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web reviewer starting |
-| 5 | Verify findings, file issues | app verified (`findings/app-verdicts.md`: 145 to file); web not started |
-| 6 | Close issues one by one (Sonnet) | not started |
+| 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web reviewer running (434 sheets, `findings/web.md`; sheets built by `sheets.py`) |
+| 5 | Verify findings, file issues | app done (issues below); web not started |
+| 6 | Close issues one by one (Sonnet) | app started |
 
 ## Screenshots
 
@@ -46,10 +46,37 @@ Not committed (large, and regenerable).
 
 ## Issues
 
-None filed yet.
+App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by number.
+
+| Issue | Area | Severity | State |
+|---|---|---|---|
+| tippani-app#318 | Large text breaks layouts | high | open |
+| tippani-app#319 | The floating button and message bar cover content | high | open |
+| tippani-app#320 | Home: headings, banner, empty states | medium | open |
+| tippani-app#321 | Library shelf and filters | high | open |
+| tippani-app#322 | Work sheet | medium | open |
+| tippani-app#323 | Editing on the work sheet and in dialogs | medium | open |
+| tippani-app#324 | Boards, anthologies and tags | medium | open |
+| tippani-app#325 | Quote sheet and reading screens | medium | open |
+| tippani-app#326 | Quote and work forms | medium | open |
+| tippani-app#327 | Share and quote in context | medium | open |
+| tippani-app#328 | Person and character pages | medium | open |
+| tippani-app#329 | Import, checks and pending import | medium | open |
+| tippani-app#330 | Daily quiz and review settings | high | open |
+| tippani-app#331 | Player and mini player | high | open |
+| tippani-app#332 | Downloads and audiobook pages | medium | open |
+| tippani-app#333 | Bookmark tuner and speech check | medium | open |
+| tippani-app#334 | Scan, crop, dictionary and saved words | low | open |
+| tippani-app#335 | Settings hub and settings pages | medium | open |
+| tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | open |
+| tippani-app#337 | Pairing, offline and old-server states | medium | open |
+| tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | open |
+| tippani-app#339 | Tour, cover search, source search and web review | medium | open |
+| tippani-app#340 | Bengali interface has English strings | medium | open |
 
 ## Log
 
 - 2026-12-22: started.
 - 2026-12-22: app pictures taken (gallery plus a press-every-control pass); app reviewer started.
 - 2026-12-22: web pictures complete; app findings verified.
+- 2026-12-22: app issues filed; web reviewer started; first fixer started.
