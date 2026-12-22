@@ -74,6 +74,13 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#339 | Tour, cover search, source search and web review | medium | open |
 | tippani-app#340 | Bengali interface has English strings | medium | open |
 
+## Still to do (app coverage gap)
+
+No usable pictures yet of: Catalogue with content, the Quotes board; Grimmory, Speech models and Audiobookshelf settings
+past their error states (the fake server lacks the routes); Find a cover, "Which one is it?" and "What the web says" with
+results; paired About and updates. After the web review and with only one fixer running: capture them, send the sheets to
+the app reviewer (resume it, or one Opus if it is gone), verify, file.
+
 ## Log
 
 - 2026-12-22: started.
