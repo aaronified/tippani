@@ -26,15 +26,21 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | # | Stage | State |
 |---|---|---|
 | 1 | Progress file on this branch | done |
-| 2 | Screenshots of every app screen | not started |
-| 3 | Screenshots of every web screen | not started |
+| 2 | Screenshots of every app screen | running |
+| 3 | Screenshots of every web screen | running |
 | 4 | Two Opus reviewers | not started |
 | 5 | Verify findings, file issues | not started |
 | 6 | Close issues one by one (Sonnet) | not started |
 
 ## Screenshots
 
-Not committed (large, and regenerable). How to regenerate is recorded here once stages 2 and 3 are done.
+Not committed (large, and regenerable).
+
+- **Web:** `go build -o /tmp/tippani-bin ./cmd/tippani`, `npm ci` in `web/frontend` and `scripts/screenshots`, then
+  `node ui-polish/web/shoot.cjs /tmp/tippani-bin <out> [phone|desk|phone-dark|desk-dark|phone-big|phone-bn]`. One process
+  per crawled variant (phone, desk, phone-big) runs in parallel; each boots its own offline server.
+- **App:** see `ui-polish/README.md` on `claude/relaxed-hopper-15k6h7` in `aaronified/tippani-app`.
+- Fixtures: the journeys' curated library plus hostile rows (web); `test/review/review_data.dart` (app). No real backup.
 
 ## Issues
 
