@@ -3063,7 +3063,9 @@ metadata.fetch.flash.covers.one = {n} cover fetched/upgraded
 metadata.fetch.flash.covers.other = {n} covers fetched/upgraded
 metadata.fetch.flash.details.one = {n} detail filled
 metadata.fetch.flash.details.other = {n} details filled
-metadata.fetch.flash.skipped = {n} left as-is (no higher-res source)
+metadata.fetch.flash.skipped = {n} unchanged
+metadata.fetch.flash.nothing.one = Nothing new was found for {n} work
+metadata.fetch.flash.nothing.other = Nothing new was found for {n} works
 metadata.fetch.flash.failed = {n} failed
 metadata.fetch.flash.uptodate = everything already up to date
 

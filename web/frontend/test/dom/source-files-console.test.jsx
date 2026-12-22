@@ -96,6 +96,14 @@ describe('Metadata > Source files', () => {
     await waitFor(() => expect(screen.queryByText(/A file was found in Books/)).toBeNull())
   })
 
+  it('puts Stop where Scan was while a scan runs, not beside it', async () => {
+    open()
+    fireEvent.click(await screen.findByRole('button', { name: 'Scan' }))
+    expect(await screen.findByRole('button', { name: 'Stop scanning' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Scan/ })).toBeNull()
+    expect(screen.getByText(/Scanning…/)).toBeTruthy()
+  })
+
   it('says the server did not answer a Scan, and gives the button back', async () => {
     // What a request that never settles turns into once its timeout passes.
     scanAnswer = () => ({ ok: false, status: 0, data: null })

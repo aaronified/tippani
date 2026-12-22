@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Metadata header behaves.** Fetch and Reset section are no longer sliced by the header
+  bar. Fetch is offered on Works, and on a phone's Metadata home, not over the lists it does
+  nothing to. What a fetch found arrives as a pop-up ("Nothing new was found for 29 works")
+  instead of a red line that pushed the page down, and a pop-up no longer stays on screen for
+  good when a hover label is up as it arrives (#154).
+
+- **Found files opens the found files.** It landed on the Checks menu. Checks' two tabs now have
+  addresses (/checks/marks and /checks/files), so Back walks between them (#154).
+
+- **Metadata > Source files reads on a phone.** A work's title was squeezed to one letter a line
+  by its two buttons, which also ran off the page and threw the folder help half off the screen.
+  The buttons now take their own row when the title has no room beside them, on a narrow desktop
+  card too, and Stop stands where Scan was while a scan runs (#154).
+
 ## [3.23.1] - 2026-12-21
 
 ### Fixed

@@ -10778,6 +10778,10 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
 .meta-rail-row {
   display: flex; align-items: flex-end; gap: var(--edge, 12px);
   border-bottom: 1px solid var(--line);
+  /* ROOM FOR THE FAR-END BUTTON, which takes no height (below) and so rose out of the top of the row, under
+     the header bar (#154). A floor on every such row, with or without a button, so the tabs sit at one height:
+     the button (44px, or its text plus padding at large type), its 7px margin, and air above it. */
+  min-height: calc(max(44px, var(--type-ui-15) * 1.5 + 21px) + 16px);
 }
 .meta-rail-row > .meta-rail { flex: 1; min-width: 0; border-bottom: 0; }
 .meta-rail-aside {

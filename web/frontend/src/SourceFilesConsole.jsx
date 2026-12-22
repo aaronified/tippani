@@ -90,22 +90,26 @@ export default function SourceFilesConsole({ lib, onOpenBook, onOpenMovie }) {
             <MonoLabel>{t('files.folders.title')}</MonoLabel>
             <InfoDot title={t('files.folders.title')} text={t('files.folders.info')} />
             <span className="flex-1" />
-            {scan.scanning && (
+            {/* STOP TAKES SCAN'S OWN PLACE. Drawn beside it, it pushed the greyed Scan onto a row of its
+                own and the whole page down (#154). */}
+            {scan.scanning ? (
               <GhostButton type="button" icon={<IconStop />} keepLabel className="tp-btn-danger" aria-label={t('found.stop.aria')} onClick={scan.stop}>
                 <span>{t('found.stop')}</span>
               </GhostButton>
-            )}
-            {mounts.length > 0 && (
-              <GhostButton type="button" disabled={scan.scanning || scan.starting} onClick={scan.scan}>
+            ) : mounts.length > 0 && (
+              <GhostButton type="button" disabled={scan.starting} onClick={scan.scan}>
                 <IconRefresh />
-                <span>{scan.scanning ? t('found.scanning') : t('found.scan')}</span>
+                <span>{t('found.scan')}</span>
               </GhostButton>
             )}
           </div>
           {scan.mounts !== null && mounts.length === 0 && !scan.loadError && <p className="microcopy">{t('files.folders.none')}</p>}
           {mounts.length > 0 && <p>{mounts.map((m) => m.label).join(' · ')}</p>}
           {scan.found && (
-            <p className="microcopy">{t('found.counts', { files: sum('scanned'), found: sum('found'), unclaimed: sum('unclaimed') })}</p>
+            <p className="microcopy">
+              {scan.scanning && `${t('found.scanning')} `}
+              {t('found.counts', { files: sum('scanned'), found: sum('found'), unclaimed: sum('unclaimed') })}
+            </p>
           )}
           {scan.loadError && <LoadFailed text={scan.loadError} onRetry={scan.mounts?.length ? scan.reload : scan.retry} />}
           {scan.badLines.map((line) => (
@@ -115,7 +119,7 @@ export default function SourceFilesConsole({ lib, onOpenBook, onOpenMovie }) {
             <button type="button" className="tp-link" onClick={() => goTo('/settings/server')}>
               {t('files.folders.settings')}
             </button>
-            <button type="button" className="tp-link" onClick={() => goTo('/checks')}>
+            <button type="button" className="tp-link" onClick={() => goTo('/checks/files')}>
               {t('files.folders.checks')}
             </button>
           </p>
@@ -178,7 +182,8 @@ function WorkFiles({ w, acts, scan, onAdd, onPick, onOpen }) {
   const canPick = onPick && (show || !held)
   return (
     <Card>
-      <div className="flex gap-3" data-testid="source-work">
+      {/* items-start: with the verbs on their own row the card is taller, and the cover stays by the name. */}
+      <div className="flex items-start gap-3" data-testid="source-work">
         {/* THE POSTER IS THE WAY INTO THE WORK, as it is on Stray marks. */}
         <Tooltip label={t('cleanup.row.open.tip')} side="top">
           <button type="button" className="cleanup-poster" aria-label={t('cleanup.row.open.aria', { label: w.item.title })} onClick={onOpen}>
@@ -186,15 +191,17 @@ function WorkFiles({ w, acts, scan, onAdd, onPick, onOpen }) {
           </button>
         </Tooltip>
         <div className="min-w-0 flex-1 flex flex-col gap-3">
-        {/* NOT WRAPPED: the buttons stay on the right of the card, beside the name, at every width. */}
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <button type="button" className="tp-link min-w-0" onClick={onOpen}>
+        {/* THE BUTTONS STAY BESIDE THE NAME, ON THE RIGHT, ONLY WHILE THE NAME KEEPS 12em. They were held on that
+            row at every width, and on a phone (and in a two-column desk card) the title column shrank to one
+            letter a line while the buttons ran off the page (#154). Short of room they take their own row. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-[1_1_12em] break-words">
+            <button type="button" className="tp-link min-w-0 text-start" onClick={onOpen}>
               <b>{w.item.title}</b>
             </button>{' '}
             <span className="microcopy">{kindWord}</span>
           </div>
-          <div className="flex flex-none flex-wrap items-center justify-end gap-2">
+          <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
             {canPick && (
               <GhostButton type="button" onClick={onPick}>
                 <IconSourceFile />
@@ -247,7 +254,7 @@ export function ScanShortcuts() {
         <GhostButton icon={<IconRefresh />} keepLabel disabled={scan.scanning || scan.starting} onClick={scan.scan}>
           {scan.scanning ? t('found.scanning') : t('found.scan')}
         </GhostButton>
-        <GhostButton icon={<IconChecks />} keepLabel onClick={() => goTo('/checks')}>
+        <GhostButton icon={<IconChecks />} keepLabel onClick={() => goTo('/checks/files')}>
           {t('files.found.label')}
           {waiting > 0 && <Tally n={waiting} icon={<IconSourceFile />} word={t('files.found.word')} />}
         </GhostButton>
