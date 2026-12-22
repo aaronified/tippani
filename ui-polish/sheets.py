@@ -5,7 +5,8 @@ Usage: python3 -I sheets.py OUT_DIR MANIFEST:PICTURE_DIR [MANIFEST:PICTURE_DIR .
 
 A manifest is tab separated. Web: number, file, screen, state, variant. App: number, file, screen, state, variant, size, data.
 Phone pictures go four to a sheet at one image pixel per CSS pixel; wide pictures go two to a sheet, one above the
-other. Deep scrolls of the same page are left out, and the dark and Bengali variants keep one scroll. INDEX.tsv lists
+other. Deep scrolls of the same page are left out, the dark and Bengali variants keep one scroll, and a panel
+repeated for many people or works is kept twice. INDEX.tsv lists
 every picture kept: id, sheet, screen, state, variant, original file.
 """
 import hashlib
@@ -27,7 +28,20 @@ for src in sources:
         if len(f) >= 5:
             rows.append((folder, f))
 
-seen, kept = {}, []
+# A panel opened for one person or work after another is one screen: keep two examples of it.
+NAMES = r"(Alba|Anselm|Bertil|Ferran|Lioba|Perrin|Vesna|Ysolde|Quilla|Rhoda|Subhas|Albert|Rabindranath|Somebody)\b[^,]*?"
+
+
+def family(state):
+    s = re.sub(r" scrolled \d+$", "", state)
+    tail = state[len(s):]
+    s = re.sub(r"\b(Edit note for|Delete word|Open|Select|Hide the quotes of|Look up|View cover of) [^,]+", r"\1 X", s)
+    s = re.sub(NAMES + r"(?=( into another|, then|$))", "X", s)
+    s = re.sub(r"(pressed|after pressing) [^,]+ \u00b7 [^,]*", r"\1 CARD", s)
+    return s + tail
+
+
+seen, kept, families = {}, [], {}
 for folder, f in rows:
     path = os.path.join(folder, f[1])
     if not os.path.exists(path):
@@ -42,6 +56,11 @@ for folder, f in rows:
     if key in seen:
         continue
     seen[key] = True
+    group = (f[2], family(f[3]), f[4])
+    if family(f[3]) != f[3]:
+        families[group] = families.get(group, 0) + 1
+        if families[group] > 2:
+            continue
     kept.append((path, f, im.size))
 
 LABEL = 28
