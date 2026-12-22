@@ -10,7 +10,7 @@ into an ADR and its page is deleted.
 
 ## Built
 
-Up to 3.7.1, see the changelog. In brief:
+Up to 3.21.0, see the changelog. In brief:
 
 - A self-hosted home for book highlights, film and show dialogue, and quotes from anywhere else, in one static Go binary with
   the app embedded. Import from Kindle, Readest, Bookcision, Hardcover, Goodreads and IMDb; export and round-trip as Markdown.
@@ -91,9 +91,52 @@ The files a work's quotes came from, which the app used to refuse to hold:
 - **3.6.2:** Attach from folder on Metadata > Source files, search and folding on the Stray marks tab, the Accept all body cap on
   Checks, and a dismissable phone search dropdown.
 
+## Built in 3.8.0 to 3.21.0
+
+- **Anthologies look like a book** (3.8.0 to 3.10.0): a landscape poster, a description, and a passage that can show or say its own
+  parts for that anthology only. **Change one surface yourself** on Settings › Theme (3.10.0; [Plan: tile slots](Plan-Tile-Slots.md)
+  holds the rest).
+- **For the Android app** (3.9.0 on): create routes honour an `Idempotency-Key`, a quote can come from voice, the phone syncs only
+  what changed (`GET /sync/changes`, 3.15.1) and can ask for a small cover, and another reader's picture is no longer served.
+- **Audiobookshelf** (3.11.0 to 3.15.0): the server handles the reader's own Audiobookshelf, with a card on Settings › Server, a
+  gateway for the phone's player, separate shelf state for the audiobook, and edits sent back
+  ([ADR-0937](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md)). The server can also hold the speech models for the
+  phone ([ADR-0941](ADR-0941-The-Server-Holds-The-Speech-Models-And-Phones-Download-Them-From-It.md)), and translation on demand is
+  built ([ADR-0948](ADR-0948-Translation-Is-An-Engine-That-Runs-Only-While-A-Press-Is-Being-Answered.md)).
+- **The web app, stripped for the iPhone** (3.13.0; [ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md)):
+  Stats, Bin, Tags, Review, Imports, group-by, multi-select and most of Settings are gone from the web and live in the Android app; a
+  service worker lets it run as a home-screen app with no signal. A waiting quote's words can be edited one row at a time.
+- **KOReader, alpha** (3.15.2, [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md)): a pairing code
+  for a KOReader, a credential that opens only `/api/koreader/v1/`, a book's furthest place and its notes into the import queue. The
+  plugin is [tippani.koreader](https://github.com/aaronified/tippani.koreader), released as v0.1.0-alpha on 11 December 2026; it has not
+  yet been run on a device. The server half of the rest is built since ([ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md)):
+  each library ebook's KOReader hash, a shelf per device, the book streamed from the read-only folder with `Range`, approved notes
+  coming down, and the setup page's backend. The OPDS catalogue at `/opds/` is built after that ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md); basic auth with a KOReader credential, tested with an XML parser and not yet with an OPDS client). The web's KOReader card in Settings and a book's KOReader shelf button are built ([ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md); run in a browser, not with a device). The app's screen and the plugin's use of these routes are not built
+  ([plan](Plan-KOReader-Sync.md)). **Readest** (3.20.0, [ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md)):
+  Tippani answers the kosync protocol at `/api/kosync`, so Readest's KOReader sync, given a KOReader credential as its password,
+  saves and reads the same place a KOReader does; no Readest has been run against it yet. **A name of its own** (3.21.0,
+  [ADR-0976](ADR-0976-Every-KOReader-And-Readest-Has-A-Name-Of-Its-Own-And-A-Shelf-Named-For-It.md)): pairing a second device under a name
+  already used numbers it (`Kobo 2`), so each device's shelf can be told apart; a shelf is where a book is put and a status
+  (reading, paused, abandoned, finished) is where the reader is with it, and the apps draw them as two controls (the web still labels
+  status "Shelf" and follows later).
+- **Also in 3.18.0:** a word saved from the ebook reader, a bookmark and the place reached in each file of a book are kept on the
+  server, so the phone and the web agree ([ADR-0970](ADR-0970-What-The-Ebook-Reader-Keeps-Is-Three-Lists-On-The-Server-So-An-Added-Word-Is-The-Same-On-The-Phone-And-The-Web.md));
+  a phone can look a phrase up on Wikipedia and a work's Fandom wiki, and Fill gaps takes a description or picture from them
+  ([ADR-0971](ADR-0971-A-Reader-Can-Look-A-Phrase-Up-On-Wikipedia-And-A-Works-Fandom-Wiki-And-A-Pinned-Works-Gaps-Are-Filled-From-Them.md));
+  and one list of typefaces serves the server and the phone, with a Fonts card
+  ([ADR-0969](ADR-0969-A-Typeface-Is-A-Family-A-Style-And-A-Weight-And-The-Same-List-Is-The-Servers-And-The-Phones.md)).
+- **Grimmory** (3.16.0 to 3.17.0; [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md)
+  to [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md)):
+  books, file types, metadata, series, ratings, reading state and annotations are synced through its API, or read from its database with
+  a read-only user Tippani makes itself ([ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md));
+  it runs on the same fifteen-minute clock as Audiobookshelf; provider ratings are kept beside a book; and from 3.17.0 the server hands
+  a phone a book's file from the reader's own Grimmory (`grimmory-files`, API revision 25), the bytes never passing through it. It has
+  run against the owner's Grimmory v3.5.1.
+- **Sign in by your reverse proxy** (forward-auth, 3.16.2, [ADR-0965](ADR-0965-Tippani-Can-Sign-A-Reader-In-By-The-Reverse-Proxy-s-Header-From-The-Proxy-s-Address-Only.md)).
+
 ## Where things stand
 
-The latest release is **3.7.1** and `[Unreleased]` is empty. Work is taken one pull request at a time
+The latest release is **3.21.0** and `[Unreleased]` is empty. Work is taken one pull request at a time
 ([ADR-0925](ADR-0925-Work-Goes-Through-Pull-Requests-And-The-Release-Rebuilds-Dist.md)); CI on `main` is green.
 
 **What is left, in order:**
@@ -153,10 +196,11 @@ of §7, is filed here as it is taken on.
 
 These are the open [bug issues](https://github.com/aaronified/tippani/issues?q=is%3Aopen+label%3Abug).
 
-- [#14](https://github.com/aaronified/tippani/issues/14): catalogue exports written by 1.1.0 or earlier can re-import as books.
-  1.1.1 made the export always write `type: movie` or `type: show`, which routes a file back to the right importer; older files
-  carry nothing identifying them, and a detector cannot infer what the file never recorded. Re-export it, or add a `type:`
-  line by hand. It stays listed rather than pretending to be fixable.
+- [#14](https://github.com/aaronified/tippani/issues/14): a catalogue export written by 1.1.0 or earlier can re-import as a book
+  into a library that does not hold that film. 1.1.1 made the export always write `type: movie` or `type: show`; older files carry
+  nothing identifying them. Imported back into the library they came from, they now come home: a file that names no kind, whose
+  every title is a film or show of yours and none a book, is read as the catalogue. Into any other library, re-export it or add a
+  `type:` line by hand. That half stays listed, because a detector cannot infer what the file never recorded.
 - [#46](https://github.com/aaronified/tippani/issues/46): Profile at 175% text scrolls 5 px sideways on a phone. (Its
   avatars are circles now.)
 - [#49](https://github.com/aaronified/tippani/issues/49): under CPU throttling the film-line journey's second case lands on
@@ -189,7 +233,7 @@ What I would pick up now. Short, mostly cheap, and each one either removes a dai
 
 All local — no email round-trips anywhere in this section, which is the constraint that decides most of its shape.
 
-- **Sign in through the reverse proxy you already run** — **OIDC** shipped in 3.0.0 (Authelia, Authentik, Keycloak and any other OpenID provider); what is left is the cheaper half, **forward-auth**: trust a configured identity header when `TRUSTED_PROXY` is set, which is the same trust boundary the login rate limiter already reasons about for `X-Forwarded-For`. Anyone fronting their box with Authelia, Authentik or Tinyauth wants their whole estate behind one sign-in, and it is the most-asked thing on this list. Local passwords stay, and stay the default.
+- **Sign in through the reverse proxy you already run** — **OIDC** shipped in 3.0.0 (Authelia, Authentik, Keycloak and any other OpenID provider); the cheaper half, **forward-auth**, is built too ([ADR-0965](ADR-0965-Tippani-Can-Sign-A-Reader-In-By-The-Reverse-Proxy-s-Header-From-The-Proxy-s-Address-Only.md)): it trusts a configured identity header from the proxy's listed address only, and it is off by default. What follows is the original wording: trust a configured identity header when `TRUSTED_PROXY` is set, which is the same trust boundary the login rate limiter already reasons about for `X-Forwarded-For`. Anyone fronting their box with Authelia, Authentik or Tinyauth wants their whole estate behind one sign-in, and it is the most-asked thing on this list. Local passwords stay, and stay the default.
 - **Stronger sign-in (opt-in)** — **passkeys (WebAuthn)** and **TOTP 2FA** layered over today's password + hashed-token sessions, for boxes reachable past the LAN. Off unless you turn it on; the password stays the fallback.
 - **Scope the API tokens, and add webhooks.** Device tokens exist; what they have no notion of is *scope* — a token that may read stats but not write quotes, which is what an Obsidian sync or the dashboard widget actually wants. Outbound **webhooks** on events are the other half.
 - **List and revoke browser sessions individually.** Paired devices can each be unpaired by name, but browser sessions can only be dropped all at once by changing your password — so "sign out that other laptop" currently means signing out everything.
@@ -383,6 +427,8 @@ Getting Tippani discoverable where self-hosters actually browse. No code here �
 
 ### §19 Grimmory sync (self-hosted, direct MariaDB) ([#35](https://github.com/aaronified/tippani/issues/35))
 
+**Built (3.16.0 to 3.17.0), by the REST API and then the database (see Built in 3.8.0 to 3.21.0 above).** The paragraph below is the original idea and is kept for the record. **Superseded in method (9 December 2026):** the sync now goes through Grimmory's REST API as the reader, not its database. See [Plan: Grimmory sync](Plan-Grimmory-Sync.md) and [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md). The text below is the original plan. On 9 December 2026 the owner asked for the database to be read first after all, with the API as the fallback and the only way anything is written: [ADR-0964](ADR-0964-Grimmory-Is-Read-From-Its-Own-Database-First-And-Written-Only-Through-Its-API.md).
+
 A pull source for anyone already running **Grimmory** self-hosted: point Tippani at that instance's MariaDB database and sync straight from its tables, with no export file in the loop. It reads book covers, edition metadata and annotations directly from Grimmory's schema and folds them into the same idempotent, cross-source dedupe as the file importers, so a re-sync never doubles a passage. Covers come across too, which needs read access to Grimmory's cover store — so the plan assumes both services sit in the **same compose file**: Tippani is handed the Grimmory DSN plus the relevant media path, wired through the environment. Read-only and opt-in — nothing runs without a configured DSN. A first pass is a one-shot pull, with a scheduled re-sync as the follow-up. Unverified until I can test it against a real Grimmory box.
 
 ---
@@ -457,6 +503,8 @@ Building OCR into the Go binary isn't worth the weight, and that hasn't changed:
 Tippani is a home for what you *marked*, not for what you own. Grimmory, Kavita, Calibre-Web and Audiobookshelf all do the shelf properly, one of them is already a planned sync source (§19), and competing with them would mean carrying a format zoo, a streaming path and a storage story for no gain.
 
 The line moved in 3.4.0, and it moved in writing: a work may now keep **the file its quotes came from** (a subtitle track, an ebook), because that is the only way to show a quote in context or to find where it sits. What did not move is the part that was always the boundary: **serving.** The app never renders such a file, never hands it back, never offers a reader, an OPDS catalogue or a sync to a device; what leaves the server is extracted text. And reading **annotations** out of KOReader or Kobo is very much wanted and is in §8.
+
+Two things moved after that, and neither is the server rendering a file. **The Android app has a reader of its own** (a downloaded EPUB, MOBI, AZW3, FB2, CBZ or PDF opens inside the app); that is the app's decision in its own repository and the server still has no reader. And the server now **points a phone at a book's file in the reader's own Grimmory** (`grimmory-files`, [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md)) without the bytes passing through it. Serving a book from the mounted library to a KOReader (ADR-0972) and an OPDS catalogue of it ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md)) are built since, to a KOReader credential and read-only; the plugin and the setup page remain planned ([plan](Plan-KOReader-Sync.md)).
 
 ### Social features
 

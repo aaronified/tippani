@@ -74,6 +74,7 @@ func (s *Server) forgetAccountGrants() {
 type pairingCode struct {
 	userID  int64
 	expires time.Time
+	scope   string // what the claimed token opens: auth.ScopeApp or auth.ScopeKOReader
 }
 
 // newPairingCode returns a random code from pairingAlphabet.
@@ -100,13 +101,42 @@ func newPairingCode() (string, error) {
 // is the half that proves who the new device will belong to.
 func (s *Server) handleStartPairing(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
-	code, err := newPairingCode()
+	// An empty body is the phone's pairing, as it always was; {"scope":"koreader"} mints a code for an e-reader.
+	var req struct {
+		Scope string `json:"scope"`
+	}
+	if r.ContentLength != 0 && !decodeBody(w, r, &req) {
+		return
+	}
+	scope := req.Scope
+	switch scope {
+	case "":
+		scope = auth.ScopeApp
+	case auth.ScopeApp, auth.ScopeKOReader:
+	default:
+		writeErr(w, http.StatusBadRequest, "unknown scope")
+		return
+	}
+	code, expires, err := s.mintPairingCode(uid, scope)
 	if err != nil {
 		internalError(w, r, "generate pairing code", err)
 		return
 	}
-	expires := time.Now().Add(pairingTTL)
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"code":       code,
+		"expires_at": expires.UTC().Format(time.RFC3339),
+	})
+}
 
+// mintPairingCode keeps a new one-shot code for userID that a device claims for a credential of scope,
+// and returns it with when it expires. The handler for a phone's pairing and the KOReader setup page
+// both come through here, so a code is evicted, aged and spent by one set of rules.
+func (s *Server) mintPairingCode(uid int64, scope string) (string, time.Time, error) {
+	code, err := newPairingCode()
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	expires := time.Now().Add(pairingTTL)
 	s.pairingMu.Lock()
 	if s.pairingCodes == nil {
 		s.pairingCodes = map[string]pairingCode{}
@@ -137,29 +167,29 @@ func (s *Server) handleStartPairing(w http.ResponseWriter, r *http.Request) {
 		}
 		delete(s.pairingCodes, oldest)
 	}
-	s.pairingCodes[code] = pairingCode{userID: uid, expires: expires}
+	s.pairingCodes[code] = pairingCode{userID: uid, expires: expires, scope: scope}
 	s.pairingMu.Unlock()
 
 	olog.Tracef("[pair] code minted uid=%d", uid)
-	writeJSON(w, http.StatusCreated, map[string]any{
-		"code":       code,
-		"expires_at": expires.UTC().Format(time.RFC3339),
-	})
+	return code, expires, nil
 }
 
 // takePairingCode redeems a code, removing it so it can never be spent twice.
-func (s *Server) takePairingCode(code string) (userID int64, ok bool) {
+func (s *Server) takePairingCode(code string) (userID int64, scope string, ok bool) {
 	s.pairingMu.Lock()
 	defer s.pairingMu.Unlock()
 	e, found := s.pairingCodes[code]
 	if !found {
-		return 0, false
+		return 0, "", false
 	}
 	delete(s.pairingCodes, code) // one-shot, whether or not it had expired
 	if time.Now().After(e.expires) {
-		return 0, false
+		return 0, "", false
 	}
-	return e.userID, true
+	if e.scope == "" {
+		e.scope = auth.ScopeApp
+	}
+	return e.userID, e.scope, true
 }
 
 // expirePairingCodes ages every outstanding code past its TTL. Test seam: the
@@ -199,7 +229,7 @@ func (s *Server) handleClaimPairing(w http.ResponseWriter, r *http.Request) {
 		name = "Paired device"
 	}
 
-	uid, ok := s.takePairingCode(req.Code)
+	uid, scope, ok := s.takePairingCode(req.Code)
 	if !ok {
 		// Deliberately indistinguishable from expired or already-spent: telling
 		// a guesser which of those it hit narrows the search for them.
@@ -207,7 +237,7 @@ func (s *Server) handleClaimPairing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := s.Devices.Create(uid, name)
+	token, err := s.Devices.CreateScoped(uid, name, scope)
 	if err != nil {
 		internalError(w, r, "create device token", err)
 		return

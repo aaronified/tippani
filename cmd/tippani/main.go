@@ -18,6 +18,9 @@
 //	TIPPANI_TLS_KEY        PEM private-key path  (both or neither; pair hot-reloads on change)
 //	TIPPANI_COOKIE_SECURE  "1" when TLS-fronted  (default 0; implied when TLS_CERT/KEY are set)
 //	TIPPANI_TRUSTED_PROXY  "1" to trust X-Forwarded-For (default 0)
+//	TIPPANI_FORWARD_AUTH_USER_HEADER  sign in by your proxy: the header that names the reader (Authelia: Remote-User). Off when empty.
+//	TIPPANI_FORWARD_AUTH_PROXIES      the proxy's IPs or CIDRs, comma separated; the header is trusted from these and nowhere else
+//	TIPPANI_FORWARD_AUTH_CREATE       "1" to make an account for a name Tippani does not know (default 0)
 //	TIPPANI_DOCKER_HOST    Engine API for one-click updates: tcp://host:port (socket proxy) or unix:///path
 //	TIPPANI_DOCKER_SOCK    Engine API unix-socket path (default /var/run/docker.sock; DOCKER_HOST wins)
 //	TIPPANI_LOG_LEVEL      "debug" for verbose [trace] logs (default info/quiet)
@@ -277,8 +280,9 @@ func serve() {
 	srv.Jobs, srv.Logbook = runner, lb
 	// The kinds a person can start, on the queue before the first request.
 	srv.RegisterJobKinds()
-	// The 15-minute Audiobookshelf run (ADR-0937): queues a sync for each connected reader, and is stopped first at shutdown.
-	stopABS := srv.StartABSSchedule(0)
+	// The 15-minute run (ADR-0937, ADR-0962): queues a sync for each reader connected to Audiobookshelf and each connected to
+	// Grimmory, on one clock, and is stopped first at shutdown.
+	stopABS := srv.StartSchedule(0)
 	// The uploads waiting for their imports: kept for the ones Boot just marked
 	// interrupted, so they can be run again, and gone for everything else.
 	srv.SweepSpool()
@@ -475,6 +479,14 @@ func configureOutside(srv *httpapi.Server) {
 		}
 	}
 	srv.OIDCAutoCreate = os.Getenv("TIPPANI_OIDC_AUTO_CREATE") == "1"
+	// Sign-in by the proxy's header: off unless the header, the trusted-proxy switch and the proxy's address are all set.
+	if fa, err := httpapi.ParseForwardAuth(os.Getenv("TIPPANI_FORWARD_AUTH_USER_HEADER"), os.Getenv("TIPPANI_FORWARD_AUTH_PROXIES"),
+		os.Getenv("TIPPANI_FORWARD_AUTH_CREATE") == "1", os.Getenv("TIPPANI_TRUSTED_PROXY") == "1"); err != nil {
+		olog.Errorf(olog.CodeForwardAuth, "[forward-auth] left off: %v", err)
+	} else if fa != nil {
+		srv.FwdAuth = fa
+		log.Printf("forward-auth: on, trusting %q from %d proxy address(es), create=%t", fa.UserHeader, len(fa.Proxies), fa.Create)
+	}
 	srv.OIDCLinkByUsername = os.Getenv("TIPPANI_OIDC_LINK_USERNAME") == "1"
 	srv.PushoverToken = os.Getenv("TIPPANI_PUSHOVER_TOKEN")
 }
@@ -634,6 +646,7 @@ func userCmd(args []string) {
 		}
 		for _, f := range covers {
 			_ = os.Remove(filepath.Join(dataDir, "MediaCover", filepath.Base(f))) // best-effort
+			httpapi.RemoveCoverThumbs(dataDir, filepath.Base(f))
 		}
 		fmt.Printf("user %q deleted (books/annotations cascade)\n", name)
 	default:

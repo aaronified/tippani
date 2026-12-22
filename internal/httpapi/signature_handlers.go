@@ -193,6 +193,7 @@ func (s *Server) removeSignatureFile(name string) {
 	if err := os.Remove(filepath.Join(s.coversDir(), name)); err != nil && !errors.Is(err, os.ErrNotExist) {
 		olog.Warnf(olog.CodeCoverFetch, "[signature] could not remove %s: %v", name, err)
 	}
+	s.removeCoverThumbs(name)
 }
 
 // signatureNamed is whether any person row, or any bin row, still names the file.

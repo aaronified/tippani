@@ -108,6 +108,8 @@ func (s *Server) resetDatabase(w http.ResponseWriter, r *http.Request) {
 	} else {
 		olog.Printf("[reset] cleared media directory %s", mediaDir)
 	}
+	// And every small copy made from them (cover_thumbs.go): derived data.
+	_ = os.RemoveAll(s.thumbsDir()) // best-effort: an orphaned thumbnail is unreachable
 	// Source files go with the rows that named them (sources.go).
 	if err := os.RemoveAll(s.sourcesDir()); err != nil {
 		olog.Alertf("[reset] could not remove sources dir %s: %v (orphaned source files remain)", s.sourcesDir(), err)

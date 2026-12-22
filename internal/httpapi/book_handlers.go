@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -233,6 +234,14 @@ type bookDetail struct {
 	AudioProgress int       `json:"audio_progress"`
 	Reads         []readRow `json:"reads"` // oldest first; each carries its format
 	CreatedAt     string    `json:"created_at"`
+	// The file types a source holds this book in (0101), as on the list row.
+	Formats []bookFormat `json:"formats"`
+	// The reader's own ratings and the ones inherited, as on the list row (0102, ADR-0956).
+	Ratings bookRatings `json:"ratings"`
+	// What the sites a source looks the book up on rate it, as on the list row (0104, ADR-0963).
+	ProviderRatings []bookProviderRating `json:"provider_ratings"`
+	// The fields Grimmory holds only in a nearest form, while this book keeps the true value (0111, ADR-0978). Empty, never null.
+	GrimmoryLimited []grimmoryLimit `json:"grimmory_limited"`
 }
 
 func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
@@ -257,6 +266,29 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 	}
 	if b.Reads, err = loadReads(s.Store.DB, uid, "book", id); err != nil {
 		return nil, err
+	}
+	b.Formats = []bookFormat{}
+	if fm, ferr := s.bookFormats(uid, []int64{id}); ferr != nil {
+		return nil, ferr
+	} else if fs := fm[id]; fs != nil {
+		b.Formats = fs
+	}
+	if rm, rerr := s.bookRatings(uid, []int64{id}); rerr != nil {
+		return nil, rerr
+	} else {
+		b.Ratings = rm[id]
+	}
+	b.ProviderRatings = []bookProviderRating{}
+	if pm, perr := s.bookProviderRatings(uid, []int64{id}); perr != nil {
+		return nil, perr
+	} else if ps := pm[id]; ps != nil {
+		b.ProviderRatings = ps
+	}
+	b.GrimmoryLimited = []grimmoryLimit{}
+	if lm, lerr := s.bookGrimmoryLimits(uid, []int64{id}); lerr != nil {
+		return nil, lerr
+	} else if ls := lm[id]; ls != nil {
+		b.GrimmoryLimited = ls
 	}
 	b.Genres = []string{}
 	rows, err := s.Store.DB.Query(`
@@ -464,52 +496,168 @@ func (s *Server) insertBook(ctx context.Context, uid int64, req *bookReq, raw []
 	return id, nil
 }
 
-func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
-	type item struct {
-		ID             int64    `json:"id"`
-		Title          string   `json:"title"`
-		Author         string   `json:"author"`
-		ISBN           string   `json:"isbn"`
-		PublishedYear  int      `json:"published_year"`
-		PublishedCirca bool     `json:"published_circa"`
-		CoverPath      string   `json:"cover_path"`
-		Genres         []string `json:"genres"`
-		Series         string   `json:"series"`
-		SeriesIndex    float64  `json:"series_index"`
-		Favorite       bool     `json:"favorite"`
-		Status         string   `json:"status"`   // "" | reading | paused | abandoned | completed
-		Progress       int      `json:"progress"` // 0-100; fills the status bar under the cover
-		// The audiobook's state (0095). read_count and last_read_at below stay the
-		// text form's.
-		AudioStatus   string `json:"audio_status"`
-		AudioProgress int    `json:"audio_progress"`
-		ReadCount     int    `json:"read_count"` // finished TEXT reads, for the "×2" chip
-		// The most recent date this was read, for the "Last read" sort. Empty
-		// when it has never been read or the reads carry no dates — which is a
-		// real and common state, and the reason the sort has to say where those
-		// go rather than leaving them wherever a comparator drops them.
-		LastReadAt      string `json:"last_read_at"`
-		AnnotationCount int    `json:"annotation_count"`
-		// FAVOURITED, beside the total, because the details sheet prints the pair
-		// the identity sheets print — the owner's "for all. people, character,
-		// details, all pages those two boxes are". A subquery beside the count it
-		// sits next to rather than a second endpoint: the two numbers have to be
-		// over the same rows or the pair says nothing.
-		FavouriteCount int `json:"favourite_count"`
-		// Books carry no tags of their own — annotation_tags joins ANNOTATIONS to
-		// tags — so "tagged" on a book row means "has at least one tagged quote".
-		// Counts rather than bools: same cost, and the list page can say how many.
-		//
-		// The "Wishlist" state needs nothing here either: annotation_count == 0 IS
-		// the wishlist, so the board derives it from the count it already draws.
-		TaggedCount int `json:"tagged_count"`
-		NotedCount  int `json:"noted_count"`
-		// 0033. Whether the quiz draws on this work's quotes at all. On the WORK
-		// rather than only on its quotes, so a highlight added tomorrow inherits it.
-		ReviewExcluded bool `json:"review_excluded"`
+// bookListItem is one row of GET /books. It is a named type, and its query is one
+// function (bookListRows), because GET /sync/changes sends the same row for a book
+// that changed (ADR-0950): two copies of a list row are two shapes that drift.
+type bookListItem struct {
+	ID             int64    `json:"id"`
+	Title          string   `json:"title"`
+	Author         string   `json:"author"`
+	ISBN           string   `json:"isbn"`
+	PublishedYear  int      `json:"published_year"`
+	PublishedCirca bool     `json:"published_circa"`
+	CoverPath      string   `json:"cover_path"`
+	Genres         []string `json:"genres"`
+	Series         string   `json:"series"`
+	SeriesIndex    float64  `json:"series_index"`
+	Favorite       bool     `json:"favorite"`
+	Status         string   `json:"status"`   // "" | reading | paused | abandoned | completed
+	Progress       int      `json:"progress"` // 0-100; fills the status bar under the cover
+	// The audiobook's state (0095). read_count and last_read_at below stay the
+	// text form's.
+	AudioStatus   string `json:"audio_status"`
+	AudioProgress int    `json:"audio_progress"`
+	ReadCount     int    `json:"read_count"` // finished TEXT reads, for the "×2" chip
+	// The most recent date this was read, for the "Last read" sort. Empty
+	// when it has never been read or the reads carry no dates — which is a
+	// real and common state, and the reason the sort has to say where those
+	// go rather than leaving them wherever a comparator drops them.
+	LastReadAt      string `json:"last_read_at"`
+	AnnotationCount int    `json:"annotation_count"`
+	// FAVOURITED, beside the total, because the details sheet prints the pair
+	// the identity sheets print — the owner's "for all. people, character,
+	// details, all pages those two boxes are". A subquery beside the count it
+	// sits next to rather than a second endpoint: the two numbers have to be
+	// over the same rows or the pair says nothing.
+	FavouriteCount int `json:"favourite_count"`
+	// Books carry no tags of their own — annotation_tags joins ANNOTATIONS to
+	// tags — so "tagged" on a book row means "has at least one tagged quote".
+	// Counts rather than bools: same cost, and the list page can say how many.
+	//
+	// The "Wishlist" state needs nothing here either: annotation_count == 0 IS
+	// the wishlist, so the board derives it from the count it already draws.
+	TaggedCount int `json:"tagged_count"`
+	NotedCount  int `json:"noted_count"`
+	// 0033. Whether the quiz draws on this work's quotes at all. On the WORK
+	// rather than only on its quotes, so a highlight added tomorrow inherits it.
+	ReviewExcluded bool `json:"review_excluded"`
+	// The file types a source holds this book in (0101, ADR-0955). Empty for a book no source holds a file of, which is
+	// what annotation-only means; it is NOT an empty promise that no file exists anywhere, only that none is known.
+	Formats []bookFormat `json:"formats"`
+	// The reader's own ratings, one for the book and one for the audiobook, in half stars, and the ones inherited from a
+	// source where there is none of their own (0102, ADR-0956). Null where there is none; see ratings.go.
+	Ratings bookRatings `json:"ratings"`
+	// What the sites a source looks the book up on (Goodreads, Hardcover, ...) rate it (0104, ADR-0963). Empty for a book no
+	// source has a rating of. They are the provider's opinion and are never the reader's own rating or a stand-in for it.
+	ProviderRatings []bookProviderRating `json:"provider_ratings"`
+	// The fields Grimmory holds only in a nearest form, while this book keeps the true value (0111, ADR-0978). Empty, never null.
+	GrimmoryLimited []grimmoryLimit `json:"grimmory_limited"`
+}
+
+// bookProviderRating is what one provider rates a book: `value` out of `scale` (5 or 10), the mean of `count` ratings (0 when
+// the source does not say), and who told Tippani (`grimmory`).
+type bookProviderRating struct {
+	Provider string  `json:"provider"`
+	Value    float64 `json:"value"`
+	Scale    int     `json:"scale"`
+	Count    int     `json:"count"`
+	Source   string  `json:"source"`
+}
+
+// providerOrder keeps one book's provider ratings in a fixed order, the one the client reads them in, so a list row does
+// not reshuffle between two answers.
+var providerOrder = []string{"goodreads", "hardcover", "amazon", "audible", "applebooks", "douban", "lubimyczytac", "ranobedb"}
+
+// bookProviderRatings maps book id -> its provider ratings, for the reader's books or the ones named, in one query.
+func (s *Server) bookProviderRatings(uid int64, only []int64) (map[int64][]bookProviderRating, error) {
+	onlyClause, onlyArgs := onlyIDs("book_id", only)
+	rows, err := s.Store.DB.Query(`SELECT book_id, provider, value, scale, rating_count, source FROM provider_ratings
+		WHERE user_id = ?`+onlyClause+` ORDER BY book_id, provider, source`, append([]any{uid}, onlyArgs...)...)
+	if err != nil {
+		return nil, err
 	}
+	defer rows.Close()
+	out := map[int64][]bookProviderRating{}
+	for rows.Next() {
+		var id int64
+		var p bookProviderRating
+		if err := rows.Scan(&id, &p.Provider, &p.Value, &p.Scale, &p.Count, &p.Source); err != nil {
+			olog.Warnf(olog.CodeBookRowScan, "[book] provider rating row scan failed: %v", err)
+			continue
+		}
+		out[id] = append(out[id], p)
+	}
+	for id, l := range out {
+		rank := func(p string) int {
+			for i, n := range providerOrder {
+				if n == p {
+					return i
+				}
+			}
+			return len(providerOrder)
+		}
+		sort.SliceStable(l, func(i, j int) bool { return rank(l[i].Provider) < rank(l[j].Provider) })
+		out[id] = l
+	}
+	return out, rows.Err()
+}
+
+// bookFormat is one file type a book is held in: Grimmory's own `bookType` in lower case (pdf, epub, cbx, fb2, mobi,
+// azw3, audiobook), the file's extension when it has one (epub, cbz, m4b), and who said so (`grimmory`).
+type bookFormat struct {
+	Format    string `json:"format"`
+	Extension string `json:"extension"`
+	Source    string `json:"source"`
+}
+
+// bookFormats maps book id -> the file types it is held in, for the reader's books or the ones named, in one query.
+func (s *Server) bookFormats(uid int64, only []int64) (map[int64][]bookFormat, error) {
+	onlyClause, onlyArgs := onlyIDs("book_id", only)
+	rows, err := s.Store.DB.Query(`SELECT book_id, format, extension, source FROM grimmory_formats
+		WHERE user_id = ?`+onlyClause+` ORDER BY format, extension, id`, append([]any{uid}, onlyArgs...)...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[int64][]bookFormat{}
+	for rows.Next() {
+		var id int64
+		var f bookFormat
+		if err := rows.Scan(&id, &f.Format, &f.Extension, &f.Source); err != nil {
+			olog.Warnf(olog.CodeBookRowScan, "[book] format row scan failed: %v", err)
+			continue
+		}
+		out[id] = append(out[id], f)
+	}
+	if err := rows.Err(); err != nil {
+		olog.Warnf(olog.CodeBookRowScan, "[book] format row iteration failed: %v", err)
+	}
+	return out, nil
+}
+
+func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
 	olog.Tracef("[book] handleListBooks uid=%v", uid)
+	tail := ` ORDER BY b.created_at DESC, b.id DESC`
+	var targs []any
+	// Optional paging for clients that mirror the library (mobile/); the SPA
+	// sends neither parameter and still gets the whole list.
+	if !applyPaging(w, r, &tail, &targs) {
+		return
+	}
+	items, err := s.bookListRows(uid, nil, tail, targs)
+	if err != nil {
+		internalError(w, r, "list books", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"books": items})
+}
+
+// bookListRows builds GET /books's rows. only == nil is the whole library; a set
+// narrows it to those ids (the sync feed), and every decoration below is narrowed
+// with it, so a page of ten changed books costs ten books and not the library.
+func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any) ([]bookListItem, error) {
+	onlyClause, onlyArgs := onlyIDs("b.id", only)
 	q := `
 		SELECT b.id, b.title, COALESCE(b.author, ''), COALESCE(b.isbn, ''),
 		       COALESCE(b.published_year, 0), b.published_circa, COALESCE(b.cover_path, ''),
@@ -522,23 +670,16 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 		       (SELECT count(*) FROM annotations a WHERE a.book_id = b.id
 		          AND a.note IS NOT NULL AND TRIM(a.note) <> ''),
 		       b.review_excluded
-		FROM books b WHERE b.user_id = ?
-		ORDER BY b.created_at DESC, b.id DESC`
-	args := []any{uid}
-	// Optional paging for clients that mirror the library (mobile/); the SPA
-	// sends neither parameter and still gets the whole list.
-	if !applyPaging(w, r, &q, &args) {
-		return
-	}
+		FROM books b WHERE b.user_id = ?` + onlyClause + tail
+	args := append(append([]any{uid}, onlyArgs...), targs...)
 	rows, err := s.Store.DB.Query(q, args...)
 	if err != nil {
-		internalError(w, r, "list books", err)
-		return
+		return nil, fmt.Errorf("query: %w", err)
 	}
 	defer rows.Close()
-	items := []item{}
+	items := []bookListItem{}
 	for rows.Next() {
-		it := item{Genres: []string{}}
+		it := bookListItem{Genres: []string{}}
 		if err := rows.Scan(&it.ID, &it.Title, &it.Author, &it.ISBN,
 			&it.PublishedYear, &it.PublishedCirca, &it.CoverPath, &it.Series, &it.SeriesIndex,
 			&it.Favorite, &it.Status, &it.Progress, &it.AudioStatus, &it.AudioProgress, &it.AnnotationCount, &it.FavouriteCount,
@@ -552,38 +693,67 @@ func (s *Server) handleListBooks(w http.ResponseWriter, r *http.Request) {
 	if err := rows.Err(); err != nil {
 		olog.Warnf(olog.CodeBookRowScan, "[book] list book row iteration failed: %v", err)
 	}
-	byBook, err := s.genreNames(uid, "book")
+	byBook, err := s.genreNames(uid, "book", only)
 	if err != nil {
-		internalError(w, r, "list book genres", err)
-		return
+		return nil, fmt.Errorf("genres: %w", err)
 	}
-	reads, err := s.readCounts(uid, "book")
+	reads, err := s.readCounts(uid, "book", only)
 	if err != nil {
-		internalError(w, r, "list book read counts", err)
-		return
+		return nil, fmt.Errorf("read counts: %w", err)
 	}
-	lastRead, err := s.lastReadAt(uid, "book")
+	lastRead, err := s.lastReadAt(uid, "book", only)
 	if err != nil {
-		internalError(w, r, "list book last read", err)
-		return
+		return nil, fmt.Errorf("last read: %w", err)
+	}
+	formats, err := s.bookFormats(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("formats: %w", err)
+	}
+	ratings, err := s.bookRatings(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("ratings: %w", err)
+	}
+	providers, err := s.bookProviderRatings(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("provider ratings: %w", err)
+	}
+	limits, err := s.bookGrimmoryLimits(uid, only)
+	if err != nil {
+		return nil, fmt.Errorf("grimmory limits: %w", err)
 	}
 	for i := range items {
+		items[i].Ratings = ratings[items[i].ID]
+		items[i].GrimmoryLimited = []grimmoryLimit{}
+		if ls := limits[items[i].ID]; ls != nil {
+			items[i].GrimmoryLimited = ls
+		}
+		items[i].ProviderRatings = []bookProviderRating{}
+		if ps := providers[items[i].ID]; ps != nil {
+			items[i].ProviderRatings = ps
+		}
 		if gs := byBook[items[i].ID]; gs != nil {
 			items[i].Genres = gs
+		}
+		items[i].Formats = []bookFormat{}
+		if fs := formats[items[i].ID]; fs != nil {
+			items[i].Formats = fs
 		}
 		items[i].ReadCount = reads[items[i].ID]
 		items[i].LastReadAt = lastRead[items[i].ID]
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"books": items})
+	return items, nil
 }
 
 // genreNames maps owner id -> sorted genre names for all the user's books or
 // movies in one query (avoids N+1 on list endpoints).
-func (s *Server) genreNames(uid int64, kind string) (map[int64][]string, error) {
+//
+// only narrows it to those works, as bookListRows describes; nil is all of them.
+func (s *Server) genreNames(uid int64, kind string, only []int64) (map[int64][]string, error) {
+	onlyClause, onlyArgs := onlyIDs("j."+kind+"_id", only)
 	rows, err := s.Store.DB.Query(`
 		SELECT j.`+kind+`_id, g.name FROM `+kind+`_genres j
 		JOIN genres g ON g.id = j.genre_id
-		WHERE g.user_id = ? ORDER BY g.name`, uid)
+		WHERE g.user_id = ?`+onlyClause+` ORDER BY g.name`, append([]any{uid}, onlyArgs...)...)
 	if err != nil {
 		return nil, err
 	}

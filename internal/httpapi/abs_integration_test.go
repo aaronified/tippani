@@ -547,7 +547,7 @@ func TestASignInAudiobookshelfNoLongerAcceptsAsksMeToConnectAgain(t *testing.T) 
 		JobID int64 `json:"job_id"`
 	}](t, w.c.mustDo("POST", "/integrations/abs/sync", nil, http.StatusAccepted))
 	j := w.c.jobEnded(out.JobID)
-	if j.State != "failed" || !strings.Contains(j.Error, "Connect again with your password") {
+	if j.State != "failed" || !strings.Contains(j.Error, "Connect again with your Audiobookshelf password") {
 		t.Fatalf("the sync: %s %q", j.State, j.Error)
 	}
 	st := w.status()
@@ -619,7 +619,7 @@ func TestEveryConnectedReaderGetsASyncOnTheTimerAndNeverTwoAtOnce(t *testing.T) 
 	}
 	bob.mustDo("POST", "/integrations/abs/sync", nil, http.StatusConflict)
 
-	stop := w.srv.StartABSSchedule(20 * time.Millisecond)
+	stop := w.srv.StartSchedule(20 * time.Millisecond)
 	deadline := time.Now().Add(20 * time.Second)
 	for len(w.books()) == 0 {
 		if time.Now().After(deadline) {

@@ -360,14 +360,33 @@ func boardOwned(q interface {
 func (s *Server) handleListBoards(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
 	olog.Tracef("[boards] handleListBoards uid=%d", uid)
+	out, err := s.boardListRows(uid, nil)
+	if err != nil {
+		internalError(w, r, "list boards", err)
+		return
+	}
+	// `total` is the All quotes count, which is not the sum of the boards above
+	// only if something has gone wrong — sent anyway, because the pinned All
+	// quotes entry has to show a number even while a board list is empty.
+	var total int
+	if err := s.Store.DB.QueryRow(`SELECT COUNT(*) FROM utterances WHERE user_id = ?`, uid).Scan(&total); err != nil {
+		internalError(w, r, "count quotes", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"boards": out, "total": total})
+}
+
+// boardListRows is GET /boards's rows, shared with GET /sync/changes (ADR-0950).
+// only narrows them to those ids; nil is every board.
+func (s *Server) boardListRows(uid int64, only []int64) ([]boardRow, error) {
+	onlyClause, onlyArgs := onlyIDs("b.id", only)
 	rows, err := s.Store.DB.Query(`
 		SELECT b.id, b.name, b.description, b.color, b.image_path, b.hidden, b.pos,
 		       (SELECT COUNT(*) FROM utterances u WHERE u.board_id = b.id),
 		       b.kind, b.languages, b.text_order
-		FROM boards b WHERE b.user_id = ? ORDER BY b.pos, b.id`, uid)
+		FROM boards b WHERE b.user_id = ?`+onlyClause+` ORDER BY b.pos, b.id`, append([]any{uid}, onlyArgs...)...)
 	if err != nil {
-		internalError(w, r, "list boards", err)
-		return
+		return nil, err
 	}
 	defer rows.Close()
 	out := []boardRow{}
@@ -382,19 +401,7 @@ func (s *Server) handleListBoards(w http.ResponseWriter, r *http.Request) {
 		b.Languages = decodeLanguages(langs)
 		out = append(out, b)
 	}
-	if err := rows.Err(); err != nil {
-		internalError(w, r, "list boards", err)
-		return
-	}
-	// `total` is the All quotes count, which is not the sum of the boards above
-	// only if something has gone wrong — sent anyway, because the pinned All
-	// quotes entry has to show a number even while a board list is empty.
-	var total int
-	if err := s.Store.DB.QueryRow(`SELECT COUNT(*) FROM utterances WHERE user_id = ?`, uid).Scan(&total); err != nil {
-		internalError(w, r, "count quotes", err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"boards": out, "total": total})
+	return out, rows.Err()
 }
 
 func (s *Server) handleCreateBoard(w http.ResponseWriter, r *http.Request) {

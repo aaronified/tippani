@@ -105,6 +105,7 @@ var sourceAreas = []struct {
 	{"google-images", []string{faultAreaPictures}},
 	{"wikimedia", []string{faultAreaPictures}},
 	{"fandom", []string{faultAreaFilms, faultAreaGames, faultAreaPictures}},
+	{"wikipedia", []string{faultAreaFilms, faultAreaGames, faultAreaPictures}},
 }
 
 // everySourceHasARow is the contract sourceAreas has to keep, and it is checked
@@ -356,7 +357,7 @@ func (s *Server) sourceRows(uid int64) []sourceRow {
 // is asked).
 var testableSources = []string{
 	"google", "openlibrary", "amazon", "tmdb", "tvdb", "imdb", "letterboxd",
-	"igdb", "wikidata", "google-images", "wikimedia", "fandom",
+	"igdb", "wikidata", "google-images", "wikimedia", "fandom", "wikipedia",
 }
 
 // THE SUBJECTS, AND WHY THESE. Each is old enough to be in every catalogue that
@@ -465,6 +466,20 @@ func (s *Server) testSource(ctx context.Context, slug string) bool {
 		}
 		cands, err := client.Search(ctx, probeFilm, 0, "movie")
 		record(faultAreaFilms, len(cands), "", err)
+	case "wikipedia":
+		// THE SAME QUESTION THE FILL ASKS, of a film whose article is unmistakable.
+		// Nothing found is asked of the host too, as Letterboxd's is: an article
+		// that is not there is nothing, a host that is not there is a fault.
+		det, err := metadata.WikipediaWorkDetails(ctx, probeFilm, "movie", 1927)
+		found := 0
+		if det != nil {
+			found = 1
+		}
+		if err != nil {
+			record(faultAreaFilms, found, "", err)
+			break
+		}
+		reached(faultAreaFilms, found, "", "")
 	case "imdb":
 		_, cast, err := metadata.IMDbCast(ctx, probeIMDb)
 		record(faultAreaFilms, len(cast), "", err)

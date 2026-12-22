@@ -549,3 +549,67 @@ func TestTheCapabilitiesSayThisServerHoldsSpeechModels(t *testing.T) {
 		t.Fatalf("capabilities say revision %d, features %v", got.Revision, got.Features)
 	}
 }
+
+// THE REAL CATALOGUE, as a phone reads it from the list route: whichever Whisper a reader chooses comes with the
+// two voice models, under the names the phone looks for. (The catalogue under test is the compiled-in one; nothing
+// is fetched.)
+func TestEveryModelOnOfferListsTheVoiceModelsUnderNamesThePhoneFinds(t *testing.T) {
+	srv := newTestServer(t)
+	h := srv.Handler()
+	admin := signupAdmin(t, h)
+	phone := addUser(t, h, admin, "bob")
+	out := decode[struct {
+		Models []speechModelOut `json:"models"`
+	}](t, phone.mustDo("GET", "/models/speech", nil, http.StatusOK))
+	if len(out.Models) < 4 {
+		t.Fatalf("the server offers %d models", len(out.Models))
+	}
+	for _, m := range out.Models {
+		var seg, spk int
+		for _, f := range m.Files {
+			n := strings.ToLower(f.Name)
+			if strings.Contains(n, "segmentation") && strings.HasSuffix(n, ".onnx") {
+				seg++
+			}
+			for _, w := range []string{"speaker", "embedding", "titanet", "voxceleb", "eres2net", "campplus"} {
+				if strings.Contains(n, w) && !strings.Contains(n, "segmentation") && strings.HasSuffix(n, ".onnx") {
+					spk++
+					break
+				}
+			}
+		}
+		if seg != 1 || spk != 1 || m.State != "absent" {
+			t.Errorf("%s: %d segmentation, %d speaker files, state %s, files %+v", m.ID, seg, spk, m.State, m.Files)
+		}
+		if !strings.Contains(m.Licence, "pyannote") || !strings.Contains(m.Licence, "WeSpeaker") {
+			t.Errorf("%s does not say the licence of the voice models: %q", m.ID, m.Licence)
+		}
+	}
+}
+
+// A file the phone must find by a word in its name is often called something else upstream (`model.onnx`), and a
+// third party's repository is fetched at the commit that was checked. The phone downloads it by the name the list
+// gave, and the server asked upstream for the other one.
+func TestAFileIsServedUnderItsOwnNameAndFetchedUnderTheUpstreamOne(t *testing.T) {
+	w := newSpeechWorld(t)
+	body := bytesOf(7, 30_000)
+	w.hf.files["/t/seg/resolve/abc123/model.onnx"] = body
+	w.srv.speechCatalog = []speechmodels.Model{{
+		ID: "voices", Language: "en", Licence: "Test licence", Repo: "t/seg",
+		Files: []speechmodels.File{{Name: "pyannote-segmentation-3-0.onnx", Remote: "model.onnx", Repo: "t/seg", Rev: "abc123", Size: int64(len(body)), SHA256: sumHex(body)}},
+	}}
+
+	if job := w.fetch("voices"); job.State != "succeeded" {
+		t.Fatalf("the fetch ended %s: %+v", job.State, job)
+	}
+	rec := w.download(w.reader, "voices", "pyannote-segmentation-3-0.onnx", nil)
+	if rec.Code != 200 || sumHex(rec.Body.Bytes()) != sumHex(body) {
+		t.Fatalf("the phone's download: %d, %d bytes", rec.Code, rec.Body.Len())
+	}
+	if rec := w.download(w.reader, "voices", "model.onnx", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("the upstream name is served too: %d", rec.Code)
+	}
+	if got := w.onDisk("voices"); len(got) != 1 || got[0] != "pyannote-segmentation-3-0.onnx" {
+		t.Fatalf("on disk: %v", got)
+	}
+}

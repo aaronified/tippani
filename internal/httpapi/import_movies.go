@@ -133,10 +133,11 @@ func upsertImportMovie(tx *sql.Tx, uid int64, m importer.MovieHeader) (importMov
 	if err != nil {
 		return importMovieResult{}, err
 	}
+	year, circa := importedYear(m.Year, m.YearCirca)
 	if _, err := tx.Exec(
-		`INSERT INTO movies (id, updated_at, user_id, title, release_year, media_type)
-		 VALUES (?, datetime('now'), ?, ?, ?, ?)`,
-		id, uid, m.Title, nullableInt(m.Year), mediaType); err != nil {
+		`INSERT INTO movies (id, updated_at, user_id, title, release_year, release_circa, media_type)
+		 VALUES (?, datetime('now'), ?, ?, ?, ?, ?)`,
+		id, uid, m.Title, nullableInt(year), circa, mediaType); err != nil {
 		return importMovieResult{}, err
 	}
 	if err := recordFilled(tx, uid, "movie", id, nil, store.SourceImport, "", nil); err != nil {
@@ -174,6 +175,17 @@ func backfillImportMovie(tx *sql.Tx, uid, movieID int64, m importer.MovieHeader,
 	before, err := emptyFields(tx, uid, "movie", movieID)
 	if err != nil {
 		return err
+	}
+	// The year and its circa, as one fill-empty-only pair (ADR-0980). A row
+	// anchored by title alone may have no year; one that has a year keeps its
+	// own circa too, because the flag is a fact about THAT year.
+	if year, circa := importedYear(m.Year, m.YearCirca); year != 0 {
+		if _, err := tx.Exec(
+			`UPDATE movies SET release_year = ?, release_circa = ?, updated_at = datetime('now')
+			  WHERE id = ? AND COALESCE(release_year, 0) = 0`,
+			year, circa, movieID); err != nil {
+			return err
+		}
 	}
 	if m.Director != "" {
 		if _, err := tx.Exec(
@@ -457,4 +469,14 @@ func writeMovieDialogues(tx *sql.Tx, uid, movieID int64, dialogues []importer.Di
 		}
 	}
 	return added, enriched, nil
+}
+
+// importedYear is a file's year as the library will hold it: one the work
+// form would refuse (validYear) is no year, and the circa flag travels only
+// with a year to qualify (ADR-0980).
+func importedYear(year int, circa bool) (int, bool) {
+	if !validYear(year) {
+		year = 0
+	}
+	return year, year != 0 && circa
 }

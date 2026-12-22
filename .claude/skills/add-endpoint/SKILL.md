@@ -56,9 +56,10 @@ its own file when it is a new noun.
   `yellow, blue, pink, orange, green, purple`, default `yellow`. Read the slice; never spell
   the set out in a handler. (Four handlers once each spelled out "yellow, blue, pink or
   orange", which was four messages to forget when the set grew.)
-- **Ratings do not exist.** They were retired in `0018_retire_ratings.sql`. Hearts
-  (`favorite`, bool) are the only judgement the app stores. Do not add a rating field or
-  surface one.
+- **Ratings were retired once and are back (ADR-0956).** `0018_retire_ratings.sql` dropped the old 1-5 stars; the owner
+  has since reinstated ratings. A work carries two of the reader's own, `books.rating_book` and `books.rating_audio`, in
+  half stars (0-10, 0 is none), written only by `PUT /books/{id}/ratings`. A source's rating is shown as `inherited` and is
+  never copied into the reader's own. Do not reuse the old `books.rating` column or add a rating to an ordinary save.
 - Tag/genre names: trim, cap 64 runes, case-insensitive dedupe; after changing joins,
   garbage-collect orphans and (genres) recompute `genre_text`.
 - **Duplicates**: `dedupe_hash` UNIQUE violations map to 409 `"duplicate"`.

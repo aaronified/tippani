@@ -76,6 +76,9 @@ const (
 	CodeBookCover        Code = "TIP-BOOK-002"    // book cover fetch failed on create (cover dropped, book kept)
 	CodeMovieCover       Code = "TIP-MOVIE-002"   // movie poster fetch failed on create/update (dropped)
 	CodeCoverFetch       Code = "TIP-COVER-001"   // on-demand image download failed (cover/poster refetch, role picture, headshot)
+	CodeCoverThumb       Code = "TIP-COVER-002"   // a cover thumbnail could not be made or kept (original served, or answered uncached)
+	CodeKOReader         Code = "TIP-KO-001"      // a KOReader's sent notes could not be recorded (the next send may stage them again)
+	CodeCoverOwner       Code = "TIP-COVER-003"   // the lookup of whose picture a file is failed (answered 404)
 
 	// User-supplied cover/poster/image URL fetch failed on an edit — the whole
 	// save is rejected (502), unlike the create-time CodeBookCover/CodeMovieCover
@@ -161,6 +164,10 @@ const (
 
 	// AUTH — single sign-on (OpenID Connect).
 	CodeOIDC Code = "TIP-AUTH-001" // an OIDC sign-in could not start or its answer failed validation
+	// AUTH — sign-in by the reverse proxy (forward-auth, ADR-0965).
+	CodeForwardAuth Code = "TIP-AUTH-002" // forward-auth could not be switched on, or a request it should have trusted was refused
+	// AUTH — a session or a device token that could not be read (not one that ended).
+	CodeAuthUnreadable Code = "TIP-AUTH-003" // a request's session or device token could not be read from the database; answered 503, not 401
 
 	// NOTIFY — Pushover messages.
 	CodeNotifySend Code = "TIP-NOTIFY-001" // a Pushover message was not accepted
@@ -179,6 +186,13 @@ const (
 	CodeJobRecord    Code = "TIP-JOBS-002" // a job's record (its state, progress or result) could not be written to the database
 	CodeJobRead      Code = "TIP-JOBS-003" // Settings › Jobs could not read the job history, a job's log or the system log, or an export of one was cut short
 	CodeJobQueueBusy Code = "TIP-JOBS-004" // a job could not be queued in time because the database or the queue was busy; the press was answered 503 and nothing was queued
+
+	// SYNC — the phone's incremental sync, GET /sync/changes (ADR-0950).
+	CodeSyncChanges Code = "TIP-SYNC-001"   // GET /sync/changes could not read the change log or build the changed rows; answered 500
+	CodeSyncPrune   Code = "TIP-SYNC-002"   // old tombstones could not be pruned; the sync went on and the prune is retried on the next one
+	CodeSyncState   Code = "TIP-SYNC-003"   // the phones' sync cursors could not be cleared after a restore or recovery
+	CodeFontStore   Code = "TIP-FONT-001"   // a reader's uploaded font could not be stored, listed, served or deleted
+	CodeReaderSync  Code = "TIP-READER-001" // a saved word, bookmark or reading place could not be read or written
 )
 
 // Registry maps every Code to a one-line description. It is the machine-readable
@@ -236,6 +250,9 @@ var Registry = map[Code]string{
 	CodeBookCover:        "A book cover image could not be fetched on create; the book was saved without a cover.",
 	CodeMovieCover:       "A movie poster could not be fetched on create/update; saved without a poster.",
 	CodeCoverFetch:       "An on-demand image download failed: a cover or poster refetch, a role's picture, or a person's headshot.",
+	CodeKOReader:         "Notes a KOReader sent were staged, but Tippani could not record that it had them, so the next send may stage the same notes again.",
+	CodeCoverOwner:       "The lookup of whose picture a requested file is (GET /covers/{file}) failed, so the file was refused as not found.",
+	CodeCoverThumb:       "A small copy of a stored picture (GET /covers/{file}?w=) could not be made or kept; the original or an uncached copy was answered.",
 
 	CodeBookCoverUpdate:  "A user-supplied cover URL failed to fetch on edit; the save was rejected.",
 	CodeABSPush:          "An edit saved here could not be sent on to the linked Audiobookshelf item; the edit is kept here.",
@@ -290,8 +307,10 @@ var Registry = map[Code]string{
 	CodeBackupCarry:    "A restore could not carry the job history and system log over from the database it replaced; the restore itself went ahead, with no history.",
 	CodeBackupStalled:  "An uploaded restore archive stopped arriving (nothing came for a minute), so the upload was given up; nothing was changed, and jobs can start again.",
 
-	CodeOIDC:       "A single sign-on could not start (provider unreachable, discovery mismatch) or its answer failed validation (issuer, audience, expiry, nonce).",
-	CodeNotifySend: "A Pushover message was not accepted (network, TIPPANI_OFFLINE, or a bad user key / app token). The action that triggered it still completed.",
+	CodeForwardAuth:    "Forward-auth (sign-in by the reverse proxy) was configured but not switched on (it needs TIPPANI_TRUSTED_PROXY=1 and a TIPPANI_FORWARD_AUTH_PROXIES list), or a proxy named a reader Tippani could not sign in. The line says which; no header value is ever logged.",
+	CodeAuthUnreadable: "A request's session or device token could not be read from the database. It was answered 503, changed nothing, and nobody was signed out.",
+	CodeOIDC:           "A single sign-on could not start (provider unreachable, discovery mismatch) or its answer failed validation (issuer, audience, expiry, nonce).",
+	CodeNotifySend:     "A Pushover message was not accepted (network, TIPPANI_OFFLINE, or a bad user key / app token). The action that triggered it still completed.",
 
 	CodeLogPanic:    "The log writer stopped on an internal error and restarted; the lines it was writing at the time were not kept in the database (stdout and stderr still have them).",
 	CodeLogWrite:    "A batch of log lines could not be written to the database (the write lock was held past every retry, or the write failed); those lines were not kept there, and stdout and stderr still have them.",
@@ -303,4 +322,10 @@ var Registry = map[Code]string{
 	CodeJobRecord:    "A job's record — its state, its progress or its result — could not be written to the database, so Settings → Jobs may show it out of date.",
 	CodeJobRead:      "Settings → Jobs could not read the job history, a job's log or the system log from the database (answered 500), or a Markdown export of one stopped before its end.",
 	CodeJobQueueBusy: "A job could not be queued within its time limit because the database was locked or busy, so the press was answered 503 and nothing was started.",
+
+	CodeSyncChanges: "A phone asked what changed since its last sync and the server could not read the change log or build the changed rows, so it answered 500 and the phone will ask again on its next sync. Nothing was changed.",
+	CodeSyncPrune:   "Deletions older than the retention window could not be pruned from the change log. The sync itself went on; the prune is tried again on the next sync, and until then the log is only larger.",
+	CodeFontStore:   "A reader's uploaded font could not be written to the database or the MediaCover directory, read back, or removed, so the request was answered 500 (or, for a digest that could not be recorded, the list went on without it).",
+	CodeReaderSync:  "A reader's saved word, bookmark or reading place could not be read from or written to the database, so the request was answered 500 and nothing was changed. The app tries again on its next sync.",
+	CodeSyncState:   "After a restore or a recovery the phones' sync cursors could not be cleared. A phone holding a cursor from before may then miss what the restore changed until it next does a full sync.",
 }

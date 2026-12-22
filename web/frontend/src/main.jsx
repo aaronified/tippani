@@ -6,6 +6,8 @@ import { createRoot } from 'react-dom/client'
 // subset is only downloaded when a codepoint in its range is drawn.
 import '@fontsource/noto-serif-bengali/400.css'
 import '@fontsource/noto-serif-bengali/600.css'
+// The ebook faces Libron, Atkinson Hyperlegible and Literata, self-hosted (ADR-0969).
+import './fonts/builtin.css'
 import './index.css'
 import App from './App.jsx'
 import { applyColors, applyLabels, applyTheme } from './theme.js'

@@ -73,7 +73,7 @@ describe('the Audiobookshelf card', () => {
     expect(screen.getByLabelText('Username')).toBeTruthy()
     expect(screen.getByPlaceholderText('Only needed to connect or sign in again')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy()
-    expect(screen.getByText(/Your books and listening progress are kept the same here and in Audiobookshelf/)).toBeTruthy()
+    expect(screen.getByText(/Your books and listening progress stay the same here and in Audiobookshelf/)).toBeTruthy()
   })
 
   it('connect sends the address, username and password, then empties the password field', async () => {
@@ -112,7 +112,7 @@ describe('the Audiobookshelf card', () => {
     STATUS = connected({ needs_login: true })
     render(<AudiobookshelfCard />)
     expect(await screen.findByText('Needs signing in again')).toBeTruthy()
-    expect(screen.getByText(/no longer accepts the saved sign-in/)).toBeTruthy()
+    expect(screen.getByText(/refused the saved sign-in/)).toBeTruthy()
     expect(screen.getByLabelText('Server address').value).toBe('https://abs.example.com')
     expect(screen.getByLabelText('Username').value).toBe('ana')
     fill('Password', 'new-secret')
@@ -126,7 +126,7 @@ describe('the Audiobookshelf card', () => {
   it('offline mode shows its warning', async () => {
     STATUS = { connected: false, offline: true, libraries: [], linked: 0, missing: 0, syncing: false }
     render(<AudiobookshelfCard />)
-    expect(await screen.findByText('The server is in offline mode, so it will not contact Audiobookshelf until that is turned off.')).toBeTruthy()
+    expect(await screen.findByText('Offline mode is on, so Audiobookshelf is not contacted.')).toBeTruthy()
   })
 
   it('connected: lists the book libraries ticked as the server has them, and the last sync in words', async () => {

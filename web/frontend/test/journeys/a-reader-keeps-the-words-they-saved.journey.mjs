@@ -1,0 +1,49 @@
+// A reader saved two words in the app's ebook reader, in two languages. They open Settings, Language and font, find the
+// Saved words card, see each word under its language, write a note on one, still see it after a reload, and delete the
+// other after the app asks.
+//
+// WHAT A GO TEST CANNOT SEE: whether the card draws, whether the words are grouped by their language on the screen,
+// whether the note's form is reachable by a name, and whether the delete asks first. WHAT THE API TEST OWNS is the
+// upsert, the isolation between readers and the backup; this is the one sentence a person would say.
+//
+// Mutation, run before the commit: removing `press('Save')` leaves the dialog open and the note never reaches the list,
+// so the second `see('wandering far')` fails; removing `press('Confirm')` leaves the word listed, so `gone('flâner')` fails.
+//
+// THE WORDS ARE SAVED THROUGH THE API, as the phone saves them: the app is what writes them, the web page only lists them.
+// Setup knows the address /saved-words and its fields language and word.
+
+import { expect, it } from 'vitest'
+
+import { openApp } from './harness/world.mjs'
+
+const app = openApp()
+
+it('a reader sees the words saved on their phone by language, adds a note, and deletes one', async () => {
+  await app.setup('POST', '/saved-words', { language: 'en', word: 'peregrination' })
+  await app.setup('POST', '/saved-words', { language: 'fr', word: 'flâner' })
+
+  await app.goto('/settings')
+  await app.press('Language and font')
+  await app.see('Saved words')
+  await app.see('peregrination')
+  await app.see('flâner')
+  expect(await app.onScreen()).not.toContain('You have not saved a word yet.')
+
+  await app.press('Edit note for peregrination')
+  await app.type('Note', 'wandering far')
+  await app.press('Save')
+  await app.see('wandering far')
+
+  await app.goto('/settings')
+  await app.press('Language and font')
+  await app.see('wandering far')
+
+  await app.press('Delete word flâner')
+  await app.see('Delete flâner?')
+  await app.press('Confirm')
+  await app.gone('flâner')
+  await app.see('peregrination')
+
+  expect(await app.sideways(), 'the page slides sideways').toBe(0)
+  expect(app.pageErrors(), 'the page threw on the way').toEqual([])
+})

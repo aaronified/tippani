@@ -688,11 +688,25 @@ func (s *Server) attachFound(uid int64, t foundToken) (contextStats, bool) {
 	}
 	role := importer.SourceRole(format)
 	sum := sha256.Sum256(data)
+	// A KOReader's name for the file (ADR-0972), from the bytes already in hand. Only an ebook has one.
+	var koMD5 string
+	var koSize, koMtime int64
+	if _, ebook := koFormats[format]; ebook && subj.Subject == sourceBook {
+		if h, err := koHashOfBytes(data); err == nil {
+			koMD5, koSize = h, int64(len(data))
+			if sz, mt, err := root.Stat(t.Rel); err == nil && sz == koSize {
+				koMtime = mt // a file that changed since the read is left to be hashed again
+			} else {
+				koMD5, koSize = "", 0
+			}
+		}
+	}
 	res, err := s.Store.DB.Exec(
-		`INSERT INTO work_sources (user_id, subject, subject_id, subject_key, role, format, path, origin, mount_id, name, bytes, sha256)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, 'mount', ?, ?, ?, ?)
+		`INSERT INTO work_sources (user_id, subject, subject_id, subject_key, role, format, path, origin, mount_id, name, bytes, sha256, ko_md5, ko_md5_size, ko_md5_mtime)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, 'mount', ?, ?, ?, ?, ?, ?, ?)
 		 ON CONFLICT (user_id, subject, subject_id, subject_key, role) DO NOTHING`,
-		uid, subj.Subject, subj.ID, subj.Key, role, format, t.Rel, t.Mount, sourceName(path.Base(t.Rel)), len(data), hex.EncodeToString(sum[:]))
+		uid, subj.Subject, subj.ID, subj.Key, role, format, t.Rel, t.Mount, sourceName(path.Base(t.Rel)), len(data), hex.EncodeToString(sum[:]),
+		koMD5, koSize, koMtime)
 	if err != nil {
 		olog.Printf("[sources] attach mounted file: %v", err)
 		return st, false
@@ -701,6 +715,9 @@ func (s *Server) attachFound(uid int64, t foundToken) (contextStats, bool) {
 		return st, false // it gained a file since the scan
 	}
 	id, _ := res.LastInsertId()
+	if koMD5 != "" {
+		s.koLinkProgress(uid, subj.ID, koMD5)
+	}
 	st, err = s.extractContextUnits(uid, sourceKey{
 		id: id, subject: subj.Subject, subjectID: subj.ID, key: subj.Key, format: format, path: t.Rel,
 	}, units, unit)

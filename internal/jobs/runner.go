@@ -295,10 +295,13 @@ func (r *Runner) Enqueue(owner Owner, kind, subject string, params any, total in
 }
 
 // EnqueueContext is Enqueue with a bound on the wait for a database connection:
-// when ctx ends first, the insert gives up and returns ctx's error. The wait for
-// SQLite's write lock is bounded by busy_timeout as before. A caller that must
-// answer within a set time still needs its own timer, since a write the storage
-// does not finish is not bounded by either (handleScanMount has one).
+// when ctx ends first, the insert gives up and returns ctx's error. A write lock
+// held elsewhere is retried as Enqueue retries it (busyRetry, about half a minute
+// at most), but not past ctx: no attempt starts once ctx has ended or once its
+// deadline is nearer than one busy_timeout, and the lock's error is returned. A
+// caller that must answer within a set time still needs its own timer, since a
+// write the storage does not finish is not bounded by either (handleScanMount
+// has one).
 func (r *Runner) EnqueueContext(ctx context.Context, owner Owner, kind, subject string, params any, total int, secret any) (int64, error) {
 	return r.enqueue(ctx, owner, kind, subject, params, total, secret, 0, 0)
 }
@@ -349,7 +352,28 @@ func (r *Runner) enqueue(ctx context.Context, owner Owner, kind, subject string,
 	r.inserts++
 	r.mu.Unlock()
 
-	id, err := r.insert(ctx, owner, kind, cleanSubject(subject), p, total, rerunOf, self, secret)
+	// A HELD LOCK IS RETRIED, as the worker's claim and finish retry it. SQLite's
+	// busy wait is not fair: a press that has waited its five seconds is not first
+	// in line, and while newer writers kept winning it was answered "database is
+	// locked" (the race nightly's 519 of 520). Each attempt is its own
+	// transaction, so the account, duplicate and limit checks are asked again.
+	// It gives up at Close, when ctx ends, and before an attempt ctx's deadline
+	// would leave no time to finish: a caller with an answer due (a Scan press,
+	// scanPressWait) gets the lock's error rather than a job queued after it was
+	// told none was. The bound is busyRetry's, about half a minute.
+	giveUp := func() bool {
+		if r.isClosed() || ctx.Err() != nil {
+			return true
+		}
+		dl, ok := ctx.Deadline()
+		return ok && time.Until(dl) < store.BusyTimeout+busyCeiling
+	}
+	var id int64
+	err = busyRetry(ctx, busyAttempts, busyBackoff, busyCeiling, giveUp, func() error {
+		var ierr error
+		id, ierr = r.insert(ctx, owner, kind, cleanSubject(subject), p, total, rerunOf, self, secret)
+		return ierr
+	})
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -538,7 +562,7 @@ func (r *Runner) work(idle chan struct{}) {
 		r.mu.Unlock()
 
 		var j *Job
-		err := busyRetry(busyAttempts, busyBackoff, busyCeiling, r.isClosed, func() error {
+		err := busyRetry(context.Background(), busyAttempts, busyBackoff, busyCeiling, r.isClosed, func() error {
 			// The rows of the waiting jobs a Stop held first (held.go): the claim
 			// is where the worker waits for the lock anyway, and a claim in
 			// progress is what Exclusive waits out, so no swap lands between. A
@@ -613,14 +637,28 @@ func (r *Runner) work(idle chan struct{}) {
 		r.running = j
 		r.mu.Unlock()
 
-		r.run(j)
-		j.cancel() // the child is let go of the runner's context once the job is over
-
-		r.mu.Lock()
-		r.running = nil
-		close(j.over)
-		r.mu.Unlock()
+		r.run(j) // finish lets go of the job (release) before it returns
 	}
+}
+
+// release is the worker letting go of a job whose end is written: its context is
+// let go of the runner's, nothing is in hand any more, and WaitOwnerIdle's wait
+// is over.
+//
+// IT IS CALLED THE MOMENT THE END IS IN THE ROW, NOT ONCE THE WORKER IS BACK AT
+// THE TOP OF ITS LOOP. The row is what a reader is shown: a screen that reads the
+// backup succeeded offers Restore, and a press that lands while the worker is
+// still printing the job's line had Exclusive answer "a job is running" over a job
+// whose row said it had finished (TestRestoreRoundTrip, failing in CI with the
+// safety copy's job reading succeeded one request earlier). Released after the
+// write, a Stop finds no job in hand and the row ended, which leaves it as it is,
+// and a row left running by a failed write is released too, for Stop to settle.
+func (r *Runner) release(j *Job) {
+	j.cancel()
+	r.mu.Lock()
+	r.running = nil
+	close(j.over)
+	r.mu.Unlock()
 }
 
 // claim marks the oldest waiting job running and returns it, or nil when none
@@ -763,7 +801,7 @@ func (r *Runner) finish(j *Job, runErr error) {
 		ctx, cancel := context.WithTimeout(context.Background(), wait)
 		r.lb.Flush(ctx)
 		cancel()
-		recErr = busyRetry(busyAttempts, busyBackoff, busyCeiling, j.abandoned.Load, func() error {
+		recErr = busyRetry(context.Background(), busyAttempts, busyBackoff, busyCeiling, j.abandoned.Load, func() error {
 			_, err := r.st.DB.Exec(`UPDATE jobs SET state = ?, error = ?, done = ?, total = ?, finished_at = ?
 				WHERE id = ? AND state = 'running'`,
 				state, errText, done, total, time.Now().UnixMilli(), j.id)
@@ -771,6 +809,7 @@ func (r *Runner) finish(j *Job, runErr error) {
 		})
 	}
 	r.forget(j.id)
+	r.release(j)
 
 	who := j.owner.Username
 	if who == "" {
@@ -1367,7 +1406,8 @@ func (r *Runner) abandon() error {
 func (r *Runner) Exclusive(fn func() error) error {
 	r.mu.Lock()
 	// An insert in progress is waited out too, so its job is in the table before
-	// fn swaps or rewrites the file.
+	// fn swaps or rewrites the file. Against a lock held elsewhere that is the
+	// insert's own retry, as long as the claim's at most.
 	for r.claiming || r.inserts > 0 {
 		if r.claiming {
 			ended := r.claimEnded

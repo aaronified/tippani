@@ -305,6 +305,10 @@ export function openApp({ viewport = DESKTOP, theme = 'light', empty = false, en
     // says why it is named for its purpose rather than for what it is. Answers
     // the parsed JSON, and a refusal throws with the server's reason.
     setup: async (method, path, body) => (await readerSetup()).api(method, path, body),
+    // setupCover — THE SAME, FOR A PICTURE: `setup` speaks JSON and a cover is a
+    // multipart upload. `file` is a path under test/journeys/fixture, and `kind` is
+    // `books` or `movies`. The seeder's own upload, so there is one of it.
+    setupCover: async (kind, id, file) => (await readerSetup()).uploadCover(kind, id, file),
     secondReader,
 
     // downloaded — WAIT FOR THE FILE THE APP JUST HANDED THE READER, and give

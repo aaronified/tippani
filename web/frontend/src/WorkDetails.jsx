@@ -79,6 +79,24 @@ import {
 // `hint` is the InfoDot beside the label — where the ISBN/ASIN/TMDB explanation
 // went when it came off the hero.
 
+// WHY GRIMMORY HOLDS A NEAREST FORM OF A FIELD, in words, or undefined when it holds it as it is (ADR-0978). `grimmory_limited` is
+// the server's list of {field, why}; the field names are the store's own, which are the specs' keys, so no table stands between
+// them. The wording is per reason and not per field, so a field Grimmory is limited in next year needs a row on the server and
+// nothing here.
+function grimmoryLimitNote(item, key) {
+  const hit = (item?.grimmory_limited || []).find((x) => x.field === key)
+  if (!hit) return undefined
+  // Literal keys, one per reason, so the locale scanners can see each is asked for; an unknown reason says the server's
+  // generic one rather than nothing.
+  switch (hit.why) {
+    case 'range': return t('work.grimmory.limited.range')
+    case 'length': return t('work.grimmory.limited.length')
+    case 'circa': return t('work.grimmory.limited.circa')
+    case 'precision': return t('work.grimmory.limited.precision')
+    default: return t('work.grimmory.limited.server')
+  }
+}
+
 // `nameCase` where the field holds a name or a title and the
 // PERSON, because the two capitalise differently: a title keeps its small words
 // small ("The Wheel of Time") and a name must not, since half of those words are
@@ -1635,6 +1653,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 sourceAt={prov0?.at}
                 sourceOpen={openOffers(spec, label, prov0)}
                 hint={spec.hint}
+                limited={grimmoryLimitNote(item, spec.key)}
                 display={spec.kind === 'tokens' ? (value || []).join(' · ') : value}
                 disabled={!!busy}
                 onOpen={() => stack?.push(fieldSheetPanel(stack, {
@@ -1664,6 +1683,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 label={label}
                 value={value}
                 hint={spec.hint}
+                limited={grimmoryLimitNote(item, spec.key)}
                 busy={!!busy}
                 inputMode="numeric"
                 maxLength={12}
@@ -1696,6 +1716,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 value={value}
                 display={value.join(' · ')}
                 hint={spec.hint}
+                limited={grimmoryLimitNote(item, spec.key)}
                 busy={!!busy}
                 onSave={(d) => onSaveField(spec, d)}
                 input={({ value: v, onChange }) => (
@@ -1721,6 +1742,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 // styling, which is honest: it has no opinion of its own.
                 display={value ? t(TEXT_ORDER_WORD[value]) : ''}
                 hint={spec.hint}
+                limited={grimmoryLimitNote(item, spec.key)}
                 busy={!!busy}
                 onSave={(d) => onSaveField(spec, d)}
                 input={({ value: v, onChange }) => <TextOrderField value={v} onChange={onChange} />}
@@ -1760,6 +1782,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 label={label}
                 value={value}
                 hint={spec.hint}
+                limited={grimmoryLimitNote(item, spec.key)}
                 busy={!!busy}
                 onSave={(d) => onSaveField(spec, d)}
                 input={({ value: v, onChange, ref }) => (
@@ -1787,6 +1810,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 // landing in the same hole.
                 display={MEDIA_TYPES.find(([k]) => k === value)?.[1] || t('vocab.kind.movie.label')}
                 hint={spec.hint}
+                limited={grimmoryLimitNote(item, spec.key)}
                 busy={!!busy}
                 onSave={(d) => onSaveField(spec, d)}
                 input={({ value: v, onChange }) => (
@@ -1825,6 +1849,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
               label={label}
               value={value}
               hint={spec.hint}
+                limited={grimmoryLimitNote(item, spec.key)}
               busy={!!busy}
               nameCase={!!spec.nameCase}
               multiline={spec.kind === 'long'}

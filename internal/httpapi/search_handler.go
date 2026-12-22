@@ -1437,7 +1437,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	// Genre names as arrays for every section's hits, so grouping-by-genre and
 	// the genre chip rows work on every card.
 	if sc.books || sc.annotations {
-		if byBook, err := s.genreNames(uid, "book"); err == nil {
+		if byBook, err := s.genreNames(uid, "book", nil); err == nil {
 			fillBookGenres(byBook, resp.Books)
 			fillAnnotationGenres(byBook, resp.Annotations)
 			fillAnnotationGenres(byBook, resp.Notes.Annotations)
@@ -1460,7 +1460,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if sc.movies || sc.dialogues {
-		if byMovie, err := s.genreNames(uid, "movie"); err == nil {
+		if byMovie, err := s.genreNames(uid, "movie", nil); err == nil {
 			fillMovieGenres(byMovie, resp.Movies)
 			fillDialogueGenres(byMovie, resp.Dialogues)
 			fillDialogueGenres(byMovie, resp.Notes.Dialogues)

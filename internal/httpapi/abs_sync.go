@@ -605,10 +605,26 @@ func (r *absRun) fillOne(ctx context.Context, item string, bookID int64) (bool, 
 	return true, nil
 }
 
-// absApplyDetails writes ABS's details onto a book, each only where the book has none. ISBN is the one with a rule of
-// its own: it is kept only if it is a valid ISBN and no other book of the reader's has it, because the library holds
-// one book per ISBN.
+// absApplyDetails writes ABS's details onto a book, each only where the book has none (fillBook).
 func (s *Server) absApplyDetails(uid, bookID int64, d abs.Detail) error {
+	return s.fillBook(uid, bookID, bookFill{Description: d.Description, Publisher: d.Publisher, Subtitle: d.Subtitle,
+		Series: d.Series, SeriesIndex: d.SeriesIndex, ISBN: d.ISBN, Genres: d.Genres, Narrator: d.Narrator})
+}
+
+// bookFill is what a source (Audiobookshelf, Grimmory) knows about a book, to be put on it wherever the book has
+// nothing. A field a source does not know is left zero and changes nothing.
+type bookFill struct {
+	Author, Description, Publisher, Subtitle, Series string
+	SeriesIndex                                      float64
+	ISBN, Language, Narrator                         string
+	Year, Pages                                      int
+	Genres                                           []string
+}
+
+// fillBook writes a source's details onto a book, each only where the book has none: what is there is the reader's or
+// another source's, and stays. ISBN is the one with a rule of its own: it is kept only if it is a valid ISBN and no
+// other book of the reader's has it, because the library holds one book per ISBN.
+func (s *Server) fillBook(uid, bookID int64, d bookFill) error {
 	tx, err := s.Store.DB.Begin()
 	if err != nil {
 		return err
@@ -679,6 +695,31 @@ func (s *Server) absApplyDetails(uid, bookID int64, d abs.Detail) error {
 					return err
 				}
 			}
+		}
+	}
+	// The fields only some sources know (Audiobookshelf gives none of them here), each only where the book has nothing.
+	if a, ok := trimCap(d.Author, 500); ok && a != "" {
+		if _, err := tx.Exec(`UPDATE books SET author = ?, updated_at = datetime('now')
+			WHERE id = ? AND user_id = ? AND (author IS NULL OR author = '')`, a, bookID, uid); err != nil {
+			return err
+		}
+	}
+	if lang, ok := trimCap(d.Language, 100); ok && lang != "" {
+		if _, err := tx.Exec(`UPDATE books SET language = ?, updated_at = datetime('now')
+			WHERE id = ? AND user_id = ? AND language = ''`, lang, bookID, uid); err != nil {
+			return err
+		}
+	}
+	if d.Year > 0 && validYear(d.Year) {
+		if _, err := tx.Exec(`UPDATE books SET published_year = ?, updated_at = datetime('now')
+			WHERE id = ? AND user_id = ? AND (published_year IS NULL OR published_year = 0)`, d.Year, bookID, uid); err != nil {
+			return err
+		}
+	}
+	if d.Pages > 0 {
+		if _, err := tx.Exec(`UPDATE books SET pages = ?, updated_at = datetime('now')
+			WHERE id = ? AND user_id = ? AND pages = 0`, d.Pages, bookID, uid); err != nil {
+			return err
 		}
 	}
 	return tx.Commit()

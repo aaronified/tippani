@@ -58,7 +58,7 @@ import {
 } from './routes.js'
 import { jumpBack, navigateBack, noteRoute, popIsOverlay, pushRoute, recentRoutes, seedRoute } from './history.js'
 import { DEMO, apiURL, coverImgURL, json, uploadWithProgress } from './api.js'
-import { DATABASE_BUSY, onDatabaseBusy } from './databaseBusy.js'
+import { SESSION_UNREADABLE, busyCode, onDatabaseBusy } from './databaseBusy.js'
 import {
   useEscape,
   Card,
@@ -114,6 +114,7 @@ import { takeSearchSeed } from './facets.js'
 import { PasswordForm, Profile } from './Account.jsx'
 import { PageHelp, ScreenHelpSheet } from './help.jsx'
 import { t, tNodes } from './i18n.js'
+import ProxyNotice from './proxyNotice.jsx'
 import { UserAvatar } from './avatar.jsx'
 import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, sniffArchiveKey } from './secret.js'
 import { bookPasses, moviePasses } from './libraryGaps.js'
@@ -154,12 +155,15 @@ export default function App() {
   const [onboardBackup, setOnboardBackup] = useState(null)
   // The operator's single sign-on provider ({name}) or null, from /auth/status.
   const [oidc, setOIDC] = useState(null)
+  // The reverse proxy's forward-auth, from /auth/status: {state:'unknown', user} when it signed the reader in as a name Tippani has no account for.
+  const [fwd, setFwd] = useState(null)
   const [checking, setChecking] = useState(true)
   // The database door refused a request (TIP-HTTP-002, issue #40), and whether it
   // was the boot's own question, which only a reload asks again.
-  const [busy, setBusy] = useState(false)
+  // The refusal's code, or '' while nothing has been refused.
+  const [busy, setBusy] = useState('')
   const bootBusy = useRef(false)
-  useEffect(() => onDatabaseBusy(() => setBusy(true)), [])
+  useEffect(() => onDatabaseBusy((code) => setBusy(code)), [])
 
   // What the signed-out screens need to know: whether this is a first run, the
   // kept backup, and the operator's sign-on provider.
@@ -169,6 +173,7 @@ export default function App() {
       setNeedsOnboarding(s.needs_onboarding)
       setOnboardBackup(s.backup || null)
       setOIDC(s.oidc || null)
+      setFwd(s.forward_auth || null)
     })
 
   useEffect(() => {
@@ -178,9 +183,10 @@ export default function App() {
         // NOT "signed out". A boot refused at the database door used to read as no
         // session, and the reader got the sign-in form, whose sign-in the door then
         // refused too: about twenty seconds of nothing, then the wrong screen.
-        if (r.status === 503 && (await r.json().catch(() => null))?.code === DATABASE_BUSY) {
+        const refused = r.status === 503 ? (await r.json().catch(() => null))?.code : null
+        if (busyCode(refused)) {
           bootBusy.current = true
-          setBusy(true)
+          setBusy(refused)
           return undefined
         }
         return null
@@ -279,7 +285,7 @@ export default function App() {
       )
     }
     else if (needsOnboarding) screen = <Onboarding onDone={setUser} backup={onboardBackup} />
-    else screen = <Login onLogin={setUser} oidc={oidc} />
+    else screen = <Login onLogin={setUser} oidc={oidc} fwd={fwd} />
   }
   if (busy) {
     // Over whatever the reader was doing, so a half-filled form is still there when
@@ -288,8 +294,8 @@ export default function App() {
     screen = (
       <>
         {!bootBusy.current && screen}
-        <BusyScreen onAnswered={() => {
-          setBusy(false)
+        <BusyScreen code={busy} onAnswered={() => {
+          setBusy('')
           if (bootBusy.current) globalThis.location.reload()
         }} />
       </>
@@ -612,7 +618,7 @@ export function Onboarding({ onDone, backup }) {
 
 // Login — film-dark strip with sprockets + frame code + Bengali subtitle (§8.2).
 // Exported for the same reason as Onboarding, above.
-export function Login({ onLogin, oidc = null }) {
+export function Login({ onLogin, oidc = null, fwd = null }) {
   useEffect(() => {
     applyTheme({ materialSet: 'film-assembly', theme: 'dark' })
   }, [])
@@ -647,7 +653,10 @@ export function Login({ onLogin, oidc = null }) {
               </>
             }
             action="/auth/login"
-            footer={oidc && <SingleSignOnButton name={oidc.name} />}
+            footer={(<>
+              <ProxyNotice fwd={fwd} />
+              {oidc && <SingleSignOnButton name={oidc.name} />}
+            </>)}
             cta={t('shell.login.cta.label')}
             microcopy={t('shell.login.microcopy.prose')}
             onSuccess={onLogin}
@@ -700,7 +709,7 @@ export function ChooseOwnPassword({ onDone, onLogout }) {
 // aside the moment the database answers, which leaves a half-filled form as it was
 // to be saved again.
 const BUSY_POLL_MS = 5000
-function BusyScreen({ onAnswered }) {
+function BusyScreen({ code, onAnswered }) {
   const answered = useRef(onAnswered)
   answered.current = onAnswered
   useEffect(() => {
@@ -722,7 +731,7 @@ function BusyScreen({ onAnswered }) {
       <Card className="w-full max-w-md text-center">
         <h2 id="busy-title" className="display-title mb-2" style={{ fontSize: 'var(--type-ui-19)' }}>{t('shell.busy.title')}</h2>
         <p id="busy-body">{t('shell.busy.body')}</p>
-        <p className="mt-3 text-sm" style={{ color: 'var(--faint)' }}>{t('shell.busy.detail')}</p>
+        <p className="mt-3 text-sm" style={{ color: 'var(--faint)' }}>{t(code === SESSION_UNREADABLE ? 'shell.busy.detail.session' : 'shell.busy.detail')}</p>
       </Card>
     </div>
   )

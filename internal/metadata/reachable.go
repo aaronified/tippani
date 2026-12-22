@@ -35,6 +35,8 @@ func Reachable(ctx context.Context, supplier, wiki string) error {
 		base = letterboxdBase
 	case "wikimedia":
 		base = wikipediaBase
+	case "wikipedia":
+		base = wikipediaHostFor("en")
 	case "fandom":
 		base = strings.Replace(fandomHostFmt, "%s", wiki, 1)
 	case "google-images":

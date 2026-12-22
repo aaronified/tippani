@@ -926,10 +926,13 @@ shell.login.toast.welcome = welcome back, {name}
 shell.login.reader.fallback = reader
 # {name} is the operator's provider, TIPPANI_OIDC_NAME — "Authelia", "Authentik".
 shell.login.sso.cta = Sign in with {name}
+# Shown on the sign-in screen when the reverse proxy (forward-auth, TIPPANI_FORWARD_AUTH_*) signed the reader in as a name Tippani has no account for. {name} is the name the proxy gave.
+shell.login.proxy.unknown = Your sign-in proxy signed you in as {name}, but Tippani has no account with that name. Ask an admin to add one, or sign in here with a password.
 # The busy screen: the database door refused a request (TIP-HTTP-002, issue #40).
 shell.busy.title = Busy for a moment
 shell.busy.body = Tippani's database isn't answering, so this change wasn't saved. Try again shortly; if it lasts, restart Tippani.
 shell.busy.detail = The database did not answer within ten seconds (TIP-HTTP-002).
+shell.busy.detail.session = Tippani could not read your sign-in from its database (TIP-AUTH-003). You are still signed in.
 # A blocked button prints its reason as a sentence underneath. {reason} is one of
 # the error.validate.* messages, and this key is what puts the full stop on it.
 common.form.reason.sentence = {reason}.
@@ -1489,7 +1492,9 @@ anthologies.fill.movie.label = A film or show
 anthologies.fill.tag.label = A tag
 anthologies.fill.author.label = An author
 anthologies.fill.colour.label = A colour
-anthologies.fill.shelf.label = A shelf
+# A shelf STATE — reading, paused, completed — and not "a shelf", which read as a
+# board or a list. The word the Library's own help gives it (library.help.shelf-state).
+anthologies.fill.shelf.label = A shelf state
 anthologies.fill.favourite.label = My favourites
 anthologies.fill.dates.label = Saved between
 anthologies.fill.from.label = From
@@ -1993,6 +1998,12 @@ work.ids.edit.tip = Edit every id
 work.ids.no-page.tip = {source} — no page to open
 work.ids.save.tip = Save the ids and the link in one go
 work.ids.form.hint = The IDs this kind of work can be looked up by. Empty ones are skipped.
+work.grimmory.limited.title = {field} in Grimmory
+work.grimmory.limited.range = Grimmory cannot hold this value, so it keeps the nearest one it can. Tippani keeps the true value, and a sync will not replace it.
+work.grimmory.limited.length = Grimmory has room for less than this, so it keeps the start of it. Tippani keeps all of it, and a sync will not cut it.
+work.grimmory.limited.circa = Grimmory has no "about" for a year, so it keeps a plain year. Tippani keeps the "about", and a sync will not drop it.
+work.grimmory.limited.precision = Grimmory keeps fewer digits of this number than Tippani does. Tippani keeps the exact number, and a sync will not round it.
+work.grimmory.limited.server = Grimmory stored something other than what Tippani sent. Tippani keeps its own value, and a sync will not replace it.
 # What the Links screen's ✓ saved, in common.work.field-saved.toast's {field}.
 work.ids.saved.field = ids
 work.ids.both.saved.field = ids and links
@@ -2787,6 +2798,8 @@ account.logout.title = Log out
 account.logout.info.title = Log out
 account.logout.info.body = Signs out this browser only. Other browsers stay signed in.
 account.logout.action = Log out
+# In place of the Log out button when the reverse proxy signed the reader in: Tippani cannot end that, because the proxy would sign them straight back in.
+account.logout.proxy = You are signed in by your sign-in proxy, so Tippani cannot sign you out: it would sign you straight back in. Sign out of the proxy (Authelia, Authentik or whichever it is) instead.
 
 
 
@@ -3442,12 +3455,12 @@ settings.updates.toast.copied = command copied
 # AUDIOBOOKSHELF — connect the reader's own Audiobookshelf; the server keeps the books and the progress the same.
 # ---------------------------------------------------------------------------
 settings.abs.title = Audiobookshelf
-settings.abs.intro = Your books and listening progress are kept the same here and in Audiobookshelf. To listen, use Audiobookshelf's own web player or app, or the Tippani Android app.
+settings.abs.intro = Your books and listening progress stay the same here and in Audiobookshelf.
 settings.abs.pill.connected = Connected
 settings.abs.pill.needs-login = Needs signing in again
 settings.abs.pill.off = Not connected
-settings.abs.offline = The server is in offline mode, so it will not contact Audiobookshelf until that is turned off.
-settings.abs.needs-login = Audiobookshelf no longer accepts the saved sign-in. Enter your password to sign in again.
+settings.abs.offline = Offline mode is on, so Audiobookshelf is not contacted.
+settings.abs.needs-login = Audiobookshelf refused the saved sign-in. Enter your password again.
 settings.abs.address.label = Server address
 settings.abs.address.placeholder = https://audiobookshelf.example.com
 settings.abs.username.label = Username
@@ -3479,11 +3492,104 @@ settings.abs.ago.now = just now
 settings.abs.ago.minutes = {n} min ago
 settings.abs.ago.hours = {n} h ago
 settings.abs.ago.days = {n} d ago
+
+# ---------------------------------------------------------------------------
+# GRIMMORY — connect the reader's own Grimmory; the server brings in its books, file types, covers and highlights, and can send ratings and reading state back.
+# ---------------------------------------------------------------------------
+settings.grimmory.title = Grimmory
+settings.grimmory.intro = Books, file types, covers and notes from your Grimmory. Sign in once; your password is not kept.
+settings.grimmory.pill.connected = Connected
+settings.grimmory.pill.needs-login = Needs signing in again
+settings.grimmory.pill.off = Not connected
+settings.grimmory.offline = Offline mode is on, so Grimmory is not contacted.
+settings.grimmory.needs-login = Grimmory refused the saved sign-in. Enter your password again.
+settings.grimmory.address.label = Server address
+settings.grimmory.address.placeholder = https://grimmory.example.com
+settings.grimmory.username.label = Username
+settings.grimmory.password.label = Password
+settings.grimmory.password.placeholder = To connect or sign in again
+settings.grimmory.connect.action = Connect
+settings.grimmory.signin.action = Sign in
+settings.grimmory.connected-as = Connected to {address} as {username}.
+settings.grimmory.libraries.label = Libraries to bring in
+settings.grimmory.libraries.loading = Loading libraries…
+settings.grimmory.libraries.none = Grimmory has no libraries.
+settings.grimmory.libraries.save.action = Save
+settings.grimmory.libraries.saved = Libraries saved.
+settings.grimmory.sync.action = Sync now
+settings.grimmory.sync.started = Sync started
+settings.grimmory.disconnect.action = Disconnect
+settings.grimmory.disconnected = Disconnected. Your books and ratings stay.
+# {when} is one of the settings.abs.ago.* strings.
+settings.grimmory.last = Last sync {when}: {linked}, {missing} missing.
+settings.grimmory.never = Not synced yet. Press Sync now.
+settings.grimmory.linked.one = 1 book linked
+settings.grimmory.linked.other = {n} books linked
+settings.grimmory.syncing = Syncing now.
+settings.grimmory.last.failed = Last sync failed: {message}
+settings.grimmory.ratings.label = Ratings
+settings.grimmory.push.label = Send to Grimmory
+settings.grimmory.push.off.label = Off
+settings.grimmory.push.on.label = On
+settings.grimmory.push.on = Sending on.
+settings.grimmory.push.off = Sending off.
+settings.grimmory.audio-note = Audiobook ratings stay in Tippani.
+settings.grimmory.details.label = Book details
+settings.grimmory.details.send.label = Send details to Grimmory
+settings.grimmory.details.on = Sending details on.
+settings.grimmory.details.off = Sending details off.
+settings.grimmory.details.words.off = Nothing about a book's title, series, year or description is sent to Grimmory.
+settings.grimmory.details.words.on = Changes you make to a book's title, subtitle, publisher, description, series, year, ISBN, pages and genres are sent at each sync, and a change made in Grimmory comes back. What Grimmory cannot hold is kept here and marked with an info dot.
+settings.koreader.title = KOReader
+settings.koreader.intro = Pair a KOReader e-reader, send it the books you choose, and keep your place and notes in step. Everything here is read from the server when you open it and when you press Check again.
+settings.koreader.pill.off = Nothing paired
+settings.koreader.pill.paired = Paired
+settings.koreader.pill.connected = Connected
+settings.koreader.address.label = Server address
+settings.koreader.address.note = Type this into KOReader when it asks for the server.
+settings.koreader.copy.label = Copy
+settings.koreader.code.make = Make a pairing code
+settings.koreader.code.label = Pairing code
+settings.koreader.code.note.one = Works once. 1 minute left.
+settings.koreader.code.note.other = Works once. {count} minutes left.
+settings.koreader.code.failed = Could not make a pairing code.
+settings.koreader.steps.label = Steps
+settings.koreader.steps.refresh = Check again
+settings.koreader.step.done = Heard
+settings.koreader.step.waiting = Waiting
+settings.koreader.step.paired = In KOReader open Tools, then Tippani, then Pair with Tippani. Enter the server address, then the code.
+settings.koreader.step.connected = In KOReader open Tools, then Tippani, then Test connection.
+settings.koreader.step.progress = Open a book on the device, read a few pages and close it. Your place goes to Tippani.
+settings.koreader.step.notes = Highlight a passage in a book on the device. The note waits in your import queue for approval.
+settings.koreader.install = First copy the tippani.koplugin folder into KOReader's plugins folder and restart KOReader.
+settings.koreader.devices.label = Your KOReaders
+settings.koreader.devices.none = None paired yet.
+settings.koreader.device.seen = Last seen {when}
+settings.koreader.device.unseen = Not heard from yet
+settings.koreader.device.books = books on its shelf
+settings.koreader.opds.label = Catalogue address
+settings.koreader.opds.note = To browse the library from KOReader open Search, then OPDS catalog, press +, and paste this address. The username can be anything; the password is a KOReader credential.
+settings.koreader.shelf.note = Choose which books go to which device from a book's own page, with its KOReader button.
+settings.koreader.failed = Could not read the KOReader setup.
+common.work.koreader.label = KOReader
+common.work.koreader.tip = Put this book on a KOReader's shelf
+common.work.koreader.title = KOReader shelf
+common.work.koreader.intro = A book on a device's shelf is offered to that KOReader to download from your library folder.
+common.work.koreader.none = No KOReader is paired yet. Pair one in Settings, under Server.
+common.work.koreader.device.aria = On the shelf of {name}
+common.work.koreader.device.sub = last seen {when}
+common.work.koreader.device.unseen = not heard from yet
+common.work.koreader.nofile = This book has no ebook in a library folder, so there is nothing to send to a KOReader.
+common.work.koreader.failed = Could not read the KOReader shelves.
+common.work.koreader.added = Added to the shelf of {name}.
+common.work.koreader.removed = Removed from the shelf of {name}.
 settings.speech.title = Speech models
 settings.speech.count = {ready} of {total} ready
-settings.speech.intro = The Tippani app on a phone downloads its own speech model from this server. Fetch each model here once; the server checks its checksum and keeps it. Nothing is transcribed on the server. Admin only.
+settings.speech.intro = The Tippani app on a phone downloads its own speech model from this server. Fetch each model here once; the server checks its checksum and keeps it. Every model comes with the two files that tell speakers apart. Nothing is transcribed on the server. Admin only.
 settings.speech.model.tiny = English, small (tiny.en)
 settings.speech.model.base = English, larger (base.en)
+settings.speech.model.tiny-timed = Small, word times (tiny, multilingual)
+settings.speech.model.base-timed = Larger, word times (base, multilingual)
 settings.speech.size = about {n} MB
 settings.speech.detail = {size} · from Hugging Face, {licence}
 settings.speech.state.absent = Not on the server
@@ -3495,6 +3601,45 @@ settings.speech.fetch.action = Fetch to server
 settings.speech.remove.action = Remove from server
 settings.speech.removed = Removed from the server. Phones that already downloaded it keep it.
 settings.speech.disk = Disk used: {n} MB. Models are not included in backups.
+settings.fonts.title = Fonts
+settings.fonts.sub = Fonts you add are kept on the server and appear on every device.
+settings.fonts.builtin.title = Built in
+settings.fonts.builtin.note = Built in. Regular, italic, bold and bold italic.
+settings.fonts.yours.title = Yours
+settings.fonts.yours.empty = You have not added a font yet.
+settings.fonts.detail = {style} · {weight} · {format} · {size}
+settings.fonts.style.normal = Upright
+settings.fonts.style.italic = Italic
+settings.fonts.delete.label = Delete font
+settings.fonts.delete.confirm = Delete {name}? Phones lose it the next time they sync.
+settings.fonts.upload.label = Upload fonts
+settings.fonts.upload.tip = Choose TTF, OTF or WOFF2 files
+settings.fonts.dialog.title = Add {name}
+settings.fonts.family.label = Family name
+settings.fonts.family.blocked = Give the family a name
+settings.fonts.style.label = Style
+settings.fonts.weight.label = Weight
+settings.fonts.weight.thin = Thin
+settings.fonts.weight.extralight = Extra light
+settings.fonts.weight.light = Light
+settings.fonts.weight.regular = Regular
+settings.fonts.weight.medium = Medium
+settings.fonts.weight.semibold = Semibold
+settings.fonts.weight.bold = Bold
+settings.fonts.weight.extrabold = Extra bold
+settings.fonts.weight.black = Black
+settings.fonts.save.tip = Upload this font
+settings.savedwords.title = Saved words
+settings.savedwords.sub = Words you save while reading in the app, by language. Notes you write here are on the phone after its next sync.
+settings.savedwords.empty = You have not saved a word yet.
+settings.savedwords.edit.label = Edit note
+settings.savedwords.edit.aria = Edit note for {word}
+settings.savedwords.delete.aria = Delete word {word}
+settings.savedwords.delete.label = Delete word
+settings.savedwords.delete.confirm = Delete {word}? Phones lose it the next time they sync.
+settings.savedwords.dialog.title = Note for {word}
+settings.savedwords.note.label = Note
+settings.savedwords.save.tip = Save this note
 
 # ---------------------------------------------------------------------------
 # THE BIN, AS A TILE. The list is a page of its own (bin.*), and the tile draws
@@ -3707,6 +3852,7 @@ settings.jobs.kind.import = Import
 settings.jobs.kind.import-approve = Approve imported quotes
 settings.jobs.kind.library-scan = Library scan
 settings.jobs.kind.abs-sync = Audiobookshelf sync
+settings.jobs.kind.grimmory-sync = Grimmory sync
 settings.jobs.kind.models-fetch = Speech model download
 settings.jobs.kind.restore = Restore
 settings.jobs.kind.reset = Reset all data

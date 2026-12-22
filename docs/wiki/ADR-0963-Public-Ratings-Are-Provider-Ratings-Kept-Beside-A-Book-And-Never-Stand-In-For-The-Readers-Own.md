@@ -1,0 +1,25 @@
+# ADR-0963: Public ratings are provider ratings, kept beside a book, and never stand in for the reader's own
+
+Source of truth: this wiki page.
+
+- **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
+- **Status:** Accepted and built (feature `provider-ratings`, API revision 23). The owner, 9 December 2026, after the first real read of their Grimmory showed the sites' ratings in a book's metadata and none of their own: "Public rating can be added in Tippani, as provider ratings. Will come via grimmory". Part of the [Grimmory plan](Plan-Grimmory-Sync.md). It revises [ADR-0956](ADR-0956-A-Work-Has-One-Rating-Of-The-Readers-Own-For-The-Book-And-One-For-The-Audiobook.md) point 6, which let Grimmory's public rating stand in for the reader's own until they said how Grimmory counts.
+
+**What the real Grimmory showed.** Read on the owner's Grimmory v3.5.1 on 9 December 2026 with their go-ahead, read only: no book carried a top-level `rating`, `personalRating` or `readStatus` unless one was set, and the owner had rated nothing there. The ratings that exist are in each book's `metadata`: `goodreadsRating` on 407 of 522 books (4.41 and the like), `hardcoverRating` on 270 and `amazonRating` on 156, with `audibleRating`, `applebooksRating`, `doubanRating`, `lubimyczytacRating`, `ranobedbRating` and the `*ReviewCount` fields in the reference. The code written before that read the top-level `rating` and `metadata.rating`, so on this server it inherited nothing; and had it read the metadata ones as a stand-in, it would have shown every book with a Goodreads score as though the reader had rated it.
+
+**What was decided.**
+
+1. **A provider rating is a different thing from the reader's rating.** It is what a site thinks of the book. It is kept beside the book, shown as that provider's, and is never copied into the reader's own rating nor shown in its place.
+2. **ADR-0956 point 6 is revised.** What a Grimmory edition lets a work inherit is the reader's **own** Grimmory rating (`personalRating`) and nothing else, and only once the reader has said the scale (`rating_scale`, 5 or 10; a new connection starts at 10, [ADR-0959](ADR-0959-Grimmory-Has-A-Card-On-The-Web-Page-And-A-New-Connection-Counts-Ratings-Out-Of-Ten.md)). Until then nothing is inherited, and the connection's words say so and that the sites' ratings are kept as provider ratings. The "public rating times two" stand-in is removed.
+3. **They are stored per book** in `provider_ratings` (migration 0104): one row per book, provider and source, with the value, the scale it is out of, how many ratings it is the mean of, and the source (`grimmory`). A sync **replaces an edition's rows as a set**, so a rating Grimmory stops carrying goes away and one that changed changes. A book whose answer has no metadata object at all is left alone, since that cannot be told from a book with none. They go with the book, with an edition that is no longer listed, and when the reader connects to another Grimmory; they come back with a restored account.
+4. **On the book JSON**, additive: the list row (so also `GET /sync/changes`) and the detail carry
+   `"provider_ratings": [{"provider":"goodreads","value":4.41,"scale":5,"count":1234,"source":"grimmory"}]`
+   in a fixed order (goodreads, hardcover, amazon, audible, applebooks, douban, lubimyczytac, ranobedb), and an empty array for a book with none. `count` is 0 when the source does not say. A change to them is a change to the book on the feed. Capability `provider-ratings`, API revision 23. An older client reads the new name as absent.
+5. **Scales.** goodreads, hardcover, amazon, audible and applebooks are read as out of 5; douban, lubimyczytac and ranobedb as out of 10. A value that is 0, null, or above its own scale is not a rating and is dropped. Only goodreads, hardcover and amazon were seen with values on the owner's server; **the scales of the other five, and the names of their count fields, are from Grimmory's published reference and are unverified.**
+6. **Not built here:** a filter or a sort by provider rating, and any display. The data and the contract are what this adds, so the phone and the web page can show and filter by them next.
+
+**Why.** The owner's rule is that Tippani's own rating is final and a source fills in only what is missing. A provider's score is not the reader's judgement and not something a source "has for them"; folding it in would make the library look rated by the reader when it is not, and would hide that a book is unrated, which is what a "No rating" filter is for. Kept as provider ratings it is useful on its own (to find what is well regarded) without confusing the two.
+
+**What it costs.** A table and three triggers, and one more query in the book list's rows. The ratings are as fresh as the last sync. A book that Grimmory has not matched to any site has none.
+
+**Not verified.** The scales and count fields of audible, applebooks, douban, lubimyczytac and ranobedb; and that Grimmory's `*Rating` values keep their scale across its updates.

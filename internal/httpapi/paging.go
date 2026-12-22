@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
 )
@@ -61,4 +62,22 @@ func intParam(w http.ResponseWriter, r *http.Request, name string, min, max int)
 		return 0, false, false
 	}
 	return n, true, true
+}
+
+// onlyIDs narrows a list query to a set of ids: the clause to append after its
+// user scope, and the one argument that clause takes. nil means no narrowing,
+// which is what every list endpoint asks for; a non-nil set — even an empty one —
+// means exactly those rows. GET /sync/changes is the caller that passes a set
+// (ADR-0950): it builds each changed row through the list endpoint's own query,
+// and the set is how that query, and every decoration read beside it, costs the
+// rows that changed rather than the library.
+//
+// One JSON argument rather than a placeholder per id, so a page of a thousand ids
+// is one bound parameter and never meets SQLite's variable limit.
+func onlyIDs(col string, only []int64) (string, []any) {
+	if only == nil {
+		return "", nil
+	}
+	b, _ := json.Marshal(only) // a []int64 always marshals
+	return ` AND ` + col + ` IN (SELECT value FROM json_each(?))`, []any{string(b)}
 }

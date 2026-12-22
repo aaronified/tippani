@@ -7,6 +7,390 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.1] - 2026-12-21
+
+### Fixed
+
+- **The face on the switch-account form is round at every text size.** At the largest size the
+  sentence beside it squeezed it into an egg with half a letter in it (#46).
+
+- **A book or a title no longer slides sideways on a phone.** The bar above its quotes
+  (favourites, sort, "Capture a quote") was one row that could not wrap: 21px wider than a 360
+  phone, and 151px wider than a 390 one at the largest text size, with "Sort" printed over
+  "favourites". It now wraps, and "Capture a quote" takes a line of its own at the right.
+  "Details" and "KOReader" do the same at the largest text size on a small phone.
+
+- **A reader who is signed in is no longer shown the sign-in form when the database fails to
+  answer one read.** A session that could not be read from the database was answered as "not
+  logged in", so a page opened at that moment went to the sign-in form though nobody had signed
+  out (#49). It is now the busy screen, which says you are still signed in and steps aside when
+  the database answers, and the server log names it `TIP-AUTH-003`. A phone or a KOReader is
+  answered "busy" in the same case instead of "unpaired".
+
+- **An old film export imported back into your library comes back as the film.** A film or show
+  exported by 1.1.0 or earlier with no director, no collection and nothing on its lines but the
+  words named nothing that said "film", so importing it staged its lines as a new book. A file
+  that names no kind now comes back as the catalogue when every title in it is a film or show in
+  your library and none is a book. Imported into a library without that title it is still read
+  as a book: re-export it from a current version, or add a `type: movie` line by hand.
+
+- **A book held in one file names each chapter by its own name.** When the contents point at
+  places inside a file rather than at separate files, as a converted book's often do, every
+  highlight in that file was proposed the first chapter's name. Each paragraph now takes the
+  name of the contents entry it follows.
+
+- **Checks proposes a time or a place for a quote kept after its work's file was attached.** A
+  file's lines were placed only when it was attached or when you pressed Rescan on that work, so
+  every highlight imported and every line typed afterwards had no context and no proposal, and
+  nothing said why. Opening Checks now looks for those quotes in the file the work already
+  keeps. A quote the file does not hold is looked for once, not on every visit.
+- **Starting a job while the server is writing something else no longer fails with "database is
+  locked".** A press that had waited its five seconds for the database could lose its turn to
+  newer writes and be refused, though nothing was wrong. Starting a job now waits and tries
+  again, as a running job already does when it records its end, for up to about half a minute
+  before it gives up; a Scan press still answers within its ten seconds.
+
+- **A restore, reset or update pressed the moment a job finishes is no longer refused as "a job
+  is running".** The Jobs tab could already show the job (a safety copy, a backup) as succeeded
+  while the server still counted it as running for the instant it took to print its last line,
+  and a press in that instant was answered with the busy message. The job now stops counting as
+  running as soon as its end is recorded.
+
+- **A year marked as a guess stays a guess through the Markdown export.** A book or film whose
+  year is circa ("c. 380 BCE") exported as a plain year and came back as an exact date. The
+  export now adds a `year_circa: true` line after `year:`; an older server ignores the line and
+  still reads the number. Re-importing a book file also brings its year back, which it never
+  did: the book export wrote `year:` and the importer did not read it. An import fills a year
+  only where the work has none, and its circa with it, so a year you typed keeps its own
+  exactness.
+
+### Changed
+
+- **The anthology Fill chooser says "A shelf state" instead of "A shelf".** The choice fills an
+  anthology from works that are reading, paused, completed and so on, and "a shelf" read as a
+  board or a list. It now uses the word the Library's help already gives that thing.
+
+## [3.23.0] - 2026-12-20
+
+### Added
+
+- **The server tells the Android app the lowest app version it supports.** `GET /capabilities`
+  now answers `min_app_version` (`0.2.0`, the first app release that asks), so the app can tell
+  a reader to update it by name instead of failing. What the server can do is still its
+  `features` list (API revision 33).
+
+## [3.22.0] - 2026-12-17
+
+### Added
+
+- **A book's details can be sent to Grimmory, and what it cannot hold is marked.** A new "Send
+  details to Grimmory" switch on the Grimmory card, off until you turn it on, sends changes to a
+  book's title, subtitle, publisher, description, series, year, ISBN, pages and genres at each
+  sync, and takes back what is edited in Grimmory. Where Grimmory cannot hold a value (it has no
+  years before 1000, no "about" for a year, and limited text lengths) it is sent the nearest it
+  can, Tippani keeps the true value, a sync never replaces it with the limited one, and an info
+  dot beside the field says so. Books carry the marks as `grimmory_limited`.
+
+- **The server can hold the files the Android app needs to name who is speaking and to time each
+  word.** Every speech model now comes with two more files, a speaker segmentation model and a
+  speaker embedding model, and two new models, Small and Larger "word times" (multilingual
+  Whisper exports with attention outputs), are on offer on the Speech models card. A model you
+  already fetched needs Fetch pressed once more, which downloads only the two new files. The two
+  word-times models come from a third party's Hugging Face repository, pinned by checksum.
+
+## [3.21.0] - 2026-12-15
+
+### Changed
+
+- **Each KOReader and Readest has a name of its own.** Pairing a second device under a name
+  already used gives it a number (`Kobo 2`), so each device's shelf can be told apart.
+
+## [3.20.0] - 2026-12-14
+
+### Added
+
+- **Readest can sync its reading place with Tippani.** Tippani now speaks the kosync protocol at
+  `/api/kosync`, so Readest's KOReader sync, pointed at that address with a KOReader credential
+  as the password, saves and reads the same place your KOReader does.
+
+## [3.19.0] - 2026-12-12
+
+### Added
+
+- **The web has a KOReader card in Settings, Server, and a KOReader button on a book
+  (ADR-0974).** The card makes a pairing code, shows the server address, the KOReader menu path,
+  four steps that tick from what Tippani has heard from the device, the paired devices with when
+  each was last seen, and the catalogue address for KOReader's OPDS browser. A book's page has a
+  KOReader button that opens a tick box per device to put the book on its shelf or take it off;
+  a book with no ebook in a library folder says why its boxes are greyed. Run in a browser
+  against a real server, not on a device.
+
+- **Tippani serves an OPDS catalogue of the reader's ebooks (ADR-0973).** KOReader's own
+  catalogue browser, or any reader app that speaks OPDS 1.2, can be pointed at `/opds/` with a
+  KOReader credential as the basic-auth password (the username is ignored; the app's credential
+  is refused) and browse this device's shelf, all books, authors, series and a search, and
+  download a book with resume from the read-only library folder. Read-only, and another reader's
+  book is a 404 (API revision 30, feature `opds`). Not yet run against a real OPDS client. Note:
+  a KOReader credential now reaches every ebook in a library folder, not only its shelf;
+  deleting the device ends it.
+
+- **A KOReader can have a shelf of books, fetch them, and be handed back its notes (ADR-0972).**
+  A reader puts books whose ebook is in a library folder on a named KOReader's shelf (`PUT
+  /koreader/devices/{id}/shelf/{book}`), and the device lists its shelf (`GET
+  /koreader/v1/shelf`), downloads a book (`GET /koreader/v1/books/{id}/file`, streamed from the
+  read-only folder with `Range`, no copy kept) and asks for the approved notes it lacks (`GET
+  /koreader/v1/books/{doc}/annotations?since=`). Tippani works out KOReader's partial MD5 of
+  each attached ebook, so a place or a note sent under a hash finds its book. `GET` and `POST
+  /koreader/setup` answer the pairing code, the address and which steps Tippani has heard from
+  the device (API revision 29, features `koreader-shelf`, `koreader-setup`). No screen for it
+  yet, and the plugin does not use the new routes yet. Rejected: keying a shelf by the
+  credential, which a restore does not bring back.
+
+## [3.18.0] - 2026-12-11
+
+### Added
+
+- **A phone can look a word up on Wikipedia and on a work's own Fandom wiki.** `GET
+  /lookup/wiki?q=&lang=&work_id=` answers what each wiki says about it, null for a side that has
+  nothing or cannot be reached (API revision 28, feature `wiki-lookup`). Fill gaps and Re-verify
+  also take a description or a picture from Wikipedia, beside Fandom, for a work pinned to a
+  catalogue and only into a field it has empty, never over a word you wrote.
+
+- **What the app's ebook reader keeps is the server's too (ADR-0970).** A word saved from the
+  dictionary, a bookmarked page and the place reached in each file of a book are three
+  per-reader lists on the server, so one added on the phone is on the web and one added on the
+  web is on the phone at its next sync. `/saved-words`, `/bookmarks` and
+  `/reading-progress/{work_id}` carry them (API revision 27, features `saved-words`,
+  `bookmarks`, `reading-progress`); the newest stamp wins a reading place, and another reader's
+  row is a 404. Settings, Language and font, has a Saved words card: the words by language, a
+  note to edit and a delete that asks first. Rejected: reusing the KOReader table, which is
+  keyed by a file's hash and ordered by the server's clock.
+
+- Fonts you upload are one list on the server and the phone (ADR-0969). A font is a family, a
+  style and a weight; uploading the same three again replaces the first, so the two never
+  disagree, and `GET /fonts` lists them with a checksum the app can compare (API revision 26,
+  feature `fonts`). Settings, Language and font, has a Fonts card: Libron, Atkinson Hyperlegible
+  and Literata are built in, your own are each printed in their own typeface, and a file's name
+  pre-answers its family, style and weight. Rejected: a second `fonts` table, which would be two
+  lists of one reader's typefaces.
+
+## [3.17.0] - 2026-12-11
+
+### Fixed
+
+- **A whole series now shows after one Grimmory sync.** The series of a book, and the publisher, language, genres,
+  description and ISBN Grimmory's list carries, were put on books only as the hundred cover and detail requests a run
+  allowed, so in a library of hundreds a collection (the owner's Arsène Lupin books) filled over an hour and a half. They
+  are now put on every listed book on every run, with no limit, and never over what you typed. The sync says "series set
+  on N".
+
+### Added
+
+- **A book's file can be downloaded from Grimmory by the phone.** `GET
+  /books/{id}/grimmory-file?format=EPUB` tells the phone where to fetch one of the book's files
+  and gives it the reader's own short-lived Grimmory token, so the bytes go from Grimmory to the
+  phone and never through this server. Another reader's book, a file the book lacks, and the
+  audiobook (Audiobookshelf's way) are refused. API revision 25, feature `grimmory-files`
+  (ADR-0968).
+
+## [3.16.4] - 2026-12-10
+
+### Changed
+
+- **Grimmory's rating is always out of 10, and there is no setting for it.** The choice of 5 stars, 10 stars or "not said"
+  is gone from the web card, and every connection counts out of 10 (migration 0106). Your own Grimmory rating is inherited
+  at once. An older app that still sends the setting is answered with the status unchanged.
+- **Shorter words on the Grimmory and Audiobookshelf cards.** The long introductions and warnings are cut to a line each, and
+  the server's own words about ratings and sending are shorter.
+
+## [3.16.3] - 2026-12-10
+
+### Fixed
+
+- **A whole address typed as the database host is read as its host.** The phone sent `http://192.168.0.75` as the database
+  address and the setup said "that host name was not found". The server now drops a scheme, a path, a query and a user name
+  from the database host, reads a bracketed IPv6 address, and uses a port written after the host only when no port was sent.
+
+## [3.16.2] - 2026-12-09
+
+### Added
+
+- **Sign in by your reverse proxy (forward-auth).** If Authelia, Authentik or Tinyauth guards Tippani at your
+  proxy, set `TIPPANI_FORWARD_AUTH_USER_HEADER` (Authelia's is `Remote-User`) with `TIPPANI_TRUSTED_PROXY=1` and
+  `TIPPANI_FORWARD_AUTH_PROXIES` (the proxy's address), and a request through the proxy signs that reader in as the
+  Tippani account of that name. It is off unless all three are set, trusts the header only from the listed address,
+  strips it from everything else, never touches a phone's or KOReader's device token, and refuses a name Tippani has
+  no account for with words on the sign-in screen (`TIPPANI_FORWARD_AUTH_CREATE=1` makes the account instead). Log out
+  gives way to words saying to sign out of the proxy. Passwords and single sign-on work as before. README has a
+  Caddy sketch that has not been run. ADR-0965.
+
+### Changed
+
+- **A refused Grimmory or Audiobookshelf sign-in says what to do.** Tippani signs in to both with their own
+  username and password, so an account that only has single sign-on there needs a password set in Grimmory's or
+  Audiobookshelf's own user settings first, and signing in to Tippani with Authelia does not change that.
+
+### Security
+
+- **Go 1.27.5 and `golang.org/x/crypto` 0.61.0.** The image scan of 3.16.1 found two things: CVE-2026-97050 in the
+  Go standard library, fixed only in Go 1.27.5 (1.26.12 is the last 1.26), and GO-2026-5932 in `golang.org/x/crypto`
+  0.56.0. The server now builds with Go 1.27 (`go.mod`, the Dockerfile and CI) and uses `x/crypto` 0.61.0 and the
+  `x/sys` it needs. Both were rated "unknown", with no critical, high, medium or low finding.
+
+## [3.16.1] - 2026-12-09
+
+### Added
+
+- **Provider ratings: what Goodreads, Hardcover, Amazon and the other sites rate a book.**
+  Grimmory carries them in a book's metadata; a sync now keeps them per book (replaced as a set,
+  so one Grimmory stops carrying goes away) and the book list, the book and the phone's change
+  feed carry them as `provider_ratings`: `[{provider, value, scale, count, source}]`, empty for
+  a book with none. Goodreads, Hardcover, Amazon, Audible and Apple Books are out of 5; Douban,
+  Lubimyczytac and RanobeDB out of 10. They are what the site thinks, never your rating or a
+  stand-in for it. API revision 23, feature `provider-ratings`. ADR-0963.
+
+- **Grimmory can be read straight from its own database, with a read-only user Tippani makes
+  itself.** Give a database host and an administrator login once
+  (`PUT /integrations/grimmory/database`); Tippani uses the login in memory to make one user with
+  `SELECT` on Grimmory's one database and nothing else, keeps only that user's login, and never
+  keeps yours. A sync then reads your books, file types, reading state, rating and progress, and your
+  highlights and notes from the database in a handful of queries (all 522 books on the owner's
+  server took 205 ms). If the setup fails, Grimmory's API is used, the connection status says why and
+  that you can try again (`db_state`, `db_words`), and nothing retries by itself. Everything sent
+  back to Grimmory still goes through its API, and Tippani never writes to its tables. The web card
+  and the app screen for this follow. API revision 24, feature `grimmory-database`. Adds one dependency, the MySQL driver (ADR-0964, amending
+  ADR-0005 and ADR-0954).
+- **Grimmory syncs by itself, and Audiobookshelf wins an audiobook both hold.** The
+  fifteen-minute run that keeps Audiobookshelf in step now also syncs each connected Grimmory
+  (one clock, two queues), and does nothing while the server is offline or a sign-in is refused.
+  Where a book is held by Audiobookshelf and Grimmory also holds it as an audiobook file, the
+  audiobook's status and position come from Audiobookshelf only, as you chose; Grimmory's are
+  neither read nor sent for it. An audiobook rating stays in Tippani, because Audiobookshelf has
+  nowhere to keep one. The sync's words say how many audiobooks were left to Audiobookshelf.
+  ADR-0960, ADR-0961, ADR-0962.
+
+### Changed
+
+- **Grimmory's public rating is no longer inherited as your rating.** Only your own Grimmory
+  rating is inherited, once you say how many stars Grimmory counts to; until then nothing is.
+  Your own rating stays Tippani's. The sites' ratings are kept as provider ratings instead.
+  (Revises ADR-0956 point 6; ADR-0963.)
+
+### Fixed
+
+- **Grimmory's paged book list is read the way a real Grimmory sends it.** Read against the
+  owner's Grimmory v3.5.1: the paging is in a `page` object beside `content`, which the sync had
+  looked for at the top level, so the total and the last page were wrong. Also, the real answer
+  carries no top-level rating, personal rating or read status until one is set, which the sync
+  already read as none.
+
+## [3.16.0] - 2026-12-09
+
+### Added
+
+- **Grimmory has a card on the web page.** Settings, Server, for every reader: connect with the
+  address, username and password (the password is used once), tick the libraries to bring in, press
+  Sync now, say how many stars Grimmory's own rating counts to (5 or 10), switch on "Send to
+  Grimmory", and disconnect without losing a book, quote or rating. It shows the server's own words
+  for what is inherited and what is sent, and a failure stays on the screen. There is no book list
+  and no reader on the page (ADR-0959).
+
+- **Grimmory's highlights and notes wait in the import queue.** Each sync reads a linked book's
+  annotations from Grimmory and stages them under source `grimmory`, where you accept them as with
+  every other source. A second sync stages nothing twice, an edit in Grimmory changes the quote
+  while it still waits, and a quote you already accepted or discarded is left alone. A book with
+  none, a missing route or a shape Tippani cannot read is told in the log and does not fail the
+  sync. Up to 200 books are asked for a run, the longest-unasked first. The job's counts gain
+  `annotations_staged`, `annotations_skipped`, `annotations_updated` and `annotations_failed`.
+  Read only; not yet run against a real Grimmory (ADR-0958).
+
+- **Sending to Grimmory is off until you turn it on.** `PATCH /integrations/grimmory` `push:
+  true` makes a sync send your reading status, and your book rating once you have said how many
+  stars Grimmory counts to. Every write is checked against Grimmory's answer, and a refusal or a
+  different value stops the sending, switches it off and says why. A cleared rating and the
+  percent of progress are not sent. Not yet run against a real Grimmory (ADR-0957).
+
+- **Grimmory's reading state comes onto the shelf.** Each sync takes a book's read status and
+  progress from Grimmory by the same three-way compare the Audiobookshelf audiobook uses, so
+  neither side overwrites a change the other made since the last sync; Grimmory wins when both
+  changed. A book Grimmory holds only as an audiobook gives its state to the audiobook side
+  (ADR-0957).
+
+- **A work has two ratings of your own, and shows Grimmory's where you have none.** Book JSON
+  (the list row, `GET /sync/changes` and the detail) gains `ratings`: `{book, audio}`, each
+  `{own: 0..10 | null, inherited: {value, source: "grimmory"} | null}`, in half stars. `PUT
+  /books/{id}/ratings` writes them (an absent key keeps, null or 0 clears, anything but a whole
+  number from 0 to 10 is a 400). A rating Grimmory holds is shown as inherited where you have
+  none and is never copied into yours. How many stars Grimmory's own rating counts to is not
+  documented, so until you say (`PATCH /integrations/grimmory` `rating_scale` 5 or 10) the
+  inherited value is its public rating. Audiobookshelf has no rating of a user's own, so an
+  audiobook rating is not inherited from it or sent to it (ADR-0956). Feature `ratings`, API
+  revision 22.
+
+- **A first Grimmory sync, read only.** `PUT /integrations/grimmory` signs in to a reader's own Grimmory (the password is used
+  once and not kept), `PUT .../libraries` chooses libraries and `POST .../sync` runs a job (`grimmory.sync`) that makes a book
+  of every Grimmory book, joins one you already have by ISBN or by title and first author, fills in only what a book lacks
+  (author, year, series, publisher, pages, ISBN, language, genres, description, a narrator), and fetches covers, a hundred
+  requests a press. Nothing is written to Grimmory unless you switch sending on (below). **Not yet run against a real Grimmory:** the sign-in shape is a guess
+  (ADR-0955). Feature `grimmory-sync`, API revision 21.
+- **Books carry the file types they are held in.** `GET /books`, `GET /books/{id}` and `GET /sync/changes` give each book a
+  `formats` array of `{format, extension, source}` (epub, pdf, cbx, mobi, azw3, fb2, audiobook), empty for a book no
+  source holds a file of. A change to them reaches the phone through the change feed.
+
+### Changed
+
+- **A new Grimmory connection counts its rating out of 10.** You confirmed Grimmory does, so the
+  rating you gave there is inherited at once. A connection that already exists keeps its setting,
+  and sending to Grimmory is still off until you switch it on.
+- **The Grimmory address check reads the answer.** Grimmory replies 200 with its web page to a
+  route it does not know, so any web app on the address would have passed. It now needs the health
+  check to say it is running, and a sign-in Grimmory refuses with a validation message shows that
+  message instead of "status 400". Both shapes were checked on your own Grimmory (ADR-0959).
+
+- **The Grimmory sync is planned through its REST API.** [Plan: Grimmory sync](docs/wiki/Plan-Grimmory-Sync.md) and
+  ADR-0954 replace the database pull in roadmap §19. Ratings are Tippani's own, inherited from Grimmory or
+  Audiobookshelf where none is set, one for the book and one for the audiobook. The first part is built (above).
+
+## [3.15.2] - 2026-12-09
+
+### Security
+
+- **Another reader's pictures are no longer served.** `GET /covers/{file}` now checks that the
+  file is the signed-in reader's own (a cover, poster, portrait, signature, sticker or avatar)
+  and answers 404 otherwise, the same body as a file that does not exist. An admin can still
+  fetch any account's avatar. Nine indexes keep the check to one lookup.
+  ([ADR-0952](docs/wiki/ADR-0952-A-Picture-Is-Served-Only-To-The-Reader-Whose-It-Is.md))
+
+### Added
+
+- **A KOReader can pair with Tippani and send its place and its notes (alpha).** The reader
+  starts a pairing code for a KOReader, the plugin trades it for a credential that opens only
+  `/api/koreader/v1/`, and the device then keeps a book's furthest position (a second device
+  offers to continue) and sends the book's highlights and notes into the import queue, once
+  each. A phone's credential and a KOReader's no longer open each other's doors.
+  ([ADR-0953](docs/wiki/ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md),
+  plugin in tippani.koreader)
+
+## [3.15.1] - 2026-12-08
+
+### Added
+
+- **The phone can sync only what changed.** `GET /sync/changes?since=` answers the books, films,
+  highlights, lines, quotes and boards changed since the phone's last sync, in the same shape as
+  the lists, and the ones deleted, bin and merges included. A first sync pages through the whole
+  library the same way. Deletions are kept 90 days; a phone older than that, or one whose server
+  was restored from a backup, is told to start again. Listed as `incremental-sync` in
+  `/capabilities`. See ADR-0950.
+
+- **The phone can ask for a cover small.** `GET /covers/{file}?w=` answers a copy at most 120,
+  240 or 480 pixels wide (other widths round up) instead of the original scan, so a first sync
+  of a large library no longer downloads gigabytes of covers to draw tiles. The copy is made the
+  first time it is asked for, kept until its cover is replaced or deleted, and left out of
+  backups. Without `w`, and on a WebP or SVG, the original is answered as before. Listed as
+  `cover-thumbnails` in `/capabilities`.
+
+## [3.15.0] - 2026-12-07
+
 ### Added
 
 - Edits go back to Audiobookshelf: Changing a linked audiobook's title, author, description,

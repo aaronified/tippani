@@ -1,6 +1,6 @@
 # Plan: the web app, stripped to what an iPhone needs
 
-Source of truth: this wiki page. Designed, not built. Checked at commit `54e2ac2c` (3.10.1).
+Source of truth: this wiki page. **Mostly built in 3.13.0 (see the status below and the [roadmap](Roadmap.md)); this page now holds what was left.** Checked at commit `54e2ac2c` (3.10.1).
 
 **Why.** The Android app is the full client. The web app's remaining job is the iPhone, where it is installed as a PWA. The owner,
 23 November 2026: "Pwa should be about basic stuff for iphone users. Android users will have the app. We need to strip it down to

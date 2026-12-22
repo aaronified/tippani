@@ -831,7 +831,7 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 	// answers, the reader gets TMDB's values rather than an error — which is the
 	// same best-effort rule the picture ladder and the catalogue lookups follow.
 	// It is only fetch_failed when NOBODY answered.
-	fetched, lerr := s.fetchAllMovieSources(ctx, uid, id, mediaType, title, fandomWiki, series, tmdbID, tvdbID, igdbID, tmdb, tvdb, igdb)
+	fetched, lerr := s.fetchAllMovieSources(ctx, uid, id, mediaType, title, fandomWiki, series, year, tmdbID, tvdbID, igdbID, tmdb, tvdb, igdb)
 	switch {
 	case len(fetched) > 0:
 		// at least one supplier answered
@@ -916,6 +916,7 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 	// Only when more than one supplier answered. A single-source fetch carries no
 	// choice, and an `alts` array with one entry would make the client draw a
 	// picker for a decision that does not exist.
+	d = keylessGaps(d, st, poster, fetched)
 	if len(fetched) > 1 {
 		attachMovieAlts(d, fetched)
 	}
@@ -931,6 +932,50 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 		})
 	}
 	return it
+}
+
+// keylessGaps adds a description or a picture from a keyless supplier where the
+// work has none and the supplier it is pinned to supplied none either.
+//
+// WITHOUT THIS A KEYLESS SUPPLIER COULD NEVER FILL A GAP. Every diff above is built
+// from the FIRST supplier to answer, so a pinned TMDB record with no overview
+// produced no description diff at all, and Fandom's paragraph, fetched and held in
+// `fetched`, was offered only as an alternative to a diff that did not exist.
+//
+// ONLY A FIELD THE WORK HAS EMPTY, which is the whole of "never overwrite and
+// never over what the reader typed": a typed description is a stored description.
+// The picture rule is the diff's own (a poster is only ever added where there is
+// none here, not where it is merely small). Only suppliers that need no key are
+// read, so this does not change what any pinned supplier does, and the gate that
+// puts them in `fetched` (a pinned record answered) is untouched: a guess is
+// still never the only answer. The supplier is named on the diff (Source), which
+// is what a fill credits the field to and what the review defaults the pick to.
+func keylessGaps(d []fieldDiff, st map[string]any, poster string, fetched []fetchedSource) []fieldDiff {
+	has := func(field string) bool {
+		for _, x := range d {
+			if x.Field == field {
+				return true
+			}
+		}
+		return false
+	}
+	stored, _ := st["description"].(string)
+	wantDesc := strings.TrimSpace(stored) == "" && !has("description")
+	wantPoster := strings.TrimSpace(poster) == "" && !has("poster")
+	for _, f := range fetched {
+		if f.Source != "fandom" && f.Source != "wikipedia" {
+			continue
+		}
+		if ov := strings.TrimSpace(f.Det.Overview); wantDesc && ov != "" {
+			d = append(d, fieldDiff{Field: "description", Stored: "", Fresh: ov, Source: f.Source})
+			wantDesc = false
+		}
+		if pu := strings.TrimSpace(f.Det.PosterURL); wantPoster && pu != "" {
+			d = append(d, fieldDiff{Field: "poster", Stored: st["poster"], Fresh: pu, Source: f.Source})
+			wantPoster = false
+		}
+	}
+	return d
 }
 
 // movieAltPickers maps a diff field to the value each supplier would offer for
@@ -2029,12 +2074,12 @@ func knownBookSource(source string) string {
 // fetchAllMovieSources asks every supplier the work is pinned to AND has a client
 // for, in preference order. Returns the answers that came back plus the last
 // error, so the caller can tell "nobody answered" from "nobody was asked".
-func (s *Server) fetchAllMovieSources(ctx context.Context, uid, id int64, mediaType, title, storedWiki, series string,
+func (s *Server) fetchAllMovieSources(ctx context.Context, uid, id int64, mediaType, title, storedWiki, series string, year int,
 	tmdbID, tvdbID, igdbID int64, tmdb *metadata.TMDB, tvdb *metadata.TVDB, igdb *metadata.IGDB) ([]fetchedSource, error) {
 	var out []fetchedSource
 	var lastErr error
 	areaOf := func(source string) string {
-		if source == "igdb" || (source == "fandom" && mediaType == "game") {
+		if source == "igdb" || ((source == "fandom" || source == "wikipedia") && mediaType == "game") {
 			return faultAreaGames
 		}
 		return faultAreaFilms
@@ -2133,6 +2178,14 @@ func (s *Server) fetchAllMovieSources(ctx context.Context, uid, id int64, mediaT
 			if werr != nil {
 				warnOutwardFailure(olog.CodeMetaReverifyFetch, werr, "[meta] re-verify fandom, finding the wiki for %q: %v", title, werr)
 			}
+		}
+		// WIKIPEDIA, THE THIRD KEYLESS RUNG, UNDER THE SAME GATE AND FOR THE SAME
+		// REASON. It finds its article by searching the title, which is a guess; the
+		// pinned record beside it is what lets a reader see a wrong one, and
+		// WikipediaWorkDetails refuses an article that is not the work (ADR-0971).
+		if ctx.Err() == nil {
+			det, err := metadata.WikipediaWorkDetails(ctx, title, mediaType, year)
+			add("wikipedia", title, det, err)
 		}
 	}
 	return out, lastErr
@@ -2250,7 +2303,7 @@ func knownPictureSource(source string) string {
 // have answered.
 func knownMovieSource(source string) string {
 	switch strings.TrimSpace(source) {
-	case "tmdb", "tvdb", "igdb", "wikidata", "imdb", "letterboxd", "fandom", store.SourceManual:
+	case "tmdb", "tvdb", "igdb", "wikidata", "imdb", "letterboxd", "fandom", "wikipedia", store.SourceManual:
 		return strings.TrimSpace(source)
 	}
 	return ""

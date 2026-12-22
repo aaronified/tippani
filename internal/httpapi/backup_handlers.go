@@ -757,6 +757,10 @@ func (s *Server) writeBackupArchive(ctx context.Context, dest, snap string, mode
 			}
 			// Source files are the bulky, recoverable half: the rows ride in the
 			// snapshot regardless, the bytes only when asked (sources_backup.go).
+			// Cover thumbnails are derived data, made again on request (ADR-0951).
+			if top.Name() == thumbsDirName {
+				continue
+			}
 			if top.Name() == sourcesDirName && !includeSources {
 				continue
 			}

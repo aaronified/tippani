@@ -31,7 +31,8 @@ import (
 // file, as a sqlite3 shell holds it, and a trigger that refuses a job's
 // finishing write, as a full disk would. A swap is the store's own (Swap, Reset),
 // with nothing to move, and the one error a refused swap answers, ErrNotSwapped. And it reads what the server printed
-// (olog's capture), where that line is the promise. The kinds are the test's own:
+// (olog's capture), where that line is the promise, and parks olog's sink in one
+// test, which says why. The kinds are the test's own:
 // "steps", whose every item waits until the test lets it finish, is how a test
 // holds a job mid-item without a clock. One file here uses the journey tier's
 // seam, TIPPANI_JOBS_HOLD (HoldEnv), and says so at the test that does.
@@ -51,13 +52,14 @@ import (
 // interrupted and nothing resumes by itself; shutdown interrupts what it cannot
 // finish and refuses anything new, and does not wait out a lock held elsewhere to
 // say so; a restore waits for a running job and holds
-// the queue while it runs; only the owner can run a job again, and nobody a job
+// the queue while it runs, and is not held back by one that reads finished; only the owner can run a job again, and nobody a job
 // a restore carried over; a job started
 // twice, or a sixth, is refused with the reason; no job is left waiting with
 // nothing to run it, and a Stop never loses a race with the job starting;
 // progress is written every half second and always at the end; a job that
 // crashes fails and the next one starts; a write lock held past its wait delays
-// a job's start and end and loses neither; pressing a job that is already
+// a job's press, start and end and loses none of them, and a press with an
+// answer due does not wait past it; pressing a job that is already
 // waiting starts the queue; a job whose end could not be recorded reads running
 // until Stop settles it, and the server does not claim it ended otherwise; a job
 // whose account went is not run for anybody else; the server's line for a job
@@ -1171,6 +1173,43 @@ func TestARestoreWaitsForTheRunningJobAndHoldsTheQueueWhileItRuns(t *testing.T) 
 	}
 }
 
+// A JOB THAT READS FINISHED HOLDS NOTHING. A backup that reads succeeded is what
+// a reader presses Restore after, and the restore must not be told a job is
+// running. The instant tested is the one the server prints the job's end line
+// in, after its row was written: olog's sink (SetSink) is parked there, declared
+// as this file's one use of it, because it is the only place outside the package
+// that runs between the row reading succeeded and the worker going back for the
+// next job — the window the restore's press landed in, in CI, on TestRestoreRoundTrip.
+//
+// Mutation: release called from work after run returns, where it was: red,
+// Exclusive answers ErrBusy over a job whose row reads succeeded.
+func TestAJobThatReadsFinishedDoesNotHoldARestoreBack(t *testing.T) {
+	g := newRig(t, jobs.Options{})
+	printing, letGo := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	olog.SetSink(func(e olog.Entry) {
+		if strings.HasPrefix(e.Line, "[jobs] #") && strings.Contains(e.Line, " succeeded in ") {
+			once.Do(func() { close(printing); <-letGo })
+		}
+	})
+	t.Cleanup(func() { olog.SetSink(nil) })
+	unpark := sync.OnceFunc(func() { close(letGo) })
+	defer unpark() // a failure below leaves no worker parked for the rig's Close
+
+	x := g.enqueue(g.mitra(), "quick", map[string]any{"x": 1})
+	<-printing
+	if s := g.state(x); s != "succeeded" {
+		t.Fatalf("the job's end line is printed with its row reading %s", s)
+	}
+	called := false
+	if err := g.r.Exclusive(func() error { called = true; return nil }); err != nil || !called {
+		t.Fatalf("a restore pressed once the job reads succeeded: %v, ran %v; want it to run", err, called)
+	}
+	unpark()
+	// And the queue goes on afterwards.
+	g.waitState(g.enqueue(g.mitra(), "quick", map[string]any{"x": 2}), "succeeded")
+}
+
 // A JOB A RESTORE CARRIED OVER IS NOT RUN AGAIN, whatever its kind: its params
 // name the replaced library's rows by id. The carry is the store's own
 // (store.CarryJournal), from a copy of this database standing in for the file a
@@ -1519,6 +1558,54 @@ func TestAWriteLockHeldPastItsWaitDelaysAJobButLosesNothing(t *testing.T) {
 		time.Sleep(6 * time.Second) // the claim's first attempt gives up at five
 		letGo()
 		g.waitState(id, "succeeded")
+	})
+	// The press itself. Under -race this is the nightly's 519 of 520: SQLite's
+	// busy wait is not fair, newer writers kept winning, and the one press that
+	// waited out its five seconds was answered "database is locked".
+	// Mutation: enqueue calling insert once, without busyRetry: red, the press
+	// answers the lock's error at five seconds and no job is queued.
+	t.Run("its press", func(t *testing.T) {
+		t.Parallel()
+		g := newRig(t, jobs.Options{})
+		letGo := holdWriteLock(t, g.st.DB)
+		type pressed struct {
+			id  int64
+			err error
+		}
+		done := make(chan pressed, 1)
+		go func() {
+			id, err := g.r.Enqueue(g.mitra(), "quick", "", nil, 0, nil)
+			done <- pressed{id, err}
+		}()
+		time.Sleep(6 * time.Second) // the insert's first attempt gives up at five
+		letGo()
+		got := <-done
+		if got.err != nil {
+			t.Fatalf("a press while the lock was held past one wait: %v, want the job queued once the lock was let go", got.err)
+		}
+		g.waitState(got.id, "succeeded")
+	})
+	// A press with an answer due does not start a wait it cannot finish in time:
+	// the scan's press answers within its own ten seconds, and a second attempt
+	// running past that would queue a scan the reader was told was not queued.
+	// Mutation: enqueue's giveUp not reading ctx's deadline: red, the press takes
+	// a second five seconds.
+	t.Run("a press with a deadline", func(t *testing.T) {
+		t.Parallel()
+		g := newRig(t, jobs.Options{})
+		letGo := holdWriteLock(t, g.st.DB)
+		defer letGo()
+		ctx, cancel := context.WithTimeout(context.Background(), 7*time.Second)
+		defer cancel()
+		start := time.Now()
+		_, err := g.r.EnqueueContext(ctx, g.mitra(), "quick", "", nil, 0, nil)
+		took := time.Since(start)
+		if !store.IsBusy(err) || took > 6500*time.Millisecond {
+			t.Fatalf("a press due within 7s, the lock held throughout: %v after %s; want the lock's error after one wait", err, took.Round(time.Millisecond))
+		}
+		if n := count(t, g.st.DB, `SELECT count(*) FROM jobs`); n != 0 {
+			t.Fatalf("%d jobs queued by a press that was refused", n)
+		}
 	})
 }
 

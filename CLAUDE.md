@@ -271,7 +271,7 @@ running (`dockerd &` if not already up in this environment).
 - `internal/metadata/` is where an outbound HTTP call to a provider belongs, and
   `internal/updater/` is an exception — it asks GitHub for the latest release — and so is
   `internal/httpapi/notify.go`, which posts to Pushover, and so is `internal/abs/`, the client for a reader's own
-  Audiobookshelf (ADR-0937), and so is `internal/speechmodels/`, the one-time fetch of the speech models (ADR-0941), and so is `internal/translate/`, the operator's own engine on loopback (ADR-0948).
+  Audiobookshelf (ADR-0937), and so is `internal/grimmory/`, the client for a reader's own Grimmory (ADR-0955), and so is `internal/speechmodels/`, the one-time fetch of the speech models (ADR-0941), and so is `internal/translate/`, the operator's own engine on loopback (ADR-0948).
   THIS LINE SAID "THE ONLY PACKAGE" FOR A LONG TIME AND WAS ONE PACKAGE SHORT.
   All of them go through `internal/outbound`, which is what makes `TIPPANI_OFFLINE` real; a new
   `&http.Client{}` anywhere under `internal/` or `cmd/` fails
@@ -551,9 +551,10 @@ old work, so a screen that breaks one is a bug and not a variation.
   neighbours has to cost nothing. "The app's own lookup" is a screen fetching what it is
   about to draw — a work page's portraits and character art — never the app deciding by
   itself that now is a good time. A third goroutine that outlives the call that starts it,
-  or anything that wakes on a clock, is a design discussion first. **One clock exists, by the owner's ask:** the 15-minute Audiobookshelf run
-  (`internal/httpapi/abs_schedule.go`, ADR-0937), which only queues a job for a connected reader and queues nothing
-  offline. A second needs the same discussion.
+  or anything that wakes on a clock, is a design discussion first. **One clock exists, by the owner's ask:** the 15-minute run
+  (`internal/httpapi/abs_schedule.go`, ADR-0937), which only queues a job for a reader connected to Audiobookshelf and one
+  for a reader connected to Grimmory (`grimmory_schedule.go`, ADR-0962: the same ticker, not a second one), and queues nothing
+  offline. A second clock needs the same discussion.
 
 ## Gotchas
 

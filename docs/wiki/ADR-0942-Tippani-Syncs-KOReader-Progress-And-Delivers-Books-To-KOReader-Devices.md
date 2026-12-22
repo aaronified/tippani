@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
-- **Status:** Accepted as a direction; the build is [planned](Plan-KOReader-Sync.md) and each part still needs the owner's answers there. The owner, 4 December 2026, in this order:
+- **Status:** Item 4 is changed by [ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md). Accepted as a direction; the build is [planned](Plan-KOReader-Sync.md) and each part still needs the owner's answers there. The owner, 4 December 2026, in this order:
   - "tippani will become the koreader sync service ... Tippani will download books from the nas, and serve them to koreaders via the localsend.koplugin (use that to interface so we do not need to maintain everything). Plan only."
   - On how notes travel: "Koreader will write it whatever, the localsend plugin will be used to sync everything. Plan for the setup, and how that can be minimised."
   - Asked whether a separate receiver container may be used: "Put Tippani itself on the host network", adding "Tippani a LocalSend receiver. Also sender to send books with notes in the format that koreader can read."

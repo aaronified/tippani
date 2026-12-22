@@ -4,6 +4,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net"
@@ -21,6 +22,8 @@ import (
 
 	"tippani/internal/abs"
 	"tippani/internal/auth"
+	"tippani/internal/grimmory"
+	"tippani/internal/grimmory/gdb"
 	"tippani/internal/i18n"
 	"tippani/internal/jobs"
 	"tippani/internal/metadata"
@@ -37,6 +40,12 @@ type Server struct {
 	// the server issued and never a path it chose (mounts.go). Random per process.
 	mountKey     []byte
 	mountKeyOnce sync.Once
+
+	// contextFill and contextTried are the catch-up of quotes added since a file was
+	// attached (source_context_fill.go): one fill at a time, and what each source was
+	// last asked to place, so a quote no file holds is not looked for on every load.
+	contextFill  sync.Mutex
+	contextTried sync.Map // work_sources.id -> fingerprint of the quotes last tried
 
 	Store        *store.Store
 	Sessions     auth.Sessions
@@ -58,6 +67,11 @@ type Server struct {
 	// under mobile/). Separate from Sessions on purpose — see auth.DeviceTokens.
 	Devices auth.DeviceTokens
 
+	// syncRetention is how long GET /sync/changes keeps a deletion it has not been
+	// asked about (ADR-0950); zero is the 90-day default. A field rather than a
+	// constant so a test can age a tombstone without a clock.
+	syncRetention time.Duration
+
 	loginLimiter *auth.KeyedLimiter
 
 	// OIDC is the operator's single sign-on provider; nil or unconfigured means
@@ -67,6 +81,9 @@ type Server struct {
 	OIDCAutoCreate     bool
 	OIDCLinkByUsername bool
 	oidc               oidcState
+
+	// FwdAuth is sign-in by the reverse proxy's header (forward_auth.go); nil is off, the default.
+	FwdAuth *ForwardAuth
 
 	// PushoverToken is the operator's Pushover application token, used for any
 	// reader who has not brought their own. PushoverAPI is the endpoint, a seam
@@ -187,6 +204,19 @@ type Server struct {
 	absRunning map[int64]bool
 	absClients map[int64]*abs.Client
 
+	// The same for Grimmory (grimmory_sync.go, ADR-0955): the one outbound client, the readers whose sync is running now,
+	// and the one client per connection that keeps a rotating token pair from being spent twice.
+	grimHTTP    *http.Client
+	grimMu      sync.Mutex
+	grimRunning map[int64]bool
+	// Grimmory's own database, read before its API when the reader has set it up (ADR-0964). grimDBFor opens the reader's view
+	// of it with the read-only login stored on their connection; grimProvision and grimDropUser are the two administrative acts
+	// (make the user, remove it). All three are fields so a test can supply a database.
+	grimDBFor     func(ctx context.Context, c *grimConn) (grimDBSource, func(), error)
+	grimProvision func(ctx context.Context, a gdb.Admin) (gdb.Provisioned, error)
+	grimDropUser  func(ctx context.Context, a gdb.Admin, userHost string) error
+	grimClients   map[int64]*grimmory.Client
+
 	// The speech models phones download (speech_models.go, ADR-0941). speechStore is the folder they live in;
 	// speechBase, speechCatalog and speechWait are what a test replaces (the address Hugging Face is asked at, the models
 	// on offer, the pause between tries), and are zero in the real server.
@@ -232,6 +262,10 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		resolveAuthor: metadata.ResolveAuthor,
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
+		grimHTTP:      abs.NewHTTPClient(),
+		grimDBFor:     realGrimDB,
+		grimProvision: gdb.Provision,
+		grimDropUser:  gdb.DropUser,
 		translator:    translate.New(os.Getenv("TIPPANI_TRANSLATE_COMMAND"), filepath.Join(dataDir, "translate"), outbound.Off),
 		speechStore:   speechmodels.NewStore(dataDir),
 		speechClient:  speechmodels.NewClient(),
@@ -349,6 +383,19 @@ func (s *Server) Handler() http.Handler {
 	// The gateway to it (abs_gateway.go, ADR-0938): the calls the phone makes to browse, play, bookmark, and a token for the rest.
 	mux.Handle("GET /integrations/abs/token", s.requireAuth(s.handleABSToken))
 	mux.Handle("/integrations/abs/api/{path...}", s.requireAuth(s.handleABSGateway))
+	// The reader's own Grimmory (grimmory_handlers.go, ADR-0954 and ADR-0955).
+	mux.Handle("GET /integrations/grimmory", s.requireAuth(s.handleGrimmoryStatus))
+	mux.Handle("PUT /integrations/grimmory", s.requireAuth(s.handleGrimmoryConnect))
+	mux.Handle("DELETE /integrations/grimmory", s.requireAuth(s.handleGrimmoryDisconnect))
+	mux.Handle("GET /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryLibraries))
+	mux.Handle("PUT /integrations/grimmory/libraries", s.requireAuth(s.handleGrimmoryChooseLibraries))
+	mux.Handle("POST /integrations/grimmory/sync", s.requireAuth(s.handleGrimmorySync))
+	mux.Handle("PATCH /integrations/grimmory", s.requireAuth(s.handleGrimmorySettings))
+	// Where the phone fetches one of a book's files from, with a token, so the bytes skip this server (grimmory_files.go, ADR-0968).
+	mux.Handle("GET /books/{id}/grimmory-file", s.requireAuth(s.handleGrimmoryFile))
+	// Reading its database with a read-only login Tippani makes for itself (grimmory_dbsetup.go, ADR-0964).
+	mux.Handle("PUT /integrations/grimmory/database", s.requireAuth(s.handleGrimmoryDBSetup))
+	mux.Handle("DELETE /integrations/grimmory/database", s.requireAuth(s.handleGrimmoryDBOff))
 	// The speech models a phone downloads once and then runs itself (speech_models.go, ADR-0941).
 	mux.Handle("GET /models/speech", s.requireAuth(s.handleSpeechModels))
 	mux.Handle("GET /models/speech/{id}/files/{name}", s.requireAuth(s.handleSpeechFile))
@@ -496,6 +543,7 @@ func (s *Server) Handler() http.Handler {
 	// The picture a reader chose from that strip, as bytes the page can frame (nothing kept).
 	mux.Handle("POST /images/preview", s.requireAuth(s.handleImagePreview))
 	mux.Handle("POST /books/lookup", s.requireAuth(s.handleBookLookup))
+	mux.Handle("GET /lookup/wiki", s.requireAuth(s.handleWikiLookup))
 	mux.Handle("POST /books", s.requireAuth(s.handleCreateBook))
 	mux.Handle("GET /books", s.requireAuth(s.handleListBooks))
 	mux.Handle("GET /books/{id}", s.requireAuth(s.handleGetBook))
@@ -503,6 +551,8 @@ func (s *Server) Handler() http.Handler {
 	// Shelf status is its own endpoint, not part of the full-state PUT: the
 	// transition and the read log have to move together (PLAN §3f).
 	mux.Handle("PUT /books/{id}/status", s.requireAuth(s.handleSetBookStatus))
+	// The reader's own ratings of a book and of its audiobook, half stars (ratings.go, ADR-0956).
+	mux.Handle("PUT /books/{id}/ratings", s.requireAuth(s.handleSetBookRatings))
 	// Editing the read log itself. The open read stays the status
 	// endpoint's to own; these three edit history. See read_history_handlers.go.
 	mux.Handle("POST /books/{id}/reads", s.requireAuth(s.handleAddRead("book")))
@@ -626,6 +676,8 @@ func (s *Server) Handler() http.Handler {
 	// is not a quote, and nesting them would put a board id in the same wildcard
 	// slot a quote id already occupies.
 	mux.Handle("GET /boards", s.requireAuth(s.handleListBoards))
+	// What changed since a cursor, for a phone that mirrors the library (ADR-0950).
+	mux.Handle("GET /sync/changes", s.requireAuth(s.handleSyncChanges))
 	mux.Handle("POST /boards", s.requireAuth(s.handleCreateBoard))
 	mux.Handle("PUT /boards/{id}", s.requireAuth(s.handleUpdateBoard))
 	mux.Handle("DELETE /boards/{id}", s.requireAuth(s.handleDeleteBoard))
@@ -690,6 +742,17 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /fonts", s.requireAuth(s.handleUploadFont))
 	mux.Handle("GET /fonts/{id}/file", s.requireAuth(s.handleFontFile))
 	mux.Handle("DELETE /fonts/{id}", s.requireAuth(s.handleDeleteFont))
+	// What the ebook reader keeps, synced with the app (ADR-0970): reader_sync_handlers.go.
+	mux.Handle("GET /saved-words", s.requireAuth(s.handleListSavedWords))
+	mux.Handle("POST /saved-words", s.requireAuth(s.handleSaveWord))
+	mux.Handle("PATCH /saved-words/{id}", s.requireAuth(s.handlePatchSavedWord))
+	mux.Handle("DELETE /saved-words/{id}", s.requireAuth(s.handleDeleteSavedWord))
+	mux.Handle("GET /bookmarks", s.requireAuth(s.handleListBookmarks))
+	mux.Handle("POST /bookmarks", s.requireAuth(s.handleAddBookmark))
+	mux.Handle("PATCH /bookmarks/{id}", s.requireAuth(s.handlePatchBookmark))
+	mux.Handle("DELETE /bookmarks/{id}", s.requireAuth(s.handleDeleteBookmark))
+	mux.Handle("GET /reading-progress/{work_id}", s.requireAuth(s.handleGetReadingProgress))
+	mux.Handle("PUT /reading-progress/{work_id}", s.requireAuth(s.handlePutReadingProgress))
 	// The file a work's quotes came from (sources.go). There is deliberately no
 	// GET that returns the bytes: a source is extracted from, never served.
 	mux.Handle("GET /sources", s.requireAuth(s.handleGetSource))
@@ -757,6 +820,27 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /import/staged/approve", s.requireAuth(s.handleApproveStaged))
 	mux.Handle("DELETE /import/staged", s.requireAuth(s.handleDiscardStaged))
 	mux.Handle("GET /covers/{file}", s.requireAuth(s.handleCover))
+	// The KOReader plugin's API (ADR-0953): its own credential, scope "koreader", and nothing else opens it.
+	mux.Handle("GET /koreader/v1/ping", s.requireKOReader(s.handleKOPing))
+	mux.Handle("PUT /koreader/v1/books/{doc}/progress", s.requireKOReader(s.handleKOPutProgress))
+	mux.Handle("GET /koreader/v1/books/{doc}/progress", s.requireKOReader(s.handleKOGetProgress))
+	mux.Handle("PUT /koreader/v1/books/{doc}/annotations", s.requireKOReader(s.handleKOPutNotes))
+	// Its shelf, a book's file from the read-only library folder, and the notes Tippani holds that it lacks (koreader_shelf.go, ADR-0972).
+	mux.Handle("GET /koreader/v1/shelf", s.requireKOReader(s.handleKOShelf))
+	mux.Handle("GET /koreader/v1/books/{id}/file", s.requireKOReader(s.handleKOFile))
+	mux.Handle("GET /koreader/v1/books/{doc}/annotations", s.requireKOReader(s.handleKONotesDown))
+	// The same place, spoken in the kosync protocol for Readest and its kind (kosync.go, ADR-0975); the credential is the same one, as a basic-auth password.
+	mux.Handle("GET /kosync/users/auth", s.requireKOSync(s.handleKOSyncAuth))
+	mux.Handle("POST /kosync/users/create", http.HandlerFunc(s.handleKOSyncCreate))
+	mux.Handle("PUT /kosync/syncs/progress", s.requireKOSync(s.handleKOSyncPut))
+	mux.Handle("GET /kosync/syncs/progress/{doc}", s.requireKOSync(s.handleKOSyncGet))
+	// The reader's side of it: which books sit on which KOReader's shelf, and the setup page's state.
+	mux.Handle("GET /koreader/devices", s.requireAuth(s.handleKODevices))
+	mux.Handle("GET /koreader/devices/{id}/shelf", s.requireAuth(s.handleKOGetShelf))
+	mux.Handle("PUT /koreader/devices/{id}/shelf/{book}", s.requireAuth(s.handleKOAssign))
+	mux.Handle("DELETE /koreader/devices/{id}/shelf/{book}", s.requireAuth(s.handleKOUnassign))
+	mux.Handle("GET /koreader/setup", s.requireAuth(s.handleKOSetup))
+	mux.Handle("POST /koreader/setup", s.requireAuth(s.handleKOSetupCode))
 
 	// Export (PLAN §6b): single-item markdown + whole-library zip.
 	mux.Handle("GET /books/{id}/export", s.requireAuth(s.handleExportBook))
@@ -822,13 +906,18 @@ func (s *Server) Handler() http.Handler {
 	root := http.NewServeMux()
 	root.Handle("/api/", s.admitDB(http.StripPrefix("/api", mux)))
 	root.HandleFunc("GET /healthz", s.handleHealthz)
+	s.registerOPDS(root) // the OPDS catalogue, outside /api (ADR-0973)
 	root.Handle("/", s.spaHandler())
+
+	// Sign-in by the proxy's header, when the operator switched it on: outermost of the routes, so every handler below sees
+	// the session it made and none sees the header (forward_auth.go).
+	var top http.Handler = s.forwardAuth(root)
 
 	csrf := http.NewCrossOriginProtection()
 	// gzip sits inside logRequests so the logged byte count is what actually
 	// went over the wire, not the pre-compression size. running.track sits
 	// inside it too, so it sees the request id logRequests assigned.
-	return s.logRequests(s.running.track(gzipResponses(securityHeaders(exceptBearer(csrf.Handler(root), root)))))
+	return s.logRequests(s.running.track(gzipResponses(securityHeaders(exceptBearer(csrf.Handler(top), top)))))
 }
 
 // exceptBearer routes requests that carry an Authorization: Bearer credential
@@ -1148,6 +1237,19 @@ func (s *Server) requireAuth(next http.HandlerFunc) http.Handler {
 				return
 			}
 			uid, uname, isAdmin, err = s.Sessions.Validate(c.Value)
+		}
+		if err != nil && !errors.Is(err, auth.ErrInvalidSession) {
+			// THE SESSION COULD NOT BE READ, WHICH IS NOT THE SAME AS NO SESSION (#49).
+			// Answered 401, the app treats it as signed out and shows the sign-in
+			// form to a reader whose cookie is good. 503 with the code beside it is
+			// what the app's busy screen listens for, and the request changed nothing.
+			olog.Errorf(olog.CodeAuthUnreadable, "%s %s%s: could not read the session: %v",
+				r.Method, keptPath(r.URL), reqSuffix(r), err)
+			writeErrDetail(w, http.StatusServiceUnavailable,
+				"Tippani could not read your sign-in from its database, so this request changed nothing. "+
+					"You are still signed in; try again in a minute.",
+				map[string]any{"code": string(olog.CodeAuthUnreadable)})
+			return
 		}
 		if err != nil {
 			writeErr(w, http.StatusUnauthorized, "not logged in")

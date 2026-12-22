@@ -148,6 +148,20 @@ func (r *Root) OpenReader(rel string) (*os.File, int64, error) {
 	return f, st.Size(), nil
 }
 
+// Stat answers a regular file's size and modification time (unix milliseconds) under the root,
+// with the same guards as a read, and opens nothing: the "has it changed" question.
+func (r *Root) Stat(rel string) (size, modMs int64, err error) {
+	real, err := r.resolve(rel)
+	if err != nil {
+		return 0, 0, err
+	}
+	st, err := os.Stat(real)
+	if err != nil {
+		return 0, 0, err
+	}
+	return st.Size(), st.ModTime().UnixMilli(), nil
+}
+
 // Exists reports whether rel is still a readable regular file under the root, without
 // reading it: the "is the file where it was" question.
 func (r *Root) Exists(rel string) bool {

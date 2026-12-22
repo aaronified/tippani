@@ -278,7 +278,14 @@ func (c *testClient) answerOf(id int64) *httptest.ResponseRecorder {
 	// quotes TestStagedQueueBeyondSQLiteParameterLimit stages took longer than
 	// thirty seconds under a loaded run, and the request it replaced had no
 	// deadline at all. A job that never ends still fails here, with its state.
-	deadline := time.Now().Add(5 * time.Minute)
+	//
+	// Scaled by underRace like the package's other bounds: that approval took
+	// 4m21s raced on a CI runner on 7 December and ran past the five minutes on
+	// every raced nightly from 9 December (race-nightly-httpapi, "job 2 is still
+	// running"); raced alone on a quiet 4-core machine it took 8m1s.
+	// Unraced it is seconds. The wait is for the job to end, not a promise about
+	// how fast it does.
+	deadline := time.Now().Add(5 * time.Minute * underRace)
 	var job struct {
 		Job struct {
 			State string `json:"state"`

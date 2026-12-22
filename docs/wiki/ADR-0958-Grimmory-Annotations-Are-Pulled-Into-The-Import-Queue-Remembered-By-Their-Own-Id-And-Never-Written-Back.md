@@ -1,0 +1,25 @@
+# ADR-0958: Grimmory's annotations are pulled into the import queue, remembered by their own id, and never written back
+
+Source of truth: this wiki page.
+
+- **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
+- **Status:** Accepted and built (third part of the [Grimmory plan](Plan-Grimmory-Sync.md), [ADR-0954](ADR-0954-Grimmory-Is-Synced-Through-Its-REST-API-As-The-Reader-Not-By-Reading-Its-Database.md)). The owner, 9 December 2026: "Then build the grimmory sync feature." The choices below about styles, positions and edits are Claude's, made where the plan was silent, and are open to the owner's reversal. **Nothing here has run against a real Grimmory.**
+
+**What was decided.**
+
+1. **Where they go.** A linked book's highlights and notes are read from `GET /api/v1/annotations/book/{bookId}` and staged under source `grimmory` in the import queue, the queue a KOReader's notes use ([ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md)). The reader accepts them there, with every other source's dedupe at approval. Nothing is written to Grimmory, and a test fails if one is.
+2. **What becomes of each field.** `text` is the quote's words and `note` its note; a note with no words becomes the words, as a KOReader's does. `chapterTitle` is the chapter. `color` (a hex colour) goes to the nearest of Tippani's six colours by distance in RGB, and a colour that cannot be read is the default. `createdAt` is the quote's date, in the form the queue stores, or none if it is not a form Tippani knows.
+3. **Style is dropped.** Grimmory's `underline`, `strikethrough` and `squiggly` are all kept as quotes, as plain highlights. A strikethrough might mean "this is wrong", but Tippani's quotes have no style and a marked passage is worth seeing in the queue, where the reader decides.
+4. **The position is kept, not shown.** The `cfi` is an EPUB position that means nothing to read, and no field of a quote can hold one, so it is not staged. It is kept in `grimmory_annotations.cfi` for a later use.
+5. **Identity is Grimmory's own id.** `grimmory_annotations` (migration 0103) remembers every annotation seen, per edition, with a hash of what would be staged. A second sync stages nothing it has seen. A quote the reader accepted or discarded does not come back, because it is remembered whether or not its row is still in the queue.
+6. **An edit.** An annotation seen before with different words, note, colour or chapter is an edit. While its quote still waits in the queue it is changed in place. If the reader already accepted or discarded it, nothing is changed, and it is counted as left out once: an accepted quote is the reader's own, and an edit in Grimmory does not rewrite it. A removed annotation in Grimmory removes nothing from Tippani.
+7. **A place with nothing written** (no words and no note) is left out and counted once. If it later gains words, it is staged then.
+8. **A bounded number of books a run.** Grimmory's book list does not say which books have annotations, so each run asks for 200 editions, the longest-unasked first (`grimmory_editions.annotations_at`), and every book is reached over a few runs. `GET /api/v1/notebook/books`, a route the reference lists for "books that have annotations", would make this one request, but its shape is not documented; it is left for when it can be checked.
+9. **It does not fail the sync.** A book with none, a 404 on the route and a shape that cannot be read are told in the log and counted (`annotations_failed` for the last), and the run goes on. A sign-in refused or Grimmory down stops it, as everywhere else. The shape is read in one file, `internal/grimmory/annotations.go`, forgivingly: a plain list, a list under `content`, `items`, `annotations`, `data` or `results`, or a null body.
+10. **What the job reports.** The `grimmory.sync` job's counts gain `annotations_staged`, `annotations_skipped`, `annotations_updated` and `annotations_failed`, and the sync's words say them. The table comes back with a restored account, so a restore does not stage everything again. No new capability and no API revision: a client that does not know the counts ignores them.
+
+**Why the import queue and not the quotes directly.** The reader approves every other source's notes before they join the library, and this source is new and unverified against a real Grimmory. A queue is where a wrong colour or a doubled passage costs one tap and not a cleanup.
+
+**What it costs.** Up to 200 requests a run, one at a time, when a reader has many books. A book's annotations are asked for again every few runs, though few change. An annotation's deletion in Grimmory is not followed.
+
+**Unverified against a real Grimmory.** The annotations list's shape and field names (read from the published reference), that `color` is a hex string and `style` one of four words, that `updatedAt` changes when an annotation is edited, and that the route answers 404 or an empty list for a book with none.

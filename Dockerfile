@@ -81,7 +81,7 @@ RUN test -s /src/web/dist/index.html || (echo "frontend build produced no index.
 # driver is pure Go (CGO_ENABLED=0), so this is fast and needs no QEMU — one
 # multi-arch image serves amd64 NAS boxes and arm64 Pis/Synology/QNAP (arm64 is
 # published but untested; amd64 is the tested arch).
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS backend
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS backend
 ARG TARGETOS
 ARG TARGETARCH
 # VERSION is stamped into the binary (buildinfo.Version) so the app knows its

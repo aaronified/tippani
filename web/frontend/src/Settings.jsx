@@ -13,7 +13,11 @@ import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, For
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
+import { GrimmoryCard } from './grimmoryCard.jsx'
+import { KOReaderCard } from './koreaderCard.jsx'
 import { SpeechModelsCard } from './speechModelsCard.jsx'
+import { FontsCard } from './fontsCard.jsx'
+import { SavedWordsCard } from './savedWordsCard.jsx'
 
 // Settings: Theme, Language, and (admin only) Server — the update control and the
 // system logs. Appearance applies instantly via applyTheme and persists via
@@ -57,9 +61,9 @@ const WIKI_BASE = 'https://github.com/aaronified/tippani/wiki/'
 // two ids with nowhere to look them up.
 // 'logs' is built for an admin only, exactly as 'server' is: registering it is
 // what draws it, and a reader has no business with the server's own log.
-// 'abs' is every reader's (the connection is the signed-in account's own, ADR-0937) and
+// 'abs' and 'grimmory' are every reader's (each connection is the signed-in account's own, ADR-0937 and ADR-0959) and
 // 'speech' the admin's (the server holds one copy for every phone, ADR-0944).
-export const SETTINGS_CARDS = ['server', 'abs', 'speech', 'logs']
+export const SETTINGS_CARDS = ['fonts', 'savedwords', 'server', 'abs', 'grimmory', 'koreader', 'speech', 'logs']
 
 // ---- THE SIX SECTIONS -------------------------------------------------------
 //
@@ -108,10 +112,10 @@ export const SECTION_GLYPH = {
 
 export const SECTION_CARDS = {
   theme: ['appearance'],
-  lang: ['language'],
-  // The server card and the log are the admin's; Audiobookshelf is every reader's, so a reader who is not an
-  // admin has this section with that card alone. Speech models are the admin's.
-  server: ['server', 'abs', 'speech', 'logs'],
+  lang: ['language', 'fonts', 'savedwords'],
+  // The server card and the log are the admin's; Audiobookshelf and Grimmory are every reader's, so a reader who is not
+  // an admin has this section with those two cards. Speech models are the admin's.
+  server: ['server', 'abs', 'grimmory', 'koreader', 'speech', 'logs'],
 }
 
 // ── WHICH PREFERENCES EACH SECTION OWNS, and why this table exists at all.
@@ -289,10 +293,14 @@ export function sectionOfCard(cardKey) {
 // the reader nothing.
 const SETTINGS_PREFIX = {
   appearance: 'settings.appearance.',
+  fonts: 'settings.fonts.',
+  savedwords: 'settings.savedwords.',
   // THREE PREFIXES FOR ONE CARD. Server is a single tile holding Updates, Backup
   // and What changed, so the words a reader might search for live under three roots.
   server: ['settings.updates.', 'settings.backup.', 'settings.changelog.'],
   abs: 'settings.abs.',
+  grimmory: 'settings.grimmory.',
+  koreader: 'settings.koreader.',
   speech: 'settings.speech.',
   logs: 'settings.logs.',
 }
@@ -416,6 +424,10 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
   const cards = {
     // AUDIOBOOKSHELF IS EVERY READER'S. The Jobs section is gone from the web app (ADR-0945), so the card has no link to it.
     abs: <AudiobookshelfCard />,
+    // GRIMMORY IS EVERY READER'S TOO, for the same reason (ADR-0959).
+    grimmory: <GrimmoryCard />,
+    // KOREADER IS EVERY READER'S TOO: a device is paired to the signed-in account (ADR-0953, ADR-0972).
+    koreader: <KOReaderCard />,
     ...(user.is_admin
       ? {
           server: (
@@ -434,6 +446,8 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
   }
   const cardsByKey = { appearance: <Appearance prefs={user.preferences} onPreferences={onPreferences} part="theme" />,
       language: <Appearance prefs={user.preferences} onPreferences={onPreferences} part="lang" />,
+      fonts: <FontsCard />,
+      savedwords: <SavedWordsCard />,
     ...cards }
 
   // WHAT THE TYPED WORD DOES TO A SECTIONED PAGE, and it is not what it did to a

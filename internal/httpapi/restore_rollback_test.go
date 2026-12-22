@@ -54,6 +54,10 @@ func TestARestoreThatCannotMoveTheDataAsideLeavesTheLibraryWhereItIs(t *testing.
 	if err := os.WriteFile(filepath.Join(srv.coversDir(), cover), pngHeader, 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// A picture is served to the reader whose it is (ADR-0952), so a book names this one: arranging the world.
+	if _, err := srv.Store.DB.Exec(`UPDATE books SET cover_path = ? WHERE title = 'Original'`, cover); err != nil {
+		t.Fatal(err)
+	}
 	// Named before the database (test.db), and not movable.
 	if err := os.Chmod(srv.coversDir(), 0o500); err != nil {
 		t.Fatal(err)

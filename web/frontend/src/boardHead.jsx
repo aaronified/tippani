@@ -12,7 +12,7 @@ import { FilterChip, IconSortAsc, IconSortDesc, MonoLabel, Select, StickerButton
 // The sort, and its direction, as one control pair. `sort` is { col, dir }.
 function SortControl({ sort, onSort, sortOptions }) {
   return (
-    <>
+    <span className="board-head-sort">
       <label className="flex items-center gap-2">
         <MonoLabel>{t('common.filters.sort.label')}</MonoLabel>
         <Select
@@ -30,7 +30,7 @@ function SortControl({ sort, onSort, sortOptions }) {
       >
         {sort.dir === 'asc' ? <IconSortAsc size={16} /> : <IconSortDesc size={16} />}
       </button>
-    </>
+    </span>
   )
 }
 

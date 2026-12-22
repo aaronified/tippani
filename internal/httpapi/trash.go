@@ -645,6 +645,7 @@ func (s *Server) removeParked(names []string) {
 	for _, n := range names {
 		if coverFile.MatchString(n) {
 			_ = os.Remove(filepath.Join(s.trashDir(), n))
+			s.removeCoverThumbs(n) // its small copies go with it (cover_thumbs.go)
 		}
 	}
 }
@@ -962,10 +963,26 @@ var accountTables = []string{
 	"genres", "tags", "stickers", "people", "person_kinds", "characters",
 	"person_alias", "character_alias",
 	"books", "movies",
+	// What the app's ebook reader keeps (0108, ADR-0970), after the books they point at. The reader's own words, marks and
+	// places: nothing else holds them.
+	"saved_words", "bookmarks", "reading_progress",
 	// abs_editions (0096) after the books they point at. The reader's Audiobookshelf connection is NOT here, it is in
 	// accountSkipTables below: a restored account keeps which items were linked to which books, so connecting again
 	// resumes with no duplicate books, but not a sign-in.
 	"abs_editions",
+	// grimmory_editions and grimmory_formats (0101) the same way, in this order because a format row points at its edition.
+	// The reader's Grimmory connection is in accountSkipTables, for the same reason as the Audiobookshelf one.
+	"grimmory_editions", "grimmory_formats",
+	// provider_ratings (0104) after its edition too: the sites' ratings of a book, which a sync would only set again, but a
+	// restored account should show them before the next one.
+	"provider_ratings",
+	// grimmory_pushed (0111) after its edition as well: what was last sent of each field, and which fields Grimmory cannot hold
+	// as they are. It is the marker that keeps a pull from replacing a true value with the limited one, so a restored account
+	// has to bring it back or the first sync after a restore would undo it.
+	"grimmory_pushed",
+	// grimmory_annotations (0103) after its edition: which of Grimmory's annotations were already staged, so a restored account
+	// does not stage them a second time.
+	"grimmory_annotations",
 	// work_cast BEFORE the quote tables, and this moved. It used to sit with
 	// work_reads on the ground that "nothing walks to them" — true of both when
 	// that was written, and no longer true of this one: a quote's speaker points at
@@ -1043,6 +1060,11 @@ var accountTables = []string{
 	// a font somebody found and chose — so it comes back with the account, and
 	// its file is parked beside the covers by userCoverFiles.
 	"user_fonts",
+	// A KOReader's kept positions and the hashes of notes already sent on (0100): library data, and the hashes are what
+	// stop a restored account re-staging every note it ever sent.
+	"koreader_progress", "koreader_sent",
+	// Which books sit on which KOReader's shelf (0109), by the device's name: a device paired again finds its shelf.
+	"koreader_shelf",
 }
 
 // accountSkipTables are the user-owned tables a restore deliberately does NOT put
@@ -1083,6 +1105,13 @@ var accountSkipTables = map[string]bool{
 	// The reader's Audiobookshelf sign-in (0096): a token pair, a credential like device_tokens. A restored account
 	// connects again by choice; its abs_editions come back, so nothing is made twice when it does.
 	"abs_connections": true,
+	// The reader's Grimmory sign-in (0101): the same kind of credential. Its grimmory_editions come back, so nothing is made
+	// twice when the reader connects again.
+	"grimmory_connections": true,
+	// The phone sync's change log and cursor state (0098, ADR-0950). Neither is library: the restore's own inserts
+	// write the log afresh through its triggers, and a restored account must get a NEW epoch, so any cursor a phone
+	// held before the deletion is answered "reset" rather than read against a log it was never counted in.
+	"sync_changes": true, "sync_state": true,
 }
 
 // binAccount snapshots an entire account and its library into ONE bin entry,
