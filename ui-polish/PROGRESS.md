@@ -28,7 +28,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 1 | Progress file on this branch | done |
 | 2 | Screenshots of every app screen | done: 994 pictures, 801 distinct, 201 sheets |
 | 3 | Screenshots of every web screen | main walk done (1205 pictures); in-page states running |
-| 4 | Two Opus reviewers | app reviewer running, writing `ui-polish/findings/app.md`; web reviewer waits for the web pictures |
+| 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web waits for pictures |
 | 5 | Verify findings, file issues | not started |
 | 6 | Close issues one by one (Sonnet) | not started |
 

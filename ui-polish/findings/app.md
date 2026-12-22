@@ -1,9 +1,9 @@
 # App UI findings (screenshots only)
 
-Reviewed through sheet: 100
+Reviewed through sheet: 201
 
 ### A-001 [high] Top bar overflows with debug hazard stripes at 150% text
-- Pictures: #57, #73, #144, #159, #160, #241, #242, #258, #300, #301, #302, #311, #321, #386, #400
+- Pictures: #57, #73, #144, #159, #160, #241, #242, #258, #300, #301, #302, #311, #321, #386, #400, #447, #603, #612, #618, #628, #635, #641, #646, #657, #663, #670, #677, #684, #690, #695, #711, #717, #722, #727, #732, #764, #770, #778, #782, #790
 - Screen: every page with the standard top bar (Board, Anthology, Reading, Add/Edit work and quote, Share, Import and checks, Import review); on Share it covers the subtitle, text 150%
 - What is wrong: a yellow/black hazard stripe with a red overflow message runs along the bottom edge of the top bar; the bar's content is taller than the bar.
 - Expected: the bar grows, or the title fits, at large text; no overflow.
@@ -17,7 +17,7 @@ Reviewed through sheet: 100
 - Confidence: high
 
 ### A-003 [medium] Rating stars overlap each other at 150% text
-- Pictures: #46, #95, #96
+- Pictures: #46, #95, #96, #760
 - Screen: Work sheet over the Library
 - What is wrong: the five outline stars grow but their spacing does not, so they overlap into a tangled zigzag and touch the Status chip below.
 - Expected: stars keep a gap at every text size.
@@ -45,7 +45,7 @@ Reviewed through sheet: 100
 - Confidence: medium
 
 ### A-007 [medium] Bengali interface leaves many visible strings in English
-- Pictures: #7, #18, #28, #36, #58
+- Pictures: #7, #18, #28, #36, #58, #540, #548, #559, #584
 - Screen: Home, Library, Board (Bengali); more screens listed in later findings
 - What is wrong: Home: date "TUESDAY 22 DECEMBER", "Good evening, reviewer", "Keep the line, and the book keeps you.", "11,034 quotes", "2 lines", "1,234 imported quotes wait for your approval". Library: "93 books", "58 books", kind labels "BOOK" / "OTHER". Board: "0 quotes".
 - Expected: fully translated, counts included.
@@ -122,7 +122,7 @@ Reviewed through sheet: 100
 - Confidence: high
 
 ### A-018 [medium] Listening title broken mid-word at 150% text
-- Pictures: #6
+- Pictures: #6, #524, #525, #538, #547, #582
 - Screen: Home, Continue listening
 - What is wrong: the caption reads "The Extrao / rdinarily …".
 - Expected: break between words or ellipsis.
@@ -143,7 +143,7 @@ Reviewed through sheet: 100
 - Confidence: medium
 
 ### A-021 [medium] Check badge on the quote-count chip breaks at 150% text
-- Pictures: #95, #96
+- Pictures: #95, #96, #760
 - Screen: Work sheet
 - What is wrong: the tick inside the small round badge grows past its circle and is drawn cut and off centre. At normal size (#75, #81, #82) the badge overhangs the chip and hides part of its corner, and nothing says what the tick means.
 - Expected: badge scales with its glyph; its meaning is clear.
@@ -220,7 +220,7 @@ Reviewed through sheet: 100
 - Confidence: medium
 
 ### A-032 [medium] Bengali: work pages and forms partly English, and two words for "quote"
-- Pictures: #97, #98, #135, #161, #162, #28, #36
+- Pictures: #97, #98, #135, #161, #162, #28, #36, #696, #761
 - Screen: Work sheet, series stack, Add/Edit work
 - What is wrong: "Read 29 quotes", "2 favourites", "Book", "Bengali" (language), "BOOK", the whole Book/Film/Show/Game/Other switch and the "Author" field stay in English. Quotes are উক্তি in buttons but উদ্ধৃতি on cards ("এখনও কোনও উদ্ধৃতি নেই").
 - Expected: translated, one term.
@@ -567,5 +567,516 @@ Reviewed through sheet: 100
 - Screen: Tune a bookmark, failed or pending
 - What is wrong: "Words for the whole clip (no times)" is followed by nothing; a pencil floats alone at the right; "Add to annotations" is fully lit though there is nothing to add. Listen disappears in #395 without a word. The button says "annotations", the app says "quotes".
 - Expected: say the words are pending, offer "Type them yourself", disable Add.
+- Confidence: medium
+
+### A-082 [high] Dictionaries opened from Settings is a red crash screen
+- Pictures: #482 (light), #491 (dark); compare #413, where the page draws
+- Screen: Settings > Preferences > Dictionaries
+- What is wrong: the whole screen is dark red with yellow type: "Null check operator used on a null value".
+- Expected: the Dictionaries page.
+- Confidence: medium (it could be the capture's setup, since the same page draws in #413; must be checked)
+
+### A-083 [high] "Use this" label is invisible on its button
+- Pictures: #403, #404, #405, #407
+- Screen: Straighten and crop
+- What is wrong: while disabled, the main button keeps its full accent fill and the label fades into it: grey on brown in light, near-white on peach in dark. "Use as is" is dimmed too. Nothing says why or what is being waited for.
+- Expected: a standard disabled button with readable text, and a word on progress.
+- Confidence: high
+
+### A-084 [low] Crop picture runs to the screen edges; the turn control looks half full at zero
+- Pictures: #403, #404, #405, #407
+- Screen: Straighten and crop
+- What is wrong: with a wide picture the corner handles sit about 5px from the screen edge, inside the phone's back-swipe area. The turn slider fills from the left, so 0.0° looks like 50%. "Turned 14.0°" (#405) shows an unturned picture. The two pairs of buttons differ in width and do not line up.
+- Expected: inset the picture, fill from the centre, aligned buttons.
+- Confidence: medium
+
+### A-085 [low] Scan a page starts almost empty
+- Pictures: #402, #406
+- Screen: Scan a page
+- What is wrong: two buttons under a language box, then 70% blank, with no word on what will happen; the buttons stop short of the right edge.
+- Expected: a line of help and full-width or centred actions.
+- Confidence: medium
+
+### A-086 [low] Dictionary sheet: pale language button, bare "no entry"
+- Pictures: #408, #409, #410, #411, #414
+- Screen: Dictionary
+- What is wrong: the "EN" button is grey on white and looks disabled; the word is printed in the header and again as the first heading; a missing word gives one line, "No entry for this word.", with no suggestion (other language, web, spelling). In #409 the long word touches the button.
+- Expected: active-looking control, a useful empty state.
+- Confidence: medium
+
+### A-087 [low] Saved words prints a raw language code as its heading
+- Pictures: #412, #415
+- Screen: Saved words
+- What is wrong: "EN · 5" heads a list that includes the Bengali word পথ.
+- Expected: "English · 5", with other languages apart.
+- Confidence: medium
+
+### A-088 [low] "There is no update to install." dialog has no title and too much air below
+- Pictures: #418, #421, #417, #420
+- Screen: Update dialog, What's new dialog
+- What is wrong: text sits near the top, OK floats with about 35px beneath it while the Unpair dialog's buttons sit about 22px from the edge. "What's new" OK likewise. Its title is smaller than the section text around it.
+- Expected: one dialog layout.
+- Confidence: medium
+
+### A-089 [low] Full-screen picture shows only a checkerboard
+- Pictures: #419 (light); #422 draws the cover
+- Screen: Picture viewer
+- What is wrong: no picture, spinner or message. The checkerboard suggests a transparent image editor even behind an opaque cover.
+- Expected: a loading or failed state; plain dark backdrop.
+- Confidence: low (may be capture timing)
+
+### A-090 [medium] Settings hub has no top bar, unlike every other page
+- Pictures: #423, #435, #444, #446, #448 vs #363 (Downloads), #425
+- Screen: Settings
+- What is wrong: Downloads and all settings pages carry a floating title bar; Settings has loose, smaller text jammed 6px above the first card. It scrolls under the status bar.
+- Expected: the same bar as Downloads.
+- Confidence: high
+
+### A-091 [low] Rows in settings lists have uneven padding
+- Pictures: #423, #425-#432, #435, #437-#442
+- Screen: Settings hub and its pages
+- What is wrong: one-line rows have about 25px of air above and below, two- and three-line rows about 9px, so text crowds the card's top and bottom edges ("Tags" list, "Import and checks", "Library") while neighbours float.
+- Expected: constant padding per row.
+- Confidence: high
+
+### A-092 [low] Settings rows explain at length and repeat
+- Pictures: #425, #426, #427, #432, #438, #440, #442
+- Screen: Settings pages
+- What is wrong: "Keep every cover and detail on this phone" has a seven-line explanation in a narrow column; "1,234 imported quotes wait" with a 1,234 badge on the same row; "Admins only" twice on an admin-only page; some sub-lines end with a full stop, most do not; Bookmarks and Downloads are each reachable from two places.
+- Expected: one short line per row.
+- Confidence: medium
+
+### A-093 [medium] Server address form: "Port (option…" is cut, host is cut on a small phone
+- Pictures: #424, #436, #445, #449
+- Screen: Settings > Server
+- What is wrong: the port hint never fits its box; at 360 wide the host reads "tippani.exampl" with no sign of more. "Advanced" is a bare word that does not look expandable.
+- Expected: narrower port label ("Port"), wider host.
+- Confidence: high
+
+### A-094 [medium] Search field is drawn three ways
+- Pictures: #450, #457 (outside the bar, squarer, bordered), #452, #453, #459, #460 (inside the bar), #356 (Home)
+- Screen: Tags, People and characters, Details and duplicates, Home
+- What is wrong: Tags' field sits below the bar and is rounded-rectangular; others are pills inside it. In dark mode the in-bar field has almost no visible edge.
+- Expected: one search field, in the bar.
+- Confidence: high
+
+### A-095 [low] Tag rows show "outline" or "solid" as text
+- Pictures: #450, #457
+- Screen: Tags
+- What is wrong: "1 quote · outline" states a style word most readers will not understand, while the dot is drawn solid in both.
+- Expected: draw the dot in that style; drop the word.
+- Confidence: medium
+
+### A-096 [medium] Source files: every row's headline is "A work not on this phone"
+- Pictures: #451, #458
+- Screen: Source files
+- What is wrong: the bold line is the same placeholder for both files, the file's own name is secondary. The three-dot button sits near the top while in other lists it is centred. "1 B", "Context for 0 quotes".
+- Expected: file or work name as the headline.
+- Confidence: medium
+
+### A-097 [low] List subtitles leave single words on a second line
+- Pictures: #452, #456, #459, #462
+- Screen: People and characters, Bin
+- What is wrong: "12 / works", "3 / quotes", "November / 2026" wrap though there is unused width beside the buttons. A one-person role reads as a plural: "Authors · 1 work".
+- Expected: keep figure and noun together, use the width; "Author".
+- Confidence: high
+
+### A-098 [medium] Bin: "empty all" looks like "delete this one"
+- Pictures: #456, #462
+- Screen: Bin
+- What is wrong: the same red bin glyph in the top bar and on every row, unlabelled; one deletes all. Restore and delete-for-ever sit 45px apart on every row.
+- Expected: a labelled "Empty bin"; delete in a menu.
+- Confidence: medium
+
+### A-099 [medium] Statistics charts mislead and highlight cards are uneven
+- Pictures: #454, #455, #461
+- Screen: Statistics
+- What is wrong: zero values draw a bar as tall as 1 or 2; years read "-380s" and "0s"; chart fills only the left 60% of its card and leaves a tall gap above. "Most annotated" and "Most quoted work" name the same work twice; "10000 quotes", "4321 saved" lack the comma used above; "2026-12" is raw; title breaks "The Extraordi / narily". Four highlight cards have two heights. Colours are named Yellow, Green here but Default, Funny elsewhere.
+- Expected: no bar for zero, "380s BCE", formatted numbers and months, equal cards, the reader's own colour names.
+- Confidence: high
+
+### A-100 [low] Details and duplicates: thumbnails and web glyph sit high
+- Pictures: #453, #460
+- Screen: Details and duplicates
+- What is wrong: short rows leave text and glyph at the top with about 25px empty below; the filter row says "No Author", "No Cast" with odd capitals; "Missing: Cover · small cover" contradicts itself.
+- Expected: centre the row; "No author"; one fact.
+- Confidence: high
+
+### A-101 [medium] An error is a bare line at the top left
+- Pictures: #463, #470, #496, #498, #686-#691, #560
+- Screen: Speech models, Audiobookshelf settings
+- What is wrong: "Could not read the speech models." with two text links; no reason, and no resemblance to the centred empty state (#465).
+- Expected: the standard state layout, plain cause.
+- Confidence: medium
+
+### A-102 [medium] "Unpair every device" is the first thing on the page
+- Pictures: #467, #474
+- Screen: Paired devices
+- What is wrong: the most destructive action sits on top, above the list, and does not say whether this phone is included. "This phone" is last. "Not used yet." and "Paired 1 December 2026. Not used yet." differ in form.
+- Expected: this phone first, bulk action at the end.
+- Confidence: medium
+
+### A-103 [low] Daily review and other preferences: slider rows and switch rows have different indents
+- Pictures: #485, #486, #477, #478, #480
+- Screen: Daily review, Account, Text and quotes
+- What is wrong: "Cards a day" starts 4px left of "How hard the questions are" in the next card; sliders are inset from their labels by over 20px; fields and switch labels differ by 4px in Account.
+- Expected: one inner margin.
+- Confidence: high
+
+### A-104 [low] Review wording is technical
+- Pictures: #485, #486, #784-#789
+- Screen: Daily review
+- What is wrong: "Seeing lengthens half-life by 1.0×", "New lines start at: Not seen", "Daily deck asks", and descriptions of the form "Off: … On: …" up to six lines.
+- Expected: plain words.
+- Confidence: medium
+
+### A-105 [medium] Read aloud: error stuck to the card's edge, 0.5 for normal speed, dead button
+- Pictures: #497, #499
+- Screen: Read aloud
+- What is wrong: "The phone would not list its voices." sits 8px from the card's left edge, while all else in the card starts at 15–70px. Speed reads "0.5" with the thumb near the middle, though the player calls normal speed "1x". "Try this voice" is disabled without a reason. The large gap in the card above it.
+- Expected: aligned error with a retry; speed as "1x"; a reason.
+- Confidence: medium
+
+### A-106 [low] App colours: rows not in cards, no selection state on palettes
+- Pictures: #500, #503
+- Screen: App colours
+- What is wrong: loose rows with three-colour pills, unlike the card lists of other settings pages; "App palettes" in yet another heading style; "Material You" is a maker's term.
+- Expected: card list; same heading.
+- Confidence: medium
+
+### A-107 [low] Materials: preview tiles nearly invisible; four sliders per material in engineer's terms
+- Pictures: #501, #502, #504
+- Screen: Materials
+- What is wrong: Background, Bars and Cards tiles are almost indistinguishable and borderless; slider values (20%, 74%) run to 8px from the card's edge while labels start at 15px; "Glow through", "Reflects the room", "Atrium has no material" unexplained. "Manuscript · The surfaces: background, panels, page and binding." lists names that do not match the tiles.
+- Expected: larger preview, even margins, matching names.
+- Confidence: medium
+
+### A-108 [low] Server log: lower-case chips, tiny type, warning colour is hard to read
+- Pictures: #507, #510
+- Screen: Server log
+- What is wrong: "error", "warn", "info", "request" beside "Last hour"; about 10px monospaced lines with full machine timestamps; olive warnings are weak on the light weave. Search is a square form field with the glyph at the right, unlike other searches. Share uses a different glyph (three nodes) from the share arrow everywhere else.
+- Expected: app search field and share glyph; capitalised chips; local times.
+- Confidence: high
+
+### A-109 [low] Server administration uses one card per row
+- Pictures: #506, #509 vs #432, #442
+- Screen: Server administration
+- What is wrong: six separate cards; its parent page and every other settings page use one card with rows.
+- Expected: same list form.
+- Confidence: high
+
+### A-110 [medium] Tour steps point at the wrong thing
+- Pictures: #515 (Anthologies, highlights Boards again with the Library open), #517 (Keeping in step), #518 (Settings), #516 (Your server)
+- Screen: First-run tour
+- What is wrong: three steps running highlight the same Settings tab, two running highlight Boards; the page described is not shown. The step for Downloads is missing. The light ring runs off the pill bar and 1–2px from the screen edge.
+- Expected: show and highlight the thing named; merge duplicates.
+- Confidence: high
+
+### A-111 [low] Tour card's buttons sit at the left, "Next" beside "Back"
+- Pictures: #511-#527
+- Screen: First-run tour
+- What is wrong: actions are left-packed and indented from the text, with the right half empty; Next moves between steps 1, 2 and 8. Dialogs elsewhere put the main action at the right. "1 of 8" floats alone above.
+- Expected: Skip at the left, Back/Next at the right, fixed position.
+- Confidence: high
+
+### A-112 [medium] An empty library gets no welcome on Home
+- Pictures: #528, #532, #536, #538, #540
+- Screen: Home, empty library
+- What is wrong: "0 books · 0 quotes" and "0 titles · 0 lines" fill the top, then a quiz with nothing due and Practice "Go through your library as long as you…"; nothing tells a new reader to add or import.
+- Expected: a first-steps card with Add and Import.
+- Confidence: high
+
+### A-113 [medium] The floating button covers text on Home at rest
+- Pictures: #1, #4, #5, #528, #532, #418, #540, #542, #544, #548, #549, #553, #559, #562, #571, #584
+- Screen: Home
+- What is wrong: "Add a quote" lies over the quiz summary ("9,999 recalled · 1 to resurface ·…") or the Practice description; the words behind it cannot be read without scrolling.
+- Expected: a smaller round button, or one that collapses.
+- Confidence: high
+
+### A-114 [low] Empty boards sit at different heights and word their hints differently
+- Pictures: #529, #530, #533, #534 vs #531, #535
+- Screen: Boards, empty
+- What is wrong: the picture and text on Anthologies are about 80px lower than on Library and Catalogue; "Add one with the button below." vs "Press New anthology to start one."
+- Expected: one position, one sentence form.
+- Confidence: high
+
+### A-115 [medium] Page textures disappear in the offline and unpaired states
+- Pictures: #549-#584
+- Screen: Home, Library, Settings and its pages with the server unreachable or not paired
+- What is wrong: background, cards and bars are flat colour here, with the weave and paper everywhere else; cards nearly merge with the page in dark (#572-#579) and in light (#565-#570).
+- Expected: the material does not depend on the connection.
+- Confidence: low (may be how these pictures were set up)
+
+### A-116 [medium] Unpaired phone: "Servers and sync" says to pair but only offers "Forget this server"
+- Pictures: #566, #575
+- Screen: Settings > Servers and sync, not paired
+- What is wrong: the text asks the reader to pair; the only action on the page is the red one that undoes the setup. "Pair this phone" lives on the page before.
+- Expected: a Pair button here, first.
+- Confidence: high
+
+### A-117 [medium] Not-paired messages contradict the app
+- Pictures: #562, #563, #565, #568, #571, #572, #574, #577, #581, #583
+- Screen: Settings and Home, not paired
+- What is wrong: "Pair this phone: Needed to use your library" while Home shows 93 books and the tour says a server is not needed; Audiobookshelf reads "Connected through your Tippani server"; server-only rows (Statistics, Jobs, Source files) are offered as normal; Home gives no hint at all that the phone is unpaired. "Tippani 3.6.2 answers here" is odd wording.
+- Expected: one truthful statement; hide or mark what needs pairing.
+- Confidence: medium
+
+### A-118 [low] Offline banner is small and has no retry
+- Pictures: #549, #550, #553, #554, #557, #558, #559
+- Screen: Home, Library, server unreachable
+- What is wrong: about 11px text, only a dismiss cross; "What you see is what is on this phone." is a riddle. On the Library it makes the top bar 175px tall. The offline Quote sheet (#552) says nothing.
+- Expected: "Offline. Showing what is saved on this phone." with Try again.
+- Confidence: medium
+
+### A-119 [low] Pairing screen: Pair is lit with no code; the counter is noise
+- Pictures: #564, #573
+- Screen: Pair this phone
+- What is wrong: the main button is fully armed on an empty code; "16/64" sits under the phone name; nothing says what a code looks like.
+- Expected: disabled until typed; a sample format; no counter.
+- Confidence: medium
+
+### A-120 [low] About and updates: some rows have a chevron, some not, and two have no sub-line
+- Pictures: #570, #579
+- Screen: Settings > About and updates
+- What is wrong: "Check for updates" and "Take the tour" have none though they act; the last row's icon and chevron are at the top while others are centred; "Press for all licences" buried in five lines.
+- Expected: one row form.
+- Confidence: medium
+
+### A-121 [low] Import banner's glyph leaves the banner's text line at 150% text
+- Pictures: #547, #582
+- Screen: Home, text 150%
+- What is wrong: the banner text is centred in a narrow column while it is left aligned at normal size; the banner starts under the floating button and tab bar.
+- Expected: left aligned text at every size.
+- Confidence: low (mostly hidden in the picture)
+
+### A-122 [medium] Rows needing a newer server are nearly unreadable, and the number wanted keeps changing
+- Pictures: #587, #589 (faint rows), #586, #588
+- Screen: Servers and sync on an old server
+- What is wrong: the rows that carry the important message ("Update your Tippani server to 3.12 or newer") are the faintest text on the page; four rows name 3.12, 3.16, 3.19, 3.12, while the hub says 3.19.
+- Expected: readable explanation, one version to update to.
+- Confidence: high
+
+### A-123 [medium] "The server turned this down: not logged in." 
+- Pictures: #590, #591, #592, #593, #594
+- Screen: Settings hub, sign-in refused
+- What is wrong: machine-flavoured message; "Try again" cannot fix it, while the real fix, Pair this phone, is a separate plain row described as "Needed to use your library". At 150% the address breaks inside the port number ("844 / 3"). In Bengali the message stays English (#594).
+- Expected: "This phone is no longer paired." with Pair as the button.
+- Confidence: medium
+
+### A-124 [medium] Stacked fields and controls touch each other in dialogs
+- Pictures: #598, #630
+- Screen: Change password, Back up the server
+- What is wrong: the three password fields have about 1px between them; in the backup dialog the "Your password" label touches the switch above. No show-password control. The dialog is much narrower than the confirm dialogs (265px vs 315px), as are #615, #643, #649-#654.
+- Expected: normal field gaps, one dialog width.
+- Confidence: high
+
+### A-125 [low] Message bar's shadow is cut in a straight line and it hides the row beneath
+- Pictures: #600, #601, #631, #637, #638, #673
+- Screen: any page with a bottom message
+- What is wrong: a grey band under the message ends abruptly about 10px below it, showing as a seam; the message covers the last card and its help text.
+- Expected: full soft shadow; content pushed clear.
+- Confidence: high
+
+### A-126 [medium] Floating button covers the row menus beneath it
+- Pictures: #605, #616, #617, #618, #619, #645, #646, #450
+- Screen: Users, Library folders, Tags
+- What is wrong: "Add a user" lies on the three-dot buttons of two users; "Add a folder" covers the Tidy card on small phones and large text.
+- Expected: put Add in the top bar, or a small round button.
+- Confidence: high (reachable by scrolling)
+
+### A-127 [medium] Job cards: ragged spacing and two kinds of Stop
+- Pictures: #606, #621, #623, #624, #626, #627, #628, #629
+- Screen: Jobs
+- What is wrong: text lines sit 0px apart ("7 ahead of it" glued to the title) then 10px; Stop floats with about 30px blank under it and is indented from the badge's right edge; Stop has a filled square, "Stop every job" an outline one that looks like an unticked checkbox. The third job is only called "Job". "cancelled" is lower case beside "Done", "Failed"; all three badges share one pink.
+- Expected: even rhythm, aligned right edge, one glyph, status colours.
+- Confidence: high
+
+### A-128 [low] "Stop every job" is live where nothing runs; "no queue" page is plain text
+- Pictures: #624, #625
+- Screen: Jobs > Past, Common
+- What is wrong: the red action stays on tabs it has nothing to do with; the Common tab is two lines of centred text at the top, unlike other empty states.
+- Expected: show on Now only; standard empty state.
+- Confidence: medium
+
+### A-129 [medium] Server backup wording is hard to follow
+- Pictures: #607, #631, #632, #633, #634, #635, #636
+- Screen: Server backup
+- What is wrong: "sealed, with what is not known", "The kept backup", "Put a backup back" as a heading and "Restore…" on its buttons; "too big for the phone to carry". #632 writes "2026-12-18 03:00" where the card says "18 December 2026, 03:00". Buttons stack at different widths.
+- Expected: plain words ("Encrypted. The password used is unknown."), one verb, one date form.
+- Confidence: high
+
+### A-130 [low] Library folders and Metadata sources: unclear glyph buttons
+- Pictures: #609, #610, #643-#648, #655-#658
+- Screen: Library folders, Metadata sources
+- What is wrong: a bare cross removes a folder with no wording; a solid play triangle tests a source; a Wi-Fi glyph in the top bar tests all. Headings are indented 19px on one page and 4px on the other, and are larger than headings on other settings pages. "Search > Rebuild the search index" is under Metadata sources, where nobody would look.
+- Expected: labelled actions ("Test"), one heading style.
+- Confidence: high
+
+### A-131 [low] Backup and restore: result text pushes the page, file names are raw
+- Pictures: #659, #660, #661-#664
+- Screen: Backup and restore (this phone)
+- What is wrong: the outcome appears as a paragraph in the middle, shifting the list; copies are listed as "tippani-app-backup-20261222-1906.json" with no size or readable date; no way to delete one. Nothing here says quotes are not included until the first sentence is read closely ("keeps the app's settings").
+- Expected: "22 December 2026, 19:06"; say clearly what is and is not saved.
+- Confidence: medium
+
+### A-132 [low] What's new: open sections look unfinished
+- Pictures: #665-#671
+- Screen: What's new
+- What is wrong: opening a version draws full-width dark lines and does not turn the arrow up, only reddens it; content is indented 65px in one section and 15px in another; dates are "2999-12-31" and "1970-01-01" style; "Not released yet" is listed first for a reader; bullets wrap under the bullet.
+- Expected: card or quiet divider, flipped arrow, one indent, readable dates.
+- Confidence: high
+
+### A-133 [low] App log called "Log", with the red bin beside Share
+- Pictures: #672-#678
+- Screen: App log
+- What is wrong: opened by "App log", titled "Log"; log lines start 5px left of the switch label and run to the right edge; Clear sits next to Share, both unlabelled.
+- Expected: same name; one margin.
+- Confidence: medium
+
+### A-134 [medium] KOReader page is a loose column with steps that look done
+- Pictures: #679, #680, #682-#685
+- Screen: KOReader and Readest
+- What is wrong: no cards, seven headings in three styles; "What the server has heard: Paired, Connected, Reading progress sent, Notes sent" reads as done though each has only a small clock and the next line says "No KOReader has paired yet."; two filled main buttons for two unrelated products; "Check again" is indented 12px from everything else; "type these in" with nothing shown.
+- Expected: numbered steps, "Not yet" states, cards per product.
+- Confidence: high
+
+### A-135 [medium] Bengali: jobs, updates, folders, sources partly English
+- Pictures: #629, #642, #647, #658, #584, #594, #619
+- Screen: Jobs, Server updates, Library folders, Metadata sources, Users
+- What is wrong: "Now (3)", "Running", "Waiting", "Fill in missing details", "Import a file", "Newest on the stable line", "17 saved files are unused (17 KB)", "Needs a key · films", "Built in · books", "Google Books key", "1 January 2020".
+- Expected: translated.
+- Confidence: high
+
+### A-136 [high] Work sheet's header slides under the status bar
+- Pictures: #742, #743, #746, #747, #749-#761
+- Screen: Book page (work sheet at full height)
+- What is wrong: the sheet reaches the very top of the screen and its header does not step down: the clock is printed over the cover and touches the title; the battery sits on the close cross, whose touch area shares space with the status bar. Two lines of title are left while 60px beneath them is empty.
+- Expected: header starts below the status bar.
+- Confidence: medium (the status bar is painted into the pictures, but the header leaves no room for one, unlike every other page)
+
+### A-137 [medium] Editing a detail in place shows a malformed field
+- Pictures: #754
+- Screen: Book page > Details > Title
+- What is wrong: a thin pill outline with a second straight line under it sticking out at both corners; the text touches its left curve; the value jumps from the right to the middle of the row.
+- Expected: the app's field, text inset, value stays put.
+- Confidence: high
+
+### A-138 [medium] A lit tick that cannot be read, and a squashed one at 150% text
+- Pictures: #793, #795, #797, #799, #801
+- Screen: Frame a picture
+- What is wrong: the tick is grey on a full accent disc, looking both armed and disabled; at 150% the disc becomes a wide pill touching the title, and the tick moves off the cross's line. The Year dialog puts cross then tick at the bottom right, this one tick then cross at the top.
+- Expected: one confirm/discard pair: same place, order, size; clear armed and unarmed states.
+- Confidence: high
+
+### A-139 [medium] Dialogs confirm in two different ways
+- Pictures: #792, #794, #796, #798, #800 (cross and tick) vs #747, #753, #772-#776, #708 (Cancel and Save)
+- Screen: Year, Author, Name this colour, New board and other dialogs
+- What is wrong: some edit dialogs use bare glyphs, some words. The Year dialog also leaves about 50px empty above and below its glyphs. An author edit opens a dialog, while the title edits in the row, and the Author row shows a tick and cross behind the open dialog, asking twice (#747, #749).
+- Expected: one pattern for one kind of task.
+- Confidence: high
+
+### A-140 [medium] Pencils are offered for facts the phone may not change
+- Pictures: #755, #756, #757, #746
+- Screen: Book page, details kept by the server
+- What is wrong: tapping a pale pencil only brings up "The server keeps this. Pair the phone to change it." Eight of ten rows do this. The status chips are likewise all disabled, in text too faint to read, with the reason below in small type.
+- Expected: no pencil where editing is impossible; one line stating why at the top of the card.
+- Confidence: high
+
+### A-141 [medium] Name this colour: over-long name shows red with no words and Save still lit
+- Pictures: #772; #773-#776
+- Screen: Colours > name dialog
+- What is wrong: "44/15" in red is half hidden by the text handle, the help line vanishes, and Save looks available. A name already accepted elsewhere is refused here. Hints "orange", "green" are lower case. The dialog does not show which colour is being named. "Default: The default colour" says one thing twice.
+- Expected: "At most 15 letters", Save off, a swatch in the title.
+- Confidence: high
+
+### A-142 [medium] First tab label is cut on small phones and at large text
+- Pictures: #694, #695
+- Screen: Source files
+- What is wrong: "Attached (2)" fades out through the count though there is wide empty space between tabs; the underline runs into the bar's rounded corner.
+- Expected: tabs share width by need.
+- Confidence: high
+
+### A-143 [low] Source files > Found: a plain underlined dropdown and uneven cards
+- Pictures: #692
+- Screen: Source files, Found
+- What is wrong: "Books" is an underlined line with an arrow while every other choice in the app is a filled box or a sheet; "123456 files read" has no comma; "Turn all down", "To look over", "fit none" are odd words; Attach sits 7px from the card edge while text starts at 15px, and almost touches the text above.
+- Expected: the app's dropdown, even margins, plain words ("Reject all").
+- Confidence: high
+
+### A-144 [medium] Sort and group menus cover the title and their own buttons
+- Pictures: #698-#707, #740
+- Screen: Board page, Pending import
+- What is wrong: the menu opens over the top bar, hiding the board's name and the button pressed; the chosen row is a grey rectangle starting 8px below the menu's rounded top, so it looks misplaced. Sort and group are offered on an empty board. Settings use bottom sheets for the same kind of choice.
+- Expected: open below the bar; tinted selection.
+- Confidence: medium
+
+### A-145 [medium] Colour chips are lopsided and a chosen colour turns murky
+- Pictures: #708, #735, #736
+- Screen: New board, Edit staged quote
+- What is wrong: each dot sits at the left of a wide pill with an empty right half, as if a word were missing. The selected dot is darkened under a dark tick: yellow becomes olive, pink becomes plum.
+- Expected: round swatches with a ring and a clear tick, colour unchanged.
+- Confidence: high
+
+### A-146 [low] Empty board tells the reader to go elsewhere
+- Pictures: #698-#707
+- Screen: Board page, empty
+- What is wrong: "File a standalone quote on it from the quote form." with no button; "0 quotes" is stated above it as well.
+- Expected: an Add a quote button here.
+- Confidence: high
+
+### A-147 [medium] Import editor speaks in internal terms and hides Save
+- Pictures: #735, #736
+- Screen: Edit staged quote
+- What is wrong: "Edit staged quote", "A staged quote keeps both kinds of location. Approval uses the one its destination needs."; the title and handle sit under the status bar; Save is at the end of a long form, cut by the screen edge, and there is no Cancel or close.
+- Expected: "Edit imported quote", plain help, fixed Save and close.
+- Confidence: high
+
+### A-148 [low] Message and count disagree after adding from an import
+- Pictures: #737, #738, #739, #741
+- Screen: Pending import
+- What is wrong: "1 added" appears while the header, chip and button still say 1,234 and the item stays in the list. The message bar and the button stack to cover about 110px.
+- Expected: count drops, item leaves.
+- Confidence: low (test data may be fixed)
+
+### A-149 [medium] Find a cover: fields touch, Search is weak, result floats
+- Pictures: #719, #720, #721, #722, #723
+- Screen: Find a cover online
+- What is wrong: the Title field and the row below share an edge, with the Author label printed across it; the first field sits 12px under the bar, inside its shadow; Search, the one action, is a small text link; "No cover found" hangs in the lower middle with no picture or button. At 150% the author is cut mid-letter.
+- Expected: normal gaps, a real button, the standard empty state.
+- Confidence: high
+
+### A-150 [medium] "Which one is it?" is a dead end
+- Pictures: #724, #725, #726, #727, #728
+- Screen: Link a source
+- What is wrong: with no match the page is one small line of text and nothing else. "Check its title and creator, then try again" gives no way to do either, and the title asks a question with no choices.
+- Expected: editable title and creator with Search, or an Edit button.
+- Confidence: high
+
+### A-151 [medium] Review page: button reads "Nothing ticked" and lists have nothing to tick
+- Pictures: #729, #730, #731, #732, #733
+- Screen: What the web says
+- What is wrong: a fully lit button with a tick says "Nothing ticked"; "1 work has changes" but the two titles show no changes, boxes or reason for the failure. In Bengali the summary stays English.
+- Expected: disabled "Apply", changes listed per work, failure marked.
+- Confidence: medium (the bare list may be the test data)
+
+### A-152 [low] Speak a quote: help text and main action could be clearer
+- Pictures: #713-#718
+- Screen: Speak a quote
+- What is wrong: error text runs unboxed with no glyph, unlike other errors; "The words, as heard" is an odd hint; "Correct anything it got wrong" shows before anything is heard; "Use this text" is grey on grey.
+- Expected: same error form as elsewhere; help when relevant.
+- Confidence: medium
+
+### A-153 [low] "Where this is" uses the book's name as a field label
+- Pictures: #762
+- Screen: Passage around a quote
+- What is wrong: rows read "Dracula: Bram Stoker / Chapter: Chapter II / Location: 22". The chip opening it already says the last two.
+- Expected: "Book: Dracula", "Author: Bram Stoker".
+- Confidence: high
+
+### A-154 [low] Choosing line height and length is guesswork
+- Pictures: #766, #767
+- Screen: Text and quotes
+- What is wrong: raw "130%", "66 characters", with the sheet hiding the sample quote; the sizes above use sliders.
+- Expected: keep the sample in view; words such as Tight, Normal, Loose.
 - Confidence: medium
 
