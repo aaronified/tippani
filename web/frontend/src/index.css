@@ -985,7 +985,9 @@
     font-variant-numeric: var(--font-ui-figures);
     font-size: var(--type-ui-15);
     color: var(--ink);
-    white-space: nowrap;
+    /* A LONG OPTION WRAPS. The panel is capped at the screen's width, and one line
+       ran a film's title and count past its edge with nothing to say there was more. */
+    overflow-wrap: break-word;
     transition: color .2s ease;
   }
   .tp-select-opt.is-hi { color: var(--on-accent); }
@@ -11314,6 +11316,10 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   display: inline-flex; align-items: center; gap: 6px; flex: none;
   padding-inline-end: 6px; border-inline-end: 1px solid var(--line);
 }
+.credit-pill-trail {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding-inline-start: 6px; border-inline-start: 1px solid var(--line);
+}
 .credit-pill-person, .credit-pill-work {
   display: inline-flex; align-items: center; gap: 6px;
   border: 0; padding: 0; background: none; font: inherit; color: inherit;
@@ -11351,6 +11357,45 @@ button.credit-pill-person:hover, button.credit-pill-work:hover { color: var(--in
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* THE DOOR CLIPS ITSELF. A button is one box inside the name's line, so the line's
+   ellipsis cannot reach into it and a long name stopped mid-letter. */
+.record-row-name > .tp-link {
+  display: inline-block; max-width: 100%; vertical-align: bottom;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+/* THE CHIPS ARE ONE ROW under the measured fade, never a column of them. */
+.record-row-chips {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+  min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
+}
+.record-row-chips > .tp-chip { flex: none; }
+.record-row-action-gap { flex: none; width: 34px; height: 34px; }
+@media (max-width: 768px) { .record-row-action-gap { width: 42px; height: 42px; } }
+.work-row-sub { display: flex; align-items: center; gap: .4em; min-width: 0; white-space: nowrap; }
+.work-row-sub-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.work-row-sub > .row-role-marks, .work-row-sub-tally { flex: none; }
+/* A WORKS ROW ON A PHONE HAS NO ROOM FOR ITS TEXT AND THREE BUTTONS SIDE BY SIDE:
+   the title broke a word to a line at large type. The buttons take the line below. */
+@media (max-width: 768px) {
+  .record-row-work .record-row-main { row-gap: 2px; }
+  .record-row-work .record-row-actions { flex-basis: 100%; justify-content: flex-end; }
+}
+
+/* ONE ACTION IS A SLIM ROW, not a card's worth of padding. */
+[data-screen-label="metadata"] .meta-stack .hand-card.meta-slim { padding: calc(var(--card-pad, 24px) / 3) var(--card-pad, 24px); }
+.meta-slim-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+.meta-slim-row > .pref-group-head { margin-block: 0; }
+.meta-none { display: flex; align-items: center; gap: 6px; }
+.meta-found { color: var(--soft); }
+.console-verbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.console-verbs:empty { display: none; }
+/* THE APP'S OWN COLOUR ON A RADIO; the platform's blue was the one foreign mark on the screen. */
+.tp-radio {
+  flex: none; margin: 0; cursor: pointer; accent-color: var(--accent-ui);
+  width: max(16px, 1.1em); height: max(16px, 1.1em);
+}
+/* THE VERB NAMES THE RECORD IT KEEPS, and a long name wraps inside the card. */
+.tp-btn.dup-merge { max-width: 100%; min-width: 0; height: auto; min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: start; }
 
 /* ── THE ISSUE PILLS, AND THE COUNTS UNDER A RECORD'S NAME ────────────────────
    The owner's ask: "The issue filters should be in work, people, and character

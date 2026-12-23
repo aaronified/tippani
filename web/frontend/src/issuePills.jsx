@@ -25,6 +25,7 @@
 // IT SCROLLS UNDER AN EDGE FADE RATHER THAN WRAPPING, which is the repo's
 // standing rule for a row that can overflow: `Scroller` measures, so a row that
 // fits wears no fade and a row that does not says so and can be dragged.
+import { useLayoutEffect, useRef } from 'react'
 import { IconNavLibrary, IconNavQuotes, Scroller } from './ui.jsx'
 import { coverImgURL } from './api.js'
 
@@ -33,9 +34,23 @@ import { coverImgURL } from './api.js'
 // this module resolves no locale key of its own: it is drawn by three consoles
 // whose issues have nothing in common but their shape.
 export function IssuePills({ value, onChange, options, ariaLabel }) {
+  // THE CHOSEN PILL IS BROUGHT INTO THE ROW'S OWN VIEW. A console can be opened
+  // on a pill far along the row (an index pill does), and a row that starts at
+  // "all" with nothing lit leaves the short list under it unexplained. Only the
+  // row is moved, never the page.
+  const row = useRef(null)
+  const counts = (options || []).map((o) => o.n).join()
+  useLayoutEffect(() => {
+    const box = row.current
+    const on = box?.querySelector('[aria-pressed="true"]')
+    if (!on) return
+    const b = box.getBoundingClientRect()
+    const p = on.getBoundingClientRect()
+    if (p.left < b.left || p.right > b.right) box.scrollLeft += p.left - b.left - (b.width - p.width) / 2
+  }, [value, counts])
   if (!options?.length) return null
   return (
-    <Scroller axis="x" className="issue-pills" role="group" aria-label={ariaLabel}>
+    <Scroller axis="x" className="issue-pills" role="group" aria-label={ariaLabel} innerRef={row}>
       {options.map((o) => {
         const on = value === o.key
         return (
@@ -169,16 +184,17 @@ export function RowCounts({ works, quotes, worksLabel, quotesLabel, worksTip = '
 // who played the part in WHICH film, and a person's role glyphs beside their works
 // could not say which one they wrote and which they translated.
 //
-// Each item: `{ work, lead }`. `lead` is what the chip opens with — performer
-// buttons for a character, role glyphs for a person — and may be empty, which
-// leaves the plain work pill. The chip holds two kinds of door, so it is a span
+// Each item: `{ work, lead, trail }`. `lead` is what the chip opens with (role
+// glyphs for a person) and `trail` what follows the title (performer buttons for
+// a character, so the work is what a phone's short chip shows). Either may be
+// empty, which leaves the plain work pill. The chip holds two kinds of door, so it is a span
 // holding buttons rather than one button: pressing a performer goes to the person,
 // pressing the title goes to the work. One strip, edge-masked, across the row.
 export function CreditPills({ items = [], onOpen = null }) {
   if (items.length === 0) return null
   return (
     <Scroller axis="x" className="row-work-pills row-credit-pills">
-      {items.map(({ work: w, lead = null }) => {
+      {items.map(({ work: w, lead = null, trail = null }) => {
         const key = `${w.kind}:${w.id}`
         const art = w.art_path ? coverImgURL(w.art_path) : ''
         const body = <>
@@ -193,6 +209,7 @@ export function CreditPills({ items = [], onOpen = null }) {
             {onOpen
               ? <button type="button" className="credit-pill-work tactile" onClick={() => onOpen(w)}>{body}</button>
               : <span className="credit-pill-work">{body}</span>}
+            {trail && <span className="credit-pill-trail">{trail}</span>}
           </span>
         )
       })}

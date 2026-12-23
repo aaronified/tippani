@@ -217,7 +217,7 @@ func runPeople(s *Server, ctx context.Context, j *jobs.Job) error {
 		}
 	}
 	uid := j.Owner().UserID
-	ok, failed, firstErr := 0, 0, ""
+	ok, failed, nothing, firstErr := 0, 0, 0, ""
 	for i, id := range p.IDs {
 		if !s.goOn(j, i) {
 			break
@@ -241,11 +241,19 @@ func runPeople(s *Server, ctx context.Context, j *jobs.Job) error {
 			j.Log(jobs.LevelWarn, "%s — failed: %s", name, cause)
 		} else {
 			ok++
-			j.Log(jobs.LevelInfo, "%s — %s", name, personFetchFound(before, after))
+			got := personFetchFound(before, after)
+			if got == foundNothing {
+				nothing++
+			}
+			j.Log(jobs.LevelInfo, "%s — %s", name, got)
 		}
 		j.Progress(i+1, len(p.IDs))
 	}
-	return j.SetResult(map[string]any{"ok": ok, "failed": failed, "first_error": firstErr})
+	res := map[string]any{"ok": ok, "failed": failed, "first_error": firstErr}
+	if nothing > 0 {
+		res["nothing"] = nothing
+	}
+	return j.SetResult(res)
 }
 
 // personFetchSaid is what a failed fetch tells the reader, as the row's Fetch
@@ -260,6 +268,9 @@ func personFetchSaid(err error) (said, cause string) {
 	}
 	return "internal error", "internal error: " + err.Error()
 }
+
+// foundNothing is personFetchFound's answer for a fetch that changed nothing.
+const foundNothing = "nothing new found"
 
 // personFetchFound is what a fetch changed on a record, from the record before
 // and after: "portrait, identity, bio, links", or that it found nothing new.
@@ -280,7 +291,7 @@ func personFetchFound(before, after personRow) string {
 		}
 	}
 	if len(got) == 0 {
-		return "nothing new found"
+		return foundNothing
 	}
 	return "found " + strings.Join(got, ", ")
 }

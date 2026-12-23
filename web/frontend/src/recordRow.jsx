@@ -47,7 +47,7 @@
 // console counts the works a character appears in and opens its record from the
 // name, and both landed the day that console moved onto this row.
 import React from 'react'
-import { FieldIconButton, Tooltip } from './ui.jsx'
+import { CheckBox, FieldIconButton, Scroller, Tooltip } from './ui.jsx'
 
 // A work's cover. THE EMPTY SLOT KEEPS ITS SPACE AND WEARS A MARK: on a console
 // whose job is "what is missing", a missing picture is the finding rather than a
@@ -107,10 +107,10 @@ export function RecordRow({
 }) {
   return (
     <div className={'record-row' + (className ? ` ${className}` : '')} style={{ borderTop: first ? 'none' : '1px solid var(--line)', padding: 'calc(var(--meta-gap, 16px) * 0.6) 0' }}>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="record-row-main flex flex-wrap items-center gap-3">
         {select && (
           <Tooltip label={select.tip} side="top">
-            <input type="checkbox" aria-label={select.label} checked={select.checked} onChange={select.onChange} />
+            <CheckBox ariaLabel={select.label} checked={select.checked} onChange={select.onChange} />
           </Tooltip>
         )}
         {mark}
@@ -153,8 +153,12 @@ export function RecordRow({
           </Tooltip>
         )}
         {actions.length > 0 && (
-          <span className="flex items-center gap-1">
-            {actions.map((a) => (
+          <span className="record-row-actions flex items-center gap-1">
+            {actions.map((a) => (a.gap ? (
+              // THE SEAT OF A VERB THIS ROW LACKS, held empty so the ones after
+              // and before it stand in the same column down the whole list.
+              <span key={a.key} className="record-row-action-gap" aria-hidden="true" />
+            ) : (
               <FieldIconButton
                 key={a.key}
                 icon={a.icon}
@@ -174,7 +178,7 @@ export function RecordRow({
                 // `aria-pressed="false"` on a one-shot verb is its own defect.
                 {...(a.pressed === undefined ? {} : { 'aria-pressed': a.pressed })}
               />
-            ))}
+            )))}
           </span>
         )}
       </div>
@@ -191,8 +195,10 @@ function RowChips({ chips, empty }) {
   if (!chips.length) {
     return empty ? <span className="microcopy" style={{ color: 'var(--accent-ui)' }}>{empty}</span> : null
   }
+  // ONE ROW THAT SCROLLS, never a stack: a work missing seven things wrapped to
+  // seven lines on a phone, and the list was mostly its own red.
   return (
-    <span className="flex flex-wrap gap-1.5">
+    <Scroller as="span" axis="x" className="record-row-chips">
       {chips.map((c) => {
         const warn = typeof c === 'string' ? false : !!c.warn
         const label = typeof c === 'string' ? c : c.label
@@ -213,6 +219,6 @@ function RowChips({ chips, empty }) {
           </span>
         )
       })}
-    </span>
+    </Scroller>
   )
 }

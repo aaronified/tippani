@@ -526,7 +526,7 @@ func TestEnsureRefusesWhatItCannotFile(t *testing.T) {
 // the resolution until its request is cancelled, so that Stop is pressed with a
 // record in hand; and
 // the job's wire fields and its counts' names, which the People screen's flash
-// reads (jobs.js's jobOutcome: ok, failed, first_error).
+// reads (jobs.js's jobOutcome: ok, failed, first_error, nothing).
 //
 // What each one guards, in a sentence a person would say: a people fetch fetches
 // each record, says in its log what it found or why it failed, and counts the
@@ -615,6 +615,18 @@ func TestAPeopleJobFetchesEachRecordAndSaysWhyTheFirstOneFailed(t *testing.T) {
 	}](t, bob.mustDo("GET", "/people/id/"+itoa(bobs), nil, http.StatusOK)); b.Source != "" {
 		t.Fatalf("bob's record was fetched by alice's job: %+v", b)
 	}
+
+	// Fetched again, with a lookup that has no new portrait and nothing else it
+	// does not already hold: the job counts that apart, so that the screen does
+	// not report it as something fetched.
+	srv.resolveAuthor = func(_ context.Context, name string, _ []string) (metadata.AuthorResolution, error) {
+		return metadata.AuthorResolution{
+			Key: "OL2A", Name: name, Bio: "An American author.",
+			Links: map[string]string{"openlibrary": "https://openlibrary.org/authors/OL2A"},
+		}, nil
+	}
+	again := alice.waitJob(alice.mustStart("people", map[string]any{"ids": []int64{leGuin}}).ID, "succeeded")
+	countsAre(t, again, map[string]any{"ok": float64(1), "failed": float64(0), "first_error": "", "nothing": float64(1)})
 }
 
 // A Stop pressed while the second record is being resolved ends the fetch there:

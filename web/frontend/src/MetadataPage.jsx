@@ -6,7 +6,7 @@ import { t } from './i18n.js'
 import { BookLookupPicker, MovieLookupPicker } from './CoverPicker.jsx'
 import { bookState, EditBook } from './Library.jsx'
 import { EditMovie } from './Movies.jsx'
-import { BulkBar, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconNavCatalogue, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally } from './ui.jsx'
+import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally } from './ui.jsx'
 import SourceFilesConsole, { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { personImgURL, ProviderChips, parseCreditSeps, parseLinks, splitCredits } from './people.jsx'
 import { characterPanel, MergeSheet, personPanel } from './identity.jsx'
@@ -651,6 +651,22 @@ function coversFlash(job) {
   return parts.length ? parts.join(' · ') : t('metadata.fetch.flash.uptodate')
 }
 
+// peopleFlash — what a finished people job found, counting only what it really got.
+function peopleFlash(job) {
+  const { ok, failed, nothing, firstError } = jobOutcome(job)
+  const got = ok - nothing
+  const parts = []
+  if (job.state !== 'succeeded') parts.push(jobStateLabel(job.state))
+  if (got > 0) parts.push(t('metadata.people.fetch.flash.got', { count: got, n: got }))
+  if (nothing > 0) parts.push(t('metadata.people.fetch.flash.none', { count: nothing, n: nothing }))
+  if (failed > 0) {
+    // The joining space is CODE: the parser trims a value that starts with one.
+    parts.push(t('metadata.people.fetch.flash.failed', { count: failed, n: failed }) +
+      (firstError ? ' ' + t('metadata.people.fetch.flash.reason', { error: firstError }) : ''))
+  }
+  return parts.join(' · ')
+}
+
 // GAP_KEYS — the server's gap token, to the word this screen calls it. ONE table
 // for the coverage tiles, both filter dropdowns and the per-row chips, because a
 // gap is called the same thing in all three places and three tables would be
@@ -973,8 +989,8 @@ const catKey = (kind, id) => `${kind}:${id}`
 function ConsoleFilterRow({ count = null, icon = null, word = null, children }) {
   // THE COUNT LEAVES THE ROW ON A PHONE, AND ONLY ON A PHONE. The owner asked for
   // "one line for the filter row" and 390px does not hold one: measured on People,
-  // the controls and the count together run 60px past the edge even after the
-  // verbs have collapsed to glyphs and the duplicate search box has gone. Something
+  // the controls and the count together ran 60px past the edge even after the
+  // duplicate search box had gone (the verbs have a line of their own now). Something
   // has to leave, and the count is the only thing on the row that is not a control
   // — it is the OUTCOME of the filters rather than one of them, so it reads just as
   // well on the line below, and this way nothing is hidden behind a scroll.
@@ -1207,7 +1223,7 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
         <>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 microcopy" style={{ cursor: 'pointer' }}>
-              <input type="checkbox" checked={allChecked} onChange={() => setSel(allChecked ? new Set() : new Set(keys))} /> {t('metadata.select-all.label')}
+              <CheckBox checked={allChecked} onChange={() => setSel(allChecked ? new Set() : new Set(keys))} /> {t('metadata.select-all.label')}
             </label>
           </div>
           <BulkBar n={selectedKeys.length} onClear={clearSel}>
@@ -1364,12 +1380,33 @@ function consoleRowActions({ editing, onEdit, lookingUp, onLookup, onOpen, noun,
   ].filter(Boolean)
 }
 
+// workSub — the works row's sub-line. ON A PHONE THE MEDIUM'S GLYPH JOINS IT, so
+// glyph, author and count are one line: the name may clip, the count may not.
+function workSub(mobile, mark, who, tally) {
+  if (!mobile) {
+    return <>
+      {who && <span>{who}</span>}
+      {who && tally && <span aria-hidden="true"> · </span>}
+      {tally}
+    </>
+  }
+  return (
+    <span className="work-row-sub">
+      {mark}
+      {who && <span className="work-row-sub-who">{who}</span>}
+      {who && tally && <span aria-hidden="true">·</span>}
+      {tally && <span className="work-row-sub-tally">{tally}</span>}
+    </span>
+  )
+}
+
 // Exported for metadata-apply.test.jsx. `apply` is the most destructive request
 // the app makes — it rewrites a whole book from a search result — and reaching it
 // through the page means stubbing the console's own fetches to say nothing about
 // the one call under test.
 
 export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, onDone }) {
+  const mobile = useIsMobileScreen()
   const [err, setErr] = useState('')
   const [editing, setEditing] = useState(false)
   const noun = t('unit.book', { count: 1 })
@@ -1441,19 +1478,17 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
   // drags past the punctuation to reach the title they were looking for.
   return (
     <RecordRow
+      className="record-row-work"
       mark={<RowArt src={book.cover_path ? coverImgURL(book.cover_path) : null} alt={t('metadata.row.nocover.aria')} />}
       name={book.title}
-      head={<MediaMarks works={[{ kind: 'book' }]} />}
+      head={mobile ? null : <MediaMarks works={[{ kind: 'book' }]} />}
       /* THE COUNT WEARS ITS GLYPH, and the row's other fact keeps its words. This
          is the tight case — a tick box, a cover, three action glyphs and a chip
          row are already on it — and the people console beside it has drawn its
          counts this way since RowCounts was built, so the two consoles now say
          one number one way. */
-      sub={<>
-        {book.author && <span>{book.author}</span>}
-        {book.author && <span aria-hidden="true"> · </span>}
-        <Tally n={book.annotation_count} word={t('unit.quote', { count: book.annotation_count })} icon={<IconNavQuotes />} />
-      </>}
+      sub={workSub(mobile, <MediaMarks works={[{ kind: 'book' }]} />, book.author,
+        <Tally n={book.annotation_count} word={t('unit.quote', { count: book.annotation_count })} icon={<IconNavQuotes />} />)}
       chips={gaps.map((g) => ({ label: g, warn: true }))}
       chipsEmpty={t('metadata.row.complete')}
       select={{ checked, onChange: onCheck, tip: t('metadata.row.select.tip', { noun }), label: t('metadata.row.select.aria', { name: book.title }) }}
@@ -1471,6 +1506,7 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
 }
 
 function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDone }) {
+  const mobile = useIsMobileScreen()
   const [err, setErr] = useState('')
   const [editing, setEditing] = useState(false)
   const noun = t('unit.title', { count: 1 })
@@ -1503,20 +1539,18 @@ function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDon
 
   return (
     <RecordRow
+      className="record-row-work"
       mark={<RowArt src={movie.poster_path ? coverImgURL(movie.poster_path) : null} alt={t('metadata.row.noposter.aria')} />}
       name={movie.title}
-      head={<MediaMarks works={[{ kind: 'movie', media_type: movie.media_type }]} />}
-      sub={<>
-        {movie.release_year ? <span>{movie.release_year}</span> : null}
-        {movie.release_year && movie.dialogue_count > 0 ? <span aria-hidden="true"> · </span> : null}
-        {movie.dialogue_count > 0 && (
+      head={mobile ? null : <MediaMarks works={[{ kind: 'movie', media_type: movie.media_type }]} />}
+      sub={workSub(mobile, <MediaMarks works={[{ kind: 'movie', media_type: movie.media_type }]} />, movie.release_year || null,
+        movie.dialogue_count > 0 && (
           <Tally
             n={movie.dialogue_count}
             word={t('metadata.count.dialogues', { count: movie.dialogue_count, n: movie.dialogue_count })}
             icon={<IconNavQuotes />}
           />
-        )}
-      </>}
+        ))}
       chips={gaps.map((g) => ({ label: g, warn: true }))}
       chipsEmpty={t('metadata.row.complete')}
       select={{ checked, onChange: onCheck, tip: t('metadata.row.select.tip', { noun }), label: t('metadata.row.select.aria', { name: movie.title }) }}
@@ -1562,14 +1596,14 @@ function BulkEditForm({ n, busy, onApply }) {
     <div className="space-y-2.5 rounded-xl p-3" style={{ border: '1px solid var(--line)', background: 'var(--raised)' }}>
       <MonoLabel className="block">{t('metadata.bulk.title', { n })}</MonoLabel>
       <label className="flex flex-wrap items-center gap-2">
-        <input type="checkbox" checked={setAuthor} onChange={(e) => setSetAuthor(e.target.checked)} />
+        <CheckBox checked={setAuthor} onChange={setSetAuthor} />
         {/* The FIELD'S OWN NAME, from the shared table: a field is called the same
             thing here as it is on the form that edits one row of it. */}
         <span className="microcopy" style={{ minWidth: 54 }}>{t('common.field.author.label')}</span>
         <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.author.placeholder')} value={author} disabled={!setAuthor} onChange={(e) => setAuthor2(e.target.value)} />
       </label>
       <label className="flex flex-wrap items-center gap-2">
-        <input type="checkbox" checked={setSeries} onChange={(e) => setSetSeries(e.target.checked)} />
+        <CheckBox checked={setSeries} onChange={setSetSeries} />
         <span className="microcopy" style={{ minWidth: 54 }}>{t('common.field.series.label')}</span>
         <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.series.placeholder')} value={series} disabled={!setSeries} onChange={(e) => setSeries2(e.target.value)} />
         {/* "#" is a symbol rather than a word, so it is the same in every language
@@ -1577,7 +1611,7 @@ function BulkEditForm({ n, busy, onApply }) {
         <input className="tp-input w-16 shrink-0" placeholder={t('metadata.bulk.series-no.placeholder')} inputMode="decimal" value={seriesIndex} disabled={!setSeries} onChange={(e) => setSeriesIndex(e.target.value)} />
       </label>
       <label className="flex flex-wrap items-center gap-2">
-        <span className="microcopy" style={{ minWidth: 72, marginLeft: 22 }}>{t('metadata.bulk.genres.label')}</span>
+        <span className="microcopy" style={{ minWidth: 72, marginInlineStart: 30 }}>{t('metadata.bulk.genres.label')}</span>
         <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.genres.placeholder')} value={addGenres} onChange={(e) => setAddGenres(e.target.value)} />
       </label>
       <button className="tp-btn tp-btn-primary" disabled={busy} onClick={apply}>
@@ -1644,14 +1678,15 @@ function DuplicatesPanel({ onDone, onFlash, arriveScanning = false, onArrived = 
   }
 
   return (
-    <HandCard className="pref-group space-y-3">
+    // A SLIM ROW UNTIL THERE IS SOMETHING IN IT: one action does not take a card's height.
+    <HandCard className={'pref-group space-y-3' + (open ? '' : ' meta-slim')}>
       {confirmDialog}
       {/* Was a JavaScript ternary picking between "group" and "groups", which is
           a plural rule written in the one place that cannot hold it. */}
       <CardHead
         title={t('metadata.duplicates.title')}
         info={t('metadata.duplicates.info.body')}
-        aside={groups ? t('metadata.duplicates.groups', { count: groups.length, n: groups.length }) : null}
+        aside={groups && groups.length > 0 ? t('metadata.duplicates.groups', { count: groups.length, n: groups.length }) : null}
       >
         <IconButton
           icon={<IconSearch />}
@@ -1662,11 +1697,13 @@ function DuplicatesPanel({ onDone, onFlash, arriveScanning = false, onArrived = 
         />
       </CardHead>
       <ErrorText>{err}</ErrorText>
-      {open && groups && groups.length === 0 && <p className="microcopy">{t('metadata.duplicates.none')}</p>}
+      {open && groups && groups.length === 0 && (
+        <p className="microcopy meta-none"><IconCheck size={15} />{t('metadata.duplicates.none')}</p>
+      )}
       {groups && groups.length > 0 && (
         <div className="space-y-3">
-          {groups.map((g, i) => (
-            <DuplicateGroup key={i} group={g} busy={busy} onMerge={merge} />
+          {groups.map((g) => (
+            <DuplicateGroup key={g.map((b) => b.id).join('-')} group={g} busy={busy} onMerge={merge} />
           ))}
         </div>
       )}
@@ -1682,7 +1719,7 @@ function DuplicateGroup({ group, busy, onMerge }) {
       <div className="space-y-1.5">
         {group.map((b) => (
           <label key={b.id} className="flex flex-wrap items-center gap-2">
-            <input type="radio" name={`keep-${group[0].id}`} checked={keep === b.id} onChange={() => setKeep(b.id)} />
+            <input type="radio" className="tp-radio" name={`keep-${group[0].id}`} checked={keep === b.id} onChange={() => setKeep(b.id)} />
             <NameScroll className="min-w-0 flex-1 text-sm">
               <b>{b.title}</b>
               {b.author && <span style={{ color: 'var(--soft)' }}> · {b.author}</span>}
@@ -1828,12 +1865,10 @@ export function SpeakerRemap({ movies, onDone, user, missing = 0 }) {
   }
 
   return (
-    <HandCard className="pref-group space-y-3">
+    <HandCard className={'pref-group space-y-3' + (movieId ? '' : ' meta-slim')}>
+      {/* TITLE AND CHOOSER ON ONE ROW where they fit: one drop-down does not take a card's height. */}
+      <div className="meta-slim-row">
       <CardHead title={t('metadata.speakers.title')} info={t('metadata.speakers.info.body')} />
-      {/* THE NUMBER THE INDEX'S "no actor" PILL CARRIES, where that pill lands:
-          lines whose speaker is not yet any cast member, fixed a title at a time
-          below. */}
-      {missing > 0 && <p className="microcopy">{t('metadata.speakers.missing', { count: missing, n: missing })}</p>}
       <Select
         value={movieId}
         onChange={setMovieId}
@@ -1846,6 +1881,11 @@ export function SpeakerRemap({ movies, onDone, user, missing = 0 }) {
             + ` · ${t('metadata.count.dialogues', { count: m.dialogue_count, n: m.dialogue_count })}`,
         ])}
       />
+      </div>
+      {/* THE NUMBER THE INDEX'S "no actor" PILL CARRIES, where that pill lands:
+          lines whose speaker is not yet any cast member, fixed a title at a time
+          below. */}
+      {missing > 0 && <p className="microcopy">{t('metadata.speakers.missing', { count: missing, n: missing })}</p>}
 
       {/* AT PANEL LEVEL, and it used to sit inside the `labels.length > 0` block
           below — so the one failure that leaves no labels, a failed read, was the
@@ -2131,7 +2171,7 @@ const CHARACTER_MEDIA = {
   book: [IconBooks, 'unit.book'],
   movie: [IconReel, 'unit.film'],
   show: [IconReel, 'unit.show'],
-  game: [IconNavCatalogue, 'unit.game'],
+  game: [IconPlaying, 'unit.game'],
 }
 // THE SAME DRAWING FOR A FILM AND A SHOW, DELIBERATELY, and only the word differs.
 // There is one clapper board in the set and inventing a second glyph here would be
@@ -2214,11 +2254,14 @@ function CharacterRow({ c, first, onOpen, onMerge, onDelete, onWork = null, onPe
   // in which film. Every performer on an appearance is listed (a work can bill a
   // role and its voice), each a door to the person; a book has none, and its chip
   // is the plain work.
+  // THE WORK FIRST, AND A PERFORMER ONLY WHERE THE NAME DIFFERS: a chip opening with the
+  // row's own name pushed the work, the one new thing on it, out of a phone's view.
+  const same = (a) => a.name.trim().toLowerCase() === (c.name || '').trim().toLowerCase()
   const items = (c.works_in || []).slice(0, MAX_ROW_WORK_PILLS).map((w) => {
-    const actors = (w.actors || []).filter((a) => a.id && a.name)
+    const actors = (w.actors || []).filter((a) => a.id && a.name && !same(a))
     return {
       work: w,
-      lead: actors.length > 0 && actors.map((a) => (
+      trail: actors.length > 0 && actors.map((a) => (
         <button key={a.id} type="button" className="credit-pill-person tactile" onClick={() => onPerson?.(a)}>{a.name}</button>
       )),
     }
@@ -2441,7 +2484,7 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
           />
           {/* The same button as the people console's, and the same sweep — a
               character in no work is the other half of what it clears. */}
-          <PruneButton onDone={load} />
+          {!mobile && <PruneButton onDone={load} />}
       </ConsoleFilterRow>
       {/* THE ISSUE PILLS, AND THE SENTENCE THEY REPLACED. Under the line above,
           this screen printed "189 characters, 0 in no work" — and the line above
@@ -2458,22 +2501,19 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
         />
       )}
       </ConsoleToolbar>
+      {mobile && <div className="console-verbs"><PruneButton onDone={load} /></div>}
       <ErrorText>{err}</ErrorText>
       {/* THE PAIRS THE INDEX'S "may be the same character" PILL COUNTS, drawn where
           it lands, with the People console's own card: the same choice of which
           record to keep, and a merge the server already has. */}
-      {dupGroups.length > 0 && (
-        <div className="space-y-2">
-          <MonoLabel>{t('metadata.people.dups.count', { n: dupGroups.length })}</MonoLabel>
-          {dupGroups.map((g, i) => (
-            <DupCard key={i} group={g} onMerged={load} endpoint="/characters/merge" imgURL={coverImgURL} />
-          ))}
-        </div>
-      )}
+      <DupCards groups={dupGroups} onMerged={load} endpoint="/characters/merge" imgURL={coverImgURL} />
       {!list ? (
         <EmptyState>{t('common.state.loading')}</EmptyState>
       ) : shown.length === 0 ? (
-        <EmptyState>{t('metadata.characters.empty')}</EmptyState>
+        // AN EMPTY LIST UNDER A FILTER IS NOT AN EMPTY LIBRARY.
+        <EmptyState>{t(list.length === 0 ? 'metadata.characters.empty'
+          : issue === 'no_works' && !q.trim() && !work && !medium ? 'metadata.characters.empty.no-works'
+            : 'metadata.characters.nomatch')}</EmptyState>
       ) : (
         /* See CatalogueConsole: the page scrolls, not this list. */
         <div className="ann-table-wrap" style={{ minWidth: 0 }}>
@@ -2551,6 +2591,19 @@ function PanelReload({ stack, onEmpty }) {
 // edit distance capped as a fraction of length so "Poe" and "Roe" stay two
 // people.
 
+// DupCards — the heading, once, and a card per pair. Both consoles draw it.
+function DupCards({ groups, ...card }) {
+  if (groups.length === 0) return null
+  return (
+    <div className="space-y-2">
+      <MonoLabel>{t('metadata.people.dups.count', { n: groups.length })}</MonoLabel>
+      {/* KEYED BY ITS RECORDS: by position, the pair that moved up after a merge kept
+          the last one's choice, so neither of its own names was ticked. */}
+      {groups.map((g) => <DupCard key={g.map((r) => r.id).join('-')} group={g} {...card} />)}
+    </div>
+  )
+}
+
 // DupCard offers to merge one near-duplicate cluster: pick the record to keep,
 // and every other in the group is MERGED into it (POST /people/merge).
 //
@@ -2603,27 +2656,26 @@ function DupCard({ group, onMerged, endpoint = '/people/merge', imgURL = personI
 
   return (
     <HandCard variant={2} style={{ padding: '12px 14px' }}>
-      <MonoLabel>{t('metadata.people.dup.title')}</MonoLabel>
-      <div className="mt-1.5 flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         {group.map((p) => (
           <label key={p.id} className="flex items-center gap-2" style={{ cursor: 'pointer' }}>
-            <input type="radio" name={`dup-${group.map((x) => x.id).join('-')}`} checked={keep === p.id} onChange={() => setKeep(p.id)} />
+            <input type="radio" className="tp-radio" name={`dup-${group.map((x) => x.id).join('-')}`} checked={keep === p.id} onChange={() => setKeep(p.id)} />
             <Face src={p.image_path} url={imgURL} fallback={null} name={p.name || ''} className="person-dup-face" />
-            <span>{p.name}</span>
+            <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>{p.name}</span>
             {/* HOW MUCH HANGS OFF EACH, because that is what the choice is about:
                 folding the record with 12 books into the one with none loses
                 nothing, and the reader cannot tell which is which from the name. */}
-            <span className="mono-label" style={{ color: 'var(--soft)' }}>
+            <span className="mono-label shrink-0 whitespace-nowrap" style={{ color: 'var(--soft)' }}>
               {'· '}
               <Tally n={p.works || 0} word={t('unit.work', { count: p.works || 0 })} icon={<IconNavLibrary />} />
             </span>
           </label>
         ))}
       </div>
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center gap-3 min-w-0">
         {/* Same glyph and the same keepLabel as the book merge above: one act,
             two consoles. */}
-        <GhostButton type="button" icon={<IconMerge />} keepLabel disabled={busy} onClick={merge}>
+        <GhostButton type="button" className="dup-merge" icon={<IconMerge />} keepLabel disabled={busy} onClick={merge}>
           {busy ? t('metadata.people.merge.busy') : t('metadata.people.merge.label', { name: keeper.name })}
         </GhostButton>
         <ErrorText>{err}</ErrorText>
@@ -2759,6 +2811,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   const [q, setQ] = useState('')
   useScreenSearch({ key: 'metadata-people', label: t('shell.search.where.people'), onQuery: setQ })
   const [busyID, setBusyID] = useState(0)
+  const [rowErr, setRowErr] = useState(null)
   const [err, setErr] = useState('')
   // {kind, name} captured at click time, for the portrait editor.
   const [face, setFace] = useState(null) // the portrait being shown full screen
@@ -2875,9 +2928,11 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   async function fetchRow(p) {
     setBusyID(p.id)
     setErr('')
+    setRowErr(null)
     const r = await json('POST', `/people/id/${p.id}/fetch`)
     setBusyID(0)
-    if (!r.ok) setErr(t('metadata.people.row.error', { name: p.name, error: errText(r) }))
+    // ON THE ROW PRESSED, not at the head of a list it may be a screen below.
+    if (!r.ok) setRowErr({ id: p.id, message: errText(r) })
     load()
   }
 
@@ -2894,21 +2949,12 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   // MORE THAN ONE JOB'S WORTH (2,000 records) IS SEVERAL JOBS, drawn as one run —
   // one bar over every row, one line at the end. A cast-heavy library has that
   // many people missing a portrait, and the loop this replaced had no ceiling.
+  // WHAT THE LAST RUN FOUND, said above the list it was about.
+  const [found, setFound] = useState('')
   const peopleJob = useKindJob('people', {
     onSettled: (job) => {
-      const { ok, failed, firstError } = jobOutcome(job)
       if (job.state === 'failed') setErr(job.error || t('error.generic'))
-      else {
-        // The joining space is CODE, not the head of a value: the parser trims
-        // both halves of a line, so a value that starts with a space loses it.
-        onFlash(
-          [
-            job.state !== 'succeeded' && jobStateLabel(job.state),
-            t('metadata.people.fetch.flash', { ok, failed }) +
-              (firstError ? ' ' + t('metadata.people.fetch.flash.reason', { error: firstError }) : ''),
-          ].filter(Boolean).join(' · '),
-        )
-      }
+      else setFound(peopleFlash(job))
       load()
     },
   })
@@ -2917,6 +2963,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   async function fetchMissing() {
     if (fetchingAll) return
     setErr('')
+    setFound('')
     setAsking(true)
     const r = await peopleJob.start({ ids: missing.map((p) => p.id) })
     setAsking(false)
@@ -2946,6 +2993,40 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
     if (!peopleJob.live && missing.length > 0) fetchMissing()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arriveFetching, rows, peopleJob.looked, missing.length])
+
+  // THE VERBS, IN WORDS. On a desk they ride the filter row; a phone's row has no
+  // room for them, so they take a line of their own under the toolbar.
+  const verbs = (
+    <>
+        {/* IconMetadata, the same arrow-landing-in-a-record the covers console
+            uses: this fills fields on rows that already exist, which is what
+            that drawing says and what tells it apart from IconExport. */}
+        <IconButton
+          icon={<IconMetadata />}
+          label={missing.length > 0 ? `${t('metadata.people.fetch.label')} ${missing.length}` : t('metadata.people.fetch.label')}
+          keepLabel
+          disabled={fetchingAll || missing.length === 0}
+          onClick={fetchMissing}
+          ariaLabel={missing.length > 0
+            ? t('metadata.people.fetch.count.label', { n: missing.length })
+            : t('metadata.people.fetch.label')}
+        />
+        {onReverify && (
+          /* IconFetch, matching the re-verify button on the works bulk bar
+             above — the same act against a different kind of row. */
+          <IconButton
+            icon={<IconFetch />}
+            label={t('metadata.people.reverify.label')}
+            keepLabel
+            disabled={fetchingAll || shown.length === 0}
+            ariaLabel={t('metadata.people.reverify.label')}
+            tooltip={t('metadata.people.reverify.tip')}
+            onClick={() => onReverify(shown.map((p) => ({ kind: (p.kinds || [])[0] || 'author', name: p.name })))}
+          />
+        )}
+        <PruneButton onDone={load} onFlash={onFlash} />
+    </>
+  )
 
   return (
     <section className="space-y-3">
@@ -2990,33 +3071,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
           {!mobile && (
             <input className="tp-input w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
           )}
-          {/* IconMetadata, the same arrow-landing-in-a-record the covers console
-              uses: this fills fields on rows that already exist, which is what
-              that drawing says and what tells it apart from IconExport. */}
-          <IconButton
-            icon={<IconMetadata />}
-            /* Same shape as Prune beside it: the number is drawn, the word is in
-               the name a hold or a hover answers with. */
-            label={missing.length > 0 ? String(missing.length) : ''}
-            keepLabel
-            disabled={fetchingAll || missing.length === 0}
-            onClick={fetchMissing}
-            ariaLabel={missing.length > 0
-              ? t('metadata.people.fetch.count.label', { n: missing.length })
-              : t('metadata.people.fetch.label')}
-          />
-          {onReverify && (
-            /* IconFetch, matching the re-verify button on the works bulk bar
-               above — the same act against a different kind of row. */
-            <IconButton
-              icon={<IconFetch />}
-              disabled={fetchingAll || shown.length === 0}
-              ariaLabel={t('metadata.people.reverify.label')}
-              tooltip={t('metadata.people.reverify.tip')}
-              onClick={() => onReverify(shown.map((p) => ({ kind: (p.kinds || [])[0] || 'author', name: p.name })))}
-            />
-          )}
-          <PruneButton onDone={load} onFlash={onFlash} />
+          {!mobile && verbs}
       </ConsoleFilterRow>
       {/* THE FOUR ISSUES, AS PILLS. The owner named them: "Relevant issues for
           people: no links, no works, no quotes, no photos."
@@ -3037,7 +3092,9 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
         />
       )}
       </ConsoleToolbar>
+      {mobile && <div className="console-verbs">{verbs}</div>}
       <ErrorText>{err}</ErrorText>
+      {found && !fetchingAll && <p className="microcopy meta-found" role="status">{found}</p>}
       {/* THE JOB'S PROGRESS, from the server: the same bar whether this console
           started the fetch or found it running. A job still in the queue says
           where it stands. */}
@@ -3050,14 +3107,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
             : t('metadata.people.fetch.progress', { done: bulk?.done || 0, total: bulk?.total || missing.length })}
         />
       )}
-      {dupGroups.length > 0 && (
-        <div className="space-y-2">
-          <MonoLabel>{t('metadata.people.dups.count', { n: dupGroups.length })}</MonoLabel>
-          {dupGroups.map((g, i) => (
-            <DupCard key={i} group={g} onMerged={load} />
-          ))}
-        </div>
-      )}
+      <DupCards groups={dupGroups} onMerged={load} />
       {!rows ? (
         <EmptyState>{t('common.state.loading')}</EmptyState>
       ) : shown.length === 0 ? (
@@ -3079,6 +3129,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
                 first={i === 0}
                 p={p}
                 busy={busyID === p.id || fetchingAll}
+                error={rowErr?.id === p.id ? rowErr.message : ''}
                 onOpen={() => stack.open(personPanel(stack, { id: p.id, name: p.name }))}
                 /* THE PICTURE, FULL SCREEN — not a second surface for the record.
                    The owner: "Clicking on it now brings on the person modal. That
@@ -3128,7 +3179,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
 // portrait exists and shows neither it nor a way to change it; a list of ninety
 // names is where a face is worth most, because it is the fastest thing in a row
 // to recognise.
-function PersonRow({ p, busy, onOpen, onPortrait, onSearch, onFetch, onDelete, onWork = null, first = false }) {
+function PersonRow({ p, busy, error = '', onOpen, onPortrait, onSearch, onFetch, onDelete, onWork = null, first = false }) {
   const face = p.image_path ? personImgURL(p.image_path) : ''
   // A ROLE AS ITS GLYPH, with its word as the name — the tight half of the count
   // rule, since a chip or a row line has no room for the word.
@@ -3292,14 +3343,16 @@ function PersonRow({ p, busy, onOpen, onPortrait, onSearch, onFetch, onDelete, o
         // the other option and is worse here: a greyed glyph on most of a list of
         // authors reads as the app being broken, and the reason it is grey is a
         // rule about credits that no tooltip on a 34px square can teach.
-        ...(onDelete ? [{
+        onDelete ? {
           key: 'delete',
           icon: <IconDelete />,
           danger: true,
           ariaLabel: t('metadata.people.action.delete.aria', { name: p.name }),
           onClick: onDelete,
-        }] : []),
+        } : { key: 'delete', gap: true },
       ]}
-    />
+    >
+      <ErrorText>{error}</ErrorText>
+    </RecordRow>
   )
 }

@@ -6,7 +6,7 @@ Source of truth: this wiki page.
 - **Status:** Accepted
 - **Version:** 3.1.0
 
-**Decided.** Each queued kind says what its counts are — fill `{fields, failed, unpinned}`, covers `{fetched, enriched, failed, skipped}`, people `{ok, failed, first_error}`, reverify `{items, changes}`, reverify-apply `{applied, skipped, failed}`, and none for a backup — and storing a result writes its counts beside it, in their own column. A list reads that column and never the result.
+**Decided.** Each queued kind says what its counts are — fill `{fields, failed, unpinned}`, covers `{fetched, enriched, failed, skipped}`, people `{ok, failed, first_error}` (and `nothing`, how many of the fetched got nothing new, when there were any), reverify `{items, changes}`, reverify-apply `{applied, skipped, failed}`, and none for a backup — and storing a result writes its counts beside it, in their own column. A list reads that column and never the result.
 
 **Why.** The first build made the counts in SQL from whatever the result held, which dropped the one string among them (a people fetch's first error), turned a re-verify's findings into a bare length, and ran `json_each` over up to 8 MB a row on every poll of the list.
 

@@ -127,11 +127,12 @@ var builtinJobKinds = []queuedKind{
 		counts: countsNamed("fetched", "enriched", "failed", "skipped"), run: runCovers},
 	// {ids}: a portrait and links for each person record; or {missing: true},
 	// every record the reader has that lacks one or the other when it runs
-	// (personLacks). Result {ok, failed, first_error}, and those are its counts,
+	// (personLacks). Result {ok, failed, first_error}, and `nothing` (of the ok,
+	// how many got nothing new) when there were any; those are its counts,
 	// the error's text included: the People screen's flash says why the first
 	// one failed.
 	{name: "people", rerunnable: true, againAfterSuccess: true, validate: validatePeople,
-		counts: countsNamed("ok", "failed", "first_error"), run: runPeople},
+		counts: countsNamed("ok", "failed", "first_error", "nothing"), run: runPeople},
 	// {book_ids, movie_ids, people: [{kind, name}], fills_only}: ask the
 	// suppliers again and keep what they say, for the reader to review. Result:
 	// the preview's items; counts {items, changes}. Its review reads each field
