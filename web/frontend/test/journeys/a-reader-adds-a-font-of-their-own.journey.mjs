@@ -15,6 +15,8 @@
 // Mutation, run before the commit: removing the `press('Save')` leaves the dialog open
 // and the family never appears in the list, so the first `see('Italic')` fails.
 //
+// The delete question given no label of its own (its button back to "Confirm") reddens the second `press('Delete')`.
+//
 // It knows only the words on the screen. The setup calls no API.
 
 import { dirname, join } from 'node:path'
@@ -50,7 +52,8 @@ it('a reader uploads a font, sees it listed, still sees it after a reload, and d
 
   await app.press('Delete font')
   await app.see('Delete Fraunces?')
-  await app.press('Confirm')
+  await app.gone('Confirm')
+  await app.press('Delete')
   await app.gone('Italic · 700 · WOFF2')
   await app.see('You have not added a font yet.')
 

@@ -288,8 +288,8 @@ common.action.cancel.label = বাতিল
 common.action.confirm.label = নিশ্চিত করুন
 common.confirm.undoable.tag = ফেরানো যাবে
 common.confirm.final.tag = ফেরানো যাবে না
-common.confirm.undoable.note = এটা বিনে থাকবে, যতক্ষণ না আপনি বিন খালি করছেন — আর টোস্টে সঙ্গে সঙ্গে ফিরিয়ে আনার সুযোগ থাকবে।
-common.confirm.final.note = এটা বিনে যাচ্ছে না।
+common.confirm.undoable.note = পরের বার্তায় “আনডু” চাপুন।
+common.confirm.final.note = এটার কোনও আনডু নেই।
 common.action.delete.label = মুছুন
 common.action.close.label = বন্ধ করুন
 # The × on a window that sits over the screen. {name} is the word above — Close,
@@ -781,11 +781,10 @@ common.work-card.count.dialogue.other = {n} সংলাপ
 # subject is the cover you just pressed and the bin holds it for thirty days.
 common.work.delete.confirm.title = {title} মুছবেন?
 common.work.delete.confirm.phrase = নিশ্চিত করতে {phrase} লিখে দিন।
-common.work.delete.confirm.body.one = এটা তার {n}টা উদ্ধৃতি সমেত বিনে যাবে, একসঙ্গে একটাই জিনিস হিসেবে — ফেরালে একসঙ্গেই ফিরবে। পরের বার্তায় “আনডু” করার সুযোগ থাকে।
-common.work.delete.confirm.body.other = এটা তার {n}টা উদ্ধৃতি সমেত বিনে যাবে, একসঙ্গে একটাই জিনিস হিসেবে — ফেরালে একসঙ্গেই ফিরবে। পরের বার্তায় “আনডু” করার সুযোগ থাকে।
+common.work.delete.confirm.body.one = এর {n}টা উদ্ধৃতিও সঙ্গে যাবে। দুটোই ফেরাতে পরের বার্তায় “আনডু” চাপুন।
+common.work.delete.confirm.body.other = এর {n}টা উদ্ধৃতিও সঙ্গে যাবে। সব ফেরাতে পরের বার্তায় “আনডু” চাপুন।
 # The same confirm for a work nothing is quoted from.
-common.work.delete.confirm.body.empty = ডাস্টবিনে যাবে, পরে ফিরিয়েও আনা যাবে। নিচের বার্তায় আনডু থাকবে।
-common.work.delete.confirm.action.label = মুছে দিন
+common.work.delete.confirm.body.empty = ফেরাতে পরের বার্তায় “আনডু” চাপুন।
 
 
 # --- the four numbers in a work's hero. {noun} is already the plural.
@@ -1631,7 +1630,7 @@ anthologies.toast.entry-removed = এন্ট্রি সরানো হয�
 # both halves is what makes it a question somebody can answer.
 anthologies.delete.confirm.title = {title} মুছবেন?
 anthologies.delete.confirm.body = ভূমিকা আর এর {n}টা {noun}-এর নোট মুছে যাবে। উদ্ধৃতিগুলো নিজেদের জায়গাতেই থাকবে।
-anthologies.delete.confirm.note = এটা ডাস্টবিনে গিয়ে পড়ে থাকে না, তাই ফিরিয়ে আনারও কিছু থাকে না।
+anthologies.delete.confirm.note = এটা আর ফেরানো যাবে না।
 
 # THE ADD-TO-ANTHOLOGY SHEET, opened from the selection bar on three different
 # screens, so common.* rather than anthologies.*.
@@ -2615,9 +2614,16 @@ reverify.checking.away = এটা বন্ধ করলেও মিলিয�
 reverify.capped = একবারে সর্বোচ্চ {kept}টা মিলিয়ে দেখা যায়, তাই এবারে {total}টার প্রথম {kept}টাই আছে। বাকিগুলোর জন্য তালিকা ছোট করে নিন।
 # The tally across the top once the checking is done.
 reverify.summary = {checked}টা দেখা হল · {changed}টায় বদল · {clean}টা আগের মতোই ঠিক
-reverify.summary.skipped = {n}টা বাদ (বাঁধা id নেই)
-reverify.summary.failed = {n}টা পারা গেল না
 reverify.clean = যা যা দেখা হল, সব আগে থেকেই ঠিক ✓
+reverify.skipped.person.one = {name}-এর কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
+reverify.skipped.person.other = {n} জনের কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
+reverify.skipped.reason.one = {name} মিলিয়ে দেখা হয়নি: {reason}
+reverify.skipped.reason.other = {n}টা মিলিয়ে দেখা হয়নি: {reason}
+reverify.failed.reason.one = {name} মিলিয়ে দেখা গেল না: {reason}
+reverify.failed.reason.other = {n}টা মিলিয়ে দেখা গেল না: {reason}
+reverify.skipped.fetch = {n}টা আনুন
+reverify.skipped.names.show = নামগুলো দেখান
+reverify.skipped.names.hide = নামগুলো লুকান
 # One item's card.
 reverify.item.open.tip = কী কী বদল হবে, দেখান
 reverify.item.approved = {n}/{total} মেনে নেওয়া
@@ -3159,8 +3165,9 @@ metadata.remap.custom.label = নিজে লিখুন…
 metadata.characters.action.merge.aria = {name}-কে আরেকটা চরিত্রের সঙ্গে মেলান
 metadata.characters.action.delete.aria = {name}-কে মুছুন
 metadata.characters.delete.confirm.title = {name}-কে মুছবেন?
-metadata.characters.delete.confirm.body = এটা বিনে যাবে, পরে ফেরানো যায়। বই-সিনেমায় চরিত্রের জায়গাগুলো থেকে যাবে, তবে আর কোনো রেকর্ডের সঙ্গে জোড়া থাকবে না।
-metadata.characters.delete.done = {name} ঝুড়িতে গেল
+metadata.characters.delete.confirm.body = শুধু এর পাতাটা সরে, সঙ্গে ছবি, বিবরণ, নোট আর লিংক; কাস্টে নামটা থেকে যাবে ({works})।
+metadata.characters.delete.confirm.body.none = কোনো বই-সিনেমায় এ নেই, তাই শুধু এর পাতাটা সরে, সঙ্গে ছবি, বিবরণ, নোট আর লিংক।
+metadata.characters.delete.done = {name} মোছা হয়েছে
 metadata.characters.empty = এখনও কোনও চরিত্র নেই। চলচ্চিত্রের কাস্টের সঙ্গে আসে, নয়তো কোনও কাজে যোগ করুন।
 metadata.characters.empty.no-works = প্রতিটি চরিত্রই কোনও না কোনও কাজে আছে।
 metadata.characters.nomatch = এই ফিল্টারে কোনও চরিত্র মিলল না।
@@ -3219,11 +3226,11 @@ metadata.people.row.fetch.busy = আনা হচ্ছে…
 metadata.people.row.fetch.aria = {name}-এর ছবি ও লিংক আনুন
 metadata.people.action.delete.aria = {name}-কে মুছুন
 metadata.people.delete.confirm.title = {name}-কে মুছবেন?
-metadata.people.delete.confirm.body = এটা বিনে যাবে, পরে ফেরানো যায়। কোনো বই-সিনেমায় এঁর নাম নেই, তাই সেগুলোয় কিছু বদলায় না — শুধু ছবি, জীবনকাল, নোট আর লিংক সরে যায়।
-metadata.people.delete.confirm.body.both = এটা বিনে যাবে, পরে ফেরানো যায়। কাস্টে ({works}) আর উদ্ধৃতিতে ({quotes}) এঁর নাম থেকে যাবে। শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক।
-metadata.people.delete.confirm.body.quoted = এটা বিনে যাবে, পরে ফেরানো যায়। উদ্ধৃতিতে এঁর নাম থেকে যাবে ({quotes})। শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক।
-metadata.people.delete.confirm.body.cast = এটা বিনে যাবে, পরে ফেরানো যায়। কাস্টে এঁর নাম থেকে যাবে ({works})। শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক।
-metadata.people.delete.done = {name} বিনে আছে
+metadata.people.delete.confirm.body = কোনো বই-সিনেমায় এঁর নাম নেই, তাই শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক।
+metadata.people.delete.confirm.body.both = শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক; কাস্টে ({works}) আর উদ্ধৃতিতে ({quotes}) এঁর নাম থেকে যাবে।
+metadata.people.delete.confirm.body.quoted = শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক; উদ্ধৃতিতে এঁর নাম থেকে যাবে ({quotes})।
+metadata.people.delete.confirm.body.cast = শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক; কাস্টে এঁর নাম থেকে যাবে ({works})।
+metadata.people.delete.done = {name} মোছা হয়েছে
 metadata.people.row.fetch.busy.aria = {name}-এর ছবি ও লিংক আনা হচ্ছে
 metadata.people.row.refetch.aria = {name}-এর ছবি ও লিংক আবার আনুন
 # Near-duplicate spellings of one person, offered as a one-click merge. Same
@@ -3486,7 +3493,8 @@ settings.fonts.detail = {style} · {weight} · {format} · {size}
 settings.fonts.style.normal = সোজা
 settings.fonts.style.italic = ইটালিক
 settings.fonts.delete.label = ফন্ট মুছুন
-settings.fonts.delete.confirm = {name} মুছবেন? ফোনগুলো পরের সিঙ্কে এটি হারাবে।
+settings.fonts.delete.confirm = {name} মুছবেন?
+settings.fonts.delete.note = ফোনগুলো পরের সিঙ্কে এটি হারাবে।
 settings.fonts.upload.label = ফন্ট আপলোড
 settings.fonts.upload.tip = TTF, OTF বা WOFF2 ফাইল বেছে নিন
 settings.fonts.dialog.title = {name} যোগ করুন
@@ -3511,7 +3519,8 @@ settings.savedwords.edit.label = টীকা সম্পাদনা
 settings.savedwords.edit.aria = {word}-এর টীকা সম্পাদনা
 settings.savedwords.delete.aria = {word} শব্দ মুছুন
 settings.savedwords.delete.label = শব্দ মুছুন
-settings.savedwords.delete.confirm = {word} মুছবেন? ফোন পরের সিঙ্কে এটি হারাবে।
+settings.savedwords.delete.confirm = {word} মুছবেন?
+settings.savedwords.delete.note = ফোন পরের সিঙ্কে এটি হারাবে।
 settings.savedwords.dialog.title = {word}-এর টীকা
 settings.savedwords.note.label = টীকা
 settings.savedwords.save.tip = এই টীকা সংরক্ষণ করুন
@@ -5141,16 +5150,17 @@ board.strip.shown.label = {total}টার মধ্যে {n}টা দেখ�
 # is the owner's own word for a thing left lying (v3.7), so the button says what
 # it clears rather than naming a category.
 metadata.prune.count.label = {n}টা সরান
-metadata.prune.tip = কোনও কাজ যাদের দিকে তাকায় না, সেই মানুষ আর চরিত্রদের ঝুড়িতে পাঠায়
-metadata.prune.confirm.title = {n}টা রেকর্ড সরাবেন?
-metadata.prune.confirm.body = আপনার সংগ্রহে কোথাও এঁদের উল্লেখ নেই। এঁরা বিনে যাবেন, সেখান থেকে যে কাউকে ফেরাতে পারেন।
+metadata.prune.tip = কোনও কাজ যাদের দিকে তাকায় না, সেই মানুষ আর চরিত্রদের মুছে দেয়
+metadata.prune.confirm.title.one = {n}টা রেকর্ড সরাবেন?
+metadata.prune.confirm.title.other = {n}টা রেকর্ড সরাবেন?
+metadata.prune.confirm.body = আপনার সংগ্রহে কোথাও এঁদের উল্লেখ নেই।
 metadata.prune.confirm.people.one = {n} জন মানুষ
 metadata.prune.confirm.people.other = {n} জন মানুষ
 metadata.prune.confirm.characters.one = {n}টা চরিত্র
 metadata.prune.confirm.characters.other = {n}টা চরিত্র
 metadata.prune.confirm.cta = সরান
-metadata.prune.toast.one = {n}টা রেকর্ড সরানো হল — ডাস্টবিনে আছে
-metadata.prune.toast.other = {n}টা রেকর্ড সরানো হল — ডাস্টবিনে আছে
+metadata.prune.toast.one = {n}টা রেকর্ড সরানো হল
+metadata.prune.toast.other = {n}টা রেকর্ড সরানো হল
 error.prune = সরানো গেল না
 
 # ---- a bin entry's works, and the face an identity entry took ------------

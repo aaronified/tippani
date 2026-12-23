@@ -278,8 +278,8 @@ common.confirm.final.tag = Cannot be undone
 # WHAT HAPPENS TO THE THING, under the question — the pack's fourth line. The tag
 # above says WHETHER it can be undone; these say HOW, which is the half a verdict
 # with no instructions leaves out.
-common.confirm.undoable.note = It waits in the bin until you empty it, and the toast offers an immediate undo.
-common.confirm.final.note = This is not moved to the bin.
+common.confirm.undoable.note = Press Undo in the message that follows.
+common.confirm.final.note = There is no Undo for this.
 common.action.delete.label = Delete
 common.action.close.label = Close
 # The × on a window that sits over the screen. {name} is the word above — Close,
@@ -787,11 +787,10 @@ common.work-card.count.dialogue.other = {n} quotes
 # is not a key here — see the note there.
 common.work.delete.confirm.title = Delete {title}?
 common.work.delete.confirm.phrase = Type {phrase} to confirm.
-common.work.delete.confirm.body.one = It goes to the bin with its {n} quote, as one item that is restored together. The message that follows offers Undo.
-common.work.delete.confirm.body.other = It goes to the bin with its {n} quotes, as one item that is restored together. The message that follows offers Undo.
+common.work.delete.confirm.body.one = Its {n} quote goes with it. Press Undo in the message that follows to bring both back.
+common.work.delete.confirm.body.other = Its {n} quotes go with it. Press Undo in the message that follows to bring them all back.
 # The same confirm for a work nothing is quoted from.
-common.work.delete.confirm.body.empty = It goes to the bin and can be put back. The toast offers an Undo.
-common.work.delete.confirm.action.label = Delete it
+common.work.delete.confirm.body.empty = Press Undo in the message that follows to bring it back.
 
 
 # --- the four numbers in a work's hero. {noun} is already the plural.
@@ -1676,7 +1675,7 @@ anthologies.toast.entry-removed = entry removed
 # both halves is what makes it a question somebody can answer.
 anthologies.delete.confirm.title = Delete {title}?
 anthologies.delete.confirm.body = The introduction and the notes on its {n} {noun} are deleted. The quotes themselves stay where they are.
-anthologies.delete.confirm.note = This one does not wait in the bin, so there is nothing to put back.
+anthologies.delete.confirm.note = This cannot be undone.
 
 # THE ADD-TO-ANTHOLOGY SHEET, opened from the selection bar on three different
 # screens, so common.* rather than anthologies.*.
@@ -2686,9 +2685,16 @@ reverify.checking.away = Close this and it carries on — Settings → Jobs has 
 reverify.capped = A check holds {kept} at most, so this one has the first {kept} of {total}. Narrow the list for the rest.
 # The tally across the top once the checking is done.
 reverify.summary = {checked} checked · {changed} with changes · {clean} up to date
-reverify.summary.skipped = {n} skipped (no pinned id)
-reverify.summary.failed = {n} failed
 reverify.clean = everything checked is already up to date ✓
+reverify.skipped.person.one = {name} had nothing saved, so was not checked.
+reverify.skipped.person.other = {n} people had nothing saved, so they were not checked.
+reverify.skipped.reason.one = {name} was not checked: {reason}
+reverify.skipped.reason.other = {n} were not checked: {reason}
+reverify.failed.reason.one = {name} could not be checked: {reason}
+reverify.failed.reason.other = {n} could not be checked: {reason}
+reverify.skipped.fetch = Fetch {n}
+reverify.skipped.names.show = Show names
+reverify.skipped.names.hide = Hide names
 # One item's card.
 reverify.item.open.tip = Show the proposed changes
 reverify.item.approved = {n}/{total} approved
@@ -3265,8 +3271,9 @@ metadata.remap.custom.label = custom…
 metadata.characters.action.merge.aria = Merge {name} into another character
 metadata.characters.action.delete.aria = Delete {name}
 metadata.characters.delete.confirm.title = Delete {name}?
-metadata.characters.delete.confirm.body = It goes to the bin and can be restored. Its works keep their cast entries, which no longer link to a record.
-metadata.characters.delete.done = {name} is in the bin
+metadata.characters.delete.confirm.body = Only their page goes, with its picture, description, note and links; their name stays in the cast of {works}.
+metadata.characters.delete.confirm.body.none = No work lists them, so only their page goes, with its picture, description, note and links.
+metadata.characters.delete.done = {name} deleted
 metadata.characters.empty = No characters yet. They arrive with a film's cast, or add one on a work.
 metadata.characters.empty.no-works = Every character is in a work.
 metadata.characters.nomatch = No character matches these filters.
@@ -3321,11 +3328,11 @@ metadata.people.row.fetch.busy = fetching…
 metadata.people.row.fetch.aria = Fetch a photo and links for {name}
 metadata.people.action.delete.aria = Delete {name}
 metadata.people.delete.confirm.title = Delete {name}?
-metadata.people.delete.confirm.body = It goes to the bin and can be restored. Nothing credits them, so no work changes — only the photo, dates, notes and links are removed.
-metadata.people.delete.confirm.body.both = It goes to the bin and can be restored. Their name stays in the cast of {works} and on {quotes}. Only their page is removed, with its photo, dates, notes and links.
-metadata.people.delete.confirm.body.quoted = It goes to the bin and can be restored. Their name stays on {quotes}. Only their page is removed, with its photo, dates, notes and links.
-metadata.people.delete.confirm.body.cast = It goes to the bin and can be restored. Their name stays in the cast of {works}. Only their page is removed, with its photo, dates, notes and links.
-metadata.people.delete.done = {name} is in the bin
+metadata.people.delete.confirm.body = Nothing credits them, so only their page goes, with its photo, dates, notes and links.
+metadata.people.delete.confirm.body.both = Only their page goes, with its photo, dates, notes and links; their name stays in the cast of {works} and on {quotes}.
+metadata.people.delete.confirm.body.quoted = Only their page goes, with its photo, dates, notes and links; their name stays on {quotes}.
+metadata.people.delete.confirm.body.cast = Only their page goes, with its photo, dates, notes and links; their name stays in the cast of {works}.
+metadata.people.delete.done = {name} deleted
 metadata.people.row.fetch.busy.aria = Fetching {name}’s photo and links
 metadata.people.row.refetch.aria = Fetch {name}’s photo and links again
 # Near-duplicate spellings of one person, offered as a one-click merge. Same
@@ -3611,7 +3618,8 @@ settings.fonts.detail = {style} · {weight} · {format} · {size}
 settings.fonts.style.normal = Upright
 settings.fonts.style.italic = Italic
 settings.fonts.delete.label = Delete font
-settings.fonts.delete.confirm = Delete {name}? Phones lose it the next time they sync.
+settings.fonts.delete.confirm = Delete {name}?
+settings.fonts.delete.note = Phones lose it the next time they sync.
 settings.fonts.upload.label = Upload fonts
 settings.fonts.upload.tip = Choose TTF, OTF or WOFF2 files
 settings.fonts.dialog.title = Add {name}
@@ -3636,7 +3644,8 @@ settings.savedwords.edit.label = Edit note
 settings.savedwords.edit.aria = Edit note for {word}
 settings.savedwords.delete.aria = Delete word {word}
 settings.savedwords.delete.label = Delete word
-settings.savedwords.delete.confirm = Delete {word}? Phones lose it the next time they sync.
+settings.savedwords.delete.confirm = Delete {word}?
+settings.savedwords.delete.note = Phones lose it the next time they sync.
 settings.savedwords.dialog.title = Note for {word}
 settings.savedwords.note.label = Note
 settings.savedwords.save.tip = Save this note
@@ -5471,16 +5480,17 @@ board.strip.shown.label = {n} of {total} shown
 # One endpoint, two consoles. The button draws nothing at zero, so every string
 # here is only ever seen when there is something to clear.
 metadata.prune.count.label = Prune {n}
-metadata.prune.tip = Bin every person and character no work points at
-metadata.prune.confirm.title = Prune {n} records?
-metadata.prune.confirm.body = Nothing in your library refers to these. They go to the bin, where you can restore any of them.
+metadata.prune.tip = Delete every person and character no work points at
+metadata.prune.confirm.title.one = Prune {n} record?
+metadata.prune.confirm.title.other = Prune {n} records?
+metadata.prune.confirm.body = Nothing in your library refers to these.
 metadata.prune.confirm.people.one = {n} person
 metadata.prune.confirm.people.other = {n} people
 metadata.prune.confirm.characters.one = {n} character
 metadata.prune.confirm.characters.other = {n} characters
 metadata.prune.confirm.cta = Prune
-metadata.prune.toast.one = {n} record pruned — it is in the bin
-metadata.prune.toast.other = {n} records pruned — they are in the bin
+metadata.prune.toast.one = {n} record pruned
+metadata.prune.toast.other = {n} records pruned
 error.prune = could not prune
 
 # ---- a bin entry's works, and the face an identity entry took ------------

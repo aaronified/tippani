@@ -10096,7 +10096,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   }
   .confirm-rule.is-soft { background: var(--hl-4); }
   .confirm-tag { display: block; margin-bottom: 6px; color: var(--error); }
-  .confirm-tag.is-soft { color: var(--hl-4); }
+  /* The soft tag is text, so it is not the highlight colour: that is pale on a card, and a reader may recolour it.
+     --amber darkened with the ink reads in light and lifts in dark. The rule above keeps the highlight. */
+  .confirm-tag.is-soft { color: color-mix(in srgb, var(--amber) 60%, var(--ink)); }
   /* The sentence under the question — the pack's `dialogNote`, faint and set
      below the body rather than beside the tag, because it is instructions and
      the tag is the verdict. `.microcopy` carries the size; only the room it
@@ -11521,6 +11523,11 @@ button.credit-pill-person:hover, button.credit-pill-work:hover { color: var(--in
    ones the reader has not checked. `max-height` in `em` so a prune of two is two
    lines tall and a prune of two hundred is still a dialog. */
 .prune-group { display: grid; gap: 5px; margin-top: 10px; }
+.reverify-scroll {
+  /* The re-verify card's middle: the one part that scrolls, between a title bar and buttons that stay. */
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
+}
+
 .prune-names {
   display: flex; flex-wrap: wrap; gap: 5px;
   max-height: 9em; overflow-y: auto; overscroll-behavior-y: contain; min-width: 0;

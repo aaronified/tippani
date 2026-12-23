@@ -135,6 +135,8 @@ func (s *Server) handlePrune(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var files, signatures []string
+	// The bin entries this writes, so the press that pruned can put them all back (the web page has no bin screen).
+	trashIDs := []int64{}
 	for _, kind := range []string{"person", "character"} {
 		list := people
 		if kind == "character" {
@@ -178,13 +180,20 @@ func (s *Server) handlePrune(w http.ResponseWriter, r *http.Request) {
 				signatures = append(signatures, signature)
 			}
 			children := len(undo.Aliases) + len(undo.Cast) + len(undo.Screen) + len(undo.Utterance)
-			if _, err := tx.Exec(
+			res, err := tx.Exec(
 				`INSERT INTO trash (user_id, kind, label, child_count, payload, files)
 				 VALUES (?, ?, ?, ?, ?, ?)`,
-				uid, kind+"-delete", o.Name, children, string(payload), fileJSON); err != nil {
+				uid, kind+"-delete", o.Name, children, string(payload), fileJSON)
+			if err != nil {
 				internalError(w, r, "prune: park the undo", err)
 				return
 			}
+			trashID, err := res.LastInsertId()
+			if err != nil {
+				internalError(w, r, "prune: park the undo", err)
+				return
+			}
+			trashIDs = append(trashIDs, trashID)
 		}
 	}
 	if err := tx.Commit(); err != nil {
@@ -201,5 +210,6 @@ func (s *Server) handlePrune(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"people":     len(people),
 		"characters": len(characters),
+		"trash_ids":  trashIDs,
 	})
 }

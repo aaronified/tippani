@@ -102,7 +102,9 @@ export function FontsCard() {
   })
 
   async function remove(f) {
-    if (!(await ask(t('settings.fonts.delete.confirm', { name: f.family }), { danger: true, reversible: false }))) return
+    if (!(await ask(t('settings.fonts.delete.confirm', { name: f.family }), {
+      confirmLabel: t('common.action.delete.label'), danger: true, reversible: false, note: t('settings.fonts.delete.note'),
+    }))) return
     setError('')
     const r = await json('DELETE', `/fonts/${f.id}`)
     if (!r.ok) setError(errText(r, t('error.generic')))

@@ -743,7 +743,7 @@ export function WorkDeleteConfirm({ open, kind, title, count = 0, onConfirm, onC
           />
         </div>
       }
-      confirmLabel={t('common.work.delete.confirm.action.label')}
+      confirmLabel={t('common.action.delete.label')}
       confirmDisabled={typed.trim().toLowerCase() !== phrase}
       onConfirm={onConfirm}
       onCancel={onCancel}

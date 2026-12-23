@@ -918,7 +918,7 @@ function BoardQuotes({ boardId, boards, reloadBoards, creditSeparators, onClose 
     return true
   }
   async function remove(u) {
-    if (!(await ask(t('quotes.delete.confirm'), { danger: true, reversible: true }))) return
+    if (!(await ask(t('quotes.delete.confirm'), { confirmLabel: t('common.action.delete.label'), danger: true, reversible: true }))) return
     const r = await deleteWithUndo(`/quotes/${u.id}`, { reload: load })
     if (r.ok) load()
     else setError(errText(r))

@@ -98,7 +98,7 @@ describe('deleting a selection of works', () => {
     await mount()
     await selectAll()
     await press(screen.getByText('Delete').closest('button'))
-    await press(screen.getByText('Confirm').closest('button'))
+    await press(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
 
     await waitFor(() => expect(CALLS.some(([m, p]) => m === 'DELETE' && p === '/books/1')).toBe(true))
     expect(CALLS.some(([m, p]) => m === 'DELETE' && p === '/books/2')).toBe(true)

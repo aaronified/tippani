@@ -128,7 +128,8 @@ export function screenVerbs(getPage) {
   // rules from the button beside it.
   async function surface() {
     // Last in document order, because that is the one drawn on top.
-    for (const sel of ['[role="listbox"], [role="menu"]', '[role="dialog"][aria-modal="true"]']) {
+    // An alertdialog is a dialog that interrupts: the app's questions about destroying something are drawn as one.
+    for (const sel of ['[role="listbox"], [role="menu"]', '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]']) {
       const found = await page().$$(sel)
       let top = null
       for (const el of found) {
@@ -649,10 +650,20 @@ export function screenVerbs(getPage) {
   // is the one question about where that a person asks without a ruler.
   // `whole` also asks about the control's top and bottom edges, for a button a bar
   // slices: its middle is clear and the reader still sees half a button.
-  async function inReach(name, { whole = false, ...opts } = {}) {
-    const el = await find('press', name, opts)
-    try {
-      return await el.evaluate((node, whole) => {
+  // `every` — for two controls that share a name and both matter, a window's ✕ and its Close button: asks all the
+  // controls named exactly this, and is true only if each one is in reach.
+  async function inReach(name, { whole = false, every = false, ...opts } = {}) {
+    const els = []
+    if (every) {
+      const found = await candidates('press')
+      for (const c of found) {
+        if (fold(c.name) === fold(name)) els.push(c.handle)
+        else await c.handle.dispose()
+      }
+      if (!els.length) throw new Error(`nothing a person could press is named exactly "${name}".\n\nThe screen said:\n\n${await onScreen()}`)
+    } else els.push(await find('press', name, opts))
+    const ask = async (el) => {
+      return el.evaluate((node, whole) => {
         const r = node.getBoundingClientRect()
         const x = r.left + r.width / 2
         const ys = [r.top + r.height / 2, ...(whole ? [r.top + 0.5, r.bottom - 0.5] : [])]
@@ -662,8 +673,13 @@ export function screenVerbs(getPage) {
           return !!top && (node === top || node.contains(top) || top.contains(node))
         })
       }, whole)
+    }
+    try {
+      let all = true
+      for (const el of els) all = (await ask(el)) && all
+      return all
     } finally {
-      await el.dispose()
+      await Promise.all(els.map((el) => el.dispose()))
     }
   }
 

@@ -5687,9 +5687,9 @@ export function ConfirmDialog({
         {/* WHAT HAPPENS TO THE THING, under the question. The pack's fourth line
             (`book-detail.dc.html:568`, `:4128-4131`) and the half of its finality
             the app had not built: the tag above says WHETHER this can be undone
-            and this says HOW — it waits in the bin and the toast offers an
-            immediate Undo, or nothing here is recoverable. A tag alone is a
-            verdict with no instructions.
+            and this says HOW — the Undo in the message that follows, or that there
+            is none. A tag alone is a verdict with no instructions. It names no bin:
+            the web page has no bin screen (ADR-0945), so a reader could not go there.
 
             DRAWN ONLY WHERE THE CALLER STATED REVERSIBILITY, exactly as the rule
             and the tag are, so a confirm that has not been read yet gains no
