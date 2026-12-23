@@ -30,7 +30,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
-| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #348 and server #159 |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #350 and server #159 |
 
 ## Screenshots
 
@@ -76,7 +76,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#342 | The share picture changes with the phone's text size | medium | open (found while fixing #318) |
 | tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | open |
 | tippani-app#346 | Shelf cards and filters at very large text | low | open |
-| tippani-app#348 | "Confirm each answer" does nothing | high | open |
+| tippani-app#348 | "Confirm each answer" does nothing | high | closed (tippani-app#353) |
 | tippani-app#349 | Sharing a quote from the app does not count as seeing it | medium | open |
 | tippani-app#350 | Statistics breaks at large text and in Bengali | high | open |
 
@@ -130,3 +130,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: tippani#165 closed (tippani#175, 11b05368). W-067 partly (stuck panel stays a card, earlier ruling), W-172 not changed (ADR-0478). Filed tippani#176 (chip borders on paper sheet), #177 (Metadata rows at 175%), #178 (SHOW/FILM/GAME in Bengali).
 - 2026-12-23: owner's decision for the mini player (tippani-app#351): "close can be a swipe gesture instead of a button. when stopped / paused, swipe will dismiss the player. when playing, swipe will initiate a jiggle (normal behaviour that you can copy from music player etc) and not dismiss (no toast needed)." Equal side insets too.
 - 2026-12-23: tippani-app#331 closed (tippani-app#351, 5a082e38), mini player closes by swipe, no close button. Filed tippani-app#352 (Library at 150%: add button covers arranging buttons, no books visible).
+- 2026-12-23: tippani-app#348 closed (tippani-app#353).
