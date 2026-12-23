@@ -85,6 +85,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#357 | Catalogue, Quotes board and Anthologies | medium | open |
 | tippani-app#358 | Lookup and server settings screens | medium | open |
 | tippani-app#360 | Continue listening cuts a long title | medium | open |
+| tippani-app#361 | A refused offline change is not shown | medium | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -142,3 +143,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: app coverage gap closed: 86 pictures reviewed, verified, filed as tippani-app#357 and #358 (notes on #340, #352). Every app screen has now been reviewed. Next app fixer: tippani-app#320.
 - 2026-12-23: tippani#160 and #177 closed (tippani#181, e6c2f7e); leftovers filed as tippani#182. Server fixer started on tippani#161.
 - 2026-12-23: tippani-app#320 closed (tippani-app#359, 7866414); filed tippani-app#360. App fixer started on tippani-app#322.
+- 2026-12-23: owner: "Keep fixing everything". Filed tippani-app#361 (checked in code). tippani#58, #49, #14 stay open: they need the owner's library, have not reproduced, or cannot be fixed.
