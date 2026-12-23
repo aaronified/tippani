@@ -95,7 +95,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#157 | KOReader sheet and the Server settings page | high | closed (tippani#173) |
 | tippani#158 | Work page and Details sheet | high | closed (tippani#174) |
 | tippani#159 | Person, character and company pages | medium | closed (tippani#179) |
-| tippani#160 | Metadata lists: works, people and characters | medium | open |
+| tippani#160 | Metadata lists: works, people and characters | medium | closed (tippani#181; W-020 partly) |
 | tippani#161 | Re-verify and delete dialogs | medium | open |
 | tippani#162 | Metadata sources page | medium | open |
 | tippani#163 | Checks: stray marks and the quote editor | medium | open |
@@ -106,9 +106,10 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#168 | Settings and Profile | medium | open |
 | tippani#169 | Sign-in, first run and Bengali | medium | open |
 | tippani#176 | Unselected chip borders on a paper sheet | low | open |
-| tippani#177 | Metadata works rows at 175% | medium | open |
+| tippani#177 | Metadata works rows at 175% | medium | closed (tippani#181) |
 | tippani#178 | SHOW/FILM/GAME tags in Bengali | low | open |
 | tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | open |
+| tippani#182 | Metadata list leftovers | low | open |
 
 ## Log
 
@@ -138,3 +139,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: tippani-app#350 closed (tippani-app#354, 794136c). Statistics leftovers noted on tippani-app#340 and #336; filed tippani-app#355.
 - 2026-12-23: tippani-app#349 closed (tippani-app#356, 27cea68). App reviewer started on the boards and missed-screens sets (86 pictures).
 - 2026-12-23: app coverage gap closed: 86 pictures reviewed, verified, filed as tippani-app#357 and #358 (notes on #340, #352). Every app screen has now been reviewed. Next app fixer: tippani-app#320.
+- 2026-12-23: tippani#160 and #177 closed (tippani#181, e6c2f7e); leftovers filed as tippani#182. Server fixer started on tippani#161.
