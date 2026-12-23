@@ -117,3 +117,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: app #319 merged and closed; #344 filed; app fixer started on #321.
 - 2026-12-23: server #155 merged and closed; server fixer started on #156.
 - 2026-12-23: server #156 merged (tippani#172) and closed; extra sightings noted on #161 and #164; server fixer started on #157.
+- 2026-12-23: app #321 is PR tippani-app#345 (branch claude/ui-321-library-shelf): pictures and diff reviewed, sent back for two large-text defects (arranging buttons touch at 150%; count badge digit drops out of its circle). Merge after that, then close #321 and start #330.
