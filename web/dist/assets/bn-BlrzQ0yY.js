@@ -288,8 +288,8 @@ common.action.cancel.label = বাতিল
 common.action.confirm.label = নিশ্চিত করুন
 common.confirm.undoable.tag = ফেরানো যাবে
 common.confirm.final.tag = ফেরানো যাবে না
-common.confirm.undoable.note = এটা বিনে থাকবে, যতক্ষণ না আপনি বিন খালি করছেন — আর টোস্টে সঙ্গে সঙ্গে ফিরিয়ে আনার সুযোগ থাকবে।
-common.confirm.final.note = এটা বিনে যাচ্ছে না।
+common.confirm.undoable.note = পরের বার্তায় “আনডু” চাপুন।
+common.confirm.final.note = এটার কোনও আনডু নেই।
 common.action.delete.label = মুছুন
 common.action.close.label = বন্ধ করুন
 # The × on a window that sits over the screen. {name} is the word above — Close,
@@ -682,6 +682,8 @@ unit.row.other = সারি
 # The sentence that puts a number in front of one of the words above. ALSO
 # EMITTED BY GROUP C (bulkOps.jsx composes it) — same key, same value.
 common.count.phrase = {n} {noun}
+# A count a filter has narrowed: "7 of 29 books".
+common.count.of = {total}-এর মধ্যে {shown}
 
 # ---------------------------------------------------------------------------
 # common.* continued — works.jsx: the shelf, the read log, the shared filter
@@ -779,11 +781,10 @@ common.work-card.count.dialogue.other = {n} সংলাপ
 # subject is the cover you just pressed and the bin holds it for thirty days.
 common.work.delete.confirm.title = {title} মুছবেন?
 common.work.delete.confirm.phrase = নিশ্চিত করতে {phrase} লিখে দিন।
-common.work.delete.confirm.body.one = এটা তার {n}টা উদ্ধৃতি সমেত বিনে যাবে, একসঙ্গে একটাই জিনিস হিসেবে — ফেরালে একসঙ্গেই ফিরবে। পরের বার্তায় “আনডু” করার সুযোগ থাকে।
-common.work.delete.confirm.body.other = এটা তার {n}টা উদ্ধৃতি সমেত বিনে যাবে, একসঙ্গে একটাই জিনিস হিসেবে — ফেরালে একসঙ্গেই ফিরবে। পরের বার্তায় “আনডু” করার সুযোগ থাকে।
+common.work.delete.confirm.body.one = এর {n}টা উদ্ধৃতিও সঙ্গে যাবে। দুটোই ফেরাতে পরের বার্তায় “আনডু” চাপুন।
+common.work.delete.confirm.body.other = এর {n}টা উদ্ধৃতিও সঙ্গে যাবে। সব ফেরাতে পরের বার্তায় “আনডু” চাপুন।
 # The same confirm for a work nothing is quoted from.
-common.work.delete.confirm.body.empty = ডাস্টবিনে যাবে, পরে ফিরিয়েও আনা যাবে। নিচের বার্তায় আনডু থাকবে।
-common.work.delete.confirm.action.label = মুছে দিন
+common.work.delete.confirm.body.empty = ফেরাতে পরের বার্তায় “আনডু” চাপুন।
 
 
 # --- the four numbers in a work's hero. {noun} is already the plural.
@@ -999,6 +1000,8 @@ shell.totop.aria = উপরে ফিরুন
 shell.crumbs.aria = আপনি কোথায় আছেন
 shell.search.scope.thisbook = এই বই
 shell.search.scope.thisfilm = এই চলচ্চিত্র
+shell.search.scope.thisshow = এই শো
+shell.search.scope.thisgame = এই গেম
 shell.search.scope.all = সবকিছু
 shell.search.scope.key = এর মধ্যে
 shell.search.scope.drop.tip = বরং সবকিছুতে খুঁজুন
@@ -1373,6 +1376,8 @@ quotes.board.kind.proverb.label = প্রবাদ
 # Under the three starter chips. Pressing one fills the form in; it does not
 # create anything.
 quotes.board.form.starters.hint = ফর্মটা ভরে দেয়। তৈরি করার আগে যা খুশি বদলে নিন।
+# On a starter whose board the reader already has.
+quotes.board.form.starters.made.tip = এই বোর্ডটা আপনার আগে থেকেই আছে
 quotes.board.form.languages.label = ভাষা
 quotes.board.form.languages.hint = উদ্ধৃতির ফর্মে বাছার জন্য থাকে, আর ভাষার ভাগগুলো এই ধরেই সাজানো হয়।
 quotes.board.form.language.label = আরেকটা ভাষা
@@ -1625,7 +1630,7 @@ anthologies.toast.entry-removed = এন্ট্রি সরানো হয�
 # both halves is what makes it a question somebody can answer.
 anthologies.delete.confirm.title = {title} মুছবেন?
 anthologies.delete.confirm.body = ভূমিকা আর এর {n}টা {noun}-এর নোট মুছে যাবে। উদ্ধৃতিগুলো নিজেদের জায়গাতেই থাকবে।
-anthologies.delete.confirm.note = এটা ডাস্টবিনে গিয়ে পড়ে থাকে না, তাই ফিরিয়ে আনারও কিছু থাকে না।
+anthologies.delete.confirm.note = এটা আর ফেরানো যাবে না।
 
 # THE ADD-TO-ANTHOLOGY SHEET, opened from the selection bar on three different
 # screens, so common.* rather than anthologies.*.
@@ -1697,10 +1702,6 @@ quotes.form.kind.label = ধরন
 quotes.board.back.label = সব বোর্ড
 quotes.board.empty = এই বোর্ডে এখনও কিছু নেই — উপরের বারের ＋ দিয়ে যেখান থেকে খুশি একটা বাক্য তুলে রাখুন
 quotes.board.nomatch = এই ফিল্টারে কোনও উক্তি মিলল না
-# Under the board title. The second form is used where the board has a
-# description of its own; the separator is inside the value on purpose.
-quotes.board.counts = {n} {noun}
-quotes.board.counts-described = {n} {noun} · {description}
 
 
 
@@ -2335,11 +2336,6 @@ error.bulk.failed = একসঙ্গে কাজটা করা গেল �
 # ---------------------------------------------------------------------------
 
 # The board.
-library.header.counts = {a} · {b}
-# Beside the title on a wide screen: what a lookup here takes. The Catalogue's
-# equivalent is movies.header.lookup.label, and the two are separate keys because
-# the two searches take different things.
-library.header.lookup.label = খোঁজা যায় ISBN বা নামে
 library.board.empty = এখনও কোনও বই নেই — উপরের বারের ＋ দিয়ে একটা যোগ করুন, বা উদ্ধৃতির ফাইল ইমপোর্ট করুন
 library.board.nomatch = এই ফিল্টারে কোনও বই মিলল না
 
@@ -2349,7 +2345,7 @@ library.sort.title.label = নাম
 
 # Exporting the board.
 library.export.confirm.title = গ্রন্থাগার এক্সপোর্ট
-library.export.confirm.body = চোখের সামনের {a} · {b} এক্সপোর্ট হবে — প্রতি বইয়ে একটা Markdown ফাইল, এক ডাউনলোডে। টিপ্পনীতে আবার ইমপোর্ট করা যায়।
+library.export.confirm.body = চোখের সামনের {a} · {b} একটাই Markdown ফাইলে এক্সপোর্ট হবে। টিপ্পনীতে আবার ইমপোর্ট করা যায়।
 
 # A BOOK'S OWN PAGE.
 book.title.fallback = নামহীন
@@ -2402,7 +2398,7 @@ common.locator.chapter.label = অধ্যা. {name}
 book.quotes.counts.shown = {a} · {n}টা দেখাচ্ছে
 book.quotes.filter.title = উদ্ধৃতি ফিল্টার করুন
 book.quotes.capture.label = ＋ একটা উদ্ধৃতি তুলে রাখুন
-book.quotes.empty = এখনও কোনও উদ্ধৃতি নেই — উপরের বারের ＋ দিয়ে প্রথমটা তুলে রাখুন
+book.quotes.empty = এখনও কোনও উদ্ধৃতি নেই। “একটা উদ্ধৃতি তুলে রাখুন” চাপুন।
 book.quotes.nomatch = এই ফিল্টারে কোনও উদ্ধৃতি মিলল না
 book.quotes.delete.confirm = এই উদ্ধৃতিটা মুছবেন?
 
@@ -2424,10 +2420,6 @@ error.save.annotation = উদ্ধৃতিটা সেভ করা গে�
 
 # The board. ⚠ The page title says "Movies & Shows" and predates games.
 movies.header.title = সিনেমা আর শো
-movies.header.counts = {a} · {b}
-# Beside the title on a wide screen: whether a lookup is even possible.
-movies.header.nokey.label = TMDB-র চাবি নেই — নিজে হাতে যোগ করুন
-movies.header.lookup.label = খোঁজা যায় নাম + সাল দিয়ে
 movies.board.empty = এখনও কোনও টাইটেল নেই — TMDB/TVDB-তে খুঁজে নিন, বা নিজে হাতে যোগ করুন।
 movies.board.nomatch = এই ফিল্টারে কোনও টাইটেল মিলল না
 
@@ -2499,7 +2491,7 @@ film.shelf.cap.past.label = দেখা শেষ
 film.lines.filter.title = সংলাপ ফিল্টার করুন
 film.lines.filter.tag.all.label = সব ট্যাগ
 film.lines.capture.label = ＋ একটা সংলাপ তুলে রাখুন
-film.lines.empty = এখনও কোনও সংলাপ নেই — উপরের বারের ＋ দিয়ে প্রথমটা তুলে রাখুন।
+film.lines.empty = এখনও কোনও সংলাপ নেই। “একটা সংলাপ তুলে রাখুন” চাপুন।
 film.lines.nomatch = এই ফিল্টারে কোনও সংলাপ মিলল না।
 film.lines.delete.confirm = এই সংলাপটা মুছবেন?
 
@@ -2622,9 +2614,16 @@ reverify.checking.away = এটা বন্ধ করলেও মিলিয�
 reverify.capped = একবারে সর্বোচ্চ {kept}টা মিলিয়ে দেখা যায়, তাই এবারে {total}টার প্রথম {kept}টাই আছে। বাকিগুলোর জন্য তালিকা ছোট করে নিন।
 # The tally across the top once the checking is done.
 reverify.summary = {checked}টা দেখা হল · {changed}টায় বদল · {clean}টা আগের মতোই ঠিক
-reverify.summary.skipped = {n}টা বাদ (বাঁধা id নেই)
-reverify.summary.failed = {n}টা পারা গেল না
 reverify.clean = যা যা দেখা হল, সব আগে থেকেই ঠিক ✓
+reverify.skipped.person.one = {name}-এর কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
+reverify.skipped.person.other = {n} জনের কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
+reverify.skipped.reason.one = {name} মিলিয়ে দেখা হয়নি: {reason}
+reverify.skipped.reason.other = {n}টা মিলিয়ে দেখা হয়নি: {reason}
+reverify.failed.reason.one = {name} মিলিয়ে দেখা গেল না: {reason}
+reverify.failed.reason.other = {n}টা মিলিয়ে দেখা গেল না: {reason}
+reverify.skipped.fetch = {n}টা আনুন
+reverify.skipped.names.show = নামগুলো দেখান
+reverify.skipped.names.hide = নামগুলো লুকান
 # One item's card.
 reverify.item.open.tip = কী কী বদল হবে, দেখান
 reverify.item.approved = {n}/{total} মেনে নেওয়া
@@ -2867,10 +2866,9 @@ cover.clearing = সেভ করলে {noun} সরে যাবে
 # for why the floor is the server's refetch threshold and not a second opinion.
 # ---------------------------------------------------------------------------
 media.dims = {w}×{h} px
-media.dims.tip = ছবিটার আসল পিক্সেল মাপ, লোড হওয়ার সময় মাপা
-media.dims.low.tip = {floor} px-এর চেয়ে সরু — ফেচ করলে বড় ছবি বসবে
-media.dims.low.side.tip = ছোট দিকটা {floor} px-এর কম — গোল করে কাটার মতো যথেষ্ট নয়
-media.dims.none.tip = এখনও কোনও ছবি নেই
+media.low = কম রেজোলিউশন
+media.dims.low.tip = {w}×{h} px, {floor} px-এর চেয়ে সরু — ফেচ করলে বড় ছবি বসবে
+media.dims.low.side.tip = {w}×{h} px, ছোট দিকটা {floor} px-এর কম — গোল করে কাটার মতো যথেষ্ট নয়
 
 # One compact look-up match, shared by the Add surface and the edition picker.
 cover.candidate.editions = {n}টা সংস্করণ
@@ -2976,7 +2974,9 @@ metadata.fetch.flash.covers.one = {n}টা কভার এসেছে বা 
 metadata.fetch.flash.covers.other = {n}টা কভার এসেছে বা ভালো হয়েছে
 metadata.fetch.flash.details.one = {n}টা ঘর ভরেছে
 metadata.fetch.flash.details.other = {n}টা ঘর ভরেছে
-metadata.fetch.flash.skipped = {n}টা যেমন ছিল (আরও স্পষ্ট ছবির সূত্র নেই)
+metadata.fetch.flash.skipped = {n}টা যেমন ছিল
+metadata.fetch.flash.nothing.one = {n}টা কাজের নতুন কিছু পাওয়া গেল না
+metadata.fetch.flash.nothing.other = {n}টা কাজের নতুন কিছু পাওয়া গেল না
 metadata.fetch.flash.failed = {n}টা পারা গেল না
 metadata.fetch.flash.uptodate = সব আগে থেকেই ঠিক আছে
 
@@ -3062,9 +3062,9 @@ metadata.select-all.label = যা দেখাচ্ছে, সব বাছু
 
 # --- the bulk bar over a selection. Bulk edit is books-only, so its button says
 # so; the actors one greys out when nothing selected has a cast to fill from.
-metadata.bulk.open.label = বই একসঙ্গে এডিট করুন…
+metadata.bulk.open.label = বই এডিট…
 metadata.bulk.close.label = একসঙ্গে এডিট বন্ধ করুন
-metadata.actors.fill.label = কাস্ট থেকে অভিনেতা ভরান
+metadata.actors.fill.label = অভিনেতা ভরান
 metadata.actors.fill.disabled.tip = বাছা টাইটেলগুলোর কোনওটায়ই কাস্ট নেই — ভরানোর কিছু নেই
 metadata.reverify.open.label = আবার মিলিয়ে দেখুন…
 metadata.fills.open.label = ফাঁকা ঘরগুলো আনুন…
@@ -3125,7 +3125,7 @@ metadata.duplicates.groups.other = {n}টা গ্রুপ
 metadata.duplicates.scan.label = একই রচনা খুঁজুন
 metadata.duplicates.rescan.aria = ডুপ্লিকেট আবার খুঁজুন
 metadata.duplicates.rescan.tip = আবার খুঁজুন
-metadata.duplicates.none = কোনও ডুপ্লিকেট পাওয়া গেল না ✓
+metadata.duplicates.none = কোনও ডুপ্লিকেট পাওয়া গেল না
 # The keeper, and the confirm before the others go. BOTH HALVES of that sentence
 # have to agree with the count, so each form is written whole rather than as a
 # shared head and a tail.
@@ -3165,9 +3165,12 @@ metadata.remap.custom.label = নিজে লিখুন…
 metadata.characters.action.merge.aria = {name}-কে আরেকটা চরিত্রের সঙ্গে মেলান
 metadata.characters.action.delete.aria = {name}-কে মুছুন
 metadata.characters.delete.confirm.title = {name}-কে মুছবেন?
-metadata.characters.delete.confirm.body = এটা বিনে যাবে, পরে ফেরানো যায়। বই-সিনেমায় চরিত্রের জায়গাগুলো থেকে যাবে, তবে আর কোনো রেকর্ডের সঙ্গে জোড়া থাকবে না।
-metadata.characters.delete.done = {name} ঝুড়িতে গেল
+metadata.characters.delete.confirm.body = শুধু এর পাতাটা সরে, সঙ্গে ছবি, বিবরণ, নোট আর লিংক; কাস্টে নামটা থেকে যাবে ({works})।
+metadata.characters.delete.confirm.body.none = কোনো বই-সিনেমায় এ নেই, তাই শুধু এর পাতাটা সরে, সঙ্গে ছবি, বিবরণ, নোট আর লিংক।
+metadata.characters.delete.done = {name} মোছা হয়েছে
 metadata.characters.empty = এখনও কোনও চরিত্র নেই। চলচ্চিত্রের কাস্টের সঙ্গে আসে, নয়তো কোনও কাজে যোগ করুন।
+metadata.characters.empty.no-works = প্রতিটি চরিত্রই কোনও না কোনও কাজে আছে।
+metadata.characters.nomatch = এই ফিল্টারে কোনও চরিত্র মিলল না।
 metadata.characters.work.aria = কোন সৃষ্টি
 metadata.characters.work.all.label = সব সৃষ্টি
 metadata.characters.work.filter.placeholder = সৃষ্টি খুঁজুন
@@ -3187,7 +3190,12 @@ metadata.people.kind.speaker.label = বক্তা
 metadata.people.fetch.label = যা নেই, আনুন
 metadata.people.fetch.count.label = যা নেই, আনুন ({n})
 metadata.people.fetch.progress = ছবি আর লিংক আসছে · {done}/{total}
-metadata.people.fetch.flash = মানুষ: {ok}টা এসেছে · {failed}টা পারা গেল না
+metadata.people.fetch.flash.got.one = {n} জনের নতুন তথ্য মিলল
+metadata.people.fetch.flash.got.other = {n} জনের নতুন তথ্য মিলল
+metadata.people.fetch.flash.none.one = {n} জনের নতুন কিছু নেই
+metadata.people.fetch.flash.none.other = {n} জনের নতুন কিছু নেই
+metadata.people.fetch.flash.failed.one = {n} জনকে খোঁজা গেল না
+metadata.people.fetch.flash.failed.other = {n} জনকে খোঁজা গেল না
 # The first thing that went wrong, bracketed after the tally. The joining space
 # is in the code, because the parser trims a value's ends.
 metadata.people.fetch.flash.reason = ({error})
@@ -3218,16 +3226,17 @@ metadata.people.row.fetch.busy = আনা হচ্ছে…
 metadata.people.row.fetch.aria = {name}-এর ছবি ও লিংক আনুন
 metadata.people.action.delete.aria = {name}-কে মুছুন
 metadata.people.delete.confirm.title = {name}-কে মুছবেন?
-metadata.people.delete.confirm.body = এটা বিনে যাবে, পরে ফেরানো যায়। কোনো বই-সিনেমায় এঁর নাম নেই, তাই সেগুলোয় কিছু বদলায় না — শুধু ছবি, জীবনকাল, নোট আর লিংক সরে যায়।
-metadata.people.delete.done = {name} বিনে আছে
+metadata.people.delete.confirm.body = কোনো বই-সিনেমায় এঁর নাম নেই, তাই শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক।
+metadata.people.delete.confirm.body.both = শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক; কাস্টে ({works}) আর উদ্ধৃতিতে ({quotes}) এঁর নাম থেকে যাবে।
+metadata.people.delete.confirm.body.quoted = শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক; উদ্ধৃতিতে এঁর নাম থেকে যাবে ({quotes})।
+metadata.people.delete.confirm.body.cast = শুধু এঁর পাতাটা সরে, সঙ্গে ছবি, জীবনকাল, নোট আর লিংক; কাস্টে এঁর নাম থেকে যাবে ({works})।
+metadata.people.delete.done = {name} মোছা হয়েছে
 metadata.people.row.fetch.busy.aria = {name}-এর ছবি ও লিংক আনা হচ্ছে
 metadata.people.row.refetch.aria = {name}-এর ছবি ও লিংক আবার আনুন
-metadata.people.row.error = {name}: {error}
 # Near-duplicate spellings of one person, offered as a one-click merge. Same
 # glyph and same act as the book merge above, and it rewrites names across the
 # library either way.
-metadata.people.dups.count = সম্ভবত ডুপ্লিকেট ({n})
-metadata.people.dup.title = সম্ভবত ডুপ্লিকেট — কোন বানানটা রাখবেন?
+metadata.people.dups.count = সম্ভবত ডুপ্লিকেট ({n}): কোন বানানটা রাখবেন?
 # bn: রেখে rather than a marker on the hole: “{name}”-এ would be wrong for half the names that land there (§5.4).
 metadata.people.merge.label = “{name}” রেখে এক করুন
 metadata.people.merge.busy = এক করা হচ্ছে…
@@ -3432,7 +3441,7 @@ settings.koreader.step.waiting = অপেক্ষায়
 settings.koreader.step.paired = কোরিডারে টুলস, তারপর টিপ্পনি, তারপর টিপ্পনির সঙ্গে যুক্ত করুন খুলুন। সার্ভারের ঠিকানা, তারপর কোডটি লিখুন।
 settings.koreader.step.connected = কোরিডারে টুলস, তারপর টিপ্পনি, তারপর সংযোগ পরীক্ষা খুলুন।
 settings.koreader.step.progress = ডিভাইসে একটি বই খুলে কয়েক পাতা পড়ে বন্ধ করুন। আপনার অবস্থা টিপ্পনিতে যাবে।
-settings.koreader.step.notes = ডিভাইসে বইয়ের একটি অংশ হাইলাইট করুন। নোটটি আপনার ইমপোর্ট সারিতে অপেক্ষা করবে; সেখানে মেনে নিন।
+settings.koreader.step.notes = ডিভাইসে বইয়ের একটি অংশ হাইলাইট করুন। নোটটি আপনার অপেক্ষায় থাকবে; টিপ্পনি অ্যাপে গিয়ে মেনে নিন।
 settings.koreader.install = প্রথমে tippani.koplugin ফোল্ডারটি কোরিডারের plugins ফোল্ডারে কপি করে কোরিডার আবার চালু করুন।
 settings.koreader.devices.label = আপনার কোরিডার
 settings.koreader.devices.none = এখনও কিছু যুক্ত হয়নি।
@@ -3463,7 +3472,8 @@ settings.speech.model.base = ইংরেজি, বড় (base.en)
 settings.speech.model.tiny-timed = ছোট, শব্দের সময়সহ (tiny, বহুভাষিক)
 settings.speech.model.base-timed = বড়, শব্দের সময়সহ (base, বহুভাষিক)
 settings.speech.size = প্রায় {n} এমবি
-settings.speech.detail = {size} · হাগিং ফেস থেকে, {licence}
+settings.speech.licence.title = লাইসেন্স: {name}
+settings.speech.licence.body = হাগিং ফেস থেকে। {licence}
 settings.speech.state.absent = সার্ভারে নেই
 settings.speech.state.fetching = আনা হচ্ছে
 settings.speech.state.ready = প্রস্তুত
@@ -3483,7 +3493,8 @@ settings.fonts.detail = {style} · {weight} · {format} · {size}
 settings.fonts.style.normal = সোজা
 settings.fonts.style.italic = ইটালিক
 settings.fonts.delete.label = ফন্ট মুছুন
-settings.fonts.delete.confirm = {name} মুছবেন? ফোনগুলো পরের সিঙ্কে এটি হারাবে।
+settings.fonts.delete.confirm = {name} মুছবেন?
+settings.fonts.delete.note = ফোনগুলো পরের সিঙ্কে এটি হারাবে।
 settings.fonts.upload.label = ফন্ট আপলোড
 settings.fonts.upload.tip = TTF, OTF বা WOFF2 ফাইল বেছে নিন
 settings.fonts.dialog.title = {name} যোগ করুন
@@ -3508,7 +3519,8 @@ settings.savedwords.edit.label = টীকা সম্পাদনা
 settings.savedwords.edit.aria = {word}-এর টীকা সম্পাদনা
 settings.savedwords.delete.aria = {word} শব্দ মুছুন
 settings.savedwords.delete.label = শব্দ মুছুন
-settings.savedwords.delete.confirm = {word} মুছবেন? ফোন পরের সিঙ্কে এটি হারাবে।
+settings.savedwords.delete.confirm = {word} মুছবেন?
+settings.savedwords.delete.note = ফোন পরের সিঙ্কে এটি হারাবে।
 settings.savedwords.dialog.title = {word}-এর টীকা
 settings.savedwords.note.label = টীকা
 settings.savedwords.save.tip = এই টীকা সংরক্ষণ করুন
@@ -4655,7 +4667,7 @@ common.help.installed-app.more = কোনো .md, My Clippings.txt বা Bookc
 
 # The ☰ drawer button, phone only.
 common.help.topbar.menu.term = মেনু (☰)
-common.help.topbar.menu.what = ড্রয়ার: সব স্ক্রিন, নিজের প্রোফাইল, আর যাচাই বাকি ইমপোর্টের তালিকা।
+common.help.topbar.menu.what = ড্রয়ার: সব স্ক্রিন, আর নিজের প্রোফাইল।
 common.help.topbar.menu.more = এখানকার “যোগ” আর “খোঁজ” সবসময় ফাঁকা থেকে শুরু হয়, আপনি যে পাতা থেকেই আসুন। বন্ধ করতে বাঁদিকে সরান বা বাইরে ছুঁয়ে দিন।
 
 # The floating phone nav.
@@ -4814,12 +4826,14 @@ identity.signature.save.tip = এই সইটা রাখুন
 identity.signature.save.blocked.bad = এই ছবিটা ব্যবহার করা যাবে না
 identity.signature.ink.label = কালির জোর
 identity.signature.preview.failed = ছবিটা পরিষ্কার করা গেল না
-frame.dialog.title = ফ্রেম — {name}
+frame.dialog.title.cover = কভার ঠিক করুন
+frame.dialog.title.poster = পোস্টার ঠিক করুন
+frame.dialog.title.portrait = প্রতিকৃতি ঠিক করুন
+frame.dialog.title.picture = ছবি ঠিক করুন
 frame.save.tip = এই ফ্রেমিং ব্যবহার করুন
 frame.stage.aria = {name}-এর ছবির ফ্রেম। ছবি টেনে বা তীর চিহ্নের কী দিয়ে সরান।
-frame.hint.face = বৃত্তে দেখানো হবে — ঝাপসা অংশ কেটে যাবে
-frame.hint.work = ২:৩ ছবি হিসেবে দেখানো হবে — ফ্রেমের ভেতরটুকুই থাকবে
-frame.hint.board = ৩:২ ছবি হিসেবে দেখানো হবে — ফ্রেমের ভেতরটুকুই থাকবে
+frame.hint.face = টেনে সরান, স্লাইডারে ছোট-বড় করুন — ঝাপসা অংশ কেটে যাবে
+frame.hint.move = টেনে সরান, স্লাইডারে ছোট-বড় করুন
 frame.preparing = ছবিটা ফ্রেম করার জন্য খোলা হচ্ছে…
 frame.zoom.label = জুম
 frame.fill.label = ফ্রেম ভরুন
@@ -4857,7 +4871,6 @@ identity.portrait.zoom.aria = {name}-এর ছবি পুরো স্ক্�
 identity.portrait.small = {n}px-এর কম
 identity.portrait.soft = কম কনট্রাস্ট
 identity.portrait.ratio = {a}:{b}, ছেঁটে বসানো
-identity.portrait.global = রেকর্ডের নিজের ছবি
 
 identity.picture.fetch.label = খুঁজে আনুন
 identity.picture.fetch.tip = সোর্সগুলোতে আরও ভালো ছবি আছে কিনা দেখুন
@@ -4866,9 +4879,9 @@ identity.picture.upload.tip = এই মেশিনের একটা ফা�
 identity.picture.upload.aria = {name}-এর জন্য ছবির ফাইল বাছুন
 identity.picture.paste.label = URL বসান
 identity.picture.paste.tip = ওয়েব থেকে, ঠিকানা দিয়ে
-identity.picture.promote.label = পরিচয়ের ছবি করে দিন
+identity.picture.promote.label = চরিত্রের ছবি করে দিন
 identity.picture.promote.tip = সব জায়গায় এইটাই চলুক
-identity.picture.promote.ask.title = এই ছবিটাই পরিচয়ের ছবি করে দেব?
+identity.picture.promote.ask.title = এই ছবিটাই চরিত্রের ছবি করে দেব?
 identity.picture.promote.ask.body = যে কাজগুলো নিজের ছবি বসায়নি, সবখানে এটাই চরিত্রটার ছবি হবে। এই কাজের নিজের ছবি যেমন আছে তেমনই থাকবে।
 identity.picture.promote.ask.verb = হ্যাঁ, সব জায়গায় বসান
 identity.portrait.from.identity = চরিত্রের নিজের ছবি
@@ -4887,7 +4900,7 @@ identity.row.credited.label = কৃতিত্ব দেওয়া হয়
 identity.facts.part = ভূমিকা
 identity.facts.first = প্রথম আসে
 identity.facts.age = এখানে বয়স
-identity.facts.none = দেওয়া হয়নি
+identity.facts.none = দেওয়া নেই
 
 identity.row.note.for = {name}-এর ক্রেডিটের নোট
 
@@ -4907,7 +4920,7 @@ identity.count.favourites.other = প্রিয়
 identity.count.favourites.tip = এই কাজে এই চরিত্রের প্রিয় লাইনগুলো খুঁজুন
 identity.count.quotes.tip = এই কাজে এই চরিত্রের বলা লাইন খুঁজুন
 
-identity.row.global.label = বিশ্বজনীন রেকর্ড খুলুন
+identity.row.global.label = চরিত্রের পাতা খুলুন
 identity.row.global.sub = সব কাজ জুড়ে
 
 # --- giving a work-level character a SECOND work (the owner's item 3). The label
@@ -4937,7 +4950,7 @@ identity.local.names.hint = এক লাইনে একটা নাম। প
 identity.local.names.placeholder = যে নামটা ছাপা হবে\\nআরেকটা বানান
 identity.row.local-desc.label = এই কাজে ইনি কে
 identity.row.local-desc.sub = শুধু এই কাজে
-identity.row.local-desc.none = নেই
+identity.row.local-desc.none = দেওয়া নেই
 identity.local.names.saved = নাম সেভ হয়েছে — প্রথম লাইনটা ছাপা হবে
 identity.credit.add.blocked = আগে অভিনেতার নাম দিন
 # ---- অভিনেতার ব্লক, char-film আর char-game-এ -----------------------
@@ -4946,7 +4959,7 @@ identity.section.voiceby = কণ্ঠে
 identity.seg.played = অভিনয়ে
 identity.seg.voiced = কণ্ঠে
 identity.section.dubbedby = ডাবিংয়ে
-identity.credit.unnamed = এখনও নাম দেওয়া হয়নি
+identity.credit.unnamed = দেওয়া নেই
 identity.credit.no-performer = কেউ অভিনয় করেননি
 identity.credit.add.dub.lang.label = কোন ভাষায় ডাব
 identity.credit.add.save.label = ক্রেডিট যোগ করুন
@@ -4963,29 +4976,31 @@ identity.credit.remove.tip = এই কৃতিত্ব সরিয়ে দ
 
 
 
-identity.section.identity.label = পরিচয়
-identity.section.identity.note = সব কাজে পৌঁছয়।
+identity.section.identity.label = চরিত্রটি
+identity.section.identity.note = এখানে বদলালে সব কাজেই বদলাবে।
 identity.section.person.label = মানুষটি
 identity.section.company.label = সংস্থাটি
+identity.section.studio.label = স্টুডিওটি
 identity.section.links.label = লিংক
 identity.section.works.label.one = কাজ · {n}
 identity.section.works.label.other = কাজ · {n}
-identity.section.itself.label.character = পরিচয়টা নিজেই
+identity.section.itself.label.character = এই চরিত্রটি
 identity.section.itself.label.person = এই মানুষটি
 identity.section.itself.label.company = এই সংস্থাটি
+identity.section.itself.label.studio = এই স্টুডিওটি
 # রেকর্ডের নামগুলো একটাই ঘরে — সার্ভার বরাবর গোটা সেটই নেয়, আর প্রথম খালি-নয় লাইনটাই
 # ছাপা নাম হয়।
 identity.row.canonical.hint = এক লাইনে একটা নাম। প্রথমটা সব জায়গায় দেখায়; বাকিগুলো অন্য বানান, খুঁজলে পাওয়া যাবে। বদলালে সব বই-সিনেমাতেই বদলাবে।
 identity.row.canonical.saved = নাম সেভ হয়েছে — প্রথম লাইনটা ছাপা হবে
-identity.row.canonical.label = আসল নাম
-identity.row.canonical.alone = রেকর্ডে এই একটাই বানান
+identity.row.canonical.alone = অন্য কোনও বানান নেই
 identity.row.name.label = নাম
 identity.row.sort.label = তালিকার নাম
 identity.row.sort.none = নামের মতোই
 identity.row.sort.sub.character = তালিকায় এটা কোথায় বসবে
 identity.row.sort.sub.person = তালিকায় এঁর নাম কোথায় বসবে
 identity.row.sort.sub.company = তালিকায় এর নাম কোথায় বসবে
-identity.row.born.none = লেখা নেই
+identity.row.sort.sub.studio = তালিকায় এর নাম কোথায় বসবে
+identity.row.born.none = দেওয়া নেই
 identity.row.born.sub.character = গল্পের ভিতরের, যদি কোনও কাজ বলে থাকে
 identity.row.link.add.label = লিংক যোগ
 identity.row.link.add.tip = এই রেকর্ডের একটা ঠিকানা পেস্ট করুন
@@ -5022,13 +5037,15 @@ identity.performers.unlinked.tip = এই অভিনেতার কোনো 
 identity.strip.order.hint = মুক্তির ক্রমে সাজানো।
 identity.tile.face.played = {name} — {actor}-এর অভিনয়ে
 identity.row.merge.label.character = আরেকটা চরিত্রের সঙ্গে জুড়ে দিন
-identity.row.merge.sub.character = দুটো পরিচয় এক হয়ে যায়; কাজের রেকর্ড যেমন ছিল তেমনই আসে
+identity.row.merge.sub.character = এর কাজগুলো এখানে চলে আসে, দুটো মিলে এক হয়ে যায়
 identity.row.merge.label.person = আরেকজনের সঙ্গে জুড়ে দিন
 identity.row.merge.label.company = আরেকটা সংস্থার সঙ্গে জুড়ে দিন
-identity.row.merge.sub.person = তাঁর নাম আর বানানগুলো এক রেকর্ডে চলে আসে
-identity.row.merge.sub.company = এর নাম আর বানানগুলো এক রেকর্ডে চলে আসে
-identity.row.remove-all.label = সব কাজ থেকে সরান
-identity.row.remove-all.sub = একটা করে কাজ
+identity.row.merge.label.studio = আরেকটা স্টুডিওর সঙ্গে জুড়ে দিন
+identity.row.merge.sub.person = তাঁর নাম আর বানানগুলো এখানে চলে আসে, দুটো মিলে এক হয়ে যায়
+identity.row.merge.sub.company = এর নাম আর বানানগুলো এখানে চলে আসে, দুটো মিলে এক হয়ে যায়
+identity.row.merge.sub.studio = এর নাম আর বানানগুলো এখানে চলে আসে, দুটো মিলে এক হয়ে যায়
+identity.row.remove-all.label = কাজ থেকে সরান
+identity.row.remove-all.sub = কোন কাজ থেকে চরিত্রটা সরাবেন, বেছে নিন
 
 identity.choose.work.hint = এখানে একাধিক জিনিস আছে। কোনটা চান?
 identity.choose.work.sub = কাজটার নিজের পাতা
@@ -5038,16 +5055,19 @@ identity.choose.actor.sub = অভিনেতার নিজের রেক�
 identity.choose.global.sub = সব কাজ মিলিয়ে চরিত্রটা
 identity.choose.roles.hint = এতে এঁর একাধিক চরিত্র আছে। কোনটা চান?
 identity.choose.role.sub = চরিত্রটা, এই কাজটা যেভাবে তাকে দেখায়
-identity.remove-all.ask.title = এতে চরিত্রটা সব কাজ থেকেই সরে যাবে
-identity.remove-all.ask.body = একসঙ্গে সব খোলা যায় না: প্রতিটা কাজ নিজে খুলে দিন। প্রতিটা কাজের রেকর্ড, উদ্ধৃতি আর ছবি থেকেই যাবে।
-identity.remove-all.unlink.sub = এই কাজটা খুলে দিন
+identity.remove-all.ask.title = কাজ থেকে সরান
+identity.remove-all.ask.body = প্রতিটা সারি চরিত্রটাকে একটা কাজ থেকে সরায়। কাজটির তথ্য, উদ্ধৃতি আর ছবি থেকেই যাবে।
+identity.remove-all.unlink.sub = এই কাজ থেকে সরান
 identity.row.delete.label.person = এই মানুষটিকে মুছুন
 identity.row.delete.label.company = এই সংস্থাটিকে মুছুন
+identity.row.delete.label.studio = এই স্টুডিওটিকে মুছুন
 identity.row.delete.sub.person = নামগুলো যায়; কাজ আর চরিত্র থাকে
 identity.row.delete.sub.company = নামগুলো যায়; কাজগুলো থাকে
+identity.row.delete.sub.studio = নামগুলো যায়; কাজগুলো থাকে
 identity.works.add.character.tip = এই চরিত্র আছে এমন একটা কাজ যোগ করুন
 identity.works.add.person.tip = এঁর নাম আছে এমন একটা কাজ যোগ করুন
 identity.works.add.company.tip = এর নাম আছে এমন একটা কাজ যোগ করুন
+identity.works.add.studio.tip = এর নাম আছে এমন একটা কাজ যোগ করুন
 identity.alias.title = অন্য বানান
 identity.alias.body = এর যে কোনও বানানে নাম এলে নতুন রেকর্ড না হয়ে এখানেই আসে। এই বানানগুলো কোথাও দেখানো হয় না।
 identity.alias.none = অন্য কোনও বানান নেই।
@@ -5060,6 +5080,7 @@ identity.alias.split.done = {alias} এখন নিজের রেকর্ড
 identity.merge.title = আরেকটা রেকর্ড এতে মেলান
 identity.merge.body = একই মানুষের দুটো রেকর্ড এক হয়ে যাবে; থাকবে {name}।
 identity.merge.body.company = একই সংস্থার দুটো রেকর্ড এক হয়ে যাবে; থাকবে {name}।
+identity.merge.body.studio = একই স্টুডিওর দুটো রেকর্ড এক হয়ে যাবে; থাকবে {name}।
 identity.merge.search.placeholder = অন্য রেকর্ডটা খুঁজুন…
 identity.merge.search.into = {name}-এর সঙ্গে যে রেকর্ড মেলাবেন…
 identity.merge.confirm.title = {name}-কে {into}-এ মেলাবেন?
@@ -5129,16 +5150,17 @@ board.strip.shown.label = {total}টার মধ্যে {n}টা দেখ�
 # is the owner's own word for a thing left lying (v3.7), so the button says what
 # it clears rather than naming a category.
 metadata.prune.count.label = {n}টা সরান
-metadata.prune.tip = কোনও কাজ যাদের দিকে তাকায় না, সেই মানুষ আর চরিত্রদের ঝুড়িতে পাঠায়
-metadata.prune.confirm.title = {n}টা রেকর্ড সরাবেন?
-metadata.prune.confirm.body = আপনার সংগ্রহে কোথাও এঁদের উল্লেখ নেই। এঁরা বিনে যাবেন, সেখান থেকে যে কাউকে ফেরাতে পারেন।
+metadata.prune.tip = কোনও কাজ যাদের দিকে তাকায় না, সেই মানুষ আর চরিত্রদের মুছে দেয়
+metadata.prune.confirm.title.one = {n}টা রেকর্ড সরাবেন?
+metadata.prune.confirm.title.other = {n}টা রেকর্ড সরাবেন?
+metadata.prune.confirm.body = আপনার সংগ্রহে কোথাও এঁদের উল্লেখ নেই।
 metadata.prune.confirm.people.one = {n} জন মানুষ
 metadata.prune.confirm.people.other = {n} জন মানুষ
 metadata.prune.confirm.characters.one = {n}টা চরিত্র
 metadata.prune.confirm.characters.other = {n}টা চরিত্র
 metadata.prune.confirm.cta = সরান
-metadata.prune.toast.one = {n}টা রেকর্ড সরানো হল — ডাস্টবিনে আছে
-metadata.prune.toast.other = {n}টা রেকর্ড সরানো হল — ডাস্টবিনে আছে
+metadata.prune.toast.one = {n}টা রেকর্ড সরানো হল
+metadata.prune.toast.other = {n}টা রেকর্ড সরানো হল
 error.prune = সরানো গেল না
 
 # ---- a bin entry's works, and the face an identity entry took ------------
