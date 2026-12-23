@@ -191,7 +191,24 @@ function phrase(u, kind, piece) {
 // in the owner's own words about a card's speaker-omitting branch that its call
 // site made unreachable.
 
+// A PAGE NUMBER, OR A RANGE OF THEM: digits in any script, or the small roman
+// numerals of a book's front pages. The Android app's rule (placeWords in its
+// quote_text.dart), widened from 0-9 to every decimal digit because a page typed
+// in Bengali numerals has always been captioned here and still should be.
+const PAGE = String.raw`\p{Nd}[\p{Nd},]*|(?=[ivxl])(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})`
+const BARE_PAGE = new RegExp(String.raw`^(?:${PAGE})(?:\s*[-–]\s*(?:${PAGE}))?$`, 'u')
+
+// placeWords — a book's location as it is printed. `location` is free text and the
+// importers already store "p.157" and "loc.610-612", so the page word `key` goes
+// on a bare page number only; anything that says what it is stays as typed. It
+// used to go on everything, and a shared Kindle highlight read "p.p.157".
+export function placeWords(location, key) {
+  const at = s(location)
+  return BARE_PAGE.test(at) ? t(key, { n: at }) : at
+}
+
 // ---- band 2: where in the work ---------------------------------------------
+
 //
 // WHERE IN THE BOOK, AND ONE ANSWER RATHER THAN TWO.
 //
@@ -238,6 +255,5 @@ export function locatorMeta(a) {
       ? t('common.locator.chapter.label', { name })
       : name
   }
-  const at = s(a?.location)
-  return at ? t('common.locator.page.label', { n: at }) : ''
+  return placeWords(a?.location, 'common.locator.page.label')
 }

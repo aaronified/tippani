@@ -1653,7 +1653,8 @@ function DuplicatesPanel({ onDone, onFlash, arriveScanning = false, onArrived = 
   async function merge(into, from, kind) {
     // "book(s)" became a plural family, and the second half of the sentence has
     // to agree with it — hence a whole message per form, not a shared tail.
-    if (!(await ask(t('metadata.duplicates.merge.confirm', { count: from.length, n: from.length })))) return
+    // NOTHING HERE PUTS IT BACK: the server deletes the other copies and keeps nothing to restore.
+    if (!(await ask(t('metadata.duplicates.merge.confirm', { count: from.length, n: from.length }), { danger: true, reversible: false }))) return
     setBusy(true)
     setErr('')
     const r = await json('POST', kind === 'movie' ? '/movies/merge' : '/books/merge', { into, from })

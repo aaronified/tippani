@@ -59,10 +59,12 @@ describe('locatorMeta — the chapter beats the page', () => {
 
   // `location` IS FREE TEXT — the column's own comment says so ("free text
   // page/loc/%"), because a Kindle position and a percentage both live in it.
-  // So it is trimmed and printed, never parsed as a number.
-  it('prints a locator that is not a page number at all', () => {
-    expect(locatorMeta({ location: 'loc. 2451' })).toBe('P. loc. 2451')
-    expect(locatorMeta({ location: '  63%  ' })).toBe('P. 63%')
+  // So it is trimmed and printed, and "P." goes on a bare page number only: the
+  // importers store "p.157", which the prefix used to double (issue 185).
+  it('prints a locator that says what it is as typed', () => {
+    expect(locatorMeta({ location: 'p.157' })).toBe('p.157')
+    expect(locatorMeta({ location: 'loc. 2451' })).toBe('loc. 2451')
+    expect(locatorMeta({ location: '  63%  ' })).toBe('63%')
   })
 })
 

@@ -131,12 +131,11 @@ function callsAScreenABoard(value) {
 //
 // The English shapes do not transfer, because Bengali marks the relation with a
 // genitive ending glued to the noun — গ্রন্থাগারের বোর্ড, "the Library's board" —
-// rather than with word order and a preposition. Nor does proximity: the only two
-// strings in bn.txt holding বোর্ড beside a work noun are both CORRECT.
-// `quotes.help.boards.what` draws the ruling's own analogy (the Library is a list
-// of books as this screen is a list of boards) and `common.help.selecting.more`
-// is two clauses about two different selections. A scan wrong on every string it
-// matches is a scan worth nothing, so this asks for the genitive.
+// rather than with word order and a preposition. Nor does proximity: a string can
+// hold বোর্ড beside a work noun and be CORRECT, as `quotes.help.boards.what` is,
+// drawing the ruling's own analogy (the Library is a list of books as this screen
+// is a list of boards). A scan that reds a correct string is a scan worth
+// nothing, so this asks for the genitive.
 //
 // কীবোর্ড is "keyboard" and ক্লিপবোর্ড is "clipboard". Both END in বোর্ড and
 // neither is one — Bengali writes no word boundary a regex could use here, so

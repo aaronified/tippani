@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A page number is said once, and nothing describes what is not there.** “p.” goes on a bare
+  page number only, on the card and in what you share, where an imported “p.157” read “p.p.157”.
+  Re-verify checks a saved person who has no works, and says when a supplier has no key, so
+  nothing was asked. The help and an empty anthology no longer describe the selection mode the
+  web page lost, and merging two copies of a work says it cannot be undone (#185, #187).
+
 - **Nothing is deleted or merged without a way back.** Delete on a work’s Details sheet asks
   what the menu’s Delete asks. The message after merging people or characters offers Undo, and
   the merge question and the help no longer speak of a bin the web page has not got. Re-verify

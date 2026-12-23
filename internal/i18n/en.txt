@@ -1445,7 +1445,7 @@ anthologies.form.intro.placeholder = Why these lines, and in this order.
 # The anthology as it reads. {title} falls back to this while it is loading.
 anthologies.read.title.fallback = Anthology
 anthologies.read.back.label = All anthologies
-anthologies.read.empty = Nothing here yet. Select quotes in the Library, Catalogue or Quotes and choose {em1} from the selection bar.
+anthologies.read.empty = Nothing here yet. Search for lines and choose {em1} on the results, or choose it from a book’s or film’s own menu.
 
 # One entry. The reader's note reads ABOVE the quote, which is the shape of every
 # anthology ever printed: the editor introduces the piece, then the piece speaks.
@@ -2690,6 +2690,8 @@ reverify.skipped.person.one = {name} had nothing saved, so was not checked.
 reverify.skipped.person.other = {n} people had nothing saved, so they were not checked.
 reverify.unmatched.person.one = No confident match was found for {name}, so it was not checked.
 reverify.unmatched.person.other = No confident match was found for {n} people, so they were not checked.
+reverify.no-source.person.one = {name} was not checked: no source is set up for this kind. {source} needs its key in Metadata › Sources.
+reverify.no-source.person.other = {n} people were not checked: no source is set up for their kind. {source} needs its key in Metadata › Sources.
 reverify.skipped.reason.one = {name} was not checked: {reason}
 reverify.skipped.reason.other = {n} were not checked: {reason}
 reverify.failed.reason.one = {name} could not be checked: {reason}
@@ -4413,8 +4415,6 @@ search.help.characters.more = Works for films, shows and games.
 search.help.dates.term = Dates & decades
 search.help.dates.what = A decade ("1990s", "90s", "380s BCE") finds works from it; a date ("2026-07-14") finds what you saved that day.
 
-search.help.select.term = Select
-search.help.select.what = Tick a set of results for a bulk tag or field edit.
 
 # ---------------------------------------------------------------------------
 # quotes.help.* — the "?" panel’s section for Quotes.
@@ -4516,9 +4516,9 @@ anthologies.help.new.term = New anthology
 anthologies.help.new.what = A title and an introduction. Two anthologies can share a title.
 anthologies.help.new.more = The introduction says why these lines, in this order. Blank lines between paragraphs are kept.
 
-# How quotes get in — from another screen’s selection bar.
+# How quotes get in — from search results, a work’s menu or a source.
 anthologies.help.adding.term = Adding quotes
-anthologies.help.adding.what = Select books, films or quotes, then choose Add to anthology from the selection bar. A selected work adds its quotes.
+anthologies.help.adding.what = Press Add to anthology on search results or in a book or film’s own menu, or give an anthology a source. A work adds its quotes.
 anthologies.help.adding.more = They're added at the end, in order. Quotes already here are skipped, and the message says how many were added.
 
 # The paragraph the reader writes above one gathered quote.
@@ -4802,14 +4802,6 @@ common.help.topbar.help.what = This list: the controls on the current screen, pl
 common.help.topbar.avatar.term = Avatar chip
 common.help.topbar.avatar.what = Opens your profile: photo, name, password, switching accounts and logging out — and for admins, user management and recovery tools.
 
-# Multi-select and the bar it opens.
-common.help.selecting.term = Selecting several
-common.help.selecting.what = Act on several cards at once — quotes, books, films and shows alike.
-common.help.selecting.how.1 = Tick a card’s corner, Ctrl-click it, or Select from its own menu.
-common.help.selecting.how.2 = Shift-click selects a range. Select all takes only what is on screen.
-common.help.selecting.how.3 = A bar appears with three actions; the rest are under ⋯. Hold one to see its name.
-common.help.selecting.more = For quotes: colour, ♥ and quiz on the bar; tags, sticker, move to a board and delete under ⋯. For works: fill gaps, move to a shelf, quiz, and delete under ⋯. With exactly one selected, Edit appears. Deleting asks you to confirm, and one Undo brings them all back.
-
 # Favouriting one quote from its own menu.
 common.help.favourite.term = Favourite one thing
 common.help.favourite.what = Right-click a quote (long-press on a phone) and choose Favourite, next to Edit and Delete.
@@ -4817,13 +4809,13 @@ common.help.favourite.more = The ♥ on the card does the same but only shows on
 
 # The right-click menu on a book, film or show cover.
 common.help.cover-menu.term = A cover’s own menu
-common.help.cover-menu.what = Right-click a book, film or show (long-press on a phone) for Select, Fill gaps, quiz, Edit and Delete.
-common.help.cover-menu.more = The same actions as the selection bar, for one item. Delete asks first, says how many quotes go with it, and offers Undo.
+common.help.cover-menu.what = Right-click a book, film or show (long-press on a phone) for Add source file, Edit, Add to anthology and Delete.
+common.help.cover-menu.more = Delete asks first, says how many quotes go with it, and offers Undo.
 
-# The selection-bar action that fetches only the EMPTY fields.
-common.help.fill-gaps.term = Fill gaps
-common.help.fill-gaps.what = For selected books, films or shows: fetches metadata and fills only the empty fields.
-common.help.fill-gaps.more = Anything you've filled in is left alone, so there's no preview. To review every difference, use Re-verify in Metadata.
+# Fetching only the EMPTY fields, from the Metadata list’s bulk bar.
+common.help.fill-gaps.term = Fetch empty fields
+common.help.fill-gaps.what = In Metadata, tick works in the list and press Fetch empty… to fill only their empty fields.
+common.help.fill-gaps.more = What you have filled in is not touched, and nothing is saved until you approve it. Re-verify, beside it, shows every difference.
 
 # The circled i beside a control.
 common.help.info-dots.term = Info dots
@@ -4850,7 +4842,7 @@ common.help.bottom-bar.more = Search is in the top bar instead. The bar hides as
 # What holding a finger down does.
 common.help.long-press.term = Long press
 common.help.long-press.what = What it does depends on what is under your thumb.
-common.help.long-press.more = On a shelf card, it selects the card; where there is nothing to select, it opens the card's menu. On a control, it shows the control's name without pressing it. On quote text, it lets your phone select the text.
+common.help.long-press.more = On a card, it opens the card’s menu. On a control, it shows the control’s name without pressing it. On quote text, it lets your phone select the text.
 
 # --- Pointer devices only — the tab strip, hover, the keyboard ---
 

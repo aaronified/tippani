@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -372,10 +373,10 @@ func TestReverifyApplyPerson(t *testing.T) {
 
 // A person no source could be matched to was not compared with anything, so the
 // preview must not answer "ok" for them: the review counts an ok item with no
-// diffs as up to date. A director with no TMDB key is such a person, and needs
-// no stub: there is nobody to ask.
+// diffs as up to date. The stand-in TMDB knows nobody.
 func TestReverifyAPersonNobodyMatchedIsNotUpToDate(t *testing.T) {
 	srv := newTestServer(t)
+	tmdbStandIn(t, srv, `{"results":[]}`)
 	h := srv.Handler()
 	c := signupAdmin(t, h)
 	c.mustDo("PUT", "/people", map[string]any{"kind": "director", "name": "Oriel Thistlewick", "bio": "kept"}, 200)
@@ -388,6 +389,70 @@ func TestReverifyAPersonNobodyMatchedIsNotUpToDate(t *testing.T) {
 	}
 	if res.Changed != 0 || len(res.Items[0].Diffs) != 0 {
 		t.Fatalf("an unmatched person carries changes: %+v", res)
+	}
+}
+
+// tmdbStandIn gives srv a TMDB key and a TMDB that answers a person search with
+// found and every person with one biography.
+func tmdbStandIn(t *testing.T, srv *Server, found string) {
+	t.Helper()
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/search/person" {
+			fmt.Fprint(w, found)
+			return
+		}
+		fmt.Fprint(w, `{"name":"Oriel Thistlewick","biography":"Made two films.","birthday":"1931-05-02"}`)
+	}))
+	t.Cleanup(ts.Close)
+	srv.TMDB = &metadata.TMDB{Key: "test-key", BaseURL: ts.URL}
+}
+
+// Where the supplier a kind is looked up with has no key, nothing was asked, and
+// "no confident match" would say something had been (issue 187).
+func TestReverifyAPersonWithNoSourceSetUpSaysSo(t *testing.T) {
+	srv := newTestServer(t)
+	h := srv.Handler()
+	c := signupAdmin(t, h)
+	for kind, supplier := range map[string]string{"director": "tmdb", "actor": "tmdb", "studio": "igdb", "publisher": "igdb"} {
+		name := "Unasked " + kind
+		c.mustDo("PUT", "/people", map[string]any{"kind": kind, "name": name, "bio": "kept"}, 200)
+		res := decode[reverifyResp](t, c.mustDo("POST", "/metadata/reverify", map[string]any{
+			"people": []map[string]any{{"kind": kind, "name": name}},
+		}, 200))
+		if len(res.Items) != 1 || res.Items[0].Status != "no_source" || res.Items[0].Source != supplier {
+			t.Errorf("%s with no key: %+v", kind, res.Items)
+		}
+	}
+}
+
+// The People console names a role from a record's credits, so a director with no
+// works is asked about as an "author" (issue 187). The saved record is checked
+// all the same, under the role it was saved as, and the apply lands on it.
+func TestReverifyChecksASavedPersonAskedUnderAnotherRole(t *testing.T) {
+	srv := newTestServer(t)
+	tmdbStandIn(t, srv, `{"results":[{"id":7}]}`)
+	h := srv.Handler()
+	c := signupAdmin(t, h)
+	c.mustDo("PUT", "/people", map[string]any{"kind": "director", "name": "Oriel Thistlewick"}, 200)
+
+	res := decode[reverifyResp](t, c.mustDo("POST", "/metadata/reverify", map[string]any{
+		"people": []map[string]any{{"kind": "author", "name": "oriel thistlewick"}},
+	}, 200))
+	if len(res.Items) != 1 || res.Items[0].Status != "ok" || res.Items[0].Kind != "director" || res.Items[0].Name != "Oriel Thistlewick" {
+		t.Fatalf("a saved director asked as an author: %+v", res.Items)
+	}
+	applied := decode[reverifyApplyResp](t, c.mustDo("POST", "/metadata/reverify/apply", map[string]any{
+		"items": []map[string]any{{"type": "person", "kind": res.Items[0].Kind, "name": res.Items[0].Name,
+			"set": map[string]any{"bio": "Made two films."}}},
+	}, 200))
+	if applied.Applied != 1 {
+		t.Fatalf("the apply: %+v", applied)
+	}
+	got := decode[struct {
+		Bio string `json:"bio"`
+	}](t, c.mustDo("GET", "/people/id/"+itoa(recordID(t, c, "Oriel Thistlewick")), nil, 200))
+	if got.Bio != "Made two films." {
+		t.Errorf("the director's bio after the apply: %q", got.Bio)
 	}
 }
 

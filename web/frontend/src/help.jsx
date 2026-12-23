@@ -138,7 +138,6 @@ const SHELL_COMMON = [
   entry('common.help.topbar.search', { icon: <IconSearch /> }),
   entry('common.help.topbar.help', { icon: <IconHelp /> }),
   entry('common.help.topbar.avatar'),
-  entry('common.help.selecting', { how: 3, more: true }),
   entry('common.help.favourite', { more: true }),
   entry('common.help.cover-menu', { more: true }),
   entry('common.help.fill-gaps', { more: true }),
@@ -235,7 +234,6 @@ export const HELP = {
     entry('search.help.sections'),
     entry('search.help.characters', { how: 1, more: true }),
     entry('search.help.dates'),
-    entry('search.help.select'),
   ]),
   quotes: section('nav.tab.quotes.label', [
     entry('quotes.help.what-lives-here'),
@@ -362,8 +360,7 @@ const GUIDE_ORDER = [
   'movies',
   'movie-detail',
   'quotes',
-  // Directly under Quotes, because that is where an anthology is composed from:
-  // the door in is the selection bar on the screens that hold the lines.
+  // Directly under Quotes, because an anthology is composed from the lines there.
   'anthologies',
   'search',
   'capture',
@@ -386,8 +383,8 @@ const GUIDE_ORDER = [
 // being a dead end.
 //
 // The shell goes LAST, under "Everywhere". It is the longest section and the least
-// screen-specific, and putting it first is what made every panel open on four
-// paragraphs about the selection bar.
+// screen-specific, and putting it first made every panel open on four paragraphs
+// that were not about the screen.
 export function helpGuide(touch = false) {
   // `titleKey` rides along beside the resolved title for the same reason a row
   // carries its key: the heading is a fact about which screen this is, and a test
