@@ -86,8 +86,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#358 | Lookup and server settings screens | medium | open |
 | tippani-app#360 | Continue listening cuts a long title | medium | open |
 | tippani-app#361 | A refused offline change is not shown | medium | open |
-| tippani-app#363 | Overlapping character chips and detail page leftovers | medium | open |
-| tippani-app#365 | Leftovers from the dialogs and editing pass | medium | open |
+| tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
+| tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -156,3 +156,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: tippani#184 closed (tippani#186, 982db86); filed tippani#187. Server fixer started on tippani#185 and #187.
 - 2026-12-23: tippani-app#323 closed (tippani-app#364, ec54d0b); filed tippani-app#365. App fixer started on tippani-app#363 and #365.
 - 2026-12-23: tippani#185 and #187 closed (tippani#188, c228dd6); filed tippani#189. Server fixer started on tippani#162.
+- 2026-12-23: tippani-app#363 and #365 closed (tippani-app#366). App fixer started on tippani-app#324.
