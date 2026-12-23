@@ -1,0 +1,95 @@
+// A reader turns the type right up on a phone, and the screens still hold them:
+// nothing slides sideways, no word is cut in two, and the words and drawings that
+// answer the type dials grow with them.
+//
+// ISSUE #155, "Large text breaks layouts": the theme screen and a long book's page
+// slid under the thumb, quote boards and source names broke mid-word, the section
+// menu printed "Catalogu" over an "e", and the shelf's author lines, the account
+// card's sentences and every drawing stayed the size they were at 100%.
+//
+// SETUP KNOWS: `PUT /auth/me/preferences` with sizeDisplay, sizeUi, sizeMono and
+// sizeHand, the four type dials. Turning them on the Theme screen is that screen's
+// journey, not this one's.
+//
+// THE MUTATIONS, each run and put back:
+//   - `white-space: nowrap` put back on a toggle's options: red, the theme screen
+//     slides;
+//   - `flex-wrap` taken off the book page's split: red, the book's page slides;
+//   - the boards' column floor put back to `220px`-style fixed tracks: red,
+//     "Bengali" and "Proverbs" split;
+//   - the source rows' narrow layout taken out: red, "Wikipedia" split;
+//   - `.hand-card.more-menu` taken out: red, "Catalogue" split in the menu;
+//   - the shelf's author line put back to 13px: red, it grew by 1.0;
+//   - `--text-sm` taken out of the theme: red, "Switch account" grew by 1.0;
+//   - `zoom` taken off `.tp-glyph`: red, the Menu drawing grew by 1.0.
+
+import { expect, it } from 'vitest'
+
+import { openApp, PHONE } from './harness/world.mjs'
+
+const app = openApp({ viewport: PHONE })
+
+const dials = (n) => app.setup('PUT', '/auth/me/preferences', { sizeDisplay: n, sizeUi: n, sizeMono: n, sizeHand: n })
+
+const nothingThrew = () => expect(app.pageErrors(), 'the page threw on the way').toEqual([])
+
+it('no screen slides sideways', async () => {
+  await dials(175)
+
+  await app.goto('/settings/theme')
+  await app.see('Which one you see')
+  expect(await app.sideways(), 'the theme screen slides').toBe(0)
+
+  await app.goto('/library')
+  await app.press('Heather beneath Thistle')
+  await app.see('Capture a quote')
+  expect(await app.sideways(), 'a long book’s page slides').toBe(0)
+
+  await app.goto('/metadata/sources')
+  await app.press('More information: All sources')
+  expect(await app.sideways(), 'a help popup widens the screen').toBe(0)
+
+  nothingThrew()
+})
+
+it('no word is cut in two', async () => {
+  await dials(175)
+
+  await app.goto('/quotes')
+  await app.see('Bengali Proverbs')
+  expect(await app.splitWords(), 'on the quote boards').toEqual([])
+
+  await app.goto('/metadata/sources')
+  await app.see('Wikipedia')
+  expect(await app.splitWords(), 'among the sources').toEqual([])
+
+  await app.goto('/catalogue')
+  await app.press('Sections')
+  await app.see('Library')
+  expect(await app.splitWords(), 'in the sections menu').toEqual([])
+
+  nothingThrew()
+})
+
+it('the words and drawings grow with the type', async () => {
+  const measure = async () => {
+    await app.goto('/library')
+    await app.see('Rhoda Thurlow')
+    const author = await app.sizeOf('Rhoda Thurlow')
+    const drawing = await app.drawingOf('Menu')
+    await app.goto('/profile')
+    await app.see('Switch account')
+    return { author, drawing, account: await app.sizeOf('Switch account') }
+  }
+
+  await dials(100)
+  const before = await measure()
+  await dials(175)
+  const after = await measure()
+
+  expect(after.author / before.author, 'the author under a cover').toBeGreaterThan(1.5)
+  expect(after.drawing / before.drawing, 'the drawing on Menu').toBeGreaterThan(1.5)
+  expect(after.account / before.account, 'the account card').toBeGreaterThan(1.5)
+
+  nothingThrew()
+})

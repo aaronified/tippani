@@ -4575,6 +4575,8 @@
     object-fit: cover;
     border-radius: 8px;
   }
+  /* The hatch keeps its word centred; as a block it sat against the top edge. */
+  .tp-media-pic > .ph { display: flex; }
   .tp-media-pic > img { border: 1px solid var(--ink-border); }
   .tp-media-pic.is-round { width: max(118px, 7.4em); }
   /* Shape carries the kind: a portrait is round, a cover is the rectangle, and

@@ -640,6 +640,43 @@ export function screenVerbs(getPage) {
     return off
   }, [words, slack])
 
+  // sizeOf — HOW TALL THESE WORDS ARE DRAWN, in pixels: the height of the first
+  // painted line of the first text on the screen that holds them. drawingOf is the
+  // same question for the drawing inside a control: the height of its INK, measured
+  // through the viewBox as offTheLine measures it. Both are for comparing the
+  // screen with itself at another type size. `see` passes over words that stayed
+  // small when the reader turned the type up, and a glyph has no words at all.
+  const sizeOf = (words) => page().evaluate((want) => {
+    const fold = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase()
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!fold(n.data).includes(fold(want))) continue
+      const range = document.createRange()
+      range.selectNodeContents(n)
+      const line = [...range.getClientRects()].find((x) => x.width > 0 && x.height > 0)
+      if (line) return line.height
+    }
+    throw new Error(`nothing on this screen says ${JSON.stringify(want)}`)
+  }, words)
+
+  async function drawingOf(name, opts) {
+    const el = await find('press', name, opts)
+    try {
+      const height = await el.evaluate((node) => {
+        const svg = node.querySelector('svg')
+        if (!svg) return null
+        const box = svg.getBoundingClientRect()
+        const vb = svg.viewBox?.baseVal
+        if (!vb || !vb.width || !vb.height) return box.height
+        return svg.getBBox().height * Math.min(box.width / vb.width, box.height / vb.height)
+      })
+      if (height === null) throw new Error(`"${name}" has no drawing in it to measure`)
+      return height
+    } finally {
+      await el.dispose()
+    }
+  }
+
   // inReach — CAN A THUMB PRESS THIS WITHOUT SCROLLING? True when the control a
   // person would press by that name is inside the window and nothing is drawn over
   // its middle. `press` cannot answer it, on purpose: `press` scrolls its target
@@ -718,5 +755,5 @@ export function screenVerbs(getPage) {
     }
   }
 
-  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, offTheLine, inReach, said }
+  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, offTheLine, sizeOf, drawingOf, inReach, said }
 }
