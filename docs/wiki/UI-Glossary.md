@@ -872,7 +872,9 @@ A `tp-link` that carries a glyph. Two things it settles, neither of which a call
 
 The design pack's person screen, and what a credited name opens whenever the library HAS a record for it: every spelling the name files under, how it sorts, when they were born or the company was founded, the reference pages, and every work they are credited on. It is a **Panel** (see Shell), reached BY ID, and it is now the ONLY surface a credited name opens. 
  
-**There is no second person screen.** `usePersonOpener` is the single router every `onOpenPerson` is given: a name with a record opens the record, and a name without one GETS one — `POST /people/ensure` files the row and its role and hands back the id. An older modal, reached by kind + name, used to take that second case; it is deleted, and a press that cannot be served now says so rather than opening anything. That routing existed in exactly one screen until 3.1.0: eighteen other call sites handed the credit their raw modal setter, so this screen was not missing but unreachable from all but two places, which looks the same from the outside.
+**There is no second person screen.** `usePersonOpener` is the single router every `onOpenPerson` is given: a name with a record opens the record, and a name without one GETS one — `POST /people/ensure` files the row and its role and hands back the id. An older modal, reached by kind + name, used to take that second case; it is deleted, and a press that cannot be served now says so rather than opening anything. That routing existed in exactly one screen until 3.1.0: eighteen other call sites handed the credit their raw modal setter, so this screen was not missing but unreachable from all but two places, which looks the same from the outside. 
+ 
+**A work is listed and counted once.** Two parts in one film, or a part in a film they also made, are one cover with both named under it, and pressing it asks which was meant. A game's studio is headed **The studio**, and a record with nothing credited to it has no Works block.
 
 ### ProviderChips
 

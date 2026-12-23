@@ -53,7 +53,7 @@ import { formatPartialDate, IconGlobe, IconDelete, IconMerge, IconPlus, NavIcon 
 import { GLYPH_NAME } from './identityLocal.jsx'
 import { mediumOf } from './identityScope.js'
 import { quotePairCells } from './quotePair.jsx'
-import { namedLinks } from './people.jsx'
+import { creditKind, namedLinks } from './people.jsx'
 
 // THE GLOBE IS THE ART A GLOBAL SCOPE HAS, and its absence is the information:
 // every local scope wears the work's own cover in that slot, so a screen with no
@@ -71,7 +71,8 @@ const GLOBE = <IconGlobe />
 // book, a film and a game are different facts about the same number.
 function mediumCrumb(works) {
   const n = { book: 0, film: 0, show: 0, game: 0 }
-  for (const w of works || []) {
+  // A WORK ONCE, however many of its cast rows name this character.
+  for (const [w] of byWork(works)) {
     if (w.kind === 'book') n.book++
     else {
       const mt = String(w.media_type || '').toLowerCase()
@@ -108,8 +109,25 @@ const mediaBadge = (a) => {
   return mt === 'game' ? 'game' : mt === 'show' ? 'show' : 'film'
 }
 
-// workTiles — one tile per appearance, in the order the API sent them, which is
-// the release order. The badge is the medium; the face is this work's picture of
+// byWork — ONE ENTRY PER WORK, holding every row that names it, in the order
+// given. A strip is a list of works, and the rows behind it are not: two roles in
+// one film are two cast rows, an author who also translated a book holds two
+// credits, and each was drawn as its own cover and counted as its own work.
+export function byWork(rows) {
+  const at = new Map()
+  for (const r of rows || []) {
+    const key = `${r.kind}-${r.work_id}`
+    const list = at.get(key)
+    if (list) list.push(r)
+    else at.set(key, [r])
+  }
+  return [...at.values()]
+}
+
+const distinct = (list) => [...new Set(list.filter(Boolean))]
+
+// workTiles — one tile per work, in the order the API sent them, which is the
+// release order. The badge is the medium; the face is this work's picture of
 // the character, falling back to the record's.
 // A NULL OPENER HAS TO REACH THE TILE, and for a while it did not. Both builders
 // wrapped the handler unconditionally — `onOpen: () => onOpen(a)` — so a strip
@@ -119,36 +137,43 @@ const mediaBadge = (a) => {
 // `onOpen is not a function`, which is the one outcome worse than a dead control:
 // it looks like the app broke rather than like the screen has nothing to offer.
 function workTiles(works, recordImage, onOpen) {
-  return (works || []).map((a) => ({
-    key: String(a.cast_id),
-    kind: a.kind,
-    cover: a.cover || '',
-    // THE APP'S OWN DRAWING, NOT THE WORD. `identity.crumb.badge.*` is a word —
-    // "film", "book" — and `.cs-tile-badge` is a 26px circle, so the word
-    // overflowed it and sat as loose text across the poster with no chip behind
-    // it. The medium is a glyph everywhere else in this app; the word stays as
-    // the button's title, where it is read rather than looked at.
-    badge: <NavIcon name={GLYPH_NAME[mediumOf(a)] || 'movies'} />,
-    badgeWord: t(`identity.crumb.badge.${a.kind === 'book' ? 'book' : mediaBadge(a)}`),
-    title: a.work_title,
-    // THIS WORK'S BILLING, which is the fact the tile adds to the title: a novel's
-    // "the professor" and a film's "Woland" are one record and two tiles.
-    meta: a.character || '',
-    face: a.image || recordImage || '',
-    faceName: a.character || '',
-    // WHO PLAYED THEM, ON THE FACE'S OWN TITLE. The pack's strip tile does not
-    // name the performer — that is the local screen's CreditRow, with its own
-    // door — but the panel this replaces DID reach the performer from every
-    // appearance, and a fact that used to be on screen should not vanish while
-    // the screen that will carry it is unbuilt. The door moved (tile → that
-    // work's screen → the credit); the fact stayed.
-    faceTitle: a.actor ? t('identity.tile.face.played', { name: a.character || '', actor: a.actor }) : a.character || '',
-    artTitle: a.work_title,
-    // WHEN THE WORK CAME OUT, which is what `AppearanceStrip` places the tile by.
-    // 0 where the library has no year, and the strip reads that as "not known".
-    year: Number(a.year) || 0,
-    onOpen: onOpen ? () => onOpen(a) : null,
-  }))
+  return byWork(works).map((rows) => {
+    const a = rows[0]
+    const billed = distinct(rows.map((r) => r.character))
+    const actors = distinct(rows.map((r) => r.actor))
+    return {
+      key: `${a.kind}-${a.work_id}`,
+      kind: a.kind,
+      cover: a.cover || '',
+      // THE APP'S OWN DRAWING, NOT THE WORD. `identity.crumb.badge.*` is a word —
+      // "film", "book" — and `.cs-tile-badge` is a 26px circle, so the word
+      // overflowed it and sat as loose text across the poster with no chip behind
+      // it. The medium is a glyph everywhere else in this app; the word stays as
+      // the button's title, where it is read rather than looked at.
+      badge: <NavIcon name={GLYPH_NAME[mediumOf(a)] || 'movies'} />,
+      badgeWord: t(`identity.crumb.badge.${a.kind === 'book' ? 'book' : mediaBadge(a)}`),
+      title: a.work_title,
+      // THIS WORK'S BILLING, which is the fact the tile adds to the title: a novel's
+      // "the professor" and a film's "Woland" are one record and two tiles.
+      meta: billed.join(' · '),
+      face: rows.find((r) => r.image)?.image || recordImage || '',
+      faceName: a.character || '',
+      // WHO PLAYED THEM, ON THE FACE'S OWN TITLE. The pack's strip tile does not
+      // name the performer — that is the local screen's CreditRow, with its own
+      // door — but the panel this replaces DID reach the performer from every
+      // appearance, and a fact that used to be on screen should not vanish while
+      // the screen that will carry it is unbuilt. The door moved (tile → that
+      // work's screen → the credit); the fact stayed.
+      faceTitle: actors.length
+        ? t('identity.tile.face.played', { name: a.character || '', actor: actors.join(', ') })
+        : a.character || '',
+      artTitle: a.work_title,
+      // WHEN THE WORK CAME OUT, which is what `AppearanceStrip` places the tile by.
+      // 0 where the library has no year, and the strip reads that as "not known".
+      year: Number(a.year) || 0,
+      onOpen: onOpen ? () => onOpen(a, rows) : null,
+    }
+  })
 }
 
 // castOf — the people who have played this character, one row each, from the
@@ -202,39 +227,59 @@ function castOf(works) {
 // performer) and has no picture of its own — the portrait on the tile is the
 // person's, because there is only ever one of them.
 function creditTiles(credits, onOpen) {
-  return (credits || []).map((c) => ({
-    key: `${c.kind}-${c.work_id}`,
-    kind: c.kind,
-    cover: c.cover || '',
-    badge: <NavIcon name={GLYPH_NAME[mediumOf(c)] || 'movies'} />,
-    badgeWord: t(`identity.crumb.badge.${c.kind === 'book' ? 'book' : mediaBadge(c)}`),
-    title: c.title,
-    // WHAT THEY DID ON IT, AND THE SPELLING IT PRINTS — both, because the tile's
-    // title is the work and neither of these is in it. The pack's own tiles read
-    // "as Harry (performer)" and "author of Jungle", so the billing keeps its
-    // "as" rather than sitting bare under a title, where a name alone reads as
-    // an author credit.
-    meta: [
-      t(`unit.role.${c.role}`, { count: 1 }),
-      c.credit_as && t('identity.credit.as.on', { as: c.credit_as }),
-    ].filter(Boolean).join(' · '),
-    // NO CHIP ON A WORK THEY MADE, which is `AppearanceStrip`'s own rule and was
-    // being broken by the one caller that most obviously should not: "On a work
-    // somebody WROTE they are the maker, not somebody inside it, and a silhouette
-    // there would claim a character nobody has named."
-    //
-    // This passed `portrait` — the person's own face — so every book an author
-    // wrote wore a disc in its corner holding a picture of the author. Worse than
-    // wrong: `portrait` is a PERSON's path and the chip renders it through
-    // `coverImgURL`, which builds a work's address, so the disc held a broken
-    // image on nine covers at once. An author has no per-work face to draw and
-    // the pack gives their tiles none.
-    face: false,
-    artTitle: c.title,
-    // The other half of the strip's release order — see workTiles.
-    year: Number(c.year) || 0,
-    onOpen: onOpen ? () => onOpen(c) : null,
-  }))
+  return byWork(credits).map((rows) => {
+    const c = rows[0]
+    return {
+      key: `${c.kind}-${c.work_id}`,
+      kind: c.kind,
+      cover: c.cover || '',
+      badge: <NavIcon name={GLYPH_NAME[mediumOf(c)] || 'movies'} />,
+      badgeWord: t(`identity.crumb.badge.${c.kind === 'book' ? 'book' : mediaBadge(c)}`),
+      title: c.title,
+      // WHAT THEY DID ON IT, AND THE SPELLING IT PRINTS — both, because the tile's
+      // title is the work and neither of these is in it. The pack's own tiles read
+      // "as Harry (performer)" and "author of Jungle", so the billing keeps its
+      // "as" rather than sitting bare under a title, where a name alone reads as
+      // an author credit.
+      // THE KIND AND NOT THE ROLE, because a game's studio is filed under
+      // `director` — see creditKind.
+      meta: [
+        ...distinct(rows.map((r) => t(`unit.role.${creditKind(r)}`, { count: 1 }))),
+        ...distinct(rows.map((r) => r.credit_as && t('identity.credit.as.on', { as: r.credit_as }))),
+      ].join(' · '),
+      // NO CHIP ON A WORK THEY MADE, which is `AppearanceStrip`'s own rule and was
+      // being broken by the one caller that most obviously should not: "On a work
+      // somebody WROTE they are the maker, not somebody inside it, and a silhouette
+      // there would claim a character nobody has named."
+      //
+      // This passed `portrait` — the person's own face — so every book an author
+      // wrote wore a disc in its corner holding a picture of the author. Worse than
+      // wrong: `portrait` is a PERSON's path and the chip renders it through
+      // `coverImgURL`, which builds a work's address, so the disc held a broken
+      // image on nine covers at once. An author has no per-work face to draw and
+      // the pack gives their tiles none.
+      face: false,
+      artTitle: c.title,
+      // The other half of the strip's release order — see workTiles.
+      year: Number(c.year) || 0,
+      onOpen: onOpen ? () => onOpen(c) : null,
+    }
+  })
+}
+
+// personTiles — what a person played and what they made, one tile a work. A work
+// they did both on keeps the cover once and says both under it.
+function personTiles(roles, credits, portrait, onOpenRole, onOpenWork) {
+  return byWork([...(roles || []), ...(credits || [])]).map((rows) => {
+    const cast = rows.filter((r) => r.cast_id)
+    const made = rows.filter((r) => !r.cast_id)
+    if (!cast.length) return creditTiles(made, onOpenWork)[0]
+    const tile = workTiles(cast, portrait, onOpenRole)[0]
+    // TWO CHARACTERS, NO FACE: one disc would pick between them.
+    if (distinct(cast.map((r) => r.character)).length > 1) tile.face = false
+    if (made.length) tile.meta = [tile.meta, creditTiles(made)[0].meta].filter(Boolean).join(' · ')
+    return tile
+  })
 }
 
 // ---- the character, out of any one work -------------------------------------
@@ -268,11 +313,9 @@ export function CharacterGlobal({
       <PortraitBlock
         src={record.image_path ? coverImgURL(record.image_path) : ''}
         name={record.name}
-        // `soft` is NOT passed any more: PortraitBlock measures the file and
-        // decides. Hardcoding it here made every portrait in the app claim to
-        // be too small for a share card, whatever its size. `px` stays as the
-        // line shown before a measurement exists.
-        px={t('identity.portrait.global')}
+        // `soft` is NOT passed: PortraitBlock measures the file and decides.
+        // Hardcoding it here made every portrait in the app claim to be too
+        // small for a share card, whatever its size.
         actions={portraitActions}
         editor={portraitEditor}
       />
@@ -280,7 +323,7 @@ export function CharacterGlobal({
 
       <SectionHead label={t('identity.section.identity.label')} note={t('identity.section.identity.note')} />
       <NamesRow
-        label={t('identity.row.canonical.label')}
+        label={t('identity.row.name.label')}
         lines={[record.name, ...(record.aliases || [])]}
         empty={t('identity.row.canonical.alone')}
         onOpen={onNames}
@@ -357,7 +400,7 @@ export function CharacterGlobal({
         addTitle={t('identity.row.link.add.tip')}
       />
 
-      <SectionHead label={t('identity.character.appearances.title', { n: works.length, count: works.length })} />
+      <SectionHead label={t('identity.character.appearances.title', { n: tiles.length, count: tiles.length })} />
       <AppearanceStrip
         tiles={tiles}
         hint={tiles.length > 1 ? t('identity.strip.order.hint') : ''}
@@ -426,7 +469,7 @@ export function CharacterGlobal({
 // ---- one person, shared by every work ---------------------------------------
 
 export function PersonGlobal({
-  record, credits, roles, kinds, org = false, portrait, portraitActions, portraitEditor = null, onNames, onSort, onBorn,
+  record, credits, roles, kinds, noun = 'person', portrait, portraitActions, portraitEditor = null, onNames, onSort, onBorn,
   // A person's signature slot, drawn under the portrait: a node, because the screen
   // that owns the record owns its reload and its error line. Null for a company.
   signature = null,
@@ -440,6 +483,9 @@ export function PersonGlobal({
   // for the same reason.
   onQuoteSearch = undefined, onFavouriteSearch = undefined,
 }) {
+  // A studio and a publisher are founded and closed, not born and dead.
+  const org = noun !== 'person'
+
   // TWO SOURCES, ONE STRIP, and the pack's own tiles say so: "as Harry
   // (performer) · as Miles (performer) · author of Jungle" is a union of what
   // this person PLAYED and what they MADE. They come off two tables — work_cast
@@ -451,10 +497,7 @@ export function PersonGlobal({
   // owner's ruling ("an actor's page lists every character they have played")
   // read in the direction a reader travels.
   const tiles = useMemo(
-    () => [
-      ...workTiles(roles, portrait, onOpenRole),
-      ...creditTiles(credits, onOpenWork),
-    ],
+    () => personTiles(roles, credits, portrait, onOpenRole, onOpenWork),
     [roles, credits, portrait, onOpenRole, onOpenWork],
   )
   const pills = useMemo(() => linkPills(record.links, record.link_sources), [record.links, record.link_sources])
@@ -470,11 +513,9 @@ export function PersonGlobal({
         src={portrait}
         source={record.image_source || ''}
         name={record.name}
-        // `soft` is NOT passed any more: PortraitBlock measures the file and
-        // decides. Hardcoding it here made every portrait in the app claim to
-        // be too small for a share card, whatever its size. `px` stays as the
-        // line shown before a measurement exists.
-        px={t('identity.portrait.global')}
+        // `soft` is NOT passed: PortraitBlock measures the file and decides.
+        // Hardcoding it here made every portrait in the app claim to be too
+        // small for a share card, whatever its size.
         actions={portraitActions}
         editor={portraitEditor}
       />
@@ -496,7 +537,7 @@ export function PersonGlobal({
           isOrganisation in people.jsx — so the popup's id spaces and this
           screen's nouns cannot come to different conclusions. */}
       <SectionHead
-        label={org ? t('identity.section.company.label') : t('identity.section.person.label')}
+        label={t(`identity.section.${noun}.label`)}
         note={t('identity.section.identity.note')}
       />
       <NamesRow
@@ -508,7 +549,7 @@ export function PersonGlobal({
       <ScreenRow
         label={t('identity.row.sort.label')}
         meta={record.sort_name || t('identity.row.sort.none')}
-        sub={org ? t('identity.row.sort.sub.company') : t('identity.row.sort.sub.person')}
+        sub={t(`identity.row.sort.sub.${noun}`)}
         onClick={onSort}
         edit
       />
@@ -583,13 +624,19 @@ export function PersonGlobal({
         addTitle={t('identity.row.link.add.tip')}
       />
 
-      <SectionHead label={t('identity.section.works.label', { n, count: n })} />
-      <AppearanceStrip
-        tiles={tiles}
-        hint={tiles.length > 1 ? t('identity.strip.order.hint') : ''}
-        onAdd={onAddWork}
-        addTitle={org ? t('identity.works.add.company.tip') : t('identity.works.add.person.tip')}
-      />
+      {/* NOTHING TO SHOW AND NOTHING TO ADD IS NO BLOCK: a strip with neither is
+          an empty well under a heading that says zero. */}
+      {tiles.length || onAddWork ? (
+        <>
+          <SectionHead label={t('identity.section.works.label', { n, count: n })} />
+          <AppearanceStrip
+            tiles={tiles}
+            hint={tiles.length > 1 ? t('identity.strip.order.hint') : ''}
+            onAdd={onAddWork}
+            addTitle={t(`identity.works.add.${noun}.tip`)}
+          />
+        </>
+      ) : null}
 
       {children}
 
@@ -598,18 +645,18 @@ export function PersonGlobal({
           to merge "another person" and delete "this person" reads as two screens
           spliced together, and the reader cannot tell which of the two words is
           the one the app means. */}
-      <SectionHead label={org ? t('identity.section.itself.label.company') : t('identity.section.itself.label.person')} />
+      <SectionHead label={t(`identity.section.itself.label.${noun}`)} />
       <ScreenRow
-        label={org ? t('identity.row.merge.label.company') : t('identity.row.merge.label.person')}
-        sub={org ? t('identity.row.merge.sub.company') : t('identity.row.merge.sub.person')}
+        label={t(`identity.row.merge.label.${noun}`)}
+        sub={t(`identity.row.merge.sub.${noun}`)}
         icon={<IconMerge size={16} />}
         onClick={onMerge}
       />
       {/* Same rule as the character screen's removal row. */}
       {onDelete ? (
         <ScreenRow
-          label={org ? t('identity.row.delete.label.company') : t('identity.row.delete.label.person')}
-          sub={org ? t('identity.row.delete.sub.company') : t('identity.row.delete.sub.person')}
+          label={t(`identity.row.delete.label.${noun}`)}
+          sub={t(`identity.row.delete.sub.${noun}`)}
           icon={<IconDelete size={16} />}
           danger
           onClick={onDelete}

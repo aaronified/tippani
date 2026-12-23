@@ -35,7 +35,7 @@ import { quotePairDoors } from './quotePair.jsx'
 import { CharacterLocal, GLYPH_NAME } from './identityLocal.jsx'
 import { ChooseList, ChoosePicker, FieldPicker } from './identityPicker.jsx'
 import { peopleChanged } from './credits.jsx'
-import { buildProviderLink, detectProviderLink, isOrganisation, linkLine, personImgURL, providerLinksFor, providerRule, ProviderChips, SpeakerChips } from './people.jsx'
+import { buildProviderLink, creditKind, detectProviderLink, linkLine, organisationNoun, personImgURL, providerLinksFor, providerRule, ProviderChips, SpeakerChips } from './people.jsx'
 // A STATIC EDGE THAT CLOSES NO CYCLE: personOpen.jsx imports THIS file
 // dynamically and nothing else at all, which is the reason its header gives for
 // the dynamic import. It stays a leaf; this is allowed to lean on it.
@@ -140,12 +140,12 @@ export function characterPanel(stack, { id, name, work = null, onSearch = null, 
 function recordNamesPicker({ table, id, name, aliases, setPicker, setErr, load }) {
   return {
     id: `${table}-names-${id}`,
-    title: t('identity.row.canonical.label'),
+    title: t('identity.row.name.label'),
     hint: t('identity.row.canonical.hint'),
     saveTip: t('identity.picker.save.tip'),
     fields: [{
       key: 'names',
-      label: t('identity.row.canonical.label'),
+      label: t('identity.row.name.label'),
       value: [name || '', ...(aliases || [])].join('\n'),
       rows: 4,
       placeholder: t('identity.local.names.placeholder'),
@@ -609,23 +609,23 @@ function AliasRow({ aliases, onAdd, onRemove, onSplit }) {
 //
 // Its own component so the exemption can be keyed on a NAME rather than on
 // `PersonBody`, which holds several other dialogs that are on the standing pair.
-export function MergeSheet({ into, org = false, table = 'people', onClose, onMerged, onError }) {
+export function MergeSheet({ into, noun = 'person', table = 'people', onClose, onMerged, onError }) {
   const title = table !== 'people'
     ? 'identity.row.merge.label.character'
-    : org ? 'identity.row.merge.label.company' : 'identity.row.merge.label.person'
+    : `identity.row.merge.label.${noun}`
   return (
     <FormModal open onClose={onClose} title={t(title)} maxWidth={520}>
       {/* THE ID IS THE PERSON SHEET'S AND IT STAYS, because `identity-panel`'s
           merge cases scope their reads to it — one id for one control, whichever
           table it is merging. */}
       <div id="person-merge">
-        <MergeControl into={into} table={table} onMerged={onMerged} onError={onError} org={org} inSheet />
+        <MergeControl into={into} table={table} onMerged={onMerged} onError={onError} noun={noun} inSheet />
       </div>
     </FormModal>
   )
 }
 
-function MergeControl({ into, onMerged, onError, table = 'people', org = false, inSheet = false }) {
+function MergeControl({ into, onMerged, onError, table = 'people', noun = 'person', inSheet = false }) {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState([])
   const [pick, setPick] = useState(null)
@@ -642,9 +642,9 @@ function MergeControl({ into, onMerged, onError, table = 'people', org = false, 
   // of the screen reads.
   const body = table !== 'people'
     ? 'identity.merge.body.character'
-    : org
-      ? 'identity.merge.body.company'
-      : 'identity.merge.body'
+    : noun === 'person'
+      ? 'identity.merge.body'
+      : `identity.merge.body.${noun}`
 
   useEffect(() => {
     if (!q.trim()) return setHits([])
@@ -1022,12 +1022,6 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
   // return, because a hook that moves is a hook that renders a different number
   // of them on the second pass.
   const onOpenWork = useWorkDoor(given)
-  // THE PACK'S CHOOSE SHEET. A tile on a performer's strip stands for one work,
-  // and "A WORK CAN HOLD MORE THAN ONE OF HIS ROLES, so a tile… cannot assume
-  // what you meant by tapping it: two characters in one film, or the film itself.
-  // When there is a choice, it asks; when there is only one thing behind the
-  // tile, it just opens it." null = closed.
-  const [choose, setChoose] = useState(null)
   const { data, err, setErr, load } = useRecord(`/people/id/${id}`)
   // Same disclosure as the character screen, for the same reason. See there.
   const [form, setForm] = useState(null)
@@ -1122,7 +1116,7 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
   if (err) return <ErrorText>{err}</ErrorText>
   if (!data || !form) return <EmptyState>{t('common.state.loading')}</EmptyState>
 
-  // A COMPANY OR A PERSON, decided once and read three times below — the heading,
+  // A STUDIO, A COMPANY OR A PERSON, decided once and read below — the headings,
   // the founded/born rows, and the id spaces the link popup offers. Derived from
   // the record's own credit ROWS rather than passed in, because a `people` row
   // does not carry a kind: what it IS is what the library credits it as.
@@ -1132,7 +1126,8 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
   // both facts and only media_type separates them. `data.kinds` looks like the
   // better source and is worse — person_kinds is empty for a record a credit sync
   // created, which is every studio and publisher in a seeded library.
-  const org = isOrganisation(data.credits || [])
+  const noun = organisationNoun(data.credits || [])
+  const org = noun !== 'person'
 
   const save = async (over = null) => {
     setBusy(true)
@@ -1257,7 +1252,7 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
           record={data}
           credits={data.credits || []}
           roles={data.roles || []}
-          org={org}
+          noun={noun}
           // WHAT THEY DO BEFORE HOW MUCH OF IT, which is the pack's crumb —
           // "performer · author · 3 works". `roles` is what they PLAYED (cast
           // rows, so its `kind` is the shelf and not a role name, which is the
@@ -1268,7 +1263,8 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
             // unit.role.* family, every cast screen — says actor, and one thing
             // with two names in one interface is the glossary's whole complaint.
             ...((data.roles || []).length ? [t('unit.role.actor', { count: 1 })] : []),
-            ...[...new Set((data.credits || []).map((c) => c.role))].map((r) => t(`unit.role.${r}`, { count: 1 })),
+            // creditKind, not `.role`: a game's studio is filed under `director`.
+            ...[...new Set((data.credits || []).map(creditKind))].map((r) => t(`unit.role.${r}`, { count: 1 })),
           ]}
           portrait={data.image_path ? personImgURL(data.image_path) : ''}
           portraitActions={
@@ -1311,15 +1307,20 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
           // A ROLE TILE OPENS THE CHARACTER — the owner's ruling read in the
           // direction a reader travels.
           //
-          // UNLESS THE WORK HOLDS MORE THAN ONE OF THEM, which is the pack's own
-          // reason for the choose sheet: a performer with two roles in one film
-          // has two things behind that film, and picking either silently means
-          // opening the wrong record and editing it. Asked only where there IS a
-          // choice — one role behind a tile still just opens.
+          // UNLESS THE WORK HOLDS MORE THAN ONE THING, which is the pack's own
+          // reason for the choose sheet: a performer with two roles in one film,
+          // or one who also made it, has two things behind that cover, and
+          // picking either silently means opening the wrong one. Asked only where
+          // there IS a choice — one role behind a tile still just opens.
           onOpenRole={(a) => {
-            const sameWork = (data.roles || []).filter((r) => r.kind === a.kind && r.work_id === a.work_id)
-            if (sameWork.length < 2) return stack.push(roleDoor(a))
-            return setChoose({
+            const onThis = (r) => r.kind === a.kind && r.work_id === a.work_id
+            // One entry a character: a dub is a second cast row for the same one.
+            const sameWork = [...new Map((data.roles || []).filter(onThis)
+              .map((r) => [r.character_id || r.character, r])).values()]
+            const credited = !!onOpenWork && (data.credits || []).some(onThis)
+            if (sameWork.length < 2 && !credited) return stack.push(roleDoor(a))
+            // A PANEL AND NOT A POPUP, because every row navigates: see choosePanel.
+            return stack.push(choosePanel(stack, {
               title: a.work_title,
               hint: t('identity.choose.roles.hint'),
               options: [
@@ -1335,10 +1336,10 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
                   label: r.character || t('identity.credit.unnamed'),
                   sub: t('identity.choose.role.sub'),
                   face: r.image || '',
-                  onPick: () => stack.push(roleDoor(r)),
+                  onPick: () => stack.open(roleDoor(r)),
                 })),
               ],
-            })
+            }))
           }}
           onMerge={() => setMerging(true)}
         >
@@ -1354,11 +1355,11 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
               chips carry the one verb that has nowhere to be in a textarea, and
               they draw only when there is a spelling to split. */}
           {(data.aliases || []).length ? (
-            <>
+            <div className="cs-inset">
               <MonoLabel>{t('identity.alias.title')}</MonoLabel>
               <p className="microcopy" style={{ color: 'var(--soft)' }}>{t('identity.alias.body')}</p>
               <AliasRow aliases={data.aliases} onSplit={splitAlias} />
-            </>
+            </div>
           ) : null}
           {/* ONE EDITOR, NOT TWO. This screen drew the pack's rows — Name, Sort
               name, Born, the links — AND, underneath them, a form carrying the
@@ -1382,7 +1383,7 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
           {merging ? (
             <MergeSheet
               into={data}
-              org={org}
+              noun={noun}
               onClose={() => setMerging(false)}
               onMerged={() => { setMerging(false); load() }}
               onError={setErr}
@@ -1399,9 +1400,6 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
             onClose={() => setPicker(null)}
             onSave={picker.save}
           />
-        ) : null}
-        {choose ? (
-          <ChoosePicker spec={choose} busy={busy} onClose={() => setChoose(null)} />
         ) : null}
         <ProviderLinkDialog
           open={linkDialog}
@@ -2268,7 +2266,9 @@ function CharacterBody({ stack, id, work, onSearch: givenSearch = null, onOpenWo
   // WHAT A WORK TILE COULD MEAN, as the pack's list. A row with nothing behind it
   // is still DRAWN and says so — the pack's own list carries one ("Available once
   // no work is linked") — but it does not make the press ambiguous.
-  const workChoice = (a) => ({
+  // `rows` is every cast row the tile stands for: two performers of one part in
+  // one film are one cover, and each still has a way in.
+  const workChoice = (a, rows = [a]) => ({
     title: a.work_title,
     hint: t('identity.choose.work.hint'),
     options: [
@@ -2286,7 +2286,7 @@ function CharacterBody({ stack, id, work, onSearch: givenSearch = null, onOpenWo
         sub: t('identity.choose.local.sub'),
         face: a.image || '',
         meta: a.character && a.character !== data.name ? a.character : '',
-        onPick: () => stack.push(characterPanel(stack, {
+        onPick: () => stack.open(characterPanel(stack, {
           id,
           name: data.name,
           onSearch,
@@ -2294,16 +2294,16 @@ function CharacterBody({ stack, id, work, onSearch: givenSearch = null, onOpenWo
           work: { kind: a.kind, id: a.work_id, title: a.work_title, media_type: a.media_type, castId: a.cast_id },
         })),
       },
-      ...(a.actor ? [{
-        key: 'actor',
-        label: a.actor,
+      ...[...new Map(rows.filter((r) => r.actor).map((r) => [r.actor_id || r.actor, r])).values()].map((r) => ({
+        key: `actor-${r.actor_id || r.actor}`,
+        label: r.actor,
         sub: t('identity.choose.actor.sub'),
-        face: a.actor_image || '',
-        onPick: a.actor_id
-          ? () => stack.push(personPanel(stack, { id: a.actor_id, name: a.actor, onOpenWork }))
+        face: r.actor_image || '',
+        onPick: r.actor_id
+          ? () => stack.open(personPanel(stack, { id: r.actor_id, name: r.actor, onOpenWork }))
           : null,
-        title: a.actor_id ? undefined : t('identity.credit.unnamed.tip'),
-      }] : []),
+        title: r.actor_id ? undefined : t('identity.credit.unnamed.tip'),
+      })),
     ],
   })
 
@@ -2311,10 +2311,12 @@ function CharacterBody({ stack, id, work, onSearch: givenSearch = null, onOpenWo
   // TILE, IT JUST OPENS IT." A sheet offering one answer is a sheet the reader
   // has to dismiss to reach the thing they already asked for, and it teaches them
   // to dismiss the ones that matter.
-  const openWorkTile = (a) => {
-    const spec = workChoice(a)
+  const openWorkTile = (a, rows) => {
+    const spec = workChoice(a, rows)
     const live = spec.options.filter((o) => o.onPick)
-    if (live.length > 1) return setChoose(spec)
+    // A PANEL AND NOT A POPUP. These rows navigate, and a popup closing walks
+    // history back one step, which took the panel a row had just opened with it.
+    if (live.length > 1) return stack.push(choosePanel(stack, spec))
     return live[0]?.onPick?.()
   }
 
@@ -2374,7 +2376,7 @@ function CharacterBody({ stack, id, work, onSearch: givenSearch = null, onOpenWo
           // unable to promote a picture at all." They are built, the chooser
           // reaches them, and every act the card held is on them — so the card
           // was the stopgap it always said it was.
-          onOpenWork={(a) => openWorkTile(a)}
+          onOpenWork={(a, rows) => openWorkTile(a, rows)}
           onAddWork={openAddWork}
           // THE OWNER'S ADDITION TO THE PACK — who has played this character —
           // and its door is the performer's own record, which is the only thing a
@@ -2426,11 +2428,11 @@ function CharacterBody({ stack, id, work, onSearch: givenSearch = null, onOpenWo
               chips carry the one verb that has nowhere to be in a textarea, and
               they draw only when there is a spelling to split. */}
           {(data.aliases || []).length ? (
-            <>
+            <div className="cs-inset">
               <MonoLabel>{t('identity.alias.title')}</MonoLabel>
               <p className="microcopy" style={{ color: 'var(--soft)' }}>{t('identity.alias.body')}</p>
               <AliasRow aliases={data.aliases} onSplit={splitAlias} />
-            </>
+            </div>
           ) : null}
           {/* ONE EDITOR, NOT TWO — the same fix `PersonBody` took one commit
               earlier, and this screen is why the commit that claimed both was

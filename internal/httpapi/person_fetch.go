@@ -103,6 +103,14 @@ func (s *Server) personByID(uid, id int64) (personRow, error) {
 	return p, nil
 }
 
+// creditRoleSQL reads a work_person row (aliased wp) as the role a reader is
+// told: a `director` credit on a game is its studio. 0040 put both in
+// movies.director, so only the work's media type tells them apart. One
+// expression, so the console's roles and the fetch below cannot disagree.
+const creditRoleSQL = `CASE WHEN wp.role = 'director' AND wp.kind = 'movie'
+	 AND EXISTS (SELECT 1 FROM movies gm WHERE gm.id = wp.work_id AND gm.media_type = 'game')
+	THEN 'studio' ELSE wp.role END`
+
 // fetchKind is the kind a record's Fetch resolves it as: the first of its roles,
 // as the People console lists them (GET /people/records: every role its credits
 // give it, in alphabetical order), that is a person kind, or author for a record
@@ -114,9 +122,7 @@ func (s *Server) personByID(uid, id int64) (personRow, error) {
 // credit on a game reads as studio here, which is what sends it to IGDB.
 func (s *Server) fetchKind(uid, id int64) string {
 	rows, err := s.Store.DB.Query(`
-		SELECT CASE WHEN wp.role = 'director' AND wp.kind = 'movie'
-		             AND EXISTS (SELECT 1 FROM movies m WHERE m.id = wp.work_id AND m.media_type = 'game')
-		            THEN 'studio' ELSE wp.role END
+		SELECT `+creditRoleSQL+`
 		  FROM work_person wp WHERE wp.user_id = ? AND wp.person_id = ?
 		UNION
 		SELECT 'actor' FROM work_cast

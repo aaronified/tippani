@@ -10052,6 +10052,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
 
   /* A section heading, and the prose that sometimes goes under it. */
   .cs-head-row { display: flex; flex-direction: column; gap: 3px; padding: 16px 10px 6px; }
+  /* LOOSE CONTENT ON AN IDENTITY SHEET takes the same left edge as the portrait
+     and the headings above it (the signature block has it in its own rule). */
+  .cs-inset { padding-inline: 10px; }
   .cs-section {
     font-family: var(--font-mono); font-size: var(--type-mono-11);
     color: var(--faint); letter-spacing: .14em; text-transform: uppercase;
@@ -12056,7 +12059,7 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
    is the whole reason it reads on all of them. The <img> inside is invisible and only
    gives the block its shape. Sizes are em and the rail's own spacing, never px, and
    the block is bounded by its container so a wide signature cannot slide the page. */
-.sig-slot { display: grid; gap: calc(var(--row) * 0.6); padding-block: var(--row); min-width: 0; }
+.sig-slot { display: grid; gap: calc(var(--row) * 0.6); padding: var(--row) 10px; min-width: 0; }
 .sig-verbs { display: flex; flex-wrap: wrap; gap: 0.5em; }
 .sig-ink {
   display: block;

@@ -2801,9 +2801,20 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   // dates and the links. A reader who reads "delete" as "unwrite them from twelve
   // works" will not press it, and one who presses it expecting that gets a
   // surprise the bin cannot undo the shape of.
+  // THE QUESTION SAYS WHAT THE ROW SHOWS. A record with no writing credit can
+  // still be in two casts and on a quote, and "nothing credits them" over a row
+  // reading "2 works" is the sentence the reader cannot act on.
+  const removeBody = (p) => {
+    const works = p.works ? `${p.works} ${t('unit.work', { count: p.works })}` : ''
+    const quotes = p.quotes ? `${p.quotes} ${t('unit.quote', { count: p.quotes })}` : ''
+    if (works && quotes) return t('metadata.people.delete.confirm.body.both', { works, quotes })
+    if (works) return t('metadata.people.delete.confirm.body.cast', { works })
+    if (quotes) return t('metadata.people.delete.confirm.body.quoted', { quotes })
+    return t('metadata.people.delete.confirm.body')
+  }
   const remove = async (p) => {
     if (!(await ask(t('metadata.people.delete.confirm.title', { name: p.name }), {
-      body: t('metadata.people.delete.confirm.body'),
+      body: removeBody(p),
       confirmLabel: t('common.action.delete.label'),
       danger: true,
       reversible: true,

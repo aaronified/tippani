@@ -51,6 +51,12 @@ vocabulary: founded rather than born, "The company", "Merge with another company
 predicate answers it (`isOrganisation` in people.jsx), read by the heading, the rows and the
 link popup's id spaces so they cannot disagree.
 
+<sub>**Since changed** (issue 159). A game's studio is called a studio, not a company: "The studio", "This studio",
+"Merge with another studio", and `studio` in the crumb and on the People list where the credit row says `director`.
+A publisher that made no game keeps the company words. The same issue asked for plain words in place of the pack's on
+these screens, so "Canonical name" is "Name", "The identity" is "The character", "Set for the identity" is "Set for
+the character" and "Remove from all works" is "Remove from works".</sub>
+
 It reads the credit ROWS, and the reason is the split this repo keeps rediscovering:
 `work_person.role` is `director` for BOTH a film's director and a game's studio, because
 `movies.director` holds both and `media_type` is the only thing telling them apart. There is

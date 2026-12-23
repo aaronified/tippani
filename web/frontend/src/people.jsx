@@ -280,6 +280,14 @@ export function isOrganisation(credits = []) {
   return (credits || []).some((c) => isOrganisationKind(creditKind(c)))
 }
 
+// organisationNoun — which word this record's screen is written in: 'studio',
+// 'company' (a publisher that made no game) or 'person'. A studio that also
+// publishes its own games is a studio.
+export function organisationNoun(credits = []) {
+  if ((credits || []).some((c) => creditKind(c) === 'studio')) return 'studio'
+  return isOrganisation(credits) ? 'company' : 'person'
+}
+
 // providerLinksFor — which of the entries above this record can use, from the
 // credits it actually holds. A record with no credits yet is treated as a person,
 // which is the overwhelming majority and the safer default: offering a company

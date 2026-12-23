@@ -45,7 +45,7 @@ function Host({ panel }) {
 
 const openSheet = async (rowLabel) => {
   render(<Host panel={characterPanel({ push: vi.fn(), open: vi.fn() }, { id: 3, name: CHARACTER.name })} />)
-  await screen.findByText(/^The identity$/i)
+  await screen.findByText(/^The character$/i)
   act(() => screen.getByText(rowLabel).closest('.cs-row').click())
   return waitFor(() => {
     const el = document.querySelector('.tp-subsheet')
