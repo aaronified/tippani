@@ -30,7 +30,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
-| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #330 and server #158 |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #331 and server #158 |
 
 ## Screenshots
 
@@ -62,7 +62,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#327 | Share and quote in context | medium | open |
 | tippani-app#328 | Person and character pages | medium | open |
 | tippani-app#329 | Import, checks and pending import | medium | open |
-| tippani-app#330 | Daily quiz and review settings | high | open |
+| tippani-app#330 | Daily quiz and review settings | high | closed (tippani-app#347) |
 | tippani-app#331 | Player and mini player | high | open |
 | tippani-app#332 | Downloads and audiobook pages | medium | open |
 | tippani-app#333 | Bookmark tuner and speech check | medium | open |
@@ -76,6 +76,9 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#342 | The share picture changes with the phone's text size | medium | open (found while fixing #318) |
 | tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | open |
 | tippani-app#346 | Shelf cards and filters at very large text | low | open |
+| tippani-app#348 | "Confirm each answer" does nothing | high | open |
+| tippani-app#349 | Sharing a quote from the app does not count as seeing it | medium | open |
+| tippani-app#350 | Statistics breaks at large text and in Bengali | high | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -121,3 +124,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: app #321 is PR tippani-app#345 (branch claude/ui-321-library-shelf): pictures and diff reviewed, sent back for two large-text defects (arranging buttons touch at 150%; count badge digit drops out of its circle). Merge after that, then close #321 and start #330.
 - 2026-12-23: app #321 merged (tippani-app#345) and closed; leftovers filed as tippani-app#346 and a comment on #326; app fixer started on #330.
 - 2026-12-23: server #157 merged (tippani#173) and closed, W-082 labels left for the owner; server fixer started on #158.
+- 2026-12-23: app #330 merged (tippani-app#347) and closed; #348, #349, #350 filed; app fixer started on #331.
