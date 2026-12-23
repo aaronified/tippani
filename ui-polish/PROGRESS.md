@@ -30,7 +30,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
-| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #319 and server #155 |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #321 and server #155 |
 
 ## Screenshots
 
@@ -51,7 +51,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | Issue | Area | Severity | State |
 |---|---|---|---|
 | tippani-app#318 | Large text breaks layouts | high | closed (tippani-app#341) |
-| tippani-app#319 | The floating button and message bar cover content | high | open |
+| tippani-app#319 | The floating button and message bar cover content | high | merged (tippani-app#343), closed |
 | tippani-app#320 | Home: headings, banner, empty states | medium | open |
 | tippani-app#321 | Library shelf and filters | high | open |
 | tippani-app#322 | Work sheet | medium | open |
@@ -74,6 +74,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#339 | Tour, cover search, source search and web review | medium | open |
 | tippani-app#340 | Bengali interface has English strings | medium | open |
 | tippani-app#342 | The share picture changes with the phone's text size | medium | open (found while fixing #318) |
+| tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -113,3 +114,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-22: app #318 merged and closed; #342 filed; app fixer started on #319.
 - 2026-12-22: server #154 merged and closed; server fixer started on #155.
 - 2026-12-23: both fixers stopped on the weekly usage limit (resets 2026-12-25 00:00 UTC). Unfinished work is pushed as wip commits on claude/ui-319-floating-button (tippani-app) and claude/ui-155-large-text (tippani); resumed 04:39 UTC.
+- 2026-12-23: app #319 merged and closed; #344 filed; app fixer started on #321.
