@@ -30,7 +30,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
-| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #321 and server #155 |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #321 and server #156 |
 
 ## Screenshots
 
@@ -81,7 +81,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | Issue | Area | Severity | State |
 |---|---|---|---|
 | tippani#154 | Source files and metadata headers | high | closed (tippani#170) |
-| tippani#155 | Large text breaks layouts | high | open |
+| tippani#155 | Large text breaks layouts | high | merged (tippani#171), closed |
 | tippani#156 | Share window, export message and quote text | high | open |
 | tippani#157 | KOReader sheet and the Server settings page | high | open |
 | tippani#158 | Work page and Details sheet | high | open |
@@ -115,3 +115,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-22: server #154 merged and closed; server fixer started on #155.
 - 2026-12-23: both fixers stopped on the weekly usage limit (resets 2026-12-25 00:00 UTC). Unfinished work is pushed as wip commits on claude/ui-319-floating-button (tippani-app) and claude/ui-155-large-text (tippani); resumed 04:39 UTC.
 - 2026-12-23: app #319 merged and closed; #344 filed; app fixer started on #321.
+- 2026-12-23: server #155 merged and closed; server fixer started on #156.
