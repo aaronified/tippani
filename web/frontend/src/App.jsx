@@ -1254,7 +1254,8 @@ export function NavRail({ tab, onChange, sections, order = null, user, onAccount
           type="button"
           className="rail-row"
           title={t('checks.title')}
-          aria-current={tab === 'checks' ? 'page' : undefined}
+          // /cleanup is Stray marks on its own address: the same page, so the same row is lit.
+          aria-current={tab === 'checks' || tab === 'cleanup' ? 'page' : undefined}
           onClick={onChecks}
         >
           <span className="rail-icon"><IconChecks /></span>
@@ -1443,8 +1444,8 @@ export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccou
           <div className="drawer-divider" aria-hidden="true" />
           <button
             type="button"
-            className={'drawer-item' + (tab === 'checks' ? ' active' : '')}
-            aria-current={tab === 'checks' ? 'page' : undefined}
+            className={'drawer-item' + (tab === 'checks' || tab === 'cleanup' ? ' active' : '')}
+            aria-current={tab === 'checks' || tab === 'cleanup' ? 'page' : undefined}
             onClick={() => { selectTab('checks'); onClose() }}
           >
             <IconChecks />

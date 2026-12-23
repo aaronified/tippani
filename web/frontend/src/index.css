@@ -2927,7 +2927,19 @@
   }
   @media (min-width: 1100px) {
     .cleanup-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* One work has nobody to share the row with, so it takes all of it. */
+    .cleanup-group:only-child { grid-column: 1 / -1; }
   }
+  /* The rule chips on a phone: one row that scrolls under the fade. */
+  .cleanup-rules {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .cleanup-rules > * { flex: none; }
   .cleanup-group {
     min-width: 0;
     padding: 12px 14px;
@@ -3066,10 +3078,28 @@
     color: var(--ink);
   }
   .cleanup-arrow {
-    font-family: var(--font-mono);
-    font-size: var(--type-mono-11);
     color: var(--accent-ui);
-    margin-right: 6px;
+    margin-inline-end: 6px;
+  }
+  /* Tailwind's reset makes every svg a block, which put the arrow on a line of its own. */
+  .cleanup-arrow svg {
+    display: inline;
+    vertical-align: -0.125em;
+  }
+  /* The find, highlighted. A background and a rule under it, with no padding: padding
+     would open a space inside a word ("neigh- bour" is found between two letters). */
+  .cleanup-mark {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: inherit;
+    box-shadow: 0 2px 0 var(--accent-ui);
+  }
+  /* A find with no width of its own, drawn as a bar so there is something to see. */
+  .cleanup-mark.is-blank {
+    display: inline-block;
+    min-width: 0.3em;
+    height: 1.1em;
+    vertical-align: text-bottom;
+    background: var(--accent-ui);
   }
   /* The two answers. Wrapped rather than pinned right: on a phone a row already
      holds the rule, the field and the count, and a button pushed off the edge is a

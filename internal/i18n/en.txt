@@ -2618,7 +2618,9 @@ checks.files.empty = Nothing is waiting here. Files a scan finds for your works,
 cleanup.title = Stray marks
 # Beside the title: how many quotes were read, so “nothing found” is
 # distinguishable from “nothing looked at”.
-cleanup.counts.scanned = {n} {noun} read
+cleanup.counts.open = {n} to check of {m} {noun}
+cleanup.counts.ignored = {n} with ignored marks, of {m} {noun}
+cleanup.counts.truncated = {n} listed, {m} {noun} read
 cleanup.info.title = Stray marks
 cleanup.info.body = Finds stray marks a quote picked up from its source page — spaces, page numbers, footnote marks. Nothing changes until you accept a fix; some matches are real writing, so check each one.
 cleanup.state.loading = reading every quote…
@@ -4626,7 +4628,7 @@ cleanup.help.what-is-here.more = Text copied from an ebook, PDF or web page can 
 # A row, and the marked snippet in it.
 cleanup.help.row.term = A row
 cleanup.help.row.what = What was found, where, how many times, and the surrounding words with the match marked.
-cleanup.help.row.more = Matches are marked »like this«, which makes invisible characters visible. Open the row's work to edit the quote.
+cleanup.help.row.more = The match is highlighted, even where the character is invisible. Edit changes the quote itself.
 
 # The rule filter.
 cleanup.help.filter.term = Filtering
@@ -4924,6 +4926,7 @@ cleanup.select-all.label = select all {n}
 cleanup.row.pick.aria = Pick this {rule} find
 cleanup.bulk.accept.label = Accept {n}
 cleanup.bulk.ignore.label = Ignore these
+cleanup.bulk.unfixable = {n} cannot be corrected automatically
 cleanup.bulk.restore.label = Offer these again
 cleanup.state.none-ignored = Nothing ignored yet. A finding you ignore waits here, and stops being offered.
 cleanup.toast.applied = {n} corrected

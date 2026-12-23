@@ -19,6 +19,7 @@ import {
   IconReset,
   InfoDot,
   MonoLabel,
+  Scroller,
   SectionHead,
   Tooltip,
   toast,
@@ -88,6 +89,31 @@ const KIND_ICONS = {
 // selection's word instead).
 const CONTEXT_KIND = { book: 'annotation', screen: 'dialogue', quote: 'utterance' }
 
+// One line of evidence: the words round a find, with the find itself highlighted. The
+// server sends the line in three parts, so a « or » in the reader's own words is never
+// mistaken for the edge of a find.
+//
+// A find can have no width at all (a zero-width space, a soft hyphen, or the join left
+// where something was removed), so those get a drawn bar rather than a background on
+// nothing.
+const ZERO_WIDTH = /[\u00ad\u200b\u2060\ufeff]/g
+
+function Evidence({ parts, text }) {
+  if (!parts) return text
+  const [before, match, after] = parts
+  const blank = !match.replace(ZERO_WIDTH, '')
+  return (
+    <>
+      {before}
+      <mark className={blank ? 'cleanup-mark is-blank' : 'cleanup-mark'}>{match}</mark>
+      {after}
+    </>
+  )
+}
+
+// The line as it reads, which is what a search types against.
+const plain = (parts, text) => (parts ? parts.join('') : text)
+
 // What a reader can do with the QUOTE, as opposed to with one of its finds: change its words
 // (the same form the work's page opens) and, when the file it came from is attached and has
 // the lines around it, read it in context. The context door appears only when there is some.
@@ -125,8 +151,8 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
   // cross is the way out to the library (ADR-0831).
   const [q, setQ] = useState('')
   useScreenSearch({ key: 'checks-marks', label: t('shell.search.where.marks'), onQuery: setQ })
-  // The works folded shut, by group key. A folded work's finds are not on screen, so they are not part of
-  // what Select all or a bulk press reaches (see shownFinds).
+  // The works folded shut, by group key. Folding only tidies the page: Select all still reaches the finds of
+  // a folded work, so its total is the same open or shut (see shownFinds).
   const [folded, setFolded] = useState(() => new Set())
   const toggleFold = (key) =>
     setFolded((s) => {
@@ -238,7 +264,9 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
       (it) =>
         has(it.work_title) ||
         has(t(KIND_LABELS[it.kind])) ||
-        it.findings.some((f) => has(f.snippet) || has(f.after_snippet) || has(t(`cleanup.rule.${f.rule}.label`))),
+        it.findings.some(
+          (f) => has(plain(f.snippet_parts, f.snippet)) || has(plain(f.after_parts, f.after_snippet)) || has(t(`cleanup.rule.${f.rule}.label`)),
+        ),
     )
   }, [items, rule, q])
 
@@ -256,7 +284,7 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
     return [...out.values()]
   }, [shown])
 
-  // THE FINDINGS ACTUALLY ON SCREEN, flattened, and the list below draws from the
+  // THE FINDINGS THE FILTERS LEAVE, flattened, and the list below draws from the
   // same `found` rule filter — so a selection made under one rule chip is neither
   // acted on nor silently lost when the chip changes: it stays in the Set and
   // simply stops being part of what the bar is about, which is how the staging
@@ -264,7 +292,6 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
   const shownFinds = useMemo(() => {
     const out = []
     for (const g of groups) {
-      if (folded.has(g.key)) continue
       for (const it of g.items) {
         for (const f of rule === 'all' ? it.findings : it.findings.filter((x) => x.rule === rule)) {
           out.push({ it, f, key: targetKey(it, f) })
@@ -272,7 +299,7 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
       }
     }
     return out
-  }, [groups, folded, rule])
+  }, [groups, rule])
   const picked = shownFinds.filter((x) => sel.has(x.key))
   const n = picked.length
   const allShownPicked = shownFinds.length > 0 && n === shownFinds.length
@@ -290,17 +317,21 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
     if (rule !== 'all' && data && !chips.includes(rule)) setRule('all')
   }, [rule, chips, data])
 
+  // Past the cap the scan stops early, so the number read is not the library's and
+  // "of" would claim it was.
   const counts =
     data === null
       ? ''
-      : [
-          t('common.count.phrase', { n: items.length, noun: t('unit.quote', { count: items.length }) }),
-          t('cleanup.counts.scanned', {
-            n: data.scanned,
-            noun: t('unit.quote', { count: data.scanned }),
-          }),
-        ].join(' · ')
+      : t(data.truncated ? 'cleanup.counts.truncated' : bucket === 'ignored' ? 'cleanup.counts.ignored' : 'cleanup.counts.open', {
+          n: items.length,
+          m: data.scanned,
+          noun: t('unit.quote', { count: data.scanned }),
+        })
   const ignoredCount = data?.counts?.ignored ?? 0
+
+  // One sideways row on a phone, where a wrapped legend pushed the first find halfway down the
+  // screen; a desk has the width to show every chip, so there the row wraps.
+  const RuleRow = mobile ? Scroller : 'div'
 
   // THE TWO BUCKETS ARE A CHOICE among two known values, which is what a ticked
   // menu row is for, and Rescan is the screen's one verb. Published even when
@@ -331,8 +362,11 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
         {/* The dot rides in the header rather than on a label row of its own: the
             page has no controls to sit beside, and a lone MonoLabel repeating the
             title above it is a second copy of the same word. */}
+        {/* Inside Checks the tab already names this page, so the heading is kept for
+            the document's outline and not drawn a second time. */}
         <SectionHead
           embedded={embedded}
+          titleHidden
           title={t('cleanup.title')}
           counts={counts}
           right={<InfoDot title={t('cleanup.info.title')} text={t('cleanup.info.body')} />}
@@ -371,7 +405,7 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
               chip carries its rule's name, its count, and its one-line
               explanation in the bubble. */}
           {chips.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2">
+            <RuleRow {...(mobile ? { axis: 'x', className: 'cleanup-rules' } : { className: 'flex flex-wrap items-center gap-2' })}>
               <FilterChip
                 active={rule === 'all'}
                 keepLabel
@@ -392,7 +426,7 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
                   />
                 </Tooltip>
               ))}
-            </div>
+            </RuleRow>
           )}
 
           {/* THERE IS NO ACCEPT-ALL, and it was here for one afternoon. It is the
@@ -446,14 +480,18 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
           <BulkBar n={n} onClear={clearSel}>
             {bucket === 'open' ? (
               <>
-                <GhostButton
-                  icon={<IconCheck />}
-                  keepLabel
-                  disabled={busy || acceptable.length === 0}
-                  onClick={() => accept(acceptable.map((x) => target(x.it, x.f)))}
-                >
-                  {t('cleanup.bulk.accept.label', { n: acceptable.length })}
-                </GhostButton>
+                {/* No Accept at all when nothing ticked has a rewrite: a greyed "Accept 0"
+                    is a control that can do nothing and says nothing about why. */}
+                {acceptable.length > 0 && (
+                  <GhostButton
+                    icon={<IconCheck />}
+                    keepLabel
+                    disabled={busy}
+                    onClick={() => accept(acceptable.map((x) => target(x.it, x.f)))}
+                  >
+                    {t('cleanup.bulk.accept.label', { n: acceptable.length })}
+                  </GhostButton>
+                )}
                 <Tooltip label={t('cleanup.ignore.tip')}>
                   <GhostButton
                     icon={<IconClose />}
@@ -464,6 +502,9 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
                     {t('cleanup.bulk.ignore.label')}
                   </GhostButton>
                 </Tooltip>
+                {n > acceptable.length && (
+                  <span className="microcopy">{t('cleanup.bulk.unfixable', { n: n - acceptable.length })}</span>
+                )}
               </>
             ) : (
               <GhostButton
@@ -558,11 +599,12 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
                                   </label>
                                   {/* THE SNIPPET IS THE EVIDENCE. Half these rules find
                                       something with no appearance at all, so the
-                                      guillemets the server marks the find with are the
-                                      only thing to see — and the CSS keeps whitespace
-                                      rather than collapsing it, which is what makes two
-                                      spaces look like two. */}
-                                  <p className="cleanup-snippet" dir="auto">{f.snippet}</p>
+                                      highlight is the only thing to see — and the CSS
+                                      keeps whitespace rather than collapsing it, which
+                                      is what makes two spaces look like two. */}
+                                  <p className="cleanup-snippet" dir="auto">
+                                    <Evidence parts={f.snippet_parts} text={f.snippet} />
+                                  </p>
                                   {/* AND WHAT IT WOULD BECOME, in the same context and marked
                                       the same way. Both lines come from the server, produced by
                                       the function that does the writing — so what is on screen
@@ -573,9 +615,9 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
                                       rewrite in this build sends no snippet, and then there is
                                       nothing to accept. */}
                                   {f.after_snippet && (
-                                    <p className="cleanup-after">
+                                    <p className="cleanup-after" dir="auto">
                                       <span className="cleanup-arrow" aria-hidden="true"><IconArrow size={14} /></span>
-                                      {f.after_snippet}
+                                      <Evidence parts={f.after_parts} text={f.after_snippet} />
                                     </p>
                                   )}
                                   <div className="cleanup-answers">

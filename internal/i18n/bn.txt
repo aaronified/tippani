@@ -2546,7 +2546,9 @@ checks.files.empty = এখানে কিছু অপেক্ষায় �
 cleanup.title = বাড়তি চিহ্ন
 # Beside the title: how many quotes were read, so “nothing found” is
 # distinguishable from “nothing looked at”.
-cleanup.counts.scanned = {n} {noun} পড়া হয়েছে
+cleanup.counts.open = {m}টা {noun}র মধ্যে {n}টা দেখার
+cleanup.counts.ignored = {m}টা {noun}র মধ্যে {n}টায় বাতিল করা দাগ
+cleanup.counts.truncated = {n}টা দেখানো হচ্ছে, {m}টা {noun} পড়া হয়েছে
 cleanup.info.title = বাড়তি চিহ্ন
 cleanup.info.body = উদ্ধৃতি যে পাতা থেকে এসেছে, সেখানকার বাড়তি চিহ্ন খুঁজে দেয় — ফাঁকা জায়গা, পাতার নম্বর, পাদটীকার চিহ্ন। আপনি মেনে না নেওয়া পর্যন্ত কিছু বদলায় না; কিছু ধরা পড়া জিনিস আসলে লেখারই অংশ, তাই প্রতিটা দেখে নিন।
 cleanup.state.loading = সব উদ্ধৃতি পড়া হচ্ছে…
@@ -4461,7 +4463,7 @@ cleanup.help.what-is-here.more = ই-বুক, PDF বা ওয়েব প�
 # A row, and the marked snippet in it.
 cleanup.help.row.term = একটা সারি
 cleanup.help.row.what = কী পাওয়া গেছে, কোথায়, কতবার, আর আশেপাশের কথাসহ ধরা পড়া অংশটা চিহ্নিত করে।
-cleanup.help.row.more = ধরা পড়া অংশ »এভাবে« চিহ্নিত থাকে, তাতে অদৃশ্য অক্ষরও দেখা যায়। উদ্ধৃতি বদলাতে সারির বই-সিনেমাটা খুলুন।
+cleanup.help.row.more = ধরা পড়া অংশটা রঙে দাগানো থাকে, অদৃশ্য অক্ষর হলেও। উদ্ধৃতি বদলাতে ‘এডিট’ টিপুন।
 
 # The rule filter.
 cleanup.help.filter.term = ফিল্টার
@@ -4763,6 +4765,7 @@ cleanup.select-all.label = {n}টাই বাছুন
 cleanup.row.pick.aria = এই {rule} খোঁজটি বাছুন
 cleanup.bulk.accept.label = {n}টি মানুন
 cleanup.bulk.ignore.label = এগুলি বাদ দিন
+cleanup.bulk.unfixable = {n}টা নিজে থেকে শোধরানো যায় না
 cleanup.bulk.restore.label = এগুলি আবার দেখান
 cleanup.state.none-ignored = এখনও কিছু বাতিল করা হয়নি। বাতিল করা প্রস্তাব এখানে জমা থাকে, আর নতুন করে দেখানো হয় না।
 cleanup.toast.applied = {n}টা শুধরে দেওয়া হল

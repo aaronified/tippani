@@ -57,6 +57,7 @@ import {
   coverColumns,
   useCoverSize,
   useFormHost,
+  useReportChanges,
   useIsMobileScreen,
   usePersistedState,
   PanelHost,
@@ -1402,36 +1403,42 @@ export function AnnotationForm({ initial, onSubmit, onCancel, submitLabel, tagSu
   // save yet. Null when this form is rendered inline.
   const host = useFormHost(busy ? t('common.action.save.busy') : missing)
 
+  // What a save would send. A full-state PUT, so every field is here whether or not
+  // this form draws it.
+  const draft = {
+    quote: quote.trim(),
+    note: note.trim(),
+    translation: translation.trim(),
+    language: language.trim(),
+    chapter: chapter.trim(),
+    chapter_no: Number(chapterNo.trim()) || 0,
+    location: location.trim(),
+    // EDITED HERE NOW, and the line that used to carry it through is gone. It was
+    // still below this one for one release: two `character` keys in one object
+    // literal, so the later carry-through won and the box above wrote nothing.
+    // Vite says "Duplicate key" and the build goes on, which is exactly how a
+    // control ships inert.
+    character: character.trim(),
+    color,
+    tags,
+    // favorite is edited on the card, not in the form — but PUT is
+    // full-state, so carry the existing value through.
+    favorite: !!initial?.favorite,
+    // sticker: id is chosen here; position is dragged on the card, so carry
+    // the existing coords through unchanged (full-state PUT).
+    sticker_id: stickerId,
+    sticker_x: initial?.sticker_x ?? null,
+    sticker_y: initial?.sticker_y ?? null,
+  }
+  // Only an edit has something stored to differ from.
+  useReportChanges(initial ? host : null, draft)
+
   async function submit(e) {
     e.preventDefault()
     if (missing) return setError(missing.toLowerCase())
     setBusy(true)
     setError('')
-    const err = await onSubmit({
-      quote: quote.trim(),
-      note: note.trim(),
-      translation: translation.trim(),
-      language: language.trim(),
-      chapter: chapter.trim(),
-      chapter_no: Number(chapterNo.trim()) || 0,
-      location: location.trim(),
-      // EDITED HERE NOW, and the line that used to carry it through is gone. It was
-      // still below this one for one release: two `character` keys in one object
-      // literal, so the later carry-through won and the box above wrote nothing.
-      // Vite says "Duplicate key" and the build goes on, which is exactly how a
-      // control ships inert.
-      character: character.trim(),
-      color,
-      tags,
-      // favorite is edited on the card, not in the form — but PUT is
-      // full-state, so carry the existing value through.
-      favorite: !!initial?.favorite,
-      // sticker: id is chosen here; position is dragged on the card, so carry
-      // the existing coords through unchanged (full-state PUT).
-      sticker_id: stickerId,
-      sticker_x: initial?.sticker_x ?? null,
-      sticker_y: initial?.sticker_y ?? null,
-    })
+    const err = await onSubmit(draft)
     setBusy(false)
     if (err) return setError(err)
     if (!initial) {
@@ -1453,7 +1460,7 @@ export function AnnotationForm({ initial, onSubmit, onCancel, submitLabel, tagSu
         <MonoLabel className="mb-1.5 block">{t('common.field.quote.label')}</MonoLabel>
         {/* Spell-checked while it is being edited, in the language this form
             already carries — see proseField.jsx. */}
-        <ProseArea language={language} className="tp-input" rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
+        <ProseArea grow language={language} className="tp-input" rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
       </label>
       {/* The lines around this highlight in its book's file, under the words they surround. */}
       <QuoteContext kind="annotation" id={initial?.id} subject="book" workId={initial?.book_id ?? bookId} />
@@ -1472,13 +1479,13 @@ export function AnnotationForm({ initial, onSubmit, onCancel, submitLabel, tagSu
           caps neither. */}
       <label className="block">
         <MonoLabel className="mb-1.5 block">{t('common.field.translation.label')}</MonoLabel>
-        <ProseArea language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
+        <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
                   value={translation} onChange={(e) => setTranslation(e.target.value)} />
       </label>
 
       <label className="block">
         <MonoLabel className="mb-1.5 block">{t('common.field.note.label')}</MonoLabel>
-        <ProseArea language={language} className="tp-input" rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
+        <ProseArea grow language={language} className="tp-input" rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       {/* Number, then name, then where on the page — the order somebody reads a
           chapter in. Both chapter fields are optional and independent: a numbered

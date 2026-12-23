@@ -3,6 +3,7 @@ package httpapi
 import (
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // What a quote picks up on its way in, and how to find it again.
@@ -145,7 +146,11 @@ type cleanupFinding struct {
 	// reader can judge without opening the quote. Invisible characters are the
 	// reason a marker is needed at all: there is nothing to see otherwise.
 	Snippet string `json:"snippet"`
-	Count   int    `json:"count"`
+	// SnippetParts is the same line as [before, match, after] with no marker, for a
+	// client that draws the match as a highlight. A marker inside the string cannot
+	// be parsed back out: « and » are ordinary punctuation in French and Russian.
+	SnippetParts []string `json:"snippet_parts"`
+	Count        int      `json:"count"`
 
 	// ---- what it would become, and how the reader answers it -----------------
 	//
@@ -164,6 +169,8 @@ type cleanupFinding struct {
 	// Empty means this build has no rewrite for the rule (see cleanupUnfixable): the
 	// finding is still listed, still ignorable, and the page draws no accept button.
 	AfterSnippet string `json:"after_snippet,omitempty"`
+	// AfterParts is AfterSnippet in SnippetParts' three pieces.
+	AfterParts []string `json:"after_parts,omitempty"`
 	// Hash identifies THIS finding — a fold of the exact spans the rule matched —
 	// and is what an ignore is stored under. See 0052.
 	Hash string `json:"match_hash"`
@@ -188,26 +195,30 @@ func scanCleanup(field, text string) []cleanupFinding {
 		if len(hits) == 0 {
 			continue
 		}
+		parts := cleanupSnippetParts(text, hits[0])
 		f := cleanupFinding{
-			Rule:    r.ID,
-			Field:   field,
-			Snippet: cleanupSnippet(text, hits[0]),
-			Count:   len(hits),
-			Hash:    cleanupMatchHash(text, r.ID),
+			Rule:         r.ID,
+			Field:        field,
+			Snippet:      cleanupMarked(parts),
+			SnippetParts: parts,
+			Count:        len(hits),
+			Hash:         cleanupMatchHash(text, r.ID),
 		}
 		// The rewrite, from the function that will do the writing, shown through the
 		// same snippet mechanism as the find itself. A rule with no fix leaves this
 		// empty and is listed without an accept button.
 		if after, at, changed := cleanupApplyRuleAt(text, r.ID); changed && at != nil {
-			f.AfterSnippet = cleanupSnippet(after, at)
+			f.AfterParts = cleanupSnippetParts(after, at)
+			f.AfterSnippet = cleanupMarked(f.AfterParts)
 		}
 		out = append(out, f)
 	}
 	return out
 }
 
-// cleanupSnippet is the match with a little of its surroundings, and the match
-// itself wrapped in guillemets.
+// cleanupSnippetParts is the match with a little of its surroundings: what comes
+// before it, the match, and what comes after. cleanupMarked joins them with the
+// match wrapped in guillemets.
 //
 // MARKED RATHER THAN JUST QUOTED, because half these rules find something with no
 // appearance: a non-breaking space, a zero-width space and an ordinary space all
@@ -216,30 +227,37 @@ func scanCleanup(field, text string) []cleanupFinding {
 //
 // Guillemets rather than brackets or braces: those occur in real quotes — a
 // bracketed number IS one of the things being reported — and a marker that can be
-// confused with the content is not a marker.
-const cleanupContext = 32
+// confused with the content is not a marker. The web page reads the parts and
+// draws a highlight instead; the joined string is for clients that show text.
+//
+// THE CONTEXT IS COUNTED IN CHARACTERS, NOT BYTES. In bytes, a Bengali quote got a
+// third of the context an English one did, and the cut could land inside a
+// character and put a replacement mark on the screen. Sixty is about a line of a
+// full-width row each side; thirty-two left the line cut short beside empty space.
+const cleanupContext = 60
 
-func cleanupSnippet(text string, hit []int) string {
+func cleanupSnippetParts(text string, hit []int) []string {
 	start, end := hit[0], hit[1]
-	from := start - cleanupContext
-	if from < 0 {
-		from = 0
+	from, to := start, end
+	for i := 0; i < cleanupContext && from > 0; i++ {
+		_, n := utf8.DecodeLastRuneInString(text[:from])
+		from -= n
 	}
-	to := end + cleanupContext
-	if to > len(text) {
-		to = len(text)
+	for i := 0; i < cleanupContext && to < len(text); i++ {
+		_, n := utf8.DecodeRuneInString(text[to:])
+		to += n
 	}
-	var b strings.Builder
+	flat := func(s string) string { return strings.ReplaceAll(s, "\n", "⏎") }
+	before, after := flat(text[from:start]), flat(text[end:to])
 	if from > 0 {
-		b.WriteString("…")
+		before = "…" + before
 	}
-	b.WriteString(strings.ReplaceAll(text[from:start], "\n", "⏎"))
-	b.WriteString("»")
-	b.WriteString(strings.ReplaceAll(text[start:end], "\n", "⏎"))
-	b.WriteString("«")
-	b.WriteString(strings.ReplaceAll(text[end:to], "\n", "⏎"))
 	if to < len(text) {
-		b.WriteString("…")
+		after += "…"
 	}
-	return b.String()
+	return []string{before, flat(text[start:end]), after}
+}
+
+func cleanupMarked(parts []string) string {
+	return parts[0] + "»" + parts[1] + "«" + parts[2]
 }

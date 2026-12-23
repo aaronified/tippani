@@ -57,7 +57,8 @@ const EXEMPT = {
   movie_id: 'the work is chosen, not typed',
 }
 
-// The payload literal, read out of the form's own `onSubmit({ ... })`.
+// The payload literal, read out of the form's own `const draft = { ... }`, which is
+// what it hands `onSubmit` and what it counts unsaved changes against.
 function sentBy(file, fn) {
   const src = readSource(file)
   const at = src.indexOf(fn)
@@ -66,11 +67,12 @@ function sentBy(file, fn) {
   const nx = src.slice(at + fn.length).search(/\n(?:export )?function [A-Z]/)
   if (nx >= 0) end = at + fn.length + nx
   const body = src.slice(at, end)
-  const call = body.indexOf('onSubmit({')
-  expect(call, `${fn} has no onSubmit({ … }) payload`).toBeGreaterThan(-1)
+  const call = body.indexOf('const draft = {')
+  expect(call, `${fn} has no \`const draft = { … }\` payload`).toBeGreaterThan(-1)
+  expect(body, `${fn} no longer sends its draft`).toContain('onSubmit(draft)')
   // To the matching close brace, counting depth so a nested object does not end it.
   let depth = 0
-  let i = call + 'onSubmit('.length
+  let i = call + 'const draft = '.length
   let stop = i
   for (; i < body.length; i++) {
     if (body[i] === '{') depth++
