@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Choosing a character or a performer from a cover’s “Which do you want?” list opens their page,
+  where it closed the list and opened nothing.
+
+- A person with no works no longer shows an empty Works block, and the signature block lines up
+  with the rest of the page.
+
+- The question before deleting a person says their name stays in the casts and on the quotes
+  that have it, where it said nothing credited them.
+
+- A game’s studio is called a studio on its page and on the People list, where it was a director
+  and a company.
+
+- A person’s page shows each work once, with every part they play in it, and counts it once. The
+  People and Characters lists count the same way.
+
 - **Shelves, boards and quote lists say what they hold.** The SHOW label can be read, a
   speaker's name is given room, a board's menu sits under its picture, film quotes are called
   quotes, and genres drop "(RPG)" and "(RTS)". Counts in headings and the sidebar carry their
@@ -70,6 +85,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by its two buttons, which also ran off the page and threw the folder help half off the screen.
   The buttons now take their own row when the title has no room beside them, on a narrow desktop
   card too, and Stop stands where Scan was while a scan runs (#154).
+
+### Changed
+
+- Plainer words on person and character pages, and “not set” wherever nothing has been filled
+  in. “Remove from all works” is now “Remove from works”.
 
 ## [3.23.1] - 2026-12-21
 

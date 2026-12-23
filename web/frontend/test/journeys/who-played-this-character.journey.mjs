@@ -71,7 +71,7 @@ it('a reader presses the performer on a character row and lands on that person',
   // THE PERSON'S OWN SCREEN, named by something only a person record has. The work
   // is on this screen too — but it is on the row behind it as well, so it cannot
   // tell the two apart.
-  await app.see('Reaches every work')
+  await app.see('Changes here apply to every work')
 
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

@@ -10,7 +10,8 @@
 //     ...(scope is global or person ? [] :
 //        [['Set for the identity', 'globe', 'Use this everywhere',      true]]),
 //
-// Four rules are stated there and every one is testable without knowing a line of
+// The app says "the character" where the pack says "the identity" (issue 159:
+// plain reader words). Four rules are stated there and every one is testable without knowing a line of
 // the implementation:
 //
 //   THEY ARE NAMED, not glyphs. A picture verb that goes wrong is expensive to
@@ -184,7 +185,7 @@ describe('the verb that leaves the work', () => {
   })
 
   it('and does it once the question is answered', async () => {
-    await act(async () => { byWord(/identity/i).click() })
+    await act(async () => { byWord(/set for the character/i).click() })
     const yes = [...document.querySelectorAll('button')]
       .find((b) => /yes|set it everywhere/i.test(b.textContent))
     expect(yes, 'the question has no way to say yes').toBeTruthy()
@@ -198,7 +199,7 @@ describe('the verb that leaves the work', () => {
 // being honest. A work that has no picture of the character shows the identity's,
 // or failing that the performer's — that is what every chip in this app does. A
 // screen that substitutes one silently is a screen claiming this work holds a
-// picture it does not, and the reader who then presses "Set for the identity" is
+// picture it does not, and the reader who then presses "Set for the character" is
 // promoting a picture that is already the identity's.
 describe('a work with no picture of its own', () => {
 

@@ -78,12 +78,11 @@ beforeEach(() => {
 })
 afterEach(() => cleanup())
 
-// THE ROW'S LABEL IS NOT THE SAME WORD ON BOTH SHEETS — a character's reads
-// "Canonical name" and a person's "Name" — so each case names its own rather than
-// this file assuming they match. The BEHAVIOUR is what has to be identical.
+// BOTH SHEETS CALL THE ROW "Name" (issue 159 replaced the character's "Canonical
+// name"). Anchored to the start of a line so "Sort name" is not the match.
 const SHEETS = [
   ['a character', (stack) => characterPanel(stack, { id: 4, name: 'Itkovian' }),
-    '/characters/4/names', /Canonical name/],
+    '/characters/4/names', /^Name/m],
   ['a person', (stack) => personPanel(stack, { id: 4, name: 'Itkovian' }),
     '/people/4/names', /^Name/m],
 ]

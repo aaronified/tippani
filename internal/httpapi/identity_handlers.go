@@ -645,6 +645,17 @@ func (s *Server) aliasWrite204(w http.ResponseWriter, r *http.Request, fn func(*
 	}
 }
 
+// personWorksSQL counts the works a person is on, credited or cast, each ONCE:
+// two roles in one film are two cast rows and one work. The arguments are the
+// SQL for the account and the person, used twice each — columns or placeholders.
+func personWorksSQL(user, person string) string {
+	return `(SELECT count(*) FROM (
+		SELECT kind, work_id FROM work_person WHERE user_id = ` + user + ` AND person_id = ` + person + `
+		UNION
+		SELECT kind, work_id FROM work_cast WHERE user_id = ` + user + ` AND actor_id = ` + person + `
+		   AND origin <> 'removed'))`
+}
+
 // ---- characters ------------------------------------------------------------
 
 // handleCharacters: GET /characters — the library-wide list, with how many works
@@ -654,8 +665,8 @@ func (s *Server) handleCharacters(w http.ResponseWriter, r *http.Request) {
 	olog.Tracef("[identity] characters uid=%d", uid)
 	rows, err := s.Store.DB.Query(`
 		SELECT `+characterCols+`,
-		       (SELECT count(*) FROM work_cast wc WHERE wc.user_id = c.user_id AND wc.character_id = c.id
-		                                            AND wc.origin <> 'removed'),
+		       (SELECT count(*) FROM (SELECT DISTINCT wc.kind, wc.work_id FROM work_cast wc
+		         WHERE wc.user_id = c.user_id AND wc.character_id = c.id AND wc.origin <> 'removed')),
 		       (SELECT count(*) FROM dialogues d JOIN work_cast wc ON wc.id = d.speaker_cast_id
 		         WHERE wc.user_id = c.user_id AND wc.character_id = c.id AND wc.origin <> 'removed')
 		     + (SELECT count(*) FROM annotations a JOIN work_cast wc ON wc.id = a.speaker_cast_id
@@ -925,7 +936,7 @@ func attachPersonWorks(db *sql.DB, uid int64, byID map[int64]*personRecord) erro
 			  FROM work_person wp JOIN books b ON b.id = wp.work_id
 			 WHERE wp.user_id = ? AND wp.kind = 'book'
 			UNION
-			SELECT wp.person_id, 'movie', m.id, m.title, COALESCE(m.poster_path, ''), wp.role,
+			SELECT wp.person_id, 'movie', m.id, m.title, COALESCE(m.poster_path, ''), `+creditRoleSQL+`,
 			       COALESCE(NULLIF(m.media_type, ''), 'movie')
 			  FROM work_person wp JOIN movies m ON m.id = wp.work_id
 			 WHERE wp.user_id = ? AND wp.kind = 'movie'
@@ -1412,9 +1423,7 @@ func (s *Server) handleSearchPeople(w http.ResponseWriter, r *http.Request) {
 	}
 	for i := range out {
 		if err := s.Store.DB.QueryRow(
-			`SELECT (SELECT count(*) FROM work_person WHERE user_id = ? AND person_id = ?)
-			      + (SELECT count(*) FROM work_cast   WHERE user_id = ? AND actor_id  = ?
-			                                            AND origin <> 'removed')`,
+			`SELECT `+personWorksSQL("?", "?"),
 			uid, out[i].ID, uid, out[i].ID).Scan(&out[i].Works); err != nil {
 			// The row still lists, with a zero it did not earn — a hit missing from
 			// the picker is worse than a hit whose weight failed to read, and the
@@ -1616,8 +1625,8 @@ func (s *Server) handleSearchCharacters(w http.ResponseWriter, r *http.Request) 
 		// number in the picker and the number of rows the panel draws cannot differ
 		// by a tombstone — 0048 keeps a removed row rather than deleting it.
 		if err := s.Store.DB.QueryRow(
-			`SELECT count(*) FROM work_cast
-			  WHERE user_id = ? AND character_id = ? AND origin <> 'removed'`,
+			`SELECT count(*) FROM (SELECT DISTINCT kind, work_id FROM work_cast
+			  WHERE user_id = ? AND character_id = ? AND origin <> 'removed')`,
 			uid, out[i].ID).Scan(&out[i].Works); err != nil {
 			// The row still lists, with a zero it did not earn: a hit missing from the
 			// picker is worse than a hit whose weight failed to read.
@@ -1850,17 +1859,15 @@ const maxRowWorkPills = 6
 // The character list beside it has been record-keyed since it was built. Two lists
 // under one heading keyed differently is the thing a reader notices first.
 //
-// THE COUNTS ARE PER RECORD AND THAT IS THE POINT: `works` is credits plus cast
-// appearances, `quotes` is 0059's two link columns. A merged Bulgakov reads 12 and
+// THE COUNTS ARE PER RECORD AND THAT IS THE POINT: `works` is the works they are
+// on, credited or cast (see personWorksSQL), `quotes` is 0059's two link columns. A merged Bulgakov reads 12 and
 // 128 here where the spelling list showed four rows of a quarter each.
 func (s *Server) handlePeopleRecords(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
 	olog.Tracef("[identity] people records uid=%d", uid)
 	rows, err := s.Store.DB.Query(`
 		SELECT `+personCols+`, p.sort_name,
-		       (SELECT count(*) FROM work_person wp WHERE wp.user_id = p.user_id AND wp.person_id = p.id)
-		     + (SELECT count(*) FROM work_cast   wc WHERE wc.user_id = p.user_id AND wc.actor_id  = p.id
-		                                              AND wc.origin <> 'removed'),
+		       `+personWorksSQL("p.user_id", "p.id")+`,
 		       -- THE DELETE'S OWN NUMBER, spelled exactly as DeletePersonRecord
 		       -- spells it: DISTINCT (kind, work_id) over work_person. Two queries
 		       -- for one rule is a drift hazard and the reason
@@ -1924,7 +1931,7 @@ func (s *Server) handlePeopleRecords(w http.ResponseWriter, r *http.Request) {
 	//
 	// person_kinds is left alone rather than dropped: the `kind=` endpoints are a
 	// namespace for saved enrichment and still mean what they meant.
-	kinds := s.personListsBy(`SELECT person_id, role FROM work_person WHERE user_id = ?
+	kinds := s.personListsBy(`SELECT wp.person_id, `+creditRoleSQL+` FROM work_person wp WHERE wp.user_id = ?
 	                          UNION
 	                          SELECT actor_id, 'actor' FROM work_cast
 	                           WHERE user_id = ? AND actor_id IS NOT NULL AND origin <> 'removed'

@@ -55,7 +55,7 @@ const openPanel = async () => {
       <Host />
     </WorkDoor>,
   )
-  await screen.findByText(/^The identity$/i)
+  await screen.findByText(/^The character$/i)
 }
 
 beforeEach(() => {
