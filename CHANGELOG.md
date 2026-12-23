@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Export library says one sentence.** Two versions of it ran together and disagreed about how
+  many files you get; you get one (#156).
+
+- **A search match no longer splits the word it is in.** "whether" read "whe the r" (#156).
+
+- **Arabic and Hebrew read from the right.** A quote, its translation and its note start at the
+  right with the full stop at the left, and the share picture no longer draws their words in
+  reverse order (#156).
+
+- **The share window stands over the whole page.** On a book's page its left half could be
+  hidden behind the title column and its top cut off by the header (#156).
+
 - **Large text no longer breaks layouts.** With the type turned up, on a phone or a desktop, the
   theme screen and a long book's page no longer slide sideways, cover shelves and quote boards
   hold whole words, the section and actions menus take the width they need, the drawer keeps its

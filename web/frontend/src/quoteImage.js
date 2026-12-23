@@ -924,20 +924,51 @@ export function facesOnAttribution(facesFor) {
 
 // drawTextBlock paints wrapped `lines` inside a box whose top is `top`, seating
 // each baseline within its line-height so text stays inside the block's height.
-function drawTextBlock(ctx, lines, x, top, lh, color, letterSpacing) {
+//
+// `rtl` lays the lines from the box's right edge (`x + width`) leftwards.
+function drawTextBlock(ctx, lines, x, top, lh, color, letterSpacing, rtl = false, width = 0) {
   if (letterSpacing) ctx.letterSpacing = letterSpacing
   ctx.fillStyle = color
   ctx.textBaseline = 'alphabetic'
+  ctx.save()
+  if (rtl) {
+    ctx.direction = 'rtl'
+    ctx.textAlign = 'right'
+  }
   lines.forEach((line, i) => {
-    let cx = x
+    let cx = rtl ? x + width : x
     const baseline = top + lh * i + lh * 0.76
-    for (const seg of line) {
+    for (const seg of bidiRuns(ctx, line)) {
       ctx.font = seg.font
       ctx.fillText(seg.text, cx, baseline)
-      cx += seg.w
+      cx += rtl ? -seg.w : seg.w
     }
   })
+  ctx.restore()
   if (letterSpacing) ctx.letterSpacing = '0px'
+}
+
+// RIGHT-TO-LEFT TEXT CANNOT BE DRAWN A WORD AT A TIME. `flowRuns` cuts a line into
+// words so it can wrap them, and placing each one left to right printed an Arabic
+// sentence with its words in reverse order. A line holding any such letter is put
+// back together, one string per font, so the canvas orders it as the page would.
+const RTL_SCRIPTS = '\\p{Script=Arabic}\\p{Script=Hebrew}\\p{Script=Syriac}\\p{Script=Thaana}\\p{Script=Nko}\\p{Script=Adlam}'
+const HAS_RTL = new RegExp(`[${RTL_SCRIPTS}]`, 'u')
+const RTL_FIRST = new RegExp(`^\\P{L}*(?=\\p{L})[${RTL_SCRIPTS}]`, 'u')
+
+function bidiRuns(ctx, line) {
+  if (!line.some((seg) => HAS_RTL.test(seg.text))) return line
+  const runs = []
+  for (const seg of line) {
+    const last = runs[runs.length - 1]
+    if (last && last.font === seg.font) last.text += seg.text
+    else runs.push({ ...seg })
+  }
+  for (const run of runs) {
+    ctx.font = run.font
+    run.w = ctx.measureText(run.text).width
+  }
+  return runs
 }
 
 // drawQuoteCard renders `model` onto `canvas` in the given `theme`. Two phases:
@@ -984,7 +1015,7 @@ export function drawQuoteCard(canvas, model, theme) {
   if (model.quote) {
     const lines = flowRuns(ctx, [{ text: `“${model.quote}”`, font: FONTS.quote }], innerW)
     quoteH = lines.length * QLH
-    push({ kind: 'text', lines, lh: QLH, color: inks.ink, px: fontPx(FONTS.quote), gap: 0, height: quoteH })
+    push({ kind: 'text', lines, lh: QLH, color: inks.ink, px: fontPx(FONTS.quote), gap: 0, height: quoteH, rtl: RTL_FIRST.test(model.quote) })
   }
   // The translation, in the quote's own voice one size down: the same words in
   // another language are still the quote, so they are set as prose rather than
@@ -995,7 +1026,7 @@ export function drawQuoteCard(canvas, model, theme) {
   // it, so the image and the card cannot disagree about what a proverb is.
   if (model.translation) {
     const lines = flowRuns(ctx, [{ text: model.translation, font: FONTS.translation }], innerW)
-    push({ kind: 'text', lines, lh: TLH, color: inks.soft, px: fontPx(FONTS.translation), gap: 12, height: lines.length * TLH })
+    push({ kind: 'text', lines, lh: TLH, color: inks.soft, px: fontPx(FONTS.translation), gap: 12, height: lines.length * TLH, rtl: RTL_FIRST.test(model.translation) })
   }
   // Credit faces hang inline to the LEFT of the name they belong to (the
   // attribution line for an author, the meta line for an actor): the block that
@@ -1055,7 +1086,7 @@ export function drawQuoteCard(canvas, model, theme) {
   }
   if (model.note) {
     const lines = flowRuns(ctx, [{ text: model.note, font: FONTS.note }], innerW - 12)
-    push({ kind: 'note', lines, lh: NLH, color: inks.ink, px: fontPx(FONTS.note), gap: 20, height: lines.length * NLH })
+    push({ kind: 'note', lines, lh: NLH, color: inks.ink, px: fontPx(FONTS.note), gap: 20, height: lines.length * NLH, rtl: RTL_FIRST.test(model.note) })
   }
   if (model.tags.length) {
     const rows = []
@@ -1289,11 +1320,12 @@ export function drawQuoteCard(canvas, model, theme) {
           ctx.textBaseline = 'alphabetic'
           ctx.fillText(b.pre, innerX, textTop + b.lh * 0.76)
         }
-        drawTextBlock(ctx, b.lines, innerX + (b.lead || 0), textTop, b.lh, b.color, b.ls)
+        drawTextBlock(ctx, b.lines, innerX + (b.lead || 0), textTop, b.lh, b.color, b.ls, b.rtl, innerW - (b.lead || 0))
       } else if (b.kind === 'note') {
+        // The note's rule stands where the note starts.
         ctx.fillStyle = theme.accent
-        ctx.fillRect(innerX, top + 4, 3, b.lh * 0.62)
-        drawTextBlock(ctx, b.lines, innerX + 12, top, b.lh, b.color, null)
+        ctx.fillRect(b.rtl ? innerX + innerW - 3 : innerX, top + 4, 3, b.lh * 0.62)
+        drawTextBlock(ctx, b.lines, b.rtl ? innerX : innerX + 12, top, b.lh, b.color, null, b.rtl, innerW - 12)
       } else if (b.kind === 'tags') {
         ctx.font = FONTS.tag
         ctx.textBaseline = 'middle'

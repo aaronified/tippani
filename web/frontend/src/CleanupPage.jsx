@@ -562,7 +562,7 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
                                       only thing to see — and the CSS keeps whitespace
                                       rather than collapsing it, which is what makes two
                                       spaces look like two. */}
-                                  <p className="cleanup-snippet">{f.snippet}</p>
+                                  <p className="cleanup-snippet" dir="auto">{f.snippet}</p>
                                   {/* AND WHAT IT WOULD BECOME, in the same context and marked
                                       the same way. Both lines come from the server, produced by
                                       the function that does the writing — so what is on screen

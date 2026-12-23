@@ -315,6 +315,8 @@ export function FlowQuote({ text, sticker, stickerKey = '', quoteStyle, radius =
   return (
     <div
       ref={ref}
+      // The quote's own direction, as ExpandableText's: the measured lines inherit it.
+      dir="auto"
       // card-text: a stickered quote is still a quote, and a long press over it
       // belongs to the browser's text selection. See ExpandableText in ui.jsx.
       className={`flow card-text ${canToggle ? 'clampable is-clickable' : ''} ${className}`.trim()}

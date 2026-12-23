@@ -248,15 +248,10 @@ function BookList({ onOpen, onOpenMovie, creditSeparators, dataNonce }) {
         <ConfirmDialog
           open={exporting}
           title={t('library.export.confirm.title')}
-          body={
-            <>
-              {t('library.export.confirm.body', {
-                a: countOf(shown.length, 'unit.book'),
-                b: countOf(shown.reduce((n, b) => n + (b.annotation_count || 0), 0), 'unit.quote'),
-              })}
-              be exported as a single Markdown file (re-importable into Tippani).
-            </>
-          }
+          body={t('library.export.confirm.body', {
+            a: countOf(shown.length, 'unit.book'),
+            b: countOf(shown.reduce((n, b) => n + (b.annotation_count || 0), 0), 'unit.quote'),
+          })}
           confirmLabel={t('common.action.export.label')}
           onCancel={() => setExporting(false)}
           onConfirm={async () => {
@@ -1338,7 +1333,7 @@ function Annotations({ bookId, book, authorMap = {}, seps, onStats, onAdd, dataN
       <ConfirmDialog
         open={!!asking}
         title={t('book.quotes.delete.confirm')}
-        body={<p className="microcopy line-clamp-3">“{asking?.quote || ''}”</p>}
+        body={<p className="microcopy line-clamp-3" dir="auto">“{asking?.quote || ''}”</p>}
         confirmLabel={t('common.action.delete.label')}
         onConfirm={() => remove(asking)}
         onCancel={() => setAsking(null)}

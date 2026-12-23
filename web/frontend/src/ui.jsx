@@ -3516,7 +3516,7 @@ export function HandNote({ className = "", lines = 2, children }) {
       aria-expanded={canToggle ? open : undefined}
       {...clampProps(canToggle, () => setOpen((o) => !o))}
     >
-    <p ref={ref} style={clamp || undefined} className={"hand-note card-text " + className}>
+    <p ref={ref} dir="auto" style={clamp || undefined} className={"hand-note card-text " + className}>
       {/* AN EMPTY SPAN, DRAWN BY CSS. It used to carry a literal ▍ (U+258D LEFT
           FIVE EIGHTHS BLOCK) as text, which is three bets at once: that the
           reader's font has that glyph, that it draws it as a solid bar rather
@@ -3586,7 +3586,7 @@ export function TranslationLine({ className = "", lines = 3, children }) {
     >
       {/* card-text for the reason HandNote carries it: this is prose, so a long
           press over it should select words rather than the card. */}
-      <p ref={ref} style={clamp || undefined} className={"quote-translation card-text " + className}>
+      <p ref={ref} dir="auto" style={clamp || undefined} className={"quote-translation card-text " + className}>
         {children}
       </p>
       <ClampToggle canToggle={canToggle} open={open} />
@@ -4271,8 +4271,12 @@ export function ExpandableText({ text, lines = 5, style, className = "", open: o
       aria-expanded={canToggle ? open : undefined}
       {...clampProps(canToggle, toggle)}
     >
+      {/* THE TEXT'S OWN DIRECTION, from its first strong letter: an Arabic or Hebrew
+          quote starts at the right with its full stop at the left. The interface
+          does not mirror; only the words do. */}
       <p
         ref={ref}
+        dir="auto"
         style={{ whiteSpace: "pre-wrap", margin: 0, ...style, ...clamp }}
       >
         {text}

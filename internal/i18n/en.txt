@@ -2418,7 +2418,7 @@ library.sort.title.label = Title
 
 # Exporting the board.
 library.export.confirm.title = Export library
-library.export.confirm.body = Exports {a} · {b} in view as one Markdown file per book, in a single download. Tippani can import it back.
+library.export.confirm.body = Exports {a} · {b} in view as one Markdown file. Tippani can import it back.
 
 # A BOOK'S OWN PAGE.
 book.title.fallback = Untitled

@@ -1433,7 +1433,7 @@ function ResultTable({ label, rows, cols, terms, onOpen }) {
             {sorted.map((row) => (
               <tr key={row.id}>
                 {cols.map((c) => (
-                  <td key={c.key} className={c.main ? 'col-quote' : 'col-mono'} style={{ cursor: 'pointer' }} onClick={() => onOpen(row)}>
+                  <td key={c.key} dir={c.main ? 'auto' : undefined} className={c.main ? 'col-quote' : 'col-mono'} style={{ cursor: 'pointer' }} onClick={() => onOpen(row)}>
                     {c.highlight ? <Highlight text={String(c.val(row))} terms={terms} /> : c.val(row) || '—'}
                   </td>
                 ))}
@@ -2093,7 +2093,7 @@ export function MatchWindow({ text, terms, style, className = '' }) {
   // and only the width did not. It is first in the object so a caller can still
   // override it; nothing does.
   const qStyle = { display: 'block', whiteSpace: 'pre-wrap', ...style }
-  const inner = <span className={className} style={qStyle}><Highlight text={s} terms={terms} /></span>
+  const inner = <span dir="auto" className={className} style={qStyle}><Highlight text={s} terms={terms} /></span>
   if (!terms.length || s.length <= WINDOW_MAX) return inner
   const m = termPattern(terms, 'i').exec(s)
   if (!m) return inner
@@ -2125,7 +2125,7 @@ export function MatchWindow({ text, terms, style, className = '' }) {
   return (
     <span style={{ display: 'block' }}>
       {before && chev('up')}
-      <span className={className} style={qStyle}><Highlight text={s.slice(start, end)} terms={terms} /></span>
+      <span dir="auto" className={className} style={qStyle}><Highlight text={s.slice(start, end)} terms={terms} /></span>
       {after && chev('down')}
     </span>
   )
