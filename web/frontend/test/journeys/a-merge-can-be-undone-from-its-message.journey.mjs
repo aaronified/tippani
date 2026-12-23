@@ -2,8 +2,8 @@
 // which puts the records back, and nothing sends the reader to a bin.
 //
 // WHAT THIS GUARDS (issue 184, W-204). The merge question said "Undo it from the bin", which the web page does not
-// have (ADR-0945), and the message after merging offered no Undo. The help for anthologies and for selecting spoke of
-// the same bin.
+// have (ADR-0945), and the message after merging offered no Undo. The help for anthologies and for a card's actions spoke
+// of the same bin.
 //
 // DECLARED EXCEPTION: `app.page` presses the message's Undo after a merge made on a record's own sheet. The sheet is
 // still up, the message lies over it, and `press` looks only inside an open sheet. The button is found by its word in
@@ -94,7 +94,7 @@ it('duplicate spellings merged from their card come apart with Undo', async () =
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })
 
-it('the help for anthologies and for selecting names no bin', async () => {
+it('the help for anthologies and for a cover’s menu names no bin', async () => {
   await app.goto('/anthologies')
   await app.press('Help for Anthologies')
   await app.pressAll('▸ more')
@@ -103,7 +103,7 @@ it('the help for anthologies and for selecting names no bin', async () => {
   await app.goto('/library')
   await app.press('Help for Library')
   await app.pressAll('▸ more')
-  await app.see('one Undo brings them all back.')
+  await app.see('says how many quotes go with it, and offers Undo.')
   await app.gone('the bin')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

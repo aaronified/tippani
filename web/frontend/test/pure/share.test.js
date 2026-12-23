@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bookShare, buildShareText, quoteShare } from '../../src/share.jsx'
 import { actionsFor, atRow } from '../../src/actions.jsx'
+import { placeWords } from '../../src/attribution.js'
 
 // buildShareText — the four output formats, and the selection map that decides
 // what goes into them.
@@ -166,4 +167,23 @@ describe('favourite tools', () => {
   // that a favourite reports the QUOTE kind and never the work kind, because copy
   // and share are gated off works — is above, over toolsFor and isWorkKind
   // directly, which is the half a pure test can actually answer.
+})
+
+// WHERE IN THE BOOK, AS IT IS PRINTED (issue 185). The importers store "p.157" and
+// "loc.610-612", so the page word belongs on a bare page number or range alone.
+describe('placeWords', () => {
+  const printed = (location) => placeWords(location, 'share.credit.location.phrase')
+
+  it('puts the page word on a bare number, a range and a roman numeral', () => {
+    for (const bare of ['157', '1,204', '12-14', '12 – 14', 'xii', 'iv-ix', '১৫৭']) {
+      expect(printed(bare), bare).toBe(`p.${bare}`)
+    }
+    expect(printed('  157 ')).toBe('p.157')
+  })
+
+  it('leaves whatever says what it is, and anything else typed, as it stands', () => {
+    for (const typed of ['p.157', 'p. 157', 'page 12', 'loc.610-612', '42%', '01:02:03', 'Act II', 'mid', 'XII', '']) {
+      expect(printed(typed), typed).toBe(typed)
+    }
+  })
 })

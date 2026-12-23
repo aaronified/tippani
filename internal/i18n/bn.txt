@@ -1441,7 +1441,7 @@ anthologies.form.intro.placeholder = এই বাক্যগুলোই ক�
 # The anthology as it reads. {title} falls back to this while it is loading.
 anthologies.read.title.fallback = সংকলন
 anthologies.read.back.label = সব সংকলন
-anthologies.read.empty = এখানে এখনো কিছু নেই। গ্রন্থাগার, ক্যাটালগ বা উক্তি থেকে কয়েকটা বেছে বাছাইয়ের বার থেকে {em1} চাপুন।
+anthologies.read.empty = এখানে এখনো কিছু নেই। কিছু খুঁজে ফলের উপরের {em1} চাপুন, বা কোনো বই বা সিনেমার নিজের মেনু থেকে বেছে নিন।
 
 # One entry. The reader's note reads ABOVE the quote, which is the shape of every
 # anthology ever printed: the editor introduces the piece, then the piece speaks.
@@ -2619,6 +2619,8 @@ reverify.skipped.person.one = {name}-এর কিছু সেভ করা ছ
 reverify.skipped.person.other = {n} জনের কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
 reverify.unmatched.person.one = {name}-এর জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
 reverify.unmatched.person.other = {n} জনের জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
+reverify.no-source.person.one = {name}-কে মিলিয়ে দেখা হয়নি: এই ধরনের জন্য কোনও সূত্র সেট করা নেই। মেটাডেটা › সূত্র-এ {source}-এর চাবি দিতে হবে।
+reverify.no-source.person.other = {n} জনকে মিলিয়ে দেখা হয়নি: তাঁদের ধরনের জন্য কোনও সূত্র সেট করা নেই। মেটাডেটা › সূত্র-এ {source}-এর চাবি দিতে হবে।
 reverify.skipped.reason.one = {name} মিলিয়ে দেখা হয়নি: {reason}
 reverify.skipped.reason.other = {n}টা মিলিয়ে দেখা হয়নি: {reason}
 reverify.failed.reason.one = {name} মিলিয়ে দেখা গেল না: {reason}
@@ -4241,8 +4243,6 @@ search.help.characters.more = সিনেমা, শো, গেম — সব�
 search.help.dates.term = তারিখ আর দশক
 search.help.dates.what = একটা দশক ("1990s", "90s", "380s BCE") লিখলে সেই সময়ের বই-সিনেমা পাবেন; একটা তারিখ ("2026-07-14") লিখলে সেদিন যা রেখেছিলেন তা।
 
-search.help.select.term = বাছুন
-search.help.select.what = কয়েকটা ফলে টিক দিন, তারপর একসঙ্গে ট্যাগ দিন বা কোনও ঘর এডিট করুন।
 
 # ---------------------------------------------------------------------------
 # quotes.help.* — the "?" panel’s section for Quotes.
@@ -4344,9 +4344,9 @@ anthologies.help.new.term = নতুন সংকলন
 anthologies.help.new.what = একটা নাম আর একটা ভূমিকা। দুটো সংকলনের নাম একই হতে পারে।
 anthologies.help.new.more = ভূমিকায় লিখুন কেন এই লাইনগুলো, আর কেন এই ক্রমে। অনুচ্ছেদের মাঝের ফাঁকা লাইন থেকে যায়।
 
-# How quotes get in — from another screen’s selection bar.
+# How quotes get in — from search results, a work’s menu or a source.
 anthologies.help.adding.term = উদ্ধৃতি যোগ করা
-anthologies.help.adding.what = বই, সিনেমা বা উক্তি বেছে নিয়ে বাছাইয়ের বার থেকে “সংকলনে দিন” চাপুন। কোনও বই বা সিনেমা বাছলে তার উদ্ধৃতিগুলো যোগ হয়।
+anthologies.help.adding.what = খোঁজার ফলে, বা কোনো বই বা সিনেমার নিজের মেনুতে “সংকলনে দিন” চাপুন, অথবা সংকলনকে একটা উৎস দিন। বই বা সিনেমা দিলে তার উদ্ধৃতি যোগ হয়।
 anthologies.help.adding.more = শেষে, একই ক্রমে যোগ হয়। আগে থেকে থাকা উদ্ধৃতি বাদ যায়, আর বার্তায় জানায় কটা যোগ হলো।
 
 # The paragraph the reader writes above one gathered quote.
@@ -4632,14 +4632,6 @@ common.help.topbar.help.what = এই তালিকা: এখনকার স
 common.help.topbar.avatar.term = প্রোফাইল চিপ
 common.help.topbar.avatar.what = আপনার প্রোফাইল খোলে: ছবি, নাম, পাসওয়ার্ড, অন্য অ্যাকাউন্টে যাওয়া আর লগ আউট — আর অ্যাডমিনের জন্য ব্যবহারকারী সামলানো ও উদ্ধারের সরঞ্জাম।
 
-# Multi-select and the bar it opens.
-common.help.selecting.term = একসঙ্গে কয়েকটা বাছা
-common.help.selecting.what = একসঙ্গে অনেকগুলো কার্ডে কাজ করুন — উদ্ধৃতি, বই, সিনেমা, শো সবেতেই।
-common.help.selecting.how.1 = কার্ডের কোণে টিক দিন, Ctrl চেপে ক্লিক করুন, বা তার নিজের মেনু থেকে “বাছুন”।
-common.help.selecting.how.2 = Shift চেপে ক্লিক করলে মাঝের সবগুলো বাছা হয়। “সব বাছুন” শুধু স্ক্রিনে যা আছে সেগুলোই নেয়।
-common.help.selecting.how.3 = একটা বার আসে, তাতে তিনটে কাজ; বাকিগুলো ⋯-এর ভেতরে। কোনোটা চেপে ধরলে নাম দেখায়।
-common.help.selecting.more = উদ্ধৃতির জন্য: রং, ♥ আর অনুশীলনী বারেই; ট্যাগ, স্টিকার, অন্য বোর্ডে সরানো আর মোছা ⋯-এর ভেতরে। বই-সিনেমার জন্য: ফাঁক ভরা, তাকে সরানো, অনুশীলনী, আর মোছা ⋯-এর ভেতরে। ঠিক একটা বাছলে “এডিট” আসে। মুছতে গেলে নিশ্চিত করতে বলে, আর একবার “আনডু” চাপলেই সব ফেরে।
-
 # Favouriting one quote from its own menu.
 common.help.favourite.term = একটাকে প্রিয় করা
 common.help.favourite.what = উদ্ধৃতিতে ডান-ক্লিক করুন (ফোনে চেপে ধরুন), “এডিট” আর “মুছুন”-এর পাশেই “প্রিয়” পাবেন।
@@ -4647,13 +4639,13 @@ common.help.favourite.more = কার্ডের ♥ একই কাজ ক�
 
 # The right-click menu on a book, film or show cover.
 common.help.cover-menu.term = কভারের নিজের মেনু
-common.help.cover-menu.what = কোনো বই, সিনেমা বা শো-তে ডান-ক্লিক করুন (ফোনে চেপে ধরুন): বাছুন, শূন্যস্থান পূরণ, অনুশীলনী, এডিট আর মুছুন পাবেন।
-common.help.cover-menu.more = বাছাইয়ের বারের কাজগুলোই, একটা জিনিসের জন্য। মোছার আগে জিজ্ঞেস করে, কটা উদ্ধৃতি সঙ্গে যাবে বলে দেয়, আর ফেরানোর সুযোগ থাকে।
+common.help.cover-menu.what = কোনো বই, সিনেমা বা শো-তে ডান-ক্লিক করুন (ফোনে চেপে ধরুন): সূত্র ফাইল যোগ করুন, এডিট, সংকলনে দিন আর মুছুন পাবেন।
+common.help.cover-menu.more = মোছার আগে জিজ্ঞেস করে, কটা উদ্ধৃতি সঙ্গে যাবে বলে দেয়, আর ফেরানোর সুযোগ থাকে।
 
-# The selection-bar action that fetches only the EMPTY fields.
-common.help.fill-gaps.term = শূন্যস্থান পূরণ
-common.help.fill-gaps.what = বাছা বই, সিনেমা বা শো-এর জন্য: মেটাডেটা এনে শুধু ফাঁকা ঘরগুলো ভরে।
-common.help.fill-gaps.more = আপনার ভরা কিছুতেই হাত পড়ে না, তাই আগে দেখানোর দরকার হয় না। সব তফাত মিলিয়ে দেখতে চাইলে মেটাডেটার “আবার মিলিয়ে দেখুন” ব্যবহার করুন।
+# Fetching only the EMPTY fields, from the Metadata list’s bulk bar.
+common.help.fill-gaps.term = ফাঁকা ঘরগুলো আনা
+common.help.fill-gaps.what = মেটাডেটার তালিকায় কাজগুলোতে টিক দিয়ে “ফাঁকা ঘরগুলো আনুন…” চাপুন: শুধু তাদের ফাঁকা ঘরগুলো ভরে।
+common.help.fill-gaps.more = আপনার ভরা কিছুতে হাত পড়ে না, আর আপনি মেনে না নেওয়া পর্যন্ত কিছু সেভ হয় না। পাশের “আবার মিলিয়ে দেখুন” সব তফাত দেখায়।
 
 # The circled i beside a control.
 common.help.info-dots.term = ইনফো ডট
@@ -4680,7 +4672,7 @@ common.help.bottom-bar.more = খোঁজ থাকে ওপরের বা�
 # What holding a finger down does.
 common.help.long-press.term = চেপে ধরা
 common.help.long-press.what = কী হবে, তা নির্ভর করে আঙুলের নিচে কী আছে তার উপর।
-common.help.long-press.more = তাকের কার্ডে চেপে ধরলে কার্ডটা বাছা হয়; যেখানে বাছার কিছু নেই, সেখানে কার্ডের মেনু খোলে। কোনো বোতামে চেপে ধরলে না চেপেই তার নাম দেখায়। উদ্ধৃতির লেখায় চেপে ধরলে ফোনে লেখা বাছা যায়।
+common.help.long-press.more = কার্ডে চেপে ধরলে কার্ডের মেনু খোলে। কোনো বোতামে চেপে ধরলে না চেপেই তার নাম দেখায়। উদ্ধৃতির লেখায় চেপে ধরলে ফোনে লেখা বাছা যায়।
 
 # --- Pointer devices only — the tab strip, hover, the keyboard ---
 

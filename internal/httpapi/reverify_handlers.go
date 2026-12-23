@@ -131,6 +131,8 @@ type fetchedSource struct {
 // reverifyItem statuses: "ok" (checked; Diffs empty = up to date),
 // "unpinned" (no identity id to target — use Look up to pin it first),
 // "fetch_failed" (the provider call failed; Error carries a short hint),
+// "no_source" (person only: the supplier their kind is looked up with has no
+// key, so nothing was asked; Source names it),
 // "not_found" (not the caller's row — indistinguishable from missing; or, for a
 // person, no confident match for the name, which Error says).
 type reverifyItem struct {
@@ -353,7 +355,7 @@ func keptReverifyItem(it reverifyItem) ([]byte, error) {
 func reverifyLine(it reverifyItem) (level, line string) {
 	name := itemName(it.Type, it.ID, it.Title)
 	switch {
-	case it.Status == "not_found" && it.Error != "":
+	case (it.Status == "not_found" && it.Error != "") || it.Status == "no_source":
 		return jobs.LevelInfo, name + " — " + it.Error
 	case it.Status == "not_found":
 		return jobs.LevelWarn, name + " — not found"
@@ -1056,6 +1058,37 @@ func (s *Server) getPersonFold(uid int64, kind, name string) (personRow, bool) {
 	return p, true
 }
 
+// filedKind is a role the record of this name was saved under, or "" for a name
+// with no record or a record nothing was ever saved on.
+func (s *Server) filedKind(uid int64, name string) string {
+	var kind string
+	err := s.Store.DB.QueryRow(`
+		SELECT pk.kind FROM people p JOIN person_kinds pk ON pk.person_id = p.id
+		 WHERE p.user_id = ? AND LOWER(p.name) = LOWER(?)
+		 ORDER BY p.name = ? DESC, p.id, pk.kind LIMIT 1`, uid, name, name).Scan(&kind)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		olog.Warnf(olog.CodePeopleRowScan, "[meta] re-verify person %q role read failed: %v", name, err)
+	}
+	return kind
+}
+
+// unsetPersonSupplier names the supplier resolvePersonPortrait asks for kind
+// when this install has no key for it, so nothing can be asked; "" otherwise.
+// Every other kind goes to Open Library, which needs none.
+func (s *Server) unsetPersonSupplier(kind string) (slug, label string) {
+	switch kind {
+	case "actor", "director":
+		if tmdb, _ := s.resolveTMDB(); tmdb == nil {
+			return "tmdb", "TMDB"
+		}
+	case "studio", "publisher":
+		if igdb, _ := s.resolveIGDB(); igdb == nil {
+			return "igdb", "IGDB"
+		}
+	}
+	return "", ""
+}
+
 // storedPersonFields is p's fields as a re-verify's diffs carry them in stored,
 // read by the check and the review alike (storedBookFields says why it is one
 // reader): the identity as the one "source:id" string the apply takes, the rest
@@ -1075,6 +1108,16 @@ func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name strin
 	}
 	p, ok := s.getPersonFold(uid, kind, name)
 	if !ok {
+		// THE ROLE ASKED FOR IS NOT ALWAYS THE ONE THE RECORD WAS SAVED UNDER.
+		// The People console takes the role from the record's credits, so a
+		// director whose films are gone has none to name and it sends "author".
+		// Checked under the role it was saved as, which the apply then targets.
+		if filed := s.filedKind(uid, name); filed != "" {
+			kind, it.Kind = filed, filed
+			p, ok = s.getPersonFold(uid, kind, name)
+		}
+	}
+	if !ok {
 		it.Status = "unpinned"
 		it.Error = "nothing saved for this name yet — fetch it from the People console first"
 		return it
@@ -1093,7 +1136,13 @@ func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name strin
 	}
 	if source == "" && imageURL == "" && len(links) == 0 && bio == "" && born == "" && died == "" {
 		// Not "ok": an ok item with no diffs is counted as up to date, and
-		// nothing about this person was compared.
+		// nothing about this person was compared. And "no match" only where
+		// somebody was asked.
+		if slug, label := s.unsetPersonSupplier(kind); slug != "" {
+			it.Status, it.Source = "no_source", slug
+			it.Error = "no source is set up for this kind: " + label + " needs its key in Metadata › Sources"
+			return it
+		}
 		it.Status, it.Error = "not_found", "no confident match found"
 		return it
 	}

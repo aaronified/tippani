@@ -6,7 +6,7 @@ import { t } from "./i18n.js";
 import { DEFAULT_CREDIT_SEPS, splitCredits } from "./people.jsx";
 import { categoryHex, MAT_SET_DEFAULT, MAT_SET_LABELS, MAT_SETS, paletteTheme, tileFor } from "./theme.js";
 import { DEMO, apiURL, copyText, coverImgURL, json } from "./api.js";
-import { attributionParts } from "./attribution.js";
+import { attributionParts, placeWords } from "./attribution.js";
 
 // resolveFaces turns a credit string + a name→metadata map into the portrait
 // chips drawn on the quote-card image: one per credited name that has a saved
@@ -227,7 +227,7 @@ export function bookShare({
       {
         id: "location",
         label: t("share.field.location.label"),
-        value: location ? t("share.credit.location.phrase", { n: location }) : "",
+        value: placeWords(location, "share.credit.location.phrase"),
       },
       { id: "noted", label: t("share.field.noted.label"), value: date || "" },
     ],
