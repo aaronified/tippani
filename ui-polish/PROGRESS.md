@@ -98,7 +98,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#158 | Work page and Details sheet | high | closed (tippani#174) |
 | tippani#159 | Person, character and company pages | medium | closed (tippani#179) |
 | tippani#160 | Metadata lists: works, people and characters | medium | closed (tippani#181; W-020 partly) |
-| tippani#161 | Re-verify and delete dialogs | medium | open |
+| tippani#161 | Re-verify and delete dialogs | medium | closed (tippani#183) |
 | tippani#162 | Metadata sources page | medium | open |
 | tippani#163 | Checks: stray marks and the quote editor | medium | open |
 | tippani#164 | Search | medium | open |
@@ -112,6 +112,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#178 | SHOW/FILM/GAME tags in Bengali | low | open |
 | tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | open |
 | tippani#182 | Metadata list leftovers | low | open |
+| tippani#184 | Delete, merge and re-verify leftovers | medium | open |
 
 ## Log
 
@@ -144,3 +145,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: tippani#160 and #177 closed (tippani#181, e6c2f7e); leftovers filed as tippani#182. Server fixer started on tippani#161.
 - 2026-12-23: tippani-app#320 closed (tippani-app#359, 7866414); filed tippani-app#360. App fixer started on tippani-app#322.
 - 2026-12-23: owner: "Keep fixing everything". Filed tippani-app#361 (checked in code). tippani#58, #49, #14 stay open: they need the owner's library, have not reproduced, or cannot be fixed.
+- 2026-12-23: tippani#161 closed (tippani#183, 58e11b8); leftovers filed as tippani#184. Server fixer started on tippani#184 (a delete with no question).
