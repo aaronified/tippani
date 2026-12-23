@@ -2641,12 +2641,30 @@ function DupCard({ group, onMerged, endpoint = '/people/merge', imgURL = personI
   async function merge() {
     setBusy(true)
     setErr('')
+    const gone = []
+    const ids = []
+    let failed = null
     for (const p of group) {
       if (p.id === keep) continue
       const r = await json('POST', endpoint, { keep_id: keep, drop_id: p.id })
-      if (!r.ok) { setBusy(false); return setErr(errText(r, t('error.merge.failed'))) }
+      if (!r.ok) { failed = r; break }
+      gone.push(p.name)
+      // Newest first: each merge was made on top of the one before it, so they
+      // are taken apart in the opposite order.
+      if (r.data?.trash_id) ids.unshift(r.data.trash_id)
     }
     setBusy(false)
+    // A run that failed part way still merged the records before the failure, so
+    // those are said and offered back too.
+    if (gone.length) {
+      offerUndo(ids, {
+        label: gone.length === 1
+          ? t('identity.merge.done', { name: gone[0], into: keeper.name })
+          : t('identity.merge.done.many', { n: gone.length, into: keeper.name }),
+        reload: onMerged,
+      })
+    }
+    if (failed) return setErr(errText(failed, t('error.merge.failed')))
     onMerged()
   }
 

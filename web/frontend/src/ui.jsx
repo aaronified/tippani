@@ -4833,6 +4833,9 @@ export function Toggle({
     const thumb = thumbRef.current;
     if (!el || !thumb || rawIdx < 0 || (e.button != null && e.button !== 0))
       return;
+    // In a row that is scrolling, a press-and-drag moves the row (`Scroller`); a
+    // thumb following the same pointer would pick a tab nobody chose.
+    if (el.closest("[data-scroll-x]")) return;
     const nodes = [...el.querySelectorAll(".tp-toggle-opt")];
     if (!nodes[rawIdx]) return;
     const rect = el.getBoundingClientRect();

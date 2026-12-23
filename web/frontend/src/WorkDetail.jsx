@@ -143,7 +143,9 @@ export default function WorkDetail({
       kind: spec.side,
       item,
       onChanged: setItem,
-      onDelete: remove,
+      // The sheet's Delete asks what the ⋯ menu's Delete asks, so it opens the
+      // same dialog and does not delete by itself.
+      onDelete: () => setAsking(true),
     }))
   }
   const [error, setError] = useState('')
