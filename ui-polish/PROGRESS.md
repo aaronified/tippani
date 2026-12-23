@@ -112,3 +112,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-22: web review finished (195); verified; 16 web issues filed.
 - 2026-12-22: app #318 merged and closed; #342 filed; app fixer started on #319.
 - 2026-12-22: server #154 merged and closed; server fixer started on #155.
+- 2026-12-23: both fixers stopped on the weekly usage limit (resets 2026-12-25 00:00 UTC). Unfinished work is pushed as wip commits on claude/ui-319-floating-button (tippani-app) and claude/ui-155-large-text (tippani); resumed 04:39 UTC.
