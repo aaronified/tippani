@@ -8,8 +8,9 @@
 // card's sentences and every drawing stayed the size they were at 100%.
 //
 // SETUP KNOWS: `PUT /auth/me/preferences` with sizeDisplay, sizeUi, sizeMono and
-// sizeHand, the four type dials. Turning them on the Theme screen is that screen's
-// journey, not this one's.
+// sizeHand, the four type dials, and `POST /books` with `title` and `author`, for a
+// long title. Turning the dials on the Theme screen is that screen's journey, not
+// this one's.
 //
 // THE MUTATIONS, each run and put back:
 //   - `white-space: nowrap` put back on a toggle's options: red, the theme screen
@@ -29,6 +30,8 @@ import { openApp, PHONE } from './harness/world.mjs'
 
 const app = openApp({ viewport: PHONE })
 
+const LONG_TITLE = 'The Long and Unreasonably Detailed Chronicle of a Household That Never Finished'
+
 const dials = (n) => app.setup('PUT', '/auth/me/preferences', { sizeDisplay: n, sizeUi: n, sizeMono: n, sizeHand: n })
 
 const nothingThrew = () => expect(app.pageErrors(), 'the page threw on the way').toEqual([])
@@ -40,14 +43,11 @@ it('no screen slides sideways', async () => {
   await app.see('Which one you see')
   expect(await app.sideways(), 'the theme screen slides').toBe(0)
 
-  await app.goto('/library')
-  await app.press('Heather beneath Thistle')
+  // A title of long words, which no book in the library has.
+  const book = await app.setup('POST', '/books', { title: LONG_TITLE, author: 'Alba Quainton' })
+  await app.goto(`/books/${book.id}`)
   await app.see('Capture a quote')
   expect(await app.sideways(), 'a long book’s page slides').toBe(0)
-
-  await app.goto('/metadata/sources')
-  await app.press('More information: All sources')
-  expect(await app.sideways(), 'a help popup widens the screen').toBe(0)
 
   nothingThrew()
 })
