@@ -2071,6 +2071,18 @@
     box-shadow: inset 0 2px 5px rgba(0,0,0,.4), inset 0 1px 0 rgba(0,0,0,.2);
   }
   .tp-input::placeholder { color: var(--faint); }
+  /* A BOX THE LAST PRESS NEEDED AND DID NOT FIND FILLED, or one holding what it cannot read. */
+  .tp-input[aria-invalid="true"] { border-color: var(--error); }
+  /* A FORM IS AS WIDE AS A LINE OF IT IS READ, not as wide as the card it sits in: three
+     password boxes ran 960px across a desk. In em, so it widens with the type. */
+  .form-measure { width: 100%; max-width: 32em; }
+  /* A CODE READ OFF THE SCREEN AND TYPED INTO A DEVICE: large, evenly spaced, and one tap
+     takes the whole of it. */
+  .pair-code {
+    /* Capped by the window: at 175% a phone broke the code's last character onto a line of its own. */
+    font-family: var(--font-mono); font-size: min(var(--type-display-30), 9vw);
+    letter-spacing: .12em; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; min-width: 0;
+  }
   .tp-field { display: block; }
   .tp-field + .tp-field { margin-top: 14px; } /* vertical rhythm for STACKED fields */
   /* In a grid the container gap already spaces fields; the stacked-field margin
@@ -6550,6 +6562,12 @@
   .tp-link:hover { color: var(--ink); }
   .tp-link-danger { color: var(--error); }
   .tp-link-danger:hover { color: var(--error); }
+  /* A GLYPH TYPED INTO A LINK'S OWN WORDS STAYS ON THEIR LINE. The reset draws every
+     svg as a block, so the "open" mark after a version number or a record's id
+     dropped to a line of its own under it. A link built as a row (.tp-link-icon
+     below, or a flex button) lays its glyph out itself and this changes nothing
+     there. */
+  .tp-link > svg { display: inline-block; vertical-align: middle; }
   /* A TEXT LINK THAT CARRIES A GLYPH.
      Two problems, and the second is the reason this is a class rather than a
      `.tp-link svg` rule on its own:
@@ -9518,8 +9536,8 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
 /* MASONRY MODE, set by masonry.js once the grid has two columns: small rows, and
    each card spans as many as its own height needs. No row-gap — the gap is in the
    span, so a wide card lands a gap below the taller column rather than two. */
-:is(.pref-columns, .meta-columns).is-masonry { grid-auto-rows: 4px; row-gap: 0; align-items: start; }
-:is(.pref-columns, .meta-columns).is-masonry > * { align-self: start; }
+.meta-columns.is-masonry { grid-auto-rows: 4px; row-gap: 0; align-items: start; }
+.meta-columns.is-masonry > * { align-self: start; }
 
 /* ── THE PHONE'S ARRANGEMENT STRIP.
    A band between the hero and the stream: a hairline top and bottom, and inside
@@ -11569,11 +11587,9 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
    its border, its fill and its padding to the groups inside it, because a card
    inside a card is two frames around one thing. `:has()` scopes that to exactly
    the wrappers that hold groups, so every other card in the app is untouched. */
-.hand-card:has(> .pref-columns > .pref-group),
 .hand-card:has(> .pref-group) {
   background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0;
 }
-.hand-card:has(> .pref-columns > .pref-group)::before,
 .hand-card:has(> .pref-group)::before { display: none; }
 
 .pref-group {
@@ -11598,8 +11614,12 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
 
 /* THE GAP IS THE GRID'S NOW where a section uses one, and stays a margin where a
    section still stacks its groups plainly. */
+/* WHAT A PRESS CAME TO, under the card's last row and clear of it: a refusal sat
+   against the button that raised it. */
+.pref-group-rows > .tp-error, .pref-group-rows > [role="status"] { margin-top: var(--row); }
+
 .pref-group + .pref-group { margin-top: var(--meta-gap, 16px); }
-:is(.pref-columns, .meta-columns, .meta-stack) > .pref-group + .pref-group { margin-top: 0; }
+:is(.meta-columns, .meta-stack) > .pref-group + .pref-group { margin-top: 0; }
 /* THE BOX YOU TICK. The platform's own checkbox ignores the accent, ignores the
    ink and is a different size on every OS, so it is redrawn here — keeping the
    real input underneath for the keyboard and the announced role. 24px is the
@@ -11688,23 +11708,6 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
   line-height: 1.35;
   color: var(--ink);
   overflow-wrap: anywhere;
-}
-
-/* THE SECTION'S TWO COLUMNS (the pack's shape: Interface and Your own fonts side
-   by side, the face list spanning under both). One column under the desk
-   breakpoint, because two columns of settings on a phone is two settings screens
-   half a thumb wide.
-
-   `1024px` IS THE DESK BREAKPOINT THE SHELL ALREADY USES for its rail, so a
-   section grows its second column at the same width the app grows its furniture
-   — one threshold, not two that nearly agree. */
-.pref-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--meta-gap, 16px); align-items: start; }
-@media (min-width: 1024px) {
-  .pref-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--meta-gap, 18px); }
-  /* A GROUP OF FULL-MEASURE ROWS SPANS. A face list squeezed into half a card is
-     a specimen you cannot judge, which is the pack's own reason for marking that
-     group `wide: true`. */
-  .pref-columns > .pref-group.is-wide { grid-column: 1 / -1; }
 }
 
 /* ---- THE FACES, CHOSEN WHERE THEY ARE SHOWN -------------------------------
@@ -11970,6 +11973,9 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
 .chip-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; min-width: 0; padding: 2px 0; }
 .logs-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .logs-export { margin-top: 10px; }
+/* AS FAR FROM THE WELL AS THE EXPORTS ARE FROM IT. Unwrapped, Load older sat against the
+   well's bottom edge. */
+.logs-more { display: flex; margin-top: 10px; }
 /* THE LABEL WRAPS INSIDE ITS BUTTON, rather than the button running past the card.
    `.tp-btn` never wraps, and the label this was written for, "Everything kept (30
    days)", at 175% type was wider than a phone's card: on a 390 screen, over the

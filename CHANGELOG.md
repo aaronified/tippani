@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Server settings page is tidier.** Its tab wears a server icon, the Updates card uses the
+  full width, the version's link mark stays beside it, connect forms have labels and mark what
+  is missing, speech models keep their licences behind an i and show a refused fetch under the
+  model, the log buttons have room, and password and server boxes no longer run the width of a
+  desktop (#157).
+
+- **The KOReader card is easier to follow.** One numbered list with Check again after it, the
+  pairing code in large type with a Copy button, every copy confirmed in the pop-up, and a note
+  step that says to approve it in the Tippani app (#157).
+
+- **The KOReader shelf panel on a phone opens with its contents showing.** It opened as a thin
+  strip with the words behind it; any panel whose contents arrive late now grows to fit them
+  (#157).
+
 - **Export library says one sentence.** Two versions of it ran together and disagreed about how
   many files you get; you get one (#156).
 

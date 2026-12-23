@@ -2154,6 +2154,18 @@ export function useSheetDrag({ sheet, body, handle, head, enabled = true, onDism
 
     exit.current = (then) => leave(then);
 
+    // A BODY THAT LOADS ITSELF MOVES NOTHING ABOVE IT. The effect below refits when
+    // the SURFACE renders, and a body that asks the server and keeps the answer in
+    // its own state renders without it: the KOReader shelf panel opened 85px tall,
+    // the height of its head over an empty body, and stayed there with its words
+    // behind a one-line scroll. So the body itself is watched, for what is added to
+    // it and for a picture arriving in it.
+    const content = body?.current;
+    const grown = () => refit.current();
+    const watch = content && typeof MutationObserver === "function" ? new MutationObserver(grown) : null;
+    watch?.observe(content, { childList: true, subtree: true, characterData: true });
+    content?.addEventListener("load", grown, true);
+
     step.current = (by) => {
       if (!anchors.length) return;
       const i = anchors.indexOf(resting);
@@ -2212,6 +2224,8 @@ export function useSheetDrag({ sheet, body, handle, head, enabled = true, onDism
     return () => {
       if (grip) grip.removeEventListener("click", press);
       if (bar) bar.removeEventListener("click", press);
+      watch?.disconnect();
+      content?.removeEventListener("load", grown, true);
       el.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
@@ -10181,8 +10195,8 @@ export function IconLogout({ size = ICON_SIZE }) { return <svg {...iconStroke} w
 // the profile form and in the backup copy, deliberately: an archive is opened by
 // the password that sealed it, and the repeated glyph is part of saying so.
 export function IconKey({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><circle cx="8" cy="12" r="4"/><path d="M12 12h8.5"/><path d="M17 12v3.5"/><path d="M20.5 12v2.5"/></svg> }
-// IconDevice — a paired phone (Settings' Devices card).
-export function IconDevice({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg> }
+// IconServer — two rack units, each with its lamp: the box Tippani runs on (Settings' Server section).
+export function IconServer({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/></svg> }
 // IconSourceFile — a page with a folded corner: the file a work's quotes came from.
 export function IconSourceFile({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg> }
 // IconArchive — a lidded box: one dated, encrypted backup.

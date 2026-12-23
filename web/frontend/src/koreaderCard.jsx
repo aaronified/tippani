@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { copyText, errText, json } from './api.js'
-import { Card, ErrorText, GhostButton, IconBooks, IconCheck, IconKey, MonoLabel, StickerButton, Tally } from './ui.jsx'
+import { Card, ErrorText, GhostButton, IconBooks, IconCheck, IconKey, MonoLabel, StickerButton, Tally, toast } from './ui.jsx'
 import { PrefGroup } from './prefRow.jsx'
 import { when } from './absCard.jsx'
 import { t } from './i18n.js'
 
 // koreaderCard.jsx — the reader's KOReaders, on Settings > Server (ADR-0972, ADR-0973; this screen is ADR-0974).
 //
-// WHAT IS HERE. Where a KOReader should point, a button that makes a pairing code, the menu path to follow on the device, four
-// steps that tick themselves, the devices already paired and when each was last heard from, and the catalogue address for
+// WHAT IS HERE. Where a KOReader should point, a button that makes a pairing code, one numbered list of what to do (four of
+// its steps tick themselves), the devices already paired and when each was last heard from, and the catalogue address for
 // KOReader's own OPDS browser. WHICH BOOKS GO TO WHICH DEVICE IS NOT HERE: that is chosen on a book's own page, where the book
 // is, and this card says so in one line.
 //
@@ -37,24 +37,30 @@ function minutesLeft(stamp, now = Date.now()) {
   return Math.max(0, Math.ceil((at - now) / 60000))
 }
 
+// CopyButton — puts `value` on the clipboard and says so in the toast every other copy in the app speaks through, so
+// nothing on the card moves. `label` names what is copied, since there are three of these on one card.
+function CopyButton({ label, value }) {
+  async function copy() {
+    const ok = await copyText(value)
+    toast(ok ? t('common.toast.copied') : t('error.copy.generic'))
+  }
+  return (
+    <GhostButton type="button" keepLabel onClick={copy} aria-label={`${t('settings.koreader.copy.label')} ${label}`}>
+      {t('settings.koreader.copy.label')}
+    </GhostButton>
+  )
+}
+
 // ReadOnlyLine — an address the reader copies out. A field rather than a paragraph, so a long address scrolls instead of
 // wrapping and a thumb can select all of it.
 function ReadOnlyLine({ label, value, note }) {
-  const [flash, setFlash] = useState('')
-  async function copy() {
-    const ok = await copyText(value)
-    setFlash(ok ? t('common.toast.copied') : t('error.copy.generic'))
-  }
   return (
-    <div style={stack}>
+    <div className="form-measure" style={stack}>
       <div className="flex flex-wrap items-center gap-2">
         <input className="tp-input" style={{ flex: '1 1 16ch' }} aria-label={label} value={value} readOnly spellCheck={false} onFocus={(e) => e.target.select()} />
-        <GhostButton type="button" keepLabel onClick={copy} aria-label={`${t('settings.koreader.copy.label')} ${label}`}>
-          {t('settings.koreader.copy.label')}
-        </GhostButton>
+        <CopyButton label={label} value={value} />
       </div>
       {note && <p style={soft}>{note}</p>}
-      {flash && <p role="status" style={soft}>{flash}</p>}
     </div>
   )
 }
@@ -114,7 +120,6 @@ export function KOReaderCard() {
         aside={<span role="status" data-state={pill}>{t(`settings.koreader.pill.${pill}`)}</span>}
       >
         <p style={soft}>{t('settings.koreader.intro')}</p>
-        <p className="mt-3" style={soft}>{t('settings.koreader.install')}</p>
 
         <div className="mt-3" style={stack}>
           <ReadOnlyLine label={t('settings.koreader.address.label')} value={setup.server_address || ''} note={t('settings.koreader.address.note')} />
@@ -122,31 +127,46 @@ export function KOReaderCard() {
           <div className="flex flex-wrap items-center gap-2">
             <StickerButton type="button" icon={<IconKey />} keepLabel onClick={makeCode} style={{ maxWidth: '100%', whiteSpace: 'normal' }}>{t('settings.koreader.code.make')}</StickerButton>
           </div>
+          {/* THE CODE IS READ OFF AND TYPED INTO A DEVICE, so it is large plain type and not a box, which reads as
+              something to fill in. One tap selects the whole of it. */}
           {code && (
-            <div role="group" aria-label={t('settings.koreader.code.label')} style={stack}>
-              <input className="tp-input" aria-label={t('settings.koreader.code.label')} value={code.code} readOnly spellCheck={false} onFocus={(e) => e.target.select()} style={{ fontVariantNumeric: 'tabular-nums', letterSpacing: '0.12em' }} />
+            <div style={stack}>
+              <div className="flex flex-wrap items-center gap-3">
+                <output className="pair-code" aria-label={t('settings.koreader.code.label')}>{code.code}</output>
+                <CopyButton label={t('settings.koreader.code.label')} value={code.code} />
+              </div>
               <p style={soft}>{t('settings.koreader.code.note', { count: code.minutes })}</p>
             </div>
           )}
         </div>
 
         <div className="mt-3" style={stack}>
-          <div className="flex flex-wrap items-center gap-2">
-            <MonoLabel>{t('settings.koreader.steps.label')}</MonoLabel>
-            <GhostButton type="button" keepLabel onClick={refresh}>{t('settings.koreader.steps.refresh')}</GhostButton>
-          </div>
+          <MonoLabel>{t('settings.koreader.steps.label')}</MonoLabel>
+          {/* ONE LIST, copying the plugin over included, because it is the first thing to do. The server cannot hear that
+              one, so it has no Heard or Waiting of its own. */}
           <ol style={{ ...stack, margin: 0, padding: 0, listStyle: 'none' }}>
-            {STEPS.map(([key, copy]) => {
+            {[['install', 'settings.koreader.install'], ...STEPS].map(([key, copy], i) => {
+              const heard = key !== 'install'
               const done = !!steps[key]
               return (
-                <li key={key} className="flex items-start gap-2" data-done={done ? 'true' : 'false'}>
-                  <span aria-hidden="true" style={{ color: done ? 'var(--accent)' : 'var(--soft)' }}>{done ? <IconCheck /> : null}</span>
-                  <span style={{ flex: '1 1 0', minWidth: 0 }}>{t(copy)}</span>
-                  <span style={soft}>{done ? t('settings.koreader.step.done') : t('settings.koreader.step.waiting')}</span>
+                <li key={key} className="flex items-baseline gap-2" data-done={heard ? String(done) : undefined}>
+                  <span style={{ flex: 'none', minWidth: '1.5em' }}>{i + 1}.</span>
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3" style={{ flex: '1 1 0', minWidth: 0 }}>
+                    <span style={{ flex: '1 1 24ch', minWidth: 0 }}>{t(copy)}</span>
+                    {heard && (
+                      <span className="inline-flex items-center gap-1" style={soft}>
+                        {done && <span aria-hidden="true" className="inline-flex" style={{ color: 'var(--accent)' }}><IconCheck size={16} /></span>}
+                        {done ? t('settings.koreader.step.done') : t('settings.koreader.step.waiting')}
+                      </span>
+                    )}
+                  </span>
                 </li>
               )
             })}
           </ol>
+          <div className="flex flex-wrap gap-2">
+            <GhostButton type="button" keepLabel onClick={refresh}>{t('settings.koreader.steps.refresh')}</GhostButton>
+          </div>
         </div>
 
         <div className="mt-3" style={stack}>

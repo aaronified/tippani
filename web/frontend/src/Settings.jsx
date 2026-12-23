@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react'
 import { json, copyText } from './api.js'
 import { ACCENTS, GROUNDS, paletteFor, applyTheme, getResolvedTheme, MAT_SET_LABELS, MAT_SETS } from './theme.js'
 import PREF_DEFAULTS from './prefDefaults.json'
-import { PrefColumns, PrefGroup, PrefRow } from './prefRow.jsx'
+import { PrefGroup, PrefRow } from './prefRow.jsx'
 import { SECTIONS, sectionOrder } from './routes.js'
 import { RESTART_FAILED, RESTART_NEW, RESTART_SAME, waitForRestart } from './update.js'
 import { LanguagePicker } from './locale.jsx'
 import { createPortal } from 'react-dom'
 import { fullKeys, t, tNodes } from './i18n.js'
-import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconDevice, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState } from './ui.jsx'
+import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
@@ -87,7 +87,7 @@ export const SETTINGS_CARDS = ['fonts', 'savedwords', 'server', 'abs', 'grimmory
 export const SETTINGS_SECTIONS = [
   ['theme', 'settings.section.theme.label', 'palette'],
   ['lang', 'settings.section.lang.label', 'languages'],
-  ['server', 'settings.section.server.label', 'device'],
+  ['server', 'settings.section.server.label', 'server'],
 ]
 
 // What each section's info dot says. Derived from the id rather than kept as a
@@ -107,7 +107,7 @@ export const SECTION_GLYPH = {
   languages: <IconLanguages />,
   quiz: <IconQuiz />,
   move: <IconMoveTo />,
-  device: <IconDevice />,
+  server: <IconServer />,
 }
 
 export const SECTION_CARDS = {
@@ -682,15 +682,13 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
 function ServerCard({ user, update, onUpdateInfo, updateAsking, onUpdateAsking }) {
   return (
     <Card>
-      <PrefColumns>
-        <UpdatesCard
-          user={user}
-          update={update}
-          onUpdateInfo={onUpdateInfo}
-          asking={updateAsking}
-          onAsking={onUpdateAsking}
-        />
-      </PrefColumns>
+      <UpdatesCard
+        user={user}
+        update={update}
+        onUpdateInfo={onUpdateInfo}
+        asking={updateAsking}
+        onAsking={onUpdateAsking}
+      />
     </Card>
   )
 }

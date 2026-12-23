@@ -73,7 +73,25 @@ describe('the Audiobookshelf card', () => {
     expect(screen.getByLabelText('Username')).toBeTruthy()
     expect(screen.getByPlaceholderText('Only needed to connect or sign in again')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy()
+    // Each box has its name written above it, not only said to a screen reader.
+    for (const name of ['Server address', 'Username', 'Password']) expect(screen.getByText(name)).toBeTruthy()
     expect(screen.getByText(/Your books and listening progress stay the same here and in Audiobookshelf/)).toBeTruthy()
+  })
+
+  it('after a refused connect, marks the boxes still empty and not the one filled', async () => {
+    REFUSE['PUT /integrations/abs'] = 'Enter the Audiobookshelf username and password.'
+    render(<AudiobookshelfCard />)
+    await screen.findByText('Not connected')
+    fill('Server address', 'https://abs.example.com')
+    const marked = (name) => screen.getByLabelText(name).getAttribute('aria-invalid') === 'true'
+    expect(marked('Username')).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+    await screen.findByText('Enter the Audiobookshelf username and password.')
+    expect(marked('Username')).toBe(true)
+    expect(marked('Password')).toBe(true)
+    expect(marked('Server address')).toBe(false)
+    fill('Username', 'ana')
+    expect(marked('Username')).toBe(false)
   })
 
   it('connect sends the address, username and password, then empties the password field', async () => {

@@ -1,10 +1,11 @@
 // THE SPEECH MODELS CARD, as an admin uses it: see which models are on the server, fetch one, watch it, remove one.
 //
-// WHAT IT PINS, in the admin's words. The card says "1 of 2 ready" and names each model with its size and licence; a
+// WHAT IT PINS, in the admin's words. The card says "1 of 2 ready" and names each model with its size, its licence behind
+// the model's own "i" and not on the row; a
 // model that is not on the server has Fetch to server and no Remove; a ready one has Remove from server and no Fetch; a
 // fetching one links to Jobs and has neither, and there is no Stop anywhere; Fetch and Remove act on the model whose
 // row they are in; Remove asks nothing first; a failed model, an offline server, a refusal and a model still being
-// fetched all stay on the card in the server's own words and never as a toast; no button is greyed while a request is
+// fetched all stay on the card, under the model they are about, in the server's own words and never as a toast; no button is greyed while a request is
 // out; the card asks again by itself while a model is fetching and stops when none is; a reader who is not an admin has
 // no card on Settings; a server that has no such route draws nothing.
 //
@@ -76,14 +77,17 @@ afterEach(() => {
 })
 
 describe('the speech models card', () => {
-  it('counts what is ready, and names each model with its size and licence', async () => {
+  it('counts what is ready, names each model with its size, and keeps the licence behind the model\'s i', async () => {
     render(<SpeechModelsCard />)
     expect(await screen.findByText('1 of 2 ready')).toBeTruthy()
     expect(screen.getByText('Speech models')).toBeTruthy()
     expect(screen.getByText(/The Tippani app on a phone downloads its own speech model from this server/)).toBeTruthy()
-    expect(within(rowOf(SMALL)).getByText(/about 104 MB · from Hugging Face, Whisper model: Apache-2\.0/)).toBeTruthy()
-    expect(within(rowOf(LARGER)).getByText(/about 161 MB/)).toBeTruthy()
+    expect(rowOf(SMALL).textContent).toContain('about 104 MB · Not on the server')
+    expect(rowOf(LARGER).textContent).toContain('about 161 MB · Ready')
     expect(screen.getByText('Disk used: 161 MB. Models are not included in backups.')).toBeTruthy()
+    expect(screen.queryByText(/Apache-2\.0/)).toBeNull()
+    fireEvent.click(within(rowOf(SMALL)).getByRole('button', { name: `More information: Licences: ${SMALL}` }))
+    expect(await screen.findByText(`From Hugging Face. ${LICENCE}`)).toBeTruthy()
   })
 
   it('each state wears its own words and the one action that fits, and nothing offers to stop a fetch', async () => {
@@ -148,12 +152,12 @@ describe('the speech models card', () => {
   it.each([
     ['offline mode (503)', 503, 'This server is switched to offline mode, so it cannot download the speech model.'],
     ['a reader who is not an admin (403)', 403, 'Only an admin can do that.'],
-  ])('a refused fetch because of %s stays on the card in the server\'s words, and no toast is raised', async (_n, status, words) => {
+  ])('a refused fetch because of %s is said under the model pressed, in the server\'s words, and no toast is raised', async (_n, status, words) => {
     REFUSE[`POST /admin/models/speech/${TINY}/fetch`] = { status, error: words }
     render(<SpeechModelsCard />)
     await screen.findByText('1 of 2 ready')
     fireEvent.click(inRow(SMALL, 'Fetch to server'))
-    expect(await screen.findByText(words)).toBeTruthy()
+    expect(await within(rowOf(SMALL)).findByText(words)).toBeTruthy()
     expect(within(rowOf(SMALL)).getByText('Not on the server')).toBeTruthy()
     expect(screen.queryByRole('alert', { name: /toast/i })).toBeNull()
   })
@@ -164,7 +168,7 @@ describe('the speech models card', () => {
     render(<SpeechModelsCard />)
     await screen.findByText('1 of 2 ready')
     fireEvent.click(inRow(LARGER, 'Remove from server'))
-    expect(await screen.findByText(words)).toBeTruthy()
+    expect(await within(rowOf(LARGER)).findByText(words)).toBeTruthy()
     expect(within(rowOf(LARGER)).getByText('Ready')).toBeTruthy()
   })
 

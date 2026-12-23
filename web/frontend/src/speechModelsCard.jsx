@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { errText, json } from './api.js'
-import { Card, ErrorText, GhostButton, IconDelete, IconDownload, StickerButton } from './ui.jsx'
+import { Card, ErrorText, GhostButton, IconDelete, IconDownload, InfoDot, StickerButton } from './ui.jsx'
 import { PrefGroup } from './prefRow.jsx'
 import { t } from './i18n.js'
 
 // speechModelsCard.jsx — the speech models the server holds for the Android app, on Settings > Server, admin only
 // (ADR-0944, over the routes of ADR-0941).
 //
-// WHAT IS HERE. One row per model: its name, size and licence, where it stands (Not on the server, Fetching, Ready,
-// Failed), and the one action that fits: Fetch to server when it is absent or failed, Remove from server when it is
+// WHAT IS HERE. One row per model: its name, size, where it stands (Not on the server, Fetching, Ready, Failed), its
+// licences behind the dot beside its name, and the one action that fits: Fetch to server when it is absent or failed, Remove from server when it is
 // ready. While one is fetching the row links to Jobs, where the per-file log is. THERE IS NO STOP: the server has no
 // route to stop a fetch, so a button for it would be a promise nothing keeps.
 //
@@ -36,12 +36,17 @@ const NAME = {
   'whisper-base-attention-int8': 'base-timed',
 }
 
+// The state is the thing a row is read for, so it is in the ink and not the grey of the size beside it.
+const STATE_INK = { ready: 'var(--ok)', failed: 'var(--error)' }
+
 const megabytes = (bytes) => t('settings.speech.size', { n: Math.round((bytes || 0) / 1e6) })
 
 // SpeechModelsCard. `onJobs` opens Settings > Jobs, where the fetch job is.
 export function SpeechModelsCard({ onJobs = null }) {
   const [models, setModels] = useState(null)
   const [error, setError] = useState('')
+  // A refused press is said under the model that was pressed, not at the foot of the card, three models away.
+  const [refusal, setRefusal] = useState(null) // { id, words }
   const [flash, setFlash] = useState('')
   // The models with a request out, so a second press on one of them is ignored rather than sent again.
   const busy = useRef(new Set())
@@ -67,10 +72,11 @@ export function SpeechModelsCard({ onJobs = null }) {
     if (busy.current.has(id)) return
     busy.current.add(id)
     setError('')
+    setRefusal(null)
     setFlash('')
     try {
       const r = await json(method, path)
-      if (!r.ok) setError(errText(r, t('error.generic')))
+      if (!r.ok) setRefusal({ id, words: errText(r, t('error.generic')) })
       else if (done) setFlash(done)
       await refresh()
     } finally {
@@ -97,12 +103,16 @@ export function SpeechModelsCard({ onJobs = null }) {
             const name = NAME[m.id] ? t(`settings.speech.model.${NAME[m.id]}`) : m.id
             const canFetch = m.state === 'absent' || m.state === 'failed'
             return (
-              <li key={m.id} aria-label={name} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--row)' }}>
+              <li key={m.id} aria-label={name} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--row)', borderTop: '1px solid var(--line)', paddingTop: 'var(--row)' }}>
                 <div>
-                  <b>{name}</b>
+                  <span className="flex items-baseline gap-1.5">
+                    <b>{name}</b>
+                    {/* WHOSE MODEL AND UNDER WHAT TERMS is read once, so it waits behind the dot. */}
+                    <InfoDot title={t('settings.speech.licence.title', { name })} text={t('settings.speech.licence.body', { licence: m.licence })} />
+                  </span>
                   <div style={soft}>
-                    {t('settings.speech.detail', { size: megabytes(m.size_bytes), licence: m.licence })}{' '}
-                    <span data-state={m.state}>{t(`settings.speech.state.${m.state}`)}</span>{' '}
+                    {megabytes(m.size_bytes)}{' · '}
+                    <span data-state={m.state} style={{ color: STATE_INK[m.state] || 'var(--ink)', fontWeight: 600 }}>{t(`settings.speech.state.${m.state}`)}</span>{' '}
                     {m.state === 'fetching' && onJobs && (
                       <button type="button" className="tp-link" onClick={onJobs}>{t('settings.speech.job.link')}</button>
                     )}
@@ -121,6 +131,7 @@ export function SpeechModelsCard({ onJobs = null }) {
                     </GhostButton>
                   )}
                 </div>
+                {refusal?.id === m.id && <div style={{ flexBasis: '100%' }}><ErrorText>{refusal.words}</ErrorText></div>}
               </li>
             )
           })}

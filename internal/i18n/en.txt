@@ -3562,7 +3562,7 @@ settings.koreader.step.waiting = Waiting
 settings.koreader.step.paired = In KOReader open Tools, then Tippani, then Pair with Tippani. Enter the server address, then the code.
 settings.koreader.step.connected = In KOReader open Tools, then Tippani, then Test connection.
 settings.koreader.step.progress = Open a book on the device, read a few pages and close it. Your place goes to Tippani.
-settings.koreader.step.notes = Highlight a passage in a book on the device. The note waits in your import queue for approval.
+settings.koreader.step.notes = Highlight a passage in a book on the device. The note waits for your approval in the Tippani app.
 settings.koreader.install = First copy the tippani.koplugin folder into KOReader's plugins folder and restart KOReader.
 settings.koreader.devices.label = Your KOReaders
 settings.koreader.devices.none = None paired yet.
@@ -3593,7 +3593,8 @@ settings.speech.model.base = English, larger (base.en)
 settings.speech.model.tiny-timed = Small, word times (tiny, multilingual)
 settings.speech.model.base-timed = Larger, word times (base, multilingual)
 settings.speech.size = about {n} MB
-settings.speech.detail = {size} · from Hugging Face, {licence}
+settings.speech.licence.title = Licences: {name}
+settings.speech.licence.body = From Hugging Face. {licence}
 settings.speech.state.absent = Not on the server
 settings.speech.state.fetching = Fetching
 settings.speech.state.ready = Ready
@@ -4830,7 +4831,7 @@ common.help.installed-app.more = Opening a .md, My Clippings.txt or Bookcision .
 
 # The ☰ drawer button, phone only.
 common.help.topbar.menu.term = Menu (☰)
-common.help.topbar.menu.what = The drawer: every screen, your profile, and the pending-import queue.
+common.help.topbar.menu.what = The drawer: every screen, and your profile.
 common.help.topbar.menu.more = Its Add and Search always start empty, whatever page you came from. Swipe left or tap outside to close.
 
 # The floating phone nav.

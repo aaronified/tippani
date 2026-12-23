@@ -222,9 +222,11 @@ export function SystemLogsCard({ q = '', onQuery = null }) {
         </LogWell>
       )}
       {more && (
-        <GhostButton icon={<IconChevron size={16} />} keepLabel onClick={() => load(true)}>
-          {t('settings.logs.more.label')}
-        </GhostButton>
+        <div className="logs-more">
+          <GhostButton icon={<IconChevron size={16} />} keepLabel onClick={() => load(true)}>
+            {t('settings.logs.more.label')}
+          </GhostButton>
+        </div>
       )}
       {/* EXPORT ▸ TWO WAYS, and they are the owner's two: exactly what the
           filters show, or everything the server keeps. Anchors, for the reason the
