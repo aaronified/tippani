@@ -7,7 +7,7 @@
 // question a reader had to answer before the quotes were the quotes, and are not
 // drawn here any more.
 import { t } from './i18n.js'
-import { FilterChip, IconSortAsc, IconSortDesc, MonoLabel, Select, StickerButton, useIsMobileScreen } from './ui.jsx'
+import { CountLine, FilterChip, IconNavQuotes, IconSortAsc, IconSortDesc, MonoLabel, Select, StickerButton, useIsMobileScreen } from './ui.jsx'
 
 // The sort, and its direction, as one control pair. `sort` is { col, dir }.
 function SortControl({ sort, onSort, sortOptions }) {
@@ -34,17 +34,17 @@ function SortControl({ sort, onSort, sortOptions }) {
   )
 }
 
-// `count` is how many quotes the board is showing, worded by the caller ("6 quotes",
-// "30 lines"). ON A PHONE ONLY: the hero's counts are hidden there, so this line is
+// `count` is how many quotes the board is showing, and `unit` the noun for them (a
+// film's has its own word in Bengali). ON A PHONE ONLY: the hero's counts are hidden there, so this line is
 // where they are read. It is drawn here so a book and a film say it alike (#158), and
 // not at all for none, where the board's own message says so.
-export function BoardHead({ sort, onSort, sortOptions, fav, onFav, captureLabel, onCapture, count = '' }) {
+export function BoardHead({ sort, onSort, sortOptions, fav, onFav, captureLabel, onCapture, count = 0, unit = 'unit.quote' }) {
   const mobile = useIsMobileScreen()
   return (
     <>
     {mobile && count ? (
       <div className="board-strip">
-        <MonoLabel>{count}</MonoLabel>
+        <MonoLabel><CountLine parts={[{ n: count, unit, icon: <IconNavQuotes /> }]} /></MonoLabel>
       </div>
     ) : null}
     <div className="board-head">

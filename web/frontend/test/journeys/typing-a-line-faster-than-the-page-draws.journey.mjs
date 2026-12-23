@@ -81,7 +81,7 @@ async function typeFasterThanThePageDraws(text) {
 it('a viewer who types a long line faster than the page can draw keeps every letter of it', async () => {
   await app.goto('/catalogue')
   await app.press('A Serial In Several Parts')
-  await app.press('Capture a line')
+  await app.press('Capture a quote')
 
   await app.type('Quote', LINE[0])
   expect(await typeFasterThanThePageDraws(LINE.slice(1))).toBeNull()

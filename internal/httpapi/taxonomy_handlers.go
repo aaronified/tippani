@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode"
@@ -300,10 +301,17 @@ func cleanNames(names []string) []string {
 	return out
 }
 
+// gameGenreAbbrev is the bracketed abbreviation IGDB prints after three of its
+// genre names, "Role-playing (RPG)" among them. It says the name over again, and
+// title-casing turned it into "(rpg)". Only these three: a reader's own
+// "Poetry (Bengali)" is part of its name.
+var gameGenreAbbrev = regexp.MustCompile(`(?i)\s*\((?:rpg|rts|tbs)\)$`)
+
 // titleCaseGenre Title-Cases a genre, leaving an all-caps token (an acronym like
-// "YA" / "SFF") untouched. Mirrors the frontend helper of the same name.
+// "YA" / "SFF") untouched, and drops IGDB's bracketed abbreviation. Mirrors the
+// frontend helper of the same name.
 func titleCaseGenre(s string) string {
-	s = strings.TrimSpace(s)
+	s = strings.TrimSpace(gameGenreAbbrev.ReplaceAllString(strings.TrimSpace(s), ""))
 	hasLetter, allUpper := false, true
 	for _, r := range s {
 		if unicode.IsLetter(r) {
@@ -329,15 +337,25 @@ func titleCaseGenre(s string) string {
 	return b.String()
 }
 
+// genreNames is a cleaned genre list as it is stored. It cleans a second time
+// because title-casing drops an abbreviation, so "Role-playing (RPG)" and
+// "Role-playing" arrive as two names and leave as one.
+func genreNames(cleaned []string) []string {
+	out := make([]string, len(cleaned))
+	for i, n := range cleaned {
+		out[i] = titleCaseGenre(n)
+	}
+	return cleanNames(out)
+}
+
 // genreKey is a list of genres as a comparable string: cleaned and title-cased
 // as setGenres stores them, case-folded and sorted, so a save that re-posts the
 // same genres in another order or casing (every ♥ press is a full-state save) is
 // not a change.
 func genreKey(names []string) string {
-	names = cleanNames(names)
-	out := make([]string, len(names))
-	for i, n := range names {
-		out[i] = strings.ToLower(titleCaseGenre(n))
+	out := genreNames(cleanNames(names))
+	for i, n := range out {
+		out[i] = strings.ToLower(n)
 	}
 	sort.Strings(out)
 	return strings.Join(out, "\n")
@@ -371,11 +389,8 @@ func storedGenres(tx *sql.Tx, kind string, uid, id int64) (string, error) {
 func setGenres(tx *sql.Tx, kind string, userID, ownerID int64, names []string) error {
 	names = cleanNames(names)
 	// Genres carry a consistent casing (Title Case, acronyms preserved); tags keep
-	// whatever the user typed. cleanNames already deduped case-insensitively, so
-	// title-casing can't introduce a new collision.
-	for i := range names {
-		names[i] = titleCaseGenre(names[i])
-	}
+	// whatever the user typed.
+	names = genreNames(names)
 	if _, err := tx.Exec(`DELETE FROM `+kind+`_genres WHERE `+kind+`_id = ?`, ownerID); err != nil {
 		return err
 	}

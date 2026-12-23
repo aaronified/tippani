@@ -12,11 +12,15 @@ top line and the actor the bottom … we do not want wrap, long names can instea
 - **A DEPARTURE FROM A STANDING RULE, recorded here rather than left to look like an
   oversight.** "Never truncate a name" is the pack's, and the reason is good: a shortened
   name and a short name look alike, so an ellipsis on one destroys the thing the row
-  exists to show. `.person-chip-name` now clips at 18 characters, on the owner's
-  instruction, and the argument for it is the row rather than the name: these chips must
+  exists to show. `.person-chip-name` now clips at a count of characters, on the
+  owner's instruction, and the argument for it is the row rather than the name: these chips must
   not wrap, because a reflow moves every other chip when one name is long — and a
   scroller inside each chip of a row of chips is a gesture nobody would find. The whole
   name, and the actor's, are on the button's `title`.
+- **The count is 32. It was 18**, a number chosen with the change rather than given by the
+  owner, and it cut ordinary names ("Rabindranath Tagore") on cards with room for them
+  ([#165](https://github.com/aaronified/tippani/issues/165)). 32 is about what fits a card on a 390px
+  phone at the default type.
 - **The clip is in JS at a character count, not `text-overflow`.** Two reasons. The
   ellipsis lands in the same place whatever the type dial says, and
   `no-truncated-names.test.js` reads the stylesheet for exactly this declaration on the

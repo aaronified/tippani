@@ -6,8 +6,8 @@
 // centred while "Gitanjali" beside it sat left. And Checks' section head let the heading and its
 // count fill the line, so the info dot after them wrapped alone onto a line of its own.
 //
-// And an anthology or board tile's name ran under its menu button. The measurement is scripts/screenshots (a phone-width capture); this file keeps the two rules
-// from being deleted.
+// And an anthology or board tile's menu button sat over its name or its picture. The measurement
+// is scripts/screenshots (a phone-width capture); this file keeps the rules from being deleted.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -34,9 +34,8 @@ describe('a link that wraps and a section head that wraps', () => {
     expect(body('.tp-link')).toMatch(/text-align:\s*left/)
   })
 
-  it('a tile’s name keeps out from under the menu button over its corner', () => {
-    expect(body('.board-tile-tools')).toMatch(/position:\s*absolute/)
-    expect(body('.board-tile-name')).toMatch(/padding-right:\s*3[6-9]px|padding-right:\s*[4-9]\dpx/)
+  it('a tile’s menu button is a row of its own, over neither the name nor the picture', () => {
+    expect(body('.board-tile-tools')).not.toMatch(/position:\s*absolute/)
   })
 
   it('a board grid widens its tiles when the type is turned up, so a name is not broken mid-word', () => {

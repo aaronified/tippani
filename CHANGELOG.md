@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Shelves, boards and quote lists say what they hold.** The SHOW label can be read, a
+  speaker's name is given room, a board's menu sits under its picture, film quotes are called
+  quotes, and genres drop "(RPG)" and "(RTS)". Counts in headings and the sidebar carry their
+  glyphs, a filtered shelf says "7 of 29", a desktop board has one row above its quotes, the
+  colour menu shows true colours and keeps its button, and the scrolled toolbar in Metadata
+  stays under the header at large type (#165).
+
 - **A work page and its Details say what is there.** Details counted no quotes for a work that
   held some, a film or show page's sort read "Select…", and a show and a game were "this film"
   in the search bar. A book's page on a phone now says how many quotes it holds, a cast name is

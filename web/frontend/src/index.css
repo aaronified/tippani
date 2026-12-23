@@ -591,7 +591,10 @@
      a poster has no predictable ground, so the mark needs its own. --on-scrim is
      the ink that rides on either: white, and deliberately not --on-accent, which
      is a warm cream tuned to sit on the accent rather than on a photograph. */
-  .tp-scrim-deep { background: rgba(21, 16, 12, .72); }
+  /* The second selector is for a chip on a poster: `.tp-chip` is declared far
+     below and paints its own ground, which left the SHOW pill's light words on a
+     light pill. */
+  .tp-scrim-deep, .tp-chip.tp-scrim-deep { background: rgba(21, 16, 12, .72); }
   /* THE BUSY SCREEN'S WASH: .tp-scrim's, restated under another name, because
      .tp-scrim marks an overlay the reader dismisses and nested-dismiss.test.jsx
      holds each of those to a Back entry. The busy screen cannot be dismissed; it
@@ -2607,7 +2610,9 @@
      second line on a 320px screen. */
   /* A gap a reader can see between the total and what it breaks into: at 2px "6 quotes"
      and "1 noted" all but touched (#158). */
-  .hero-counts { display: grid; gap: calc(var(--row) * 0.35); min-width: 0; }
+  /* The hero's own step between text rows (9px), not less: at 0.35 the small
+     counts sat against the big figure. */
+  .hero-counts { display: grid; gap: calc(var(--row) * 0.75); min-width: 0; }
   .hero-counts-lead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .hero-counts-total {
     font-family: var(--font-ui);
@@ -5045,12 +5050,15 @@
        the names of the places the app has. The row is sized so they fit; when the
        dial outgrows it the whole rail drops to glyphs rather than abbreviating
        "Metadata" into something that reads like a different word. */
+    /* THE COUNTS GO UNDER THE NAME WHEN THE ROW CANNOT HOLD BOTH, rather than
+       squeezing it: the rail has the height and not the width. */
+    :root:not([data-rail="icons"]) .rail-row { flex-wrap: wrap; row-gap: 0; }
     :root:not([data-rail="icons"]) .rail-label {
-      display: block; flex: 1; min-width: 0; text-align: left; white-space: nowrap;
+      display: block; flex: 1 0 auto; text-align: left; white-space: nowrap;
     }
     :root:not([data-rail="icons"]) .rail-count {
-      display: block; flex: none;
-      font-family: var(--font-mono); font-size: var(--type-mono-9);
+      display: block; flex: none; margin-inline-start: auto;
+      font-family: var(--font-mono); font-size: var(--type-mono-12);
       color: var(--faint);
     }
     :root:not([data-rail="icons"]) .rail-row[aria-current="page"] .rail-count { color: var(--on-accent); }
@@ -5060,19 +5068,10 @@
     :root:not([data-rail="icons"]) .rail-acct-name { display: block; }
   }
 
-  /* THE PAIR HAS THREE WEIGHTS, NOT ONE. A rail count is read at a glance and
-     "22 | 13" set flat makes the reader work out which number is the shelf and
-     which is what is on it, every time. The container leads and carries the
-     weight; the bar between them gives it up, because a separator that competes
-     with its operands is a third thing to read.
-
-     Colour is deliberately NOT the variable — `.rail-count` already flips to
-     `--on-accent` on the current row, and a lead differentiated by hue would need
-     a second colour for that state and would then have to clear the contrast
-     floor on eight material sets in two themes. Weight and opacity carry it in
-     every state for free. */
+  /* THE CONTAINER LEADS. A rail count is read at a glance, so the number the row
+     is named for carries the weight. Weight and not colour: `.rail-count` already
+     flips to `--on-accent` on the current row. */
   .nav-count-lead { font-weight: 700; }
-  .nav-count-sep { opacity: .45; font-weight: 400; }
 
   /* THE WHOLE PAGE STANDS CLEAR OF THE RAIL, and it is body padding rather than a
      margin on the two things that looked like they needed one. `.container-tp` sets
@@ -6645,6 +6644,7 @@
     transition: opacity .18s ease;
   }
   .card-tools.is-visible,
+  .card-tools:has([aria-expanded="true"]),
   .hand-card:hover .card-tools,
   .hand-card:focus-within .card-tools,
   .film-frame:hover .card-tools,
@@ -6667,7 +6667,10 @@
     pointer-events: none;
     transition: opacity .18s ease;
   }
+  /* An open menu holds its button on screen: the list is portalled out of the
+     card, so reaching for it ends the card's hover. */
   .card-colors.is-visible,
+  .card-colors:has([aria-expanded="true"]),
   .hand-card:hover .card-colors,
   .hand-card:focus-within .card-colors,
   .film-frame:hover .card-colors,
@@ -6702,6 +6705,10 @@
     white-space: nowrap;
   }
   .tp-filter-chip:hover:not(.active) { color: var(--ink); border-color: var(--ink-border); }
+  /* A starter whose board already exists: the opposite of the filled, chosen one.
+     Lighter and dashed in the faint ink, because `--line` on a paper sheet at a
+     desk is too pale for a dash to be seen. */
+  .tp-filter-chip.starter-made:not(.active) { border-style: dashed; border-color: var(--faint); color: var(--faint); font-weight: 400; }
 
   /* A SHOW-CHIP IS A FILTER CHIP THAT ANSWERS A QUESTION IN TWO LINES: the field's
      name, and a sample of what it puts on the page. It takes the filter chip's face
@@ -7297,6 +7304,9 @@ html[data-theme="dark"] .mobile-topbar {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* A list's counts wrap: at large type "7 of 29 books · …" is longer than the bar,
+   and a count with its end cut off is a wrong count. */
+.mobile-topbar-sub:has(.count-line) { white-space: normal; }
 .mobile-topbar-btn {
   width: 44px;
   height: 44px;
@@ -7503,6 +7513,7 @@ html[data-theme="dark"] .drawer-item.active,
 html[data-theme="dark"] .mobile-dock-btn.active {
   background-image: linear-gradient(rgba(0,0,0,var(--sel-scrim,.12)), rgba(0,0,0,var(--sel-scrim,.12))), linear-gradient(180deg, color-mix(in srgb, color-mix(in oklab, var(--accent-dark), white 12%) var(--sel-veil), transparent), color-mix(in srgb, var(--accent-dark) var(--sel-veil), transparent)), var(--tile-shell), linear-gradient(180deg, color-mix(in oklab, var(--accent-dark), white 12%), var(--accent-dark));
 }
+.drawer-item.active .drawer-badge { color: inherit; }
 .drawer-badge {
   margin-left: auto;
   font-family: var(--font-mono);
@@ -8802,6 +8813,10 @@ html[data-theme="dark"] .mobile-sheet-footer {
   cursor: pointer;
   color: var(--soft);
 }
+/* The open list shows each colour as the cards do; the ring marks the chosen one.
+   The .65 above is for a row of six dots on a card, where it is how the chosen
+   one stands out. Unlayered, so it wins over `.color-dot`. */
+.cs-menu .color-dot { opacity: 1; }
 /* No selection ring on the collapsed trigger. The ring exists to pick one dot
    out of six; the trigger IS the one dot, so a ring there rings the only thing
    on screen — it says "this one" to a row of one. The dot still carries
@@ -8947,6 +8962,8 @@ html[data-theme="dark"] .mobile-sheet-footer {
 }
 .board-tile {
   position: relative;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card);
@@ -8962,6 +8979,7 @@ html[data-theme="dark"] .mobile-sheet-footer {
    so the toggle reads as one list seen two ways instead of two lists. */
 .board-tile.is-hidden-board { opacity: .55; }
 .board-tile-face {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -9036,9 +9054,6 @@ html[data-theme="dark"] .board-cover {
   font-size: var(--type-display-17);
   line-height: 1.25;
   overflow-wrap: anywhere;
-  /* The tile's menu button is 44px and sits over the top right corner, so the name keeps
-     out from under it: a long name ran beneath the button and was half hidden by it. */
-  padding-right: 36px;
 }
 .board-tile-count { font-family: var(--font-mono);
  font-weight: var(--font-mono-weight);
@@ -9046,7 +9061,10 @@ html[data-theme="dark"] .board-cover {
  font-variant-caps: var(--font-mono-caps);
  text-transform: var(--font-mono-case);
  font-variant-numeric: var(--font-mono-figures); font-size: var(--type-mono-11); color: var(--soft); }
-.board-tile-tools { position: absolute; top: 6px; right: 6px; }
+/* THE MENU IS A ROW OF ITS OWN UNDER THE FACE, on a board's tile and an anthology's
+   alike. Floated over the top corner it sat on the picture, and before that on the
+   name (#165). */
+.board-tile-tools { display: flex; justify-content: flex-end; margin-top: auto; padding: 0 calc(var(--row) / 2) calc(var(--row) / 2); }
 /* All quotes is pinned first and is NOT a board: no spine, no menu, and the
    dashed edge says it is a view rather than a shelf you can rename. */
 .board-tile-all {
@@ -9360,7 +9378,7 @@ html[data-theme="dark"] .board-cover {
   position: sticky;
   /* Under the top bar, and under the tab row where the tab row sticks too
      (--rail-stuck-h, measured by SectionRail; 0 where it does not). */
-  top: calc(var(--topbar-h) + var(--rail-stuck-h, 0px));
+  top: calc(var(--bar-h, var(--topbar-h)) + var(--rail-stuck-h, 0px));
   z-index: 20;
   display: grid;
   gap: calc(var(--meta-gap, var(--row)) / 2);
@@ -9389,16 +9407,25 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
    them — and the two stuck halves are ONE card: the tabs its top, the filters its
    bottom, joined on the tab row's own rule. */
 .has-sticky-rail .meta-rail-row {
-  position: sticky; top: var(--topbar-h); z-index: 21;
+  position: sticky; top: var(--bar-h, var(--topbar-h)); z-index: 21;
   --sticky-bleed: 12px;
   margin-inline: calc(var(--sticky-bleed) * -1);
   padding-inline: var(--sticky-bleed);
   border-radius: 14px 14px 0 0;
 }
 .meta-frame:not(:has(.console-toolbar.is-stuck)) .meta-rail-row.is-stuck { border-radius: 14px; }
-.has-sticky-rail .console-toolbar.is-stuck { border-radius: 0 0 14px 14px; }
+/* ONE CARD, SO ONE EDGE ROUND THE PAIR. Each half drew a whole ring and the top
+   one threw its shadow onto the bottom one: a double dark line across the middle
+   (#165). The tabs' own rule is the divider. */
+.meta-frame:has(.console-toolbar.is-stuck) .meta-rail-row.is-stuck {
+  box-shadow: inset 1.6px 0 0 var(--ink-border), inset -1.6px 0 0 var(--ink-border), inset 0 1.6px 0 var(--ink-border);
+}
+.has-sticky-rail .console-toolbar.is-stuck {
+  border-radius: 0 0 14px 14px;
+  box-shadow: inset 1.6px 0 0 var(--ink-border), inset -1.6px 0 0 var(--ink-border), inset 0 -1.6px 0 var(--ink-border), var(--lift);
+}
 @media (max-width: 768px) {
-  .console-toolbar { top: var(--phone-bar-h); }
+  .console-toolbar { top: var(--bar-h, var(--phone-bar-h)); }
 }
 /* AND ITS CHILDREN, WHICH IS THE LINE THE PHONE WAS MISSING. `min-width: 0` on a
    grid CONTAINER says nothing about its items: a grid item's own `min-width`
@@ -11196,24 +11223,6 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
    answer rather than as the list's heading. */
 .console-filters-count-row { margin-block-start: 6px; }
 
-/* ── THE FOUR TEXT-ORDER CHIPS, ON ONE LINE ───────────────────────────────────
-   See TextOrderChoice: the Languages section draws this control once per
-   language, so every line it wraps to is a line per language. Measured at 390
-   with six languages, wrapping cost 1,350px of card where the names themselves
-   are about 260. `nowrap` plus the Scroller's own measured fade is the app's
-   standing answer for a row that does not fit: the desk, where all four sit
-   comfortably, wears no fade at all. */
-.text-order-choice {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  min-width: 0;
-  /* A flick through the options must not hand the gesture to the card behind
-     them — the same containment the console filter row needed the day it
-     became a scroller. */
-  overscroll-behavior-x: contain;
-}
-.text-order-choice > .tp-filter-chip { flex: none; }
-
 /* ── A SUPPLIER'S MARK AS THE LINK ITSELF ─────────────────────────────────────
    The people console draws one per stored link, in place of the name chips the
    owner asked to replace: "Instead of name chips for providers, can't you use
@@ -12271,13 +12280,6 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
 /* THE TOOLBAR'S CHIPS: three of the six field switches, pressed or not. */
 .anthology-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .anthology-chip { min-height: 44px; }
-/* THE LIST TILE KEEPS ITS MENU CLEAR OF THE COVER: the shared board tile floats the ⋮ over its top-right
-   corner, which is a name's corner on a board and the banner's on an anthology. Here the menu is a row of
-   its own under the face, so nothing is drawn over the banner. */
-.anthology-tile { display: flex; flex-direction: column; }
-.anthology-tile .board-tile-face { flex: 1 1 auto; }
-.anthology-tile .board-tile-name { padding-inline-end: 0; }
-.anthology-tile .board-tile-tools { position: static; align-self: flex-end; padding: 0 var(--row) var(--row); }
 @media print { .anthology-poster-fallback, .anthology-fed, .anthology-chips { display: none; } }
 @media print { .anthology-front { break-after: page; page-break-after: always; } }
 

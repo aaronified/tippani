@@ -42,7 +42,7 @@ import {
   ErrorText,
   Field,
   GhostButton,
-  IconBack,
+  IconNavQuotes,
   Masonry,
   MonoLabel,
   PartialDateField,
@@ -1009,32 +1009,14 @@ function BoardQuotes({ boardId, boards, reloadBoards, creditSeparators, onClose 
   return (
     <>
       {confirmDialog}
-      {/* The way back to the shelves, on DESKTOP only — a work's detail page
-          draws its own the same way, above the header with room to spare.
-          On a phone this was an entire row spent on a single back arrow, with
-          the title, the count and the filters in the row beneath it, while a
-          book's page has always put all four together. The scaffold takes the
-          arrow inside its sticky bar now (1.14.2), so this must not also draw
-          one or there would be two ways back stacked on each other. */}
-      {!mobile && (
-        <div className="mb-3">
-          <GhostButton icon={<IconBack />} onClick={onClose}>
-            {t('quotes.board.back.label')}
-          </GhostButton>
-        </div>
-      )}
-      {starters}
       <WorkListScaffold
       mobile={mobile}
       onBack={onClose}
+      backLabel={t('quotes.board.back.label')}
+      notice={starters}
       title={isAll ? t('quotes.board.all.label') : openBoard?.name || t('nav.tab.quotes.label')}
-      counts={rows
-        ? t(openBoard?.description ? 'quotes.board.counts-described' : 'quotes.board.counts', {
-            n: board.length,
-            noun: t('unit.quote', { count: board.length }),
-            description: openBoard?.description,
-          })
-        : ''}
+      counts={rows ? [{ n: board.length, shown: shown.length, unit: 'unit.quote', icon: <IconNavQuotes /> }] : null}
+      countsTail={openBoard?.description || ''}
       error={error}
       onExport={() => setExporting(true)}
       loaded={rows != null}

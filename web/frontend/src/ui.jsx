@@ -2698,11 +2698,35 @@ if (import.meta.env.DEV) {
   Kicker.glossary = { demo: (h) => h(Kicker, null, "a marginal annotation") };
 }
 
+// CountLine — the counts under a screen's name: each figure, its noun, and the
+// noun's glyph, joined by "·" (CLAUDE.md: where there is room, the glyph follows
+// the word). `shown` is how many a filter leaves: "7 of 29 books". `tail` is
+// words that follow the counts, a board's description.
+export function CountLine({ parts, tail = "" }) {
+  return (
+    <span className="count-line">
+      {parts.map(({ n, shown, unit, icon }, i) => (
+        <Fragment key={unit}>
+          {i > 0 && " · "}
+          <Tally
+            showWord
+            n={shown != null && shown !== n ? t("common.count.of", { shown, total: n }) : n}
+            word={t(unit, { count: n })}
+            icon={icon}
+          />
+        </Fragment>
+      ))}
+      {tail ? ` · ${tail}` : ""}
+    </span>
+  );
+}
+
 // PageHeader — Newsreader 24 title + mono counts + right-side actions (§7).
-export function PageHeader({ title, counts, right }) {
+export function PageHeader({ title, counts, right, lead = null }) {
   return (
     <header className="page-header">
       <div className="ph-left">
+        {lead}
         <h1>{title}</h1>
         {counts && <MonoLabel>{counts}</MonoLabel>}
       </div>
@@ -3752,6 +3776,7 @@ export function shelfLabel(state, kind = "book") {
 // strip under a film you are watching was announced — to a screen reader, and in
 // its tooltip — as "Reading — 40%". Nothing shows on screen, which is why it
 // survived: the bar is a colour, and the word is only ever heard.
+export const STATUS_BAR_PX = 5;
 export function StatusBar({ state, kind = "book", progress = 0, radius = 0, title }) {
   const meta = SHELF_META[state];
   if (!meta) return null;
@@ -3772,7 +3797,7 @@ export function StatusBar({ state, kind = "book", progress = 0, radius = 0, titl
       aria-label={label}
       title={label}
       style={{
-        height: 5,
+        height: STATUS_BAR_PX,
         // The unfilled track is the state's own colour at low opacity rather
         // than a neutral grey, so a barely-started book still reads as "reading"
         // and not as an empty slot.
@@ -8602,9 +8627,10 @@ export function normName(s) {
 // titleCaseGenre normalizes a genre's casing: Title Case each word, EXCEPT a
 // token that arrives all-caps (an acronym like "YA" / "SFF" / "LGBTQ"), which is
 // left untouched. "fantasy" -> "Fantasy", "science fiction" -> "Science Fiction",
-// "YA" -> "YA".
+// "YA" -> "YA". IGDB's bracketed abbreviation goes: "Role-playing (RPG)" ->
+// "Role-playing". The server's titleCaseGenre does the same.
 export function titleCaseGenre(s) {
-  const str = String(s).trim();
+  const str = String(s).trim().replace(/\s*\((?:rpg|rts|tbs)\)$/i, "");
   const letters = str.replace(/[^\p{L}]/gu, "");
   if (letters && letters === letters.toUpperCase()) return str; // keep acronyms / all-caps
   return str.replace(

@@ -70,6 +70,7 @@ import {
   usePanelStack,
   Tally,
   IconNavQuotes,
+  IconNavCatalogue,
 } from './ui.jsx'
 
 // The in-progress cap dialog's nouns now come from the kind table's `capWords`,
@@ -121,8 +122,6 @@ function Reveal({ className = '', children, ...rest }) {
   )
 }
 
-// countOf is "3 titles" / "1 line", from the shared unit table.
-const countOf = (n, unit) => t('common.count.phrase', { n, noun: t(unit, { count: n }) })
 
 // amberMono — the metadata voice of the film pages (counts, credit lines).
 const amberMono = {
@@ -181,7 +180,6 @@ function MovieList({ onOpen, creditSeparators, dataNonce }) {
   const [movies, setMovies] = useState(null)
   const { map: directorMap } = usePeople('director') // name→metadata, for director/creator face chips
   const creditSeps = useMemo(() => parseCreditSeps(creditSeparators), [creditSeparators])
-  const [status, setStatus] = useState(null) // GET /metadata/status → Add-movie is status-aware
   const [fav, setFav] = useState(false)
   const [sort, setSort] = useState('recent')
   const [exporting, setExporting] = useState(false)
@@ -201,14 +199,6 @@ function MovieList({ onOpen, creditSeparators, dataNonce }) {
     // list knowing — the surface ticks dataNonce when it closes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataNonce])
-  useEffect(() => {
-    json('GET', '/metadata/status').then((r) => {
-      if (r.ok) setStatus(r.data)
-    })
-  }, [])
-
-  const tmdbSource = status?.tmdb?.source
-
   // Favourites, then the sort. The default is server order with what you are
   // watching floated to the top; an explicit sort takes over completely.
   const shown = useMemo(() => {
@@ -220,14 +210,11 @@ function MovieList({ onOpen, creditSeparators, dataNonce }) {
 
   const flatWin = useBoardWindow(shown.length, shown)
 
-  const films = movies ? movies.length : 0
-  const lines = movies ? movies.reduce((n, m) => n + (m.dialogue_count || 0), 0) : 0
-  const counts = movies
-    ? t('movies.header.counts', {
-        a: countOf(films, 'unit.title'),
-        b: countOf(lines, 'unit.dialogue'),
-      })
-    : null
+  const lines = (list) => list.reduce((n, m) => n + (m.dialogue_count || 0), 0)
+  const counts = movies ? [
+    { n: movies.length, shown: shown.length, unit: 'unit.title', icon: <IconNavCatalogue /> },
+    { n: lines(movies), shown: lines(shown), unit: 'unit.dialogue', icon: <IconNavQuotes /> },
+  ] : null
 
   return (
     <WorkListScaffold
@@ -236,11 +223,6 @@ function MovieList({ onOpen, creditSeparators, dataNonce }) {
       counts={counts}
       error={error}
       onExport={() => setExporting(true)}
-      headerAside={
-        <MonoLabel className="hidden sm:inline">
-          {t(tmdbSource === 'none' ? 'movies.header.nokey.label' : 'movies.header.lookup.label')}
-        </MonoLabel>
-      }
       loaded={movies != null}
       hasItems={!!(movies && movies.length > 0)}
       shownCount={shown.length}
@@ -932,7 +914,8 @@ function Dialogues({ movieId, cast, movie, creditSeps, onStats, onAdd, dataNonce
   return (
     <div className="space-y-4">
       <BoardHead
-        count={sortedRows.length ? countOf(sortedRows.length, 'unit.line') : ''}
+        count={sortedRows.length}
+        unit="unit.line"
         sort={sort}
         onSort={setSort}
         sortOptions={[

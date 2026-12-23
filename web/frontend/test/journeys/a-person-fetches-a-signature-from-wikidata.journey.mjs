@@ -45,8 +45,7 @@ it.skipIf(!reachable)('Fetch from Wikidata offers the signature it found, and ke
   const book = await app.setup('POST', '/books', { title: 'Gitanjali', author: 'Rabindranath Tagore' })
 
   await app.goto(`/books/${book.id}`)
-  // The name is shown shortened on the book's header ("Rabindranath Tago…"), as a reader sees it.
-  await app.press('Rabindranath Tago…')
+  await app.press('Rabindranath Tagore')
   await app.see('No signature yet')
 
   // THE BUTTON IS OFF WHILE THE PANEL IS BUSY, and on this server (online, for this file alone) the panel is busy

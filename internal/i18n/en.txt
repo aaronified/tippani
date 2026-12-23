@@ -655,10 +655,11 @@ unit.show.other = shows
 unit.quote.one = quote
 unit.quote.other = quotes
 # A quote saved against a film or show. The stored kind is 'dialogue' and the
-# WORD is "film line" — this pair composes the bulk toasts, and the typed delete
-# phrase the Go server checks is built from the English of it, not from here.
-unit.dialogue.one = film line
-unit.dialogue.other = film lines
+# English WORD is "quote", as for a book's (#165); Bengali keeps সংলাপ
+# (docs/wiki/Bengali-style.md). The typed delete phrase the Go server checks is
+# built from the English of the title nouns, not from here.
+unit.dialogue.one = quote
+unit.dialogue.other = quotes
 unit.entry.one = entry
 unit.entry.other = entries
 unit.anthology.one = anthology
@@ -690,6 +691,8 @@ unit.row.other = rows
 # The sentence that puts a number in front of one of the words above. ALSO
 # EMITTED BY GROUP C (bulkOps.jsx composes it) — same key, same value.
 common.count.phrase = {n} {noun}
+# A count a filter has narrowed: "7 of 29 books".
+common.count.of = {shown} of {total}
 
 # ---------------------------------------------------------------------------
 # common.* continued — works.jsx: the shelf, the read log, the shared filter
@@ -771,13 +774,11 @@ common.shelf.move.clear.label = Clear the shelf tag
 
 # --- the work tile.
 common.poster.alt = Poster of {title}
-# The count under a tile. A film's rows are called "dialogues" HERE and "film
-# lines" in the bulk vocabulary (unit.dialogue) — two words for one row, and the
-# tile's is the one in the narrow slot.
+# The count under a tile: a key per kind because Bengali has two words.
 common.work-card.count.quote.one = {n} quote
 common.work-card.count.quote.other = {n} quotes
-common.work-card.count.dialogue.one = {n} dialogue
-common.work-card.count.dialogue.other = {n} dialogues
+common.work-card.count.dialogue.one = {n} quote
+common.work-card.count.dialogue.other = {n} quotes
 
 # --- deleting one work, from its own card or its own screen. A TYPED PHRASE, the
 # same one the bulk bar asks for: one is a number you can misread too, when the
@@ -1381,6 +1382,8 @@ quotes.board.kind.proverb.label = Proverbs
 # Under the three starter chips. Pressing one fills the form in; it does not
 # create anything.
 quotes.board.form.starters.hint = Fills in the form. Change anything before you create it.
+# On a starter whose board the reader already has.
+quotes.board.form.starters.made.tip = You already have this board
 quotes.board.form.languages.label = languages
 quotes.board.form.languages.hint = Offered on the quote form, and used to group the language sections.
 quotes.board.form.language.label = Another language
@@ -1753,10 +1756,6 @@ quotes.form.kind.label = Kind
 quotes.board.back.label = All boards
 quotes.board.empty = nothing on this board yet — the ＋ in the top bar saves a line from anywhere
 quotes.board.nomatch = no quotes match these filters
-# Under the board title. The second form is used where the board has a
-# description of its own; the separator is inside the value on purpose.
-quotes.board.counts = {n} {noun}
-quotes.board.counts-described = {n} {noun} · {description}
 
 
 
@@ -1958,7 +1957,7 @@ error.load.quiz-card = couldn’t load this quote
 common.badge.film = FILM
 common.badge.show = SHOW
 home.favourites.delete.annotation.confirm = Delete this annotation?
-home.favourites.delete.dialogue.confirm = Delete this dialogue?
+home.favourites.delete.dialogue.confirm = Delete this quote?
 home.favourites.delete.quote.confirm = Delete this quote?
 
 # The colour swatch row on a card.
@@ -2250,7 +2249,7 @@ capture.form.missing.hint = {reason} to save.
 
 # One toast per kind of capture, because which one landed is worth knowing.
 capture.toast.annotation = annotation captured
-capture.toast.dialogue = dialogue captured
+capture.toast.dialogue = quote captured
 capture.toast.quote = quote captured
 
 # What must be filled before a capture can save. Each doubles as the tooltip on
@@ -2406,11 +2405,6 @@ error.bulk.failed = bulk action failed
 # ---------------------------------------------------------------------------
 
 # The board.
-library.header.counts = {a} · {b}
-# Beside the title on a wide screen: what a lookup here takes. The Catalogue's
-# equivalent is movies.header.lookup.label, and the two are separate keys because
-# the two searches take different things.
-library.header.lookup.label = lookup: ISBN or title
 library.board.empty = no books yet — the ＋ in the top bar adds one, or imports a file of highlights
 library.board.nomatch = no books match these filters
 
@@ -2495,10 +2489,6 @@ error.save.annotation = could not save annotation
 
 # The board. ⚠ The page title says "Movies & Shows" and predates games.
 movies.header.title = Movies & Shows
-movies.header.counts = {a} · {b}
-# Beside the title on a wide screen: whether a lookup is even possible.
-movies.header.nokey.label = no TMDB key — manual entry
-movies.header.lookup.label = lookup: title + year
 movies.board.empty = No titles yet — look one up on TMDB/TVDB or add it manually.
 movies.board.nomatch = no titles match these filters
 
@@ -2567,16 +2557,16 @@ film.shelf.finished.label = Finished
 film.shelf.cap.past.label = Mark as watched
 
 # The dialogue board on a title's page.
-film.lines.filter.title = Filter dialogues
+film.lines.filter.title = Filter quotes
 film.lines.filter.tag.all.label = All tags
-film.lines.capture.label = ＋ Capture a line
-film.lines.empty = No lines yet. Press Capture a line.
-film.lines.nomatch = No lines match the filters.
-film.lines.delete.confirm = Delete this dialogue?
+film.lines.capture.label = ＋ Capture a quote
+film.lines.empty = No quotes yet. Press Capture a quote.
+film.lines.nomatch = No quotes match the filters.
+film.lines.delete.confirm = Delete this quote?
 
 
 # ONE FILM LINE, as a card. Drawn on four screens, so common.*.
-common.dialogue.edit.title = Edit dialogue
+common.dialogue.edit.title = Edit quote
 
 # The dialogue form.
 film.line.form.quote.placeholder = Quote (required)
@@ -2591,11 +2581,11 @@ film.line.form.timestamp.placeholder = HH:MM:SS
 film.line.form.timestamp.tip = Timestamp
 
 error.validate.line-required = The line itself is required
-error.save.dialogue = could not save dialogue
+error.save.dialogue = could not save quote
 
 # The countable nouns the Catalogue counts in.
-unit.line.one = line
-unit.line.other = lines
+unit.line.one = quote
+unit.line.other = quotes
 
 
 
@@ -3168,8 +3158,8 @@ metadata.actors.fill.disabled.tip = none of the selected titles have a cast to f
 metadata.reverify.open.label = Re-verify…
 metadata.fills.open.label = Fetch empty fields…
 # What each bulk action asks and reports. The failed tail hangs off whichever ran.
-metadata.delete.confirm.one = Delete {n} item and all its quotes/dialogues?
-metadata.delete.confirm.other = Delete {n} items and all their quotes/dialogues?
+metadata.delete.confirm.one = Delete {n} item and all its quotes?
+metadata.delete.confirm.other = Delete {n} items and all their quotes?
 metadata.delete.flash.one = deleted {n} item
 metadata.delete.flash.other = deleted {n} items
 metadata.bulk.failed.suffix = , {n} failed
@@ -3201,14 +3191,12 @@ metadata.row.edit.close.aria = Close the editor for {name}
 metadata.row.lookup.aria = Look up {name}
 metadata.row.lookup.close.aria = Close the look-up for {name}
 metadata.row.open.aria = Open {name}
-# The head of the speaker remap: how many film lines have no actor yet, the number the Metadata index's "no actor" pill carries.
-metadata.speakers.missing.one = {n} line has no actor yet: choose its title to give its speaker one.
-metadata.speakers.missing.other = {n} lines have no actor yet: choose a title to give each speaker one.
-# A film's own count. NOT unit.dialogue, which now reads "film line": this row has
-# always counted "dialogues", and migrating keys is not the place to rename a
-# thing.
-metadata.count.dialogues.one = {n} dialogue
-metadata.count.dialogues.other = {n} dialogues
+# The head of the speaker remap: how many film quotes have no actor yet, the number the Metadata index's "no actor" pill carries.
+metadata.speakers.missing.one = {n} quote has no actor yet: choose its title to give its speaker one.
+metadata.speakers.missing.other = {n} quotes have no actor yet: choose a title to give each speaker one.
+# A film's own count, for an <option>, which cannot draw a glyph.
+metadata.count.dialogues.one = {n} quote
+metadata.count.dialogues.other = {n} quotes
 
 # --- BULK EDIT, books only. The three row labels are common.field.author,
 # common.field.series and the genres line below; these are the placeholders that
@@ -3248,14 +3236,14 @@ metadata.duplicates.merge.flash.other = merged {n} books
 # actor in on every line. The three names in the dot are a PERSON and a ROLE, so
 # they stay as themselves in every language (§8).
 metadata.speakers.title = Speaker & character remap
-metadata.speakers.info.body = Imported dialogue labels speakers however the source did — RICK, Rick Blaine, Bogart. Map each label to a cast member and the actor is filled in on every line. Look the title's cast up first.
+metadata.speakers.info.body = Imported quotes label speakers however the source did — RICK, Rick Blaine, Bogart. Map each label to a cast member and the actor is filled in on every quote. Look the title's cast up first.
 metadata.speakers.pick.placeholder = — choose a title —
 # The year beside a title in the picker. A wrapper, so the digits stay Western
 # and the brackets stay brackets.
 metadata.speakers.option.year = ({year})
 metadata.speakers.nocast = ⚠ This title has no cast yet — look it up above first, then come back to remap.
 metadata.speakers.loading = reading this title’s cast and speakers…
-metadata.speakers.nolabels = No speaker labels on this title’s dialogues.
+metadata.speakers.nolabels = No speaker labels on this title’s quotes.
 metadata.speakers.map.label = Speaker labels → cast
 metadata.speakers.apply.label = Apply remap
 metadata.speakers.apply.disabled.tip = Choose at least one mapping
@@ -3307,7 +3295,7 @@ metadata.people.reverify.tip = Re-check every saved person against the sources. 
 # the table this replaces had four rows and a studio list with nothing in it drew
 # an empty state with nothing in it.
 metadata.people.empty.author = no authors in the library yet
-metadata.people.empty.actor = no actors on any dialogue yet
+metadata.people.empty.actor = no actors on any quote yet
 metadata.people.empty.director = no directors on any film yet
 metadata.people.empty.studio = no studios on any game yet
 metadata.people.empty.publisher = nothing in the library names a publisher yet
@@ -4243,7 +4231,7 @@ movies.help.group-by.term = Group by
 movies.help.group-by.what = Break the grid into sections by collection, director, decade or genre.
 
 movies.help.export.term = Export
-movies.help.export.what = Exports the titles in view and their dialogue as Markdown, after confirming the count.
+movies.help.export.what = Exports the titles in view and their quotes as Markdown, after confirming the count.
 
 # ---------------------------------------------------------------------------
 # book.help.* — the "?" panel’s section for Book.
@@ -4316,7 +4304,7 @@ film.help.details.more = Edit a field at a time, or open several and save them w
 
 # The dialogue tallies under the credit.
 film.help.counts.term = Counts
-film.help.counts.what = Below the credit: how many lines, and how many are favourites, have notes or are tagged.
+film.help.counts.what = Below the credit: how many quotes, and how many are favourites, have notes or are tagged.
 film.help.counts.more = Breakdowns appear only when above zero, and count the whole title, not what a filter shows.
 
 # The watching-state control: start, pause, abandon, finish.
@@ -4324,12 +4312,12 @@ film.help.state-chip.term = State chip
 film.help.state-chip.what = The shelf: start watching, pause, abandon, finish — with a ×N re-watch count.
 film.help.state-chip.more = Games talk about playing instead of watching, and three can be in progress at once instead of two.
 
-film.help.add-dialogue.term = Add dialogue
-film.help.add-dialogue.what = A line with its timestamp and character; the actor is filled in from the cast. Shows also take season and episode.
-film.help.add-dialogue.more = A game’s line is placed by its act and its quest, not by a timestamp.
+film.help.add-dialogue.term = Add a quote
+film.help.add-dialogue.what = A quote with its timestamp and character; the actor is filled in from the cast. Shows also take season and episode.
+film.help.add-dialogue.more = A game’s quote is placed by its act and its quest, not by a timestamp.
 
 film.help.cast.term = Cast
-film.help.cast.what = Filled in when you fetch metadata, and used to fill the actor on new lines.
+film.help.cast.what = Filled in when you fetch metadata, and used to fill the actor on new quotes.
 
 film.help.copy.term = Copy
 film.help.copy.what = Copies the quote and its credit as plain text, with no formatting.
@@ -4947,9 +4935,9 @@ cleanup.toast.restored = {n} back on the list
 # where a film's line has a timestamp a game's has an act and a quest — the two the
 # dedupe hash is keyed by, since a bark reused in two quests is two quotes.
 film.line.form.act.placeholder = act
-film.line.form.act.tip = Which act or chapter this line is in — free text, so "Prologue" is an answer.
+film.line.form.act.tip = Which act or chapter this quote is in — free text, so "Prologue" is an answer.
 film.line.form.quest.placeholder = quest
-film.line.form.quest.tip = The quest or mission this line is from. The same line can be saved under two quests.
+film.line.form.quest.tip = The quest or mission this quote is from. The same quote can be saved under two quests.
 
 # What a kind of standalone quote carries (0047's five, on screen at last in 2.2.1).
 # Grouped under one heading because the kind lives on the board and not on the quote,
@@ -5142,18 +5130,18 @@ identity.row.note.for = Note on {name}’s credit
 # scope is ambiguous is a figure the reader cannot check. A person's pair has no
 # door: their lines are linked as a performer OR as a quoted speaker, two facets
 # that AND together, so one press could only ever reach half of what was counted.
-identity.count.favourites.tip.character = Search this character’s favourited lines, in every work
-identity.count.favourites.tip.person = Every favourited line this person has said
-identity.count.favourites.tip.work = Search this work’s favourited lines
-identity.count.quotes.tip.character = Search this character’s lines, in every work
-identity.count.quotes.tip.person = Every line this person has said
-identity.count.quotes.tip.work = Search this work’s lines
+identity.count.favourites.tip.character = Search this character’s favourited quotes, in every work
+identity.count.favourites.tip.person = Every favourited quote of this person’s
+identity.count.favourites.tip.work = Search this work’s favourited quotes
+identity.count.quotes.tip.character = Search this character’s quotes, in every work
+identity.count.quotes.tip.person = Every quote of this person’s
+identity.count.quotes.tip.work = Search this work’s quotes
 identity.count.quotes.one = quote
 identity.count.quotes.other = quotes
 identity.count.favourites.one = favourited
 identity.count.favourites.other = favourited
-identity.count.favourites.tip = Search this character’s favourited lines in this work
-identity.count.quotes.tip = Search this character's lines in this work
+identity.count.favourites.tip = Search this character’s favourited quotes in this work
+identity.count.quotes.tip = Search this character's quotes in this work
 
 # THE WAY UP, to the character out of any one work.
 identity.row.global.label = Open the global record

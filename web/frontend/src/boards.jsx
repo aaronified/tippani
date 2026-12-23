@@ -39,10 +39,14 @@ import {
   MonoLabel,
   MoreMenu,
   PageHeader,
+  CountLine,
+  Tally,
+  IconGrid,
+  IconNavQuotes,
+  Tooltip,
   Select,
   Toggle,
   toast,
-  IconCheck,
 } from './ui.jsx'
 
 // The six the whole app names in Settings, so a board sits in the same palette
@@ -366,26 +370,36 @@ export function BoardForm({ initial, onSubmit, onCancel, submitLabel = t('common
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              {BOARD_STARTERS.map((s) => (
+              {BOARD_STARTERS.map((s) => {
+                const made = taken.has(s.name.toLowerCase()) ? t('quotes.board.form.starters.made.tip') : undefined
+                return (
+                <Tooltip key={s.key} label={made}>
                 <button
-                  key={s.key}
                   type="button"
                   // Pressed when this starter's name is the one in the box —
                   // which is also what un-presses it the moment somebody types
                   // their own name over it, and that is honest: a board called
                   // "Grandmother" is not the Proverbs starter any more, even
                   // though it is still a proverb board.
+                  //
+                  // A BOARD THE READER ALREADY HAS IS DASHED AND FAINT, not
+                  // ticked: a tick read as "selected" on a form where nothing
+                  // was (#165). It stays pressable, and the name box says why
+                  // it cannot be created twice.
+                  aria-description={made}
                   aria-pressed={name.trim().toLowerCase() === s.name.toLowerCase()}
                   onClick={() => useStarter(s)}
                   className={
                     'tp-filter-chip tactile' +
+                    (made ? ' starter-made' : '') +
                     (name.trim().toLowerCase() === s.name.toLowerCase() ? ' active' : '')
                   }
                 >
                   {s.name}
-                  {taken.has(s.name.toLowerCase()) ? <IconCheck size={12} /> : null}
                 </button>
-              ))}
+                </Tooltip>
+                )
+              })}
             </div>
             <p className="microcopy mt-1.5">{t('quotes.board.form.starters.hint')}</p>
           </>
@@ -653,7 +667,7 @@ function BoardTile({ board, onOpen, onEdit, onDelete, onToggleHidden }) {
         />
         <span className="board-tile-name">{board.name}</span>
         <span className="board-tile-count">
-          {t('common.count.phrase', { n: board.quotes, noun: t('unit.quote', { count: board.quotes }) })}
+          <Tally showWord n={board.quotes} word={t('unit.quote', { count: board.quotes })} icon={<IconNavQuotes />} />
         </span>
       </button>
       <span className="board-tile-tools">
@@ -737,12 +751,7 @@ export function BoardList({ boards, total, loadError = '', reload, onOpen }) {
     <section>
       <PageHeader
         title={t('nav.tab.quotes.label')}
-        counts={loaded
-          ? t('common.count.phrase', {
-              n: boards.length,
-              noun: t('unit.board', { count: boards.length }),
-            })
-          : ''}
+        counts={loaded ? <CountLine parts={[{ n: boards.length, unit: 'unit.board', icon: <IconGrid /> }]} /> : ''}
         right={
           <span className="flex items-center gap-2">
             {hiddenCount > 0 && (
@@ -773,7 +782,7 @@ export function BoardList({ boards, total, loadError = '', reload, onOpen }) {
         <button type="button" className="board-tile board-tile-all" onClick={() => onOpen(ALL_BOARD)}>
           <span className="board-tile-name">{t('quotes.board.all.label')}</span>
           <span className="board-tile-count">
-            {t('common.count.phrase', { n: total, noun: t('unit.quote', { count: total }) })}
+            <Tally showWord n={total} word={t('unit.quote', { count: total })} icon={<IconNavQuotes />} />
           </span>
         </button>
         {visible.map((b) => (

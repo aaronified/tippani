@@ -81,6 +81,10 @@ import {
   Select,
   useFilePick,
   PageHeader,
+  CountLine,
+  Tally,
+  IconNavAnthologies,
+  IconNavQuotes,
   toast,
   Toggle,
   useCrumb,
@@ -1251,7 +1255,7 @@ function AnthologyTile({ row, onOpen, onEdit, onDelete }) {
         )}
         <span className="board-tile-name">{row.title}</span>
         <span className="board-tile-count">
-          {t('common.count.phrase', { n: row.entries, noun: t('unit.entry', { count: row.entries }) })}
+          <Tally showWord n={row.entries} word={t('unit.entry', { count: row.entries })} icon={<IconNavQuotes />} />
         </span>
         {(row.description || row.intro) && <span className="microcopy anthology-tile-intro">{row.description || row.intro}</span>}
       </button>
@@ -1327,7 +1331,7 @@ function AnthologyList({ rows, reload, onOpen }) {
     <section>
       <PageHeader
         title={t('nav.tab.anthologies.label')}
-        counts={t('common.count.phrase', { n: count, noun: t('unit.anthology', { count }) })}
+        counts={<CountLine parts={[{ n: count, unit: 'unit.anthology', icon: <IconNavAnthologies /> }]} />}
         right={
           <GhostButton icon={<IconPlus />} onClick={() => setEditing('new')}>
             {t('anthologies.list.new.label')}
@@ -2350,7 +2354,7 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
       </div>
       <PageHeader
         title={anthology?.title || t('anthologies.read.title.fallback')}
-        counts={entries ? t('common.count.phrase', { n: rows.length, noun: t('unit.entry', { count: rows.length }) }) : ''}
+        counts={entries ? <CountLine parts={[{ n: rows.length, unit: 'unit.entry', icon: <IconNavQuotes /> }]} /> : ''}
         right={
     <span className="flex items-center gap-2 no-print">
       <GhostButton icon={<IconEdit />} onClick={() => setEditing(true)} disabled={!anthology}>

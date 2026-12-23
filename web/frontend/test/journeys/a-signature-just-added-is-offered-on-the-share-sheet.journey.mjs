@@ -37,7 +37,7 @@ it('a signature given to a speaker is on the share sheet of their quote at once'
   await app.pressKey('Escape')
 
   // The speaker's page, from their name on the quote, as a reader reaches it. Keep a signature.
-  await app.press('Rabindranath Tago…')
+  await app.press('Rabindranath Tagore')
   await app.see('No signature yet')
   await app.upload('Upload signature', SIGNATURE)
   await app.see('Ink strength')
