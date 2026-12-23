@@ -79,7 +79,9 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#346 | Shelf cards and filters at very large text | low | open |
 | tippani-app#348 | "Confirm each answer" does nothing | high | closed (tippani-app#353) |
 | tippani-app#349 | Sharing a quote from the app does not count as seeing it | medium | open |
-| tippani-app#350 | Statistics breaks at large text and in Bengali | high | open |
+| tippani-app#350 | Statistics breaks at large text and in Bengali | high | closed (tippani-app#354) |
+| tippani-app#352 | Library at 150%: add button covers the controls | medium | open |
+| tippani-app#355 | Selected chip layout check at 200% | low | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -138,3 +140,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: tippani-app#348 closed (tippani-app#353).
 - 2026-12-23: 12:50 UTC resume check: both fixers running (app #350, server #159). Board pages re-captured from main (aee9f18) in the scratchpad worktree capture-app; regenerate with TIPPANI_REVIEW_ONLY="^boards (catalogue|quotes|anthologies)".
 - 2026-12-23: tippani#159 closed (tippani#179, 199b36e). Filed tippani#180 (W-196 to W-199). Server fixer started on #160.
+- 2026-12-23: tippani-app#350 closed (tippani-app#354, 794136c). Statistics leftovers noted on tippani-app#340 and #336; filed tippani-app#355.
