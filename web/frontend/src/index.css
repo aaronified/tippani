@@ -6705,8 +6705,10 @@
     white-space: nowrap;
   }
   .tp-filter-chip:hover:not(.active) { color: var(--ink); border-color: var(--ink-border); }
-  /* A starter whose board already exists: the opposite of the filled, chosen one. */
-  .tp-filter-chip.starter-made:not(.active) { border-style: dashed; color: var(--faint); }
+  /* A starter whose board already exists: the opposite of the filled, chosen one.
+     Lighter and dashed in the faint ink, because `--line` on a paper sheet at a
+     desk is too pale for a dash to be seen. */
+  .tp-filter-chip.starter-made:not(.active) { border-style: dashed; border-color: var(--faint); color: var(--faint); font-weight: 400; }
 
   /* A SHOW-CHIP IS A FILTER CHIP THAT ANSWERS A QUESTION IN TWO LINES: the field's
      name, and a sample of what it puts on the page. It takes the filter chip's face
