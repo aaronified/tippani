@@ -95,6 +95,9 @@ export function PrefRow({ label, sub = null, said = null, info = null, infoTitle
 // was "4 ·" on a screen with three other groups and "5 ·" on another, and six
 // groups carried no number at all.
 //
+// `numbered={false}` keeps a head out of the count: Metadata › Sources is one long
+// list and a footnote to it, and "1 ·" over the list read as a stray figure (#162).
+//
 // `aside` is a fact at the far end (which material set is on, how many groups
 // were found); `children` are controls at the far end, after it.
 //
@@ -105,8 +108,8 @@ export function PrefRow({ label, sub = null, said = null, info = null, infoTitle
 // folded (the owner's phone, 30 September). The title is where a reader looks for
 // what a fold is about, and it is already on the head's first line. `label` is the
 // press's name, "Fold current jobs", which holds the words it is drawn with.
-export function CardHead({ title, info = null, aside = null, door = null, children = null }) {
-  const label = <MonoLabel><span className="card-num" />{title}</MonoLabel>
+export function CardHead({ title, info = null, aside = null, door = null, numbered = true, children = null }) {
+  const label = <MonoLabel>{numbered && <span className="card-num" />}{title}</MonoLabel>
   return (
     <div className="pref-group-head card-head">
       {/* NOT WRAPPING, so the ⓘ stays beside the heading: allowed to wrap, it fell to a line of its own

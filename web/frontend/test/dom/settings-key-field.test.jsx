@@ -7,13 +7,12 @@
 // on purpose and the server never sends it back. The badge carries the same bit
 // in no space at all.
 //
-// What is worth testing is not that the dots are gone — deleting a line needs no
-// test — but that the bit SURVIVED the deletion. "It is shorter now" and "it no
-// longer tells you whether your TMDB key is stored" look identical in a
-// screenshot and are not the same change.
+// What is worth testing is that the box saves what is typed and only that: a box
+// that opens with its row must not write a blank over nothing, and a stored key
+// is cleared only from behind its pencil.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 // The card loads its status and its keys on mount, so the module is mocked
 // before it is imported. Each case sets KEYS/STATUS and renders.
@@ -37,7 +36,6 @@ vi.mock('../../src/api.js', async (orig) => ({
 // what the move makes possible, and it is what the cases were always about — the
 // old mount rendered a whole settings page to reach six inputs.
 const { MetadataSources } = await import('../../src/MetadataSources.jsx')
-const { PROVIDER_MARKS } = await import('../../src/providerMarks.js')
 
 const ADMIN = { username: 'a', is_admin: true, preferences: {} }
 
@@ -65,37 +63,32 @@ const page = async () => {
   await screen.findByText('TMDB key')
 }
 
-// WHERE "IS THIS KEY STORED" LIVES NOW. It was a badge — a floppy disc with a
-// tick and an aria-label of "<field>: saved" — and it is the COLOUR of the
-// supplier's mark: green saved, purple using the built-in key, amber optional and
-// unset, red needed and unset. The owner's scheme, and the reason for it was
-// width: the badge and a status chip beside it left this row nothing at 390px and
-// the label came apart mid-word.
-//
-// SO THE ASSERTION FOLLOWS THE FACT AND NOT THE PIXELS. A class name would be a
-// tautology and a colour is not readable from jsdom, but the mark says its state
-// in words in its accessible name, because four hues are one hue to a reader who
-// cannot separate them — so the accessible name is both the honest thing to test
-// and the thing that would actually break a reader if it went.
-const markState = (label) => {
-  const el = screen.queryByLabelText(new RegExp(`^Source: ${label} — `, 'i'))
-  return el ? el.getAttribute('aria-label').replace(/^Source: .*? — /i, '') : null
-}
-const badge = (label) => (markState(label) === 'Saved' ? true : null)
-const editBtn = (label) => screen.getByRole('button', { name: new RegExp(`(Add|Replace) (a|the) ${label.toLowerCase()}`, 'i') })
+const tick = () => screen.getByRole('button', { name: /save tmdb key/i })
+const box = () => screen.queryByRole('textbox', { name: 'TMDB key' })
 
 describe('a key row', () => {
-
   it('still saves what you type into it', async () => {
-    // The rewrite moved the input out of a branch that always rendered into one
-    // that renders only while editing, which is exactly the shape of edit where
-    // the control survives and the wiring does not.
     await page()
-    fireEvent.click(editBtn('TMDB key'))
-    fireEvent.change(screen.getByPlaceholderText(/TMDB v3 key/), { target: { value: 'k123' } })
-    fireEvent.click(screen.getByRole('button', { name: /save tmdb key/i }))
+    fireEvent.change(box(), { target: { value: 'k123' } })
+    fireEvent.click(tick())
     await waitFor(() => expect(PUTS.some(([p, b]) => p === '/admin/metadata-keys' && b.tmdb_key === 'k123')).toBe(true))
   })
 
-})
+  // A box that opens with the row must not arm a press that writes a blank, and a
+  // stored key is not opened for the reader at all: saving its box blank clears it.
+  it('arms the tick only for a change, and keeps a stored key shut behind its pencil', async () => {
+    KEYS = { tvdb_key_set: true }
+    await page()
+    expect(tick().disabled).toBe(true)
+    fireEvent.click(tick())
+    fireEvent.keyDown(box(), { key: 'Enter' })
+    expect(PUTS).toEqual([])
+    fireEvent.change(box(), { target: { value: 'k123' } })
+    expect(tick().disabled).toBe(false)
 
+    expect(screen.queryByRole('textbox', { name: 'TheTVDB key' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Replace the TheTVDB key' }))
+    fireEvent.click(screen.getByRole('button', { name: /save thetvdb key/i }))
+    await waitFor(() => expect(PUTS).toEqual([['/admin/metadata-keys', { tvdb_key: '' }]]))
+  })
+})

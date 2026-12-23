@@ -10287,6 +10287,11 @@ export function IconStop({ size = ICON_SIZE }) { return <svg {...iconStroke} wid
 // reader who has learned those three must not have to learn a fourth circle.
 export function IconRerun({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3"/><path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3"/></svg> }
 
+// IconTest — Tabler's `plug-connected`, unchanged: is this connection live. A
+// metadata source's Test wore IconFetch, the arrows that bring data in, and a
+// test brings nothing in (#162).
+export function IconTest({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5" /><path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5" /><path d="M3 21l2.5 -2.5" /><path d="M18.5 5.5l2.5 -2.5" /><path d="M10 11l-2 2" /><path d="M13 14l-2 2" /></svg> }
+
 // THE ROLES, AND WHY THEY ARE NOT THE APP’S OWN DRAWINGS. The people console
 // prints a role per row, and it was printing four of them with two glyphs: author
 // wore the shelf of books, studio and publisher wore the SAME company mark, and a

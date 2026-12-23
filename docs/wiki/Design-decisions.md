@@ -53,6 +53,6 @@ the old page's status says it was superseded.
 - **§16. Serving and Running It: HTTP Surface, Logging, TLS and Updates**: 22 decisions, [listed in the index](ADR-Index.md#area-16)
 - **§17. Verification, Release Engineering and Provenance**: 177 decisions, [listed in the index](ADR-Index.md#area-17)
 - **§18. Jobs and Logs**: 21 decisions, [listed in the index](ADR-Index.md#area-18)
-- **Later decisions**: 117, in the order they were made, [listed in the index](ADR-Index.md#later-decisions)
+- **Later decisions**: 195, in the order they were made, [listed in the index](ADR-Index.md#later-decisions)
 
 See also: [ADR Index](ADR-Index.md) · [Home](Home.md)

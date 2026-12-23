@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Metadata’s Sources page says a thing once.** A source that could not be reached says so in a
+  sentence on its own row, with the web address and error behind Details, and the card opens
+  with one count of the failures in place of the list of red labels under it. A row with nothing
+  to report is quiet, the key to the marks names only marks in use, and Test has its own icon. A
+  key field opens with its row and says whether it is set, and the author separators are headed
+  “Split names at” (#162).
+
 - **A page number is said once, and nothing describes what is not there.** “p.” goes on a bare
   page number only, on the card and in what you share, where an imported “p.157” read “p.p.157”.
   Re-verify checks a saved person who has no works, and says when a supplier has no key, so

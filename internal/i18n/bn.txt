@@ -1049,6 +1049,7 @@ error.restore.failed = ফিরিয়ে আনা গেল না
 
 # --- multi-author credits.
 settings.credits.title = একাধিক লেখকের নাম
+settings.credits.split.label = যেখানে নাম ভাগ হবে
 settings.credits.info.body = “Gaiman & Pratchett”-এর মতো একসঙ্গে লেখা নাম আপনার বাছা চিহ্ন ধরে আলাদা মানুষে ভাগ হয়। বইয়ে লেখা নাম যেমন আছে তেমনই থাকে। নাম “পদবি, নাম” ধাঁচে লিখলে কমা বন্ধ রাখুন।
 settings.credits.chip.tip = এই চিহ্ন দেখলে নাম ভাগ হবে
 settings.credits.off.prose = ভাগ করা বন্ধ — নামের লাইন যেমন আছে, এক জন মানুষ বলেই ধরা হবে
@@ -3537,22 +3538,8 @@ settings.savedwords.save.tip = এই টীকা সংরক্ষণ কর�
 settings.prompt.close.tip = বাতিল করে বন্ধ করুন
 
 # ---------------------------------------------------------------------------
-# THE METADATA CARD — the status chips, and the key fields under them.
+# THE METADATA CARD — All sources: its rows, and the key fields under them.
 # ---------------------------------------------------------------------------
-# FAULTS ONLY. A chip here is something to act on, and the ones that merely
-# reported a working state — the built-in key behind TMDB and behind TheTVDB,
-# and the count of titles still pinned to the source that used to be default —
-# went on the owner's ruling that the card carries no callouts. What is left is
-# a lookup that failed and a film source with no key at all, which will 503.
-settings.metadata.books.failing.label = খোঁজ আটকে যাচ্ছে
-settings.metadata.tmdb.none.label = চাবি নেই
-settings.metadata.last-error.prose = শেষ গোলমাল: {error}
-# THE OPEN-ENDED HALF OF THE FAULT LIST — see en.txt. {source} is a proper noun and
-# {area} one of the four words below.
-settings.metadata.fault.failing.label = {source} {area} আটকে যাচ্ছে
-settings.metadata.fault.empty.label = {source} {area} কিছুই পাচ্ছে না
-# {why} is the source's own words and is NOT translated — see en.txt.
-settings.metadata.fault.why.prose = {source}: {why}
 settings.metadata.area.books.label = বইয়ে
 settings.metadata.area.films.label = সিনেমায়
 settings.metadata.area.games.label = গেমে
@@ -3615,7 +3602,7 @@ settings.keys.unset.label = দেওয়া নেই
 settings.keys.need.bundled.label = সঙ্গেই আছে
 settings.keys.need.required.label = লাগবে
 settings.keys.need.optional.label = ইচ্ছেমতো
-settings.keys.legend.label = চিহ্ন যা বলে
+settings.keys.legend.label = চিহ্ন:
 metadata.work.goto.label = রচনাটিতে যান
 metadata.work.goto.aria = {title}-এ যান
 settings.keys.card.info = বই, ফিল্ম, গেম আর ছবির জন্য অ্যাপ যাদের জিজ্ঞেস করে, তাদের সবাই। চাবিগুলো সার্ভারে রাখা থাকে আর সব অ্যাকাউন্ট ভাগ করে ব্যবহার করে, তাই শুধু একজন অ্যাডমিন সেগুলো দেখতে বা বদলাতে পারেন।
@@ -3626,7 +3613,6 @@ settings.sources.need-key.prose.one = {count}টির জন্য আগে �
 settings.sources.need-key.prose.other = {count}টির জন্য আগে চাবি লাগবে, তবেই জিজ্ঞেস করা যাবে
 settings.sources.records.tip.one = আপনার লাইব্রেরির {count}টি ঘর {source} থেকে এসেছে
 settings.sources.records.tip.other = আপনার লাইব্রেরির {count}টি ঘর {source} থেকে এসেছে
-settings.sources.records.none.tip = {source} থেকে এখনও কিছু আসেনি
 settings.sources.records.people.tip.one = কোনো ঘর নয়, তবে আপনার লাইব্রেরির {count} জনের লিংক বা তথ্য {source} থেকে এসেছে
 settings.sources.records.people.tip.other = কোনো ঘর নয়, তবে আপনার লাইব্রেরির {count} জনের লিংক বা তথ্য {source} থেকে এসেছে
 settings.sources.fields.one = {n}টা ঘর
@@ -3640,8 +3626,18 @@ settings.sources.test-all.tip = এই সার্ভারে যে সূত
 settings.sources.testing.label = জিজ্ঞেস করা হচ্ছে…
 settings.sources.answered.label = উত্তর এসেছে · {n}টি পাওয়া গেছে
 settings.sources.empty.label = উত্তর এসেছে · কিছু পাওয়া যায়নি
-settings.sources.failed.label = উত্তর আসেনি
-settings.sources.untried.label = সার্ভার চালু হওয়ার পর কোনো উত্তর রাখা হয়নি
+settings.sources.dry.label = উত্তর এসেছে · পরপর {n} বার কিছু পাওয়া যায়নি
+settings.sources.fail.offline.prose = {source}-এর কাছে পৌঁছানো যায়নি: সার্ভার অফলাইনে রাখা আছে
+settings.sources.fail.timeout.prose = {source}-এর কাছে পৌঁছানো যায়নি: সময়মতো উত্তর আসেনি
+settings.sources.fail.unreachable.prose = {source}-এর কাছে পৌঁছানো যায়নি: সংযোগ হয়নি
+settings.sources.fail.other.prose = {source} একটা ভুলের খবর দিয়েছে
+settings.sources.offline-count.prose.one = সার্ভার অফলাইনে থাকায় {count}টি সূত্রের উত্তর আসেনি
+settings.sources.offline-count.prose.other = সার্ভার অফলাইনে থাকায় {count}টি সূত্রের উত্তর আসেনি
+settings.sources.failed-count.prose.one = {count}টি সূত্রের উত্তর আসেনি
+settings.sources.failed-count.prose.other = {count}টি সূত্রের উত্তর আসেনি
+settings.sources.details.label = বিস্তারিত
+settings.sources.details.aria = বিস্তারিত: {source}
+settings.sources.details.line.prose = {area}: {error}
 # {name} is a whole field name — "Google Books key" — and goes in unaltered.
 # These two replaced "Add a google books key", lower-cased in code.
 settings.keys.add.aria = {name} দিন

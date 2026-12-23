@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
-- **Status:** Accepted
+- **Status:** Accepted. The Sources cards are no longer numbered: [ADR-0981](ADR-0981-Metadata-Sources-Says-A-Thing-Once-And-A-Failure-Is-Told-In-Words.md).
 
 **The head.** The owner, shown three heading styles on two screens — Metadata's bold title,
 Settings' mono label, and a number on some Settings cards but not others: *"equalise. metadata

@@ -15,20 +15,20 @@
 // real internet to pass would be a journey that fails on a train.
 //
 // THE MUTATION: have the Test button call nothing (drop the POST in SourceRows'
-// `test`) and the last assertion fails — the row goes on saying it has not been
-// asked.
+// `test`) and the last assertion fails — the row goes on saying nothing.
 //
 // THE SECOND CASE IS EVERY SUPPLIER ON THE LIST, the owner's "why can i not test
 // all the metadata sources?" Test all asks each one that can be asked, and in this
 // world, offline with no film key, no IGDB pair and Google's image results switched
-// off, every row but those four says it did not answer. Offline is the point: four
+// off, every row but those four says it could not be reached, and those four say
+// nothing. Offline is the point: four
 // rungs used to report a supplier they could not reach as "answered · found
 // nothing", and here nothing can be reached. THE MUTATIONS, run: `testableSources`
 // in metadata_sources.go put back to the four keyed suppliers, and it is red with
 // six more rows unasked; the host check in `testSource` removed, and it is red with
 // Amazon, Letterboxd, Wikimedia and Fandom saying "answered".
 //
-// IT WAITS FOR THE ROWS TO CHANGE, NOT FOR A WORD. "did not answer" is already on
+// IT WAITS FOR THE ROWS TO CHANGE, NOT FOR A WORD. "Could not reach" is already on
 // the screen from the first case, and "Asking…" clears before the rows reload, so
 // either wait read the rows early now and then — once in five runs, and every run
 // with the reload slowed by 400ms. So it reads the rows until they settle on the
@@ -56,28 +56,31 @@ it('an owner asks a supplier whether it answers, and the row says what came back
   await app.see('Open Library')
 
   // Nothing has been asked yet, so nothing claims to have answered.
-  await app.gone('did not answer')
+  await app.gone('Could not reach')
 
   await app.press('Ask Google Books a test question')
 
   // AND THE ROW SAYS WHAT HAPPENED. This server is offline by construction, so
-  // the honest answer is that the supplier did not answer — and the row saying so
-  // is the whole point of the button.
-  await app.see('did not answer')
+  // the honest answer is that the supplier could not be reached — and the row
+  // saying so is the whole point of the button.
+  await app.see('Could not reach Google Books: the server is set to stay offline')
 
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })
 
 // WHAT EACH ROW SAYS AFTER ITS NAME, read in the order the screen draws it: the
-// first line under the name that reports an answer, or the lack of one.
-const SAID = /^(no answer recorded|did not answer|answered)/
+// first line before the next supplier's name that reports an answer, and '' for a
+// row that reports none.
+const SAID = /^(could not reach|answered)/i
 async function rowSays() {
   const lines = (await app.onScreen()).split('\n').map((l) => l.trim())
   const out = {}
   for (const name of NAMES) {
     const at = lines.indexOf(name)
     expect(at, `no row for ${name}`).toBeGreaterThanOrEqual(0)
-    out[name] = lines.slice(at + 1, at + 6).find((l) => SAID.test(l)) || ''
+    const under = lines.slice(at + 1, at + 6)
+    const next = under.findIndex((l) => NAMES.includes(l))
+    out[name] = (next < 0 ? under : under.slice(0, next)).find((l) => SAID.test(l)) || ''
   }
   return out
 }
@@ -89,14 +92,14 @@ it('an owner tests every source at once, and every one that can be asked answers
   await app.press('Test all')
   const notDidNotAnswer = async () => {
     const says = await rowSays()
-    return NAMES.filter((n) => !says[n].startsWith('did not answer'))
+    return NAMES.filter((n) => !says[n].startsWith('Could not reach'))
   }
   await expect
-    .poll(notDidNotAnswer, { timeout: 45_000, message: 'the rows that do not say "did not answer" after Test all, offline' })
+    .poll(notDidNotAnswer, { timeout: 45_000, message: 'the rows that do not say "Could not reach" after Test all, offline' })
     .toEqual(['TMDB', 'TheTVDB', 'IGDB', 'Google Images'])
   const says = await rowSays()
   for (const n of ['TMDB', 'TheTVDB', 'IGDB', 'Google Images']) {
-    expect(says[n], `${n} cannot be asked here`).toMatch(/^no answer recorded/)
+    expect(says[n], `${n} cannot be asked here`).toBe('')
   }
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

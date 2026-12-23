@@ -32,12 +32,15 @@ package httpapi
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
 
 	"tippani/internal/jobs"
+	"tippani/internal/outbound"
 )
 
 // The areas a source can fail in. A supplier appears in more than one — TheTVDB
@@ -94,6 +97,9 @@ type sourceOutcome struct {
 	OK    bool
 	Found int
 	Err   string
+	// Why a failed call failed, where the app can tell (failureReason), so the
+	// screen can say it in the reader's words and keep Err behind "Details".
+	Reason string
 
 	// EmptyRun counts consecutive successful calls that returned nothing, and
 	// resets the moment anything is found. It is the whole of the difference
@@ -129,8 +135,37 @@ type faultRow struct {
 	// ordinary state of a search box.
 	Run       int    `json:"run,omitempty"`
 	Error     string `json:"error,omitempty"`
+	Reason    string `json:"reason,omitempty"`
 	Note      string `json:"note,omitempty"`
 	CheckedAt string `json:"checked_at"`
+}
+
+// The reasons a call failed that the screen has its own words for. "" is any
+// other failure: the source was reached and what came back was an error.
+const (
+	failOffline     = "offline"     // TIPPANI_OFFLINE: nothing left this server
+	failTimeout     = "timeout"     // no answer in time
+	failUnreachable = "unreachable" // the connection itself failed
+)
+
+// errQuiet is Test's own deadline passing (quietBy), named so failureReason
+// knows it for a timeout.
+var errQuiet = errors.New("no answer")
+
+// failureReason reads why from the error itself rather than from its text, which
+// is why every supplier error is wrapped with %w on its way here.
+func failureReason(err error) string {
+	var ue *url.Error
+	var ne net.Error
+	switch {
+	case errors.Is(err, outbound.ErrOffline):
+		return failOffline
+	case errors.Is(err, errQuiet), errors.Is(err, context.DeadlineExceeded), errors.As(err, &ne) && ne.Timeout():
+		return failTimeout
+	case errors.As(err, &ue):
+		return failUnreachable
+	}
+	return ""
 }
 
 // lookupRegistry is the per-process store. A sync.Map rather than a mutex and a
@@ -171,6 +206,7 @@ func (r *lookupRegistry) fold(area, source string, found int, note string, err e
 		// push the rest of the page down. The same flattening recordBooksLookup
 		// has always done.
 		next.Err = strings.ReplaceAll(err.Error(), "\n", "; ")
+		next.Reason = failureReason(err)
 	}
 	next.EverFound = found > 0
 	if prev, ok := r.m.Load(key); ok {
@@ -222,7 +258,7 @@ func (r *lookupRegistry) faults() []faultRow {
 		case !o.OK:
 			out = append(out, faultRow{
 				Source: o.Source, Area: o.Area, Kind: "error",
-				Error: o.Err, Note: o.Note,
+				Error: o.Err, Reason: o.Reason, Note: o.Note,
 				CheckedAt: o.CheckedAt.UTC().Format(time.RFC3339),
 			})
 		case o.EmptyRun >= o.emptyThreshold():

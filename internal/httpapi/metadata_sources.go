@@ -77,6 +77,7 @@ type sourceLast struct {
 	OK        bool   `json:"ok"`
 	Found     int    `json:"found"`
 	Error     string `json:"error,omitempty"`
+	Reason    string `json:"reason,omitempty"` // failureReason
 	Note      string `json:"note,omitempty"`
 	CheckedAt string `json:"checked_at"`
 }
@@ -326,7 +327,7 @@ func (s *Server) sourceRows(uid int64) []sourceRow {
 			}
 			newest = o.CheckedAt
 			row.Last = &sourceLast{
-				OK: o.OK, Found: o.Found, Error: o.Err, Note: o.Note,
+				OK: o.OK, Found: o.Found, Error: o.Err, Reason: o.Reason, Note: o.Note,
 				CheckedAt: o.CheckedAt.UTC().Format(time.RFC3339),
 			}
 		}
@@ -398,7 +399,7 @@ var testDeadline = 30 * time.Second
 // transport error the cancelled call happened to surface.
 func quietBy(ctx context.Context, err error) error {
 	if err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return fmt.Errorf("no answer within %s", testDeadline)
+		return fmt.Errorf("%w within %s", errQuiet, testDeadline)
 	}
 	return err
 }

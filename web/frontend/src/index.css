@@ -4505,22 +4505,30 @@
      so "214 fields | 38 · 12", each figure with its glyph, takes a second line on a
      phone rather than squeezing the supplier's name. */
   .src-row-count .tally-n { font-variant-numeric: inherit; }
-  /* A SUPPLIER THAT CANNOT BE ASKED HAS A RED NUMBER, because a zero from one
-     that simply has not been used yet means something else entirely. */
-  .src-row-count.is-needed { color: var(--error); }
   /* WHAT IT SAID, ON ITS OWN LINE UNDER THE ROW — the full width of the grid, so
-     a provider's own error text wraps instead of squeezing the columns. */
+     a long line wraps instead of squeezing the columns. */
   .src-row-last {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px;
     grid-column: 1 / -1; margin: 2px 0 0; color: var(--soft);
     font-family: var(--font-mono); font-size: var(--type-mono-11);
   }
   .src-row-last.is-failed { color: var(--error); }
   .src-row-last.is-ok { color: var(--ok); }
+  /* A thumb's height, in a line of small type. */
+  .src-row-why { min-height: 44px; min-width: 44px; font-size: inherit; }
+  /* The provider's own words: a web address is one long word, so it breaks anywhere. */
+  .src-row-raw {
+    grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; color: var(--soft);
+    font-family: var(--font-mono); font-size: var(--type-mono-11);
+  }
+  .src-row-raw > p + p { margin-top: 4px; }
+  /* A key field's tick and cross stay a pair when its head wraps. */
+  .key-verbs { display: inline-flex; flex: none; gap: 7px; margin-inline-start: auto; }
   /* THE ROW'S VERBS, its setup door and its Test, in one cell as wide as both, so
      a row that takes no key keeps its count in line with one that does: each row
      is its own grid, and a missing door would otherwise slide the count right. */
   .src-row-verbs {
-    display: flex; justify-content: flex-end; align-items: center; gap: 4px;
+    grid-column: 4; display: flex; justify-content: flex-end; align-items: center; gap: 4px;
     min-width: calc(2 * 44px + 4px);
   }
   /* THE SETUP, UNDER THE ROW IT BELONGS TO and across the whole of it, like the
@@ -4535,15 +4543,23 @@
     .src-row-count { text-align: start; }
     .src-row-verbs { grid-column: 2; justify-content: flex-start; }
   }
-  .src-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--edge); margin-bottom: 9px; }
-  .src-legend-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--soft); }
+  /* ONE STYLE FOR THE WHOLE ROW, its label and its words alike, in the row's own
+     ink: four coloured words in a row is a ransom note, and the swatch is the
+     signal. */
+  .src-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 9px;
+    font-family: var(--font-ui); font-size: var(--type-ui-12); color: var(--soft);
+  }
+  .src-legend-item { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
   .src-legend-dot {
     width: 0.95em; height: 0.95em; flex: none; border-radius: 5px;
     background: color-mix(in srgb, currentColor 18%, transparent);
   }
-  /* The word beside the swatch is the row's own ink, not the state's — four
-     coloured words in a row is a ransom note, and the swatch is the signal. */
-  .src-legend-item > span:last-child { color: var(--soft); }
+  /* THE CREDIT SEPARATORS, VISIBLE OFF AS WELL AS ON. Three of the four are a single
+     small sign, and a filter chip's pale hairline left an unchosen "," all but
+     gone, worst in the dark. */
+  .credit-chips .tp-filter-chip { min-width: 44px; justify-content: center; font-size: var(--type-ui-17); }
+  .credit-chips .tp-filter-chip:not(.active) { color: var(--ink); background: var(--raised); border-color: var(--ink-border); }
   /* Borderless but unmistakably tappable: chrome comes from a tinted accent
      disc rather than a rule, so it reads as a control without framing one. */
   .cand-add {
