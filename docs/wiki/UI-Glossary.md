@@ -7,7 +7,7 @@ It is generated from the glossary catalogue, `web/frontend/scripts/glossary/cata
 when a component has no entry, so a rename or a new control updates this page or fails the build. Each entry names the file
 that defines it.
 
-208 entries in 20 sections.
+209 entries in 20 sections.
 
 ## Shell
 
@@ -1511,7 +1511,7 @@ Markdown. Three ruled lines in the same frame the plain-text and image marks use
 
 *Defined in:* IconFetch — ui.jsx · the owner's own drawing · every control that asks a provider
 
-Go and ask the sources. Arrows coming down into a stem — data arriving from somewhere else, which is the one thing every caller has in common: test a metadata source, look a person up, refetch a portrait, re-verify a shelf of works. **This and the two below replaced one glyph doing three jobs.** IconRefresh sat on fetching, resetting and installing a release alike, and the owner named it: "it is not just this row that uses refresh as fetch. all popups use that for fetch. even the update uses a refresh icon." Three questions with one picture between them means the picture answers none of them. Same 1088 filled frame as the share marks and for the same reason — see IconShareWhatsApp.
+Go and ask the sources. Arrows coming down into a stem — data arriving from somewhere else, which is the one thing every caller has in common: look a person up, refetch a portrait, re-verify a shelf of works. **This and the two below replaced one glyph doing three jobs.** IconRefresh sat on fetching, resetting and installing a release alike, and the owner named it: "it is not just this row that uses refresh as fetch. all popups use that for fetch. even the update uses a refresh icon." Three questions with one picture between them means the picture answers none of them. Same 1088 filled frame as the share marks and for the same reason — see IconShareWhatsApp.
 
 ### IconReset
 
@@ -1542,6 +1542,12 @@ Stop a job. The rounded square every media control uses, unchanged from the pack
 *Defined in:* IconRerun — ui.jsx · Tabler `repeat` · Settings › Jobs
 
 Run a finished job again. Two arrows chasing each other round a loop — the one "again" arrow that is not a circle. IconRefresh, IconReset and IconUpdate each turn round a centre and each means something narrower; a fourth circle meaning a fourth thing is the confusion the split of those three was made to end.
+
+### IconTest
+
+*Defined in:* IconTest — ui.jsx · Tabler `plug-connected` · Metadata › Sources
+
+Ask a source whether it answers: **Test all** and each row's own Test. A plug meeting its socket, because the question is whether the connection is live and nothing is brought back to keep. They wore IconFetch until the arrows that mean fetching were read as fetching.
 
 ### IconRoleAuthor
 

@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
-- **Status:** Accepted
+- **Status:** Accepted. "Zero fields reads 0 fields" is replaced by [ADR-0981](ADR-0981-Metadata-Sources-Says-A-Thing-Once-And-A-Failure-Is-Told-In-Words.md).
 
 **The ask.** *"Add OIDC support and support for a custom homepage widget that will show: Work
 count, quote count, forgot count, mastered count. Also add support for pushover (mainly for

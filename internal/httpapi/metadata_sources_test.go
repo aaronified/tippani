@@ -489,3 +489,45 @@ func TestEverySourceRowHasANameToDraw(t *testing.T) {
 		}
 	}
 }
+
+// A FAILURE SAYS WHY, so the screen can say it in the reader's words and keep the
+// request it made behind "Details" (#162). Each reason is read from the error
+// itself, and a source that answered with an error has none.
+func TestAFailedSourceSaysWhyItFailed(t *testing.T) {
+	stubHostsOnlyATestReaches(t)
+	closed := httptest.NewServer(http.NotFoundHandler())
+	closed.Close()
+	down := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(down.Close)
+	hang := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		<-r.Context().Done()
+	}))
+	t.Cleanup(hang.Close)
+	orig := testDeadline
+	testDeadline = 2 * time.Second
+	t.Cleanup(func() { testDeadline = orig })
+
+	srv := newTestServer(t)
+	c := signupAdmin(t, srv.Handler())
+	ask := func(base string, want string) {
+		t.Helper()
+		metadata.SetLetterboxdBaseForTest(t, base)
+		got := decode[sourcesResp](t, c.mustDo("POST", "/admin/metadata/test", map[string]string{"source": "letterboxd"}, http.StatusOK))
+		if last := got.Sources[0].Last; last == nil || last.OK || last.Reason != want {
+			t.Errorf("want the reason %q, got: %+v", want, last)
+		}
+		status := decode[struct{ Faults []faultRow }](t, c.mustDo("GET", "/metadata/status", nil, http.StatusOK))
+		for _, f := range status.Faults {
+			if f.Source == "letterboxd" && f.Reason != want {
+				t.Errorf("the fault reads %+v, want the reason %q", f, want)
+			}
+		}
+	}
+	ask(closed.URL, "unreachable")
+	ask(hang.URL, "timeout")
+	ask(down.URL, "")
+	t.Setenv("TIPPANI_OFFLINE", "1")
+	ask(down.URL, "offline")
+}

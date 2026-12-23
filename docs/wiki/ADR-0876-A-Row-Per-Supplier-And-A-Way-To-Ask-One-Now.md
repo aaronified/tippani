@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
-- **Status:** Accepted
+- **Status:** Accepted. Its zero count and its fault chips are replaced by [ADR-0981](ADR-0981-Metadata-Sources-Says-A-Thing-Once-And-A-Failure-Is-Told-In-Words.md).
 
 **A LIST OF KEY FIELDS IS NOT A LIST OF SOURCES.** The Metadata sources console drew one row
 per CREDENTIAL — a TheTVDB key, a TheTVDB pin, an IGDB id, an IGDB secret — which is the
