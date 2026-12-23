@@ -87,7 +87,25 @@ describe('the Grimmory card', () => {
     expect(screen.getByLabelText('Username')).toBeTruthy()
     expect(screen.getByPlaceholderText('To connect or sign in again')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy()
+    // Each box has its name written above it, not only said to a screen reader.
+    for (const name of ['Server address', 'Username', 'Password']) expect(screen.getByText(name)).toBeTruthy()
     expect(screen.getByText(/your password is not kept/)).toBeTruthy()
+  })
+
+  it('after a refused connect, marks the boxes still empty and not the one filled', async () => {
+    REFUSE['PUT /integrations/grimmory'] = 'Enter the Grimmory username and password.'
+    render(<GrimmoryCard />)
+    await screen.findByText('Not connected')
+    fill('Server address', 'https://grimmory.example.com')
+    const marked = (name) => screen.getByLabelText(name).getAttribute('aria-invalid') === 'true'
+    expect(marked('Username')).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+    await screen.findByText('Enter the Grimmory username and password.')
+    expect(marked('Username')).toBe(true)
+    expect(marked('Password')).toBe(true)
+    expect(marked('Server address')).toBe(false)
+    fill('Username', 'ana')
+    expect(marked('Username')).toBe(false)
   })
 
   it('connect sends the address, username and password, then empties the password field', async () => {

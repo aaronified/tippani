@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { errText, json } from './api.js'
-import { Card, CheckBox, ErrorText, GhostButton, IconDelete, IconKey, IconJobs, IconCheck, StickerButton } from './ui.jsx'
+import { Card, CheckBox, ErrorText, Field, GhostButton, IconDelete, IconKey, IconJobs, IconCheck, StickerButton } from './ui.jsx'
 import { PrefGroup } from './prefRow.jsx'
 import { t } from './i18n.js'
 
@@ -45,6 +45,8 @@ export function AudiobookshelfCard({ onJobs = null }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [flash, setFlash] = useState('')
+  // A connect was refused, so a box still empty is marked as one of the things it lacked.
+  const [refused, setRefused] = useState(false)
   // A reply to a question asked before the latest act is stale: a status read that was in flight when the reader pressed
   // Disconnect must not bring the connection back on the screen.
   const seq = useRef(0)
@@ -99,11 +101,14 @@ export function AudiobookshelfCard({ onJobs = null }) {
     setFlash('')
     seq.current++
     const r = await json('PUT', '/integrations/abs', { address: address.trim(), username: username.trim(), password })
+    setRefused(!r.ok)
     if (!r.ok) return setError(errText(r, t('error.generic')))
     setPassword('')
     setLibs(null)
     adopt(r.data)
   }
+
+  const unfilled = (value) => ({ 'aria-invalid': (refused && !value.trim()) || undefined })
 
   async function saveLibraries() {
     setError('')
@@ -133,6 +138,7 @@ export function AudiobookshelfCard({ onJobs = null }) {
     setLibs(null)
     setPicked([])
     setPassword('')
+    setRefused(false)
     setStatus({ libraries: [], offline: !!r.data?.offline, ...(r.data || {}), connected: false })
     setFlash(t('settings.abs.disconnected'))
   }
@@ -160,31 +166,31 @@ export function AudiobookshelfCard({ onJobs = null }) {
         {live ? (
           <p className="mt-3" style={soft}>{t('settings.abs.connected-as', { address: status.address, username: status.username })}</p>
         ) : (
-          <form onSubmit={connect} className="mt-3" style={stack}>
-            <input
-              className="tp-input"
-              aria-label={t('settings.abs.address.label')}
+          <form onSubmit={connect} className="form-measure mt-3 grid" style={{ gap: 'var(--row)' }}>
+            <Field
+              label={t('settings.abs.address.label')}
               placeholder={t('settings.abs.address.placeholder')}
               value={address}
               autoComplete="off"
               spellCheck={false}
+              {...unfilled(address)}
               onChange={(e) => setAddress(e.target.value)}
             />
-            <input
-              className="tp-input"
-              aria-label={t('settings.abs.username.label')}
+            <Field
+              label={t('settings.abs.username.label')}
               value={username}
               autoComplete="off"
               spellCheck={false}
+              {...unfilled(username)}
               onChange={(e) => setUsername(e.target.value)}
             />
-            <input
-              className="tp-input"
+            <Field
+              label={t('settings.abs.password.label')}
               type="password"
-              aria-label={t('settings.abs.password.label')}
               placeholder={t('settings.abs.password.placeholder')}
               value={password}
               autoComplete="off"
+              {...unfilled(password)}
               onChange={(e) => setPassword(e.target.value)}
             />
             <div className="flex flex-wrap gap-2">

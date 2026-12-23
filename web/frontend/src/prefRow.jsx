@@ -30,7 +30,6 @@
 import React from 'react'
 
 import { ariaLabelText, IconChevron, InfoDot, MonoLabel } from './ui.jsx'
-import { useMasonry } from './masonry.js'
 
 // `said` IS A THIRD LINE IN THE LABEL'S OWN COLUMN, under the sub-line — a type
 // specimen, and so far nothing else. It is not `children`: children sit outside
@@ -138,7 +137,7 @@ export function CardHead({ title, info = null, aside = null, door = null, childr
 // group. "this device only" started as an aside and read as a fragment floating
 // at the right-hand edge — the owner: "They should read 'this device only' and be
 // placed as subtext below the subsection header."
-export function PrefGroup({ title, sub = null, aside = null, info = null, wide = false, rowsRef = null, children }) {
+export function PrefGroup({ title, sub = null, aside = null, info = null, rowsRef = null, children }) {
   return (
     // NAMED, so it is a landmark rather than an anonymous box. The heading below
     // is a MonoLabel and not an <h*> — it is a label for a group of rows, not a
@@ -150,33 +149,12 @@ export function PrefGroup({ title, sub = null, aside = null, info = null, wide =
     // `hand-card` TOO, so the material a card is drawn in — its texture, its
     // glass, its contrast escape — reaches a Settings group exactly as it reaches
     // a Metadata card. It did not: the two screens' cards were different paper.
-    <section className={'hand-card pref-group' + (wide ? ' is-wide' : '')} aria-label={ariaLabelText(title)}>
+    <section className="hand-card pref-group" aria-label={ariaLabelText(title)}>
       <CardHead title={title} info={info} aside={aside} />
       {sub && <p className="pref-group-sub">{sub}</p>}
       <div className="pref-group-rows" ref={rowsRef}>{children}</div>
     </section>
   )
-}
-
-// TWO COLUMNS ON A DESK, ONE ON A PHONE — the pack's own shape for a section
-// (settings-restructured.dc.html draws Interface and Your own fonts side by side
-// and spans the font list under both). It is a wrapper rather than a class on the
-// card because the card does not know how many groups it is about to be handed,
-// and `wide` is the group's own say: a group of full-measure rows — a face list, a
-// run of sliders — is unreadable in half a card, which is the reason the pack
-// marks that one `wide: true`.
-//
-// WHY A SECTION NEEDED IT AT ALL. Language and font drew one narrow column down
-// the left of a 1280px card and left the other half empty: "use the space
-// available" is the standing rule, and a screen that uses 45% of its width is the
-// case it was written for.
-//
-// PACKED AS MASONRY, NOT A GRID — the owner's "use masonry packing on desktop" —
-// so a short card beside a long one no longer leaves the long one's height of
-// empty paper under it. See masonry.js for why it keeps reading order.
-export function PrefColumns({ children }) {
-  const ref = useMasonry()
-  return <div className="pref-columns" ref={ref}>{children}</div>
 }
 
 // changedCount — how many of a section's rows the reader has moved off default.

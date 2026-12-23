@@ -49,7 +49,7 @@ function NameForm({ user, onUser }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2">
+    <form onSubmit={submit} className="form-measure space-y-2">
       <FieldLabel>{t('account.name.label')}</FieldLabel>
       <div className="flex flex-wrap items-center gap-2">
         <NameInput
@@ -108,7 +108,7 @@ export function PasswordForm({ onDone } = {}) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form onSubmit={submit} className="form-measure space-y-3">
       <span className="flex items-center gap-1.5">
         <FieldLabel>{t('account.password.label')}</FieldLabel>
         <InfoDot
