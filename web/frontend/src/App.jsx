@@ -83,6 +83,12 @@ import {
   IconTools,
   Kbd,
   NavIcon,
+  Tally,
+  IconGrid,
+  IconNavAnthologies,
+  IconNavCatalogue,
+  IconNavLibrary,
+  IconNavQuotes,
   Sprockets,
   StickerButton,
   ActionMenu,
@@ -790,40 +796,72 @@ function SingleSignOnButton({ name }) {
 // each row says both: books and their highlights, titles and their lines, boards
 // and their quotes, anthologies and their entries, tags and their stickers.
 //
-// ONE SEPARATOR FOR ALL FIVE. A rail where some pairs are divided by a bar and
-// others by a colon reads as two different kinds of fact, and they are the same
-// kind of fact: a container, and its contents.
+// ONE SEPARATOR FOR ALL FIVE in the string, which NavCount takes apart to give
+// each number its glyph.
 //
 // The three utility rows keep their single answer, because they are not containers
 // — a gap count, a version. Counting them the same way would mean
 // inventing a second number for a row that has one thing to say.
-// SPACED, and the space is not decoration. "22|13" reads as one token at the
-// size a rail count is drawn — a part number, not two facts — and the eye has to
-// stop and find the bar. A space either side lets the two numbers be two numbers.
 const NAV_PAIR = ' | '
 const pair = (a, b) => `${a}${NAV_PAIR}${b}`
 
-// NavCount — the pair, drawn, with the CONTAINER in bold.
+// useBarHeight publishes the height of whichever top bar is showing as --bar-h.
+// The bar grows with the type dials, so what sticks under it cannot park at a
+// fixed figure: at 175% the console toolbar's first row sat behind the header
+// (#165). The other bar is display:none and measures 0.
+function useBarHeight(desk, phone) {
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined' || (!desk && !phone)) return undefined
+    const root = document.documentElement
+    const measure = () => {
+      const h = Math.max(desk?.offsetHeight || 0, phone?.offsetHeight || 0)
+      if (h) root.style.setProperty('--bar-h', `${h}px`)
+    }
+    const ro = new ResizeObserver(measure)
+    if (desk) ro.observe(desk)
+    if (phone) ro.observe(phone)
+    return () => { ro.disconnect(); root.style.removeProperty('--bar-h') }
+  }, [desk, phone])
+}
+
+// NAV_NOUNS — what each half of a pair counts, and its drawing. The same nouns
+// and glyphs the screen headings use (CountLine in ui.jsx).
+const NAV_NOUNS = {
+  library: [['unit.book', <IconNavLibrary />], ['unit.quote', <IconNavQuotes />]],
+  movies: [['unit.title', <IconNavCatalogue />], ['unit.quote', <IconNavQuotes />]],
+  quotes: [['unit.board', <IconGrid />], ['unit.quote', <IconNavQuotes />]],
+  anthologies: [['unit.anthology', <IconNavAnthologies />], ['unit.entry', <IconNavQuotes />]],
+  // The Checks row's one number is quotes with something flagged in them.
+  checks: [['unit.quote', <IconNavQuotes />]],
+}
+
+// NavCount — a destination's count, drawn: each figure with the glyph of what it
+// counts, the CONTAINER in bold.
 //
 // The first number is the one the row is named for: Library is a shelf of books
 // and the highlights are what is in them. Weighting them equally made the reader
 // decide which was which every time, on a surface they are meant to read at a
-// glance. So the lead carries the weight and the separator gives it up — the same
-// three-value ladder the rest of the app uses for a label, a value and the mark
-// between them.
+// glance. So the lead carries the weight. It was "22 | 13" with no drawing and no
+// noun, at nine pixels (#165).
 //
 // IT TAKES THE STRING navBadge ALREADY RETURNS rather than a pair of numbers.
 // navBadge is the single place both navs read and its contract is a string; a
 // second entry point returning parts would be a second thing to keep in step, for
 // a difference that is presentational and belongs here.
-function NavCount({ value, className }) {
-  const at = value.indexOf(NAV_PAIR)
-  if (at < 0) return <span className={className}>{value}</span>
+function NavCount({ kind, value, className }) {
+  const nouns = NAV_NOUNS[kind]
+  if (!nouns) return <span className={className}>{value}</span>
   return (
     <span className={className}>
-      <b className="nav-count-lead">{value.slice(0, at)}</b>
-      <span className="nav-count-sep">{NAV_PAIR}</span>
-      {value.slice(at + NAV_PAIR.length)}
+      {String(value).split(NAV_PAIR).map((n, i) => {
+        const [unit, icon] = nouns[i]
+        return (
+          <Fragment key={unit}>
+            {i > 0 && ' '}
+            <Tally n={n} word={t(unit, { count: Number(n) })} icon={icon} className={i === 0 && nouns.length > 1 ? 'nav-count-lead' : ''} />
+          </Fragment>
+        )
+      })}
     </span>
   )
 }
@@ -853,7 +891,9 @@ export function navBadge(key, { stats, metaIssues, version } = {}) {
       ? t('common.count.phrase', { n: metaIssues, noun: t('unit.issue', { count: metaIssues }) })
       : t('shell.drawer.metadata.clear.label')
   }
-  if (key === 'settings') return t('shell.drawer.settings.version.label', { version: version || 'dev' })
+  // A build with no release number says nothing: "vdev" is a build's name, not a
+  // thing about the reader's settings.
+  if (key === 'settings' && version && version !== 'dev') return t('shell.drawer.settings.version.label', { version })
   return null
 }
 
@@ -1172,7 +1212,7 @@ export function NavRail({ tab, onChange, sections, order = null, user, onAccount
     >
       <span className="rail-icon"><NavIcon name={key} /></span>
       <span className="rail-label">{t(label)}</span>
-      {badges[key] ? <NavCount className="rail-count" value={badges[key]} /> : null}
+      {badges[key] ? <NavCount kind={key} className="rail-count" value={badges[key]} /> : null}
     </button>
   )
 
@@ -1219,7 +1259,7 @@ export function NavRail({ tab, onChange, sections, order = null, user, onAccount
         >
           <span className="rail-icon"><IconChecks /></span>
           <span className="rail-label">{t('checks.title')}</span>
-          {strayCount > 0 ? <NavCount className="rail-count" value={String(strayCount)} /> : null}
+          {strayCount > 0 ? <NavCount kind="checks" className="rail-count" value={String(strayCount)} /> : null}
         </button>
         <button
           type="button"
@@ -1318,7 +1358,7 @@ export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccou
 
   const badge = (key) => {
     const label = navBadge(key, { stats, metaIssues, version: user.version })
-    return label ? <NavCount className="drawer-badge" value={label} /> : null
+    return label ? <NavCount kind={key} className="drawer-badge" value={label} /> : null
   }
 
   return (
@@ -1409,7 +1449,7 @@ export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccou
           >
             <IconChecks />
             {t('checks.title')}
-            {strayCount > 0 ? <NavCount className="drawer-badge" value={String(strayCount)} /> : null}
+            {strayCount > 0 ? <NavCount kind="checks" className="drawer-badge" value={String(strayCount)} /> : null}
           </button>
         </div>
         {/* The footer chip IS the way to Profile, exactly as in both top bars —
@@ -2072,6 +2112,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // whichever screen owns them. Both are null on a screen that publishes neither,
   // which is the resting state and draws nothing.
   const { sub: barSub, keys: barKeys, crumb: barCrumb } = useScreenBarState()
+  const [topbar, setTopbar] = useState(null)
+  const [mobileTopbar, setMobileTopbar] = useState(null)
+  useBarHeight(topbar, mobileTopbar)
   // ── HOME'S TWO SEATS, and Home is the one screen that publishes none of its
   // own — it is where a session starts and where a thumb has nothing to reach
   // for but Back, Search and ＋ .
@@ -2211,7 +2254,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         // counted when you open Checks, where you are about to read it anyway.
         strayCount={strayCount}
       />
-      <header className="topbar">
+      <header className="topbar" ref={setTopbar}>
         <div className="topbar-inner">
           <Breadcrumb tab={tab} detail={detail} title={detailTitle} crumb={barCrumb} onRoot={(key) => selectTab(key || 'home')} />
           <TopBarSearch
@@ -2263,7 +2306,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
             used to carry (＋, search, help, the avatar) moved to the dock or the
             drawer, and the space they freed is what the title and its sub-line
             are made of. */}
-        <header className="mobile-topbar" data-glass="bar">
+        <header className="mobile-topbar" data-glass="bar" ref={setMobileTopbar}>
           <Tooltip label={t('shell.drawer.open.tip')} side="bottom" className="shrink-0">
             <button type="button" className="mobile-topbar-btn" aria-label={t('shell.drawer.open.aria')} onClick={() => setDrawerOpen(true)}>
               <IconMenu />

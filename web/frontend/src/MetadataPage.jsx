@@ -1506,9 +1506,6 @@ function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDon
       mark={<RowArt src={movie.poster_path ? coverImgURL(movie.poster_path) : null} alt={t('metadata.row.noposter.aria')} />}
       name={movie.title}
       head={<MediaMarks works={[{ kind: 'movie', media_type: movie.media_type }]} />}
-      // metadata.count.dialogues rather than the shared unit.dialogue: that noun
-      // now reads "film line", and this row has always counted "dialogues".
-      // Migrating keys is not the place to change a word.
       sub={<>
         {movie.release_year ? <span>{movie.release_year}</span> : null}
         {movie.release_year && movie.dialogue_count > 0 ? <span aria-hidden="true"> · </span> : null}

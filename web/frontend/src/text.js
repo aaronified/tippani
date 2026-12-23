@@ -170,7 +170,10 @@ export function chapterLabel(a) {
 // 'ellipsis'` in an inline style — the same truncation, in the one form the
 // stylesheet guard cannot see, on the surface the Easy tier exists to name people
 // on. One clip, one number, both callers.
-export const CHIP_NAME_CHARS = 18
+// 32, AND IT WAS 18: at 18 "Rabindranath Tagore" was cut with half the card empty
+// (#165). 32 is about what a chip holds on a 390px phone at the default type; past
+// that, and at large type, the chip row scrolls under its fade.
+export const CHIP_NAME_CHARS = 32
 
 export function clipChipName(v) {
   const s = String(v || '').trim()

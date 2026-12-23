@@ -110,7 +110,7 @@ it('a show and a game are named as themselves, sort in an order they state, and 
 
   await app.page.setViewport(DESKTOP)
   await app.goto(`/catalogue/${show.id}`)
-  await app.see('Capture a line')
+  await app.see('Capture a quote')
   await app.see('Episode')
   await app.gone('Select…')
   expect(await app.valueOf('Search this show')).toBe('')
@@ -129,7 +129,7 @@ it('a game opened from People has a game\'s fields', async () => {
 
   await app.page.setViewport(DESKTOP)
   await app.goto(`/catalogue/${game.id}`)
-  await app.see('Capture a line')
+  await app.see('Capture a quote')
   expect(await app.valueOf('Search this game')).toBe('')
 
   await app.goto('/metadata/people')

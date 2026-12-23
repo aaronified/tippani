@@ -3,12 +3,14 @@
 // Search and Metadata screens. Kept in their own module so both sides compose
 // the same pieces instead of re-deriving them (and to avoid a ui ↔ people
 // import cycle — this layer is free to import from both).
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { DEMO, coverImgURL, errText, json } from './api.js'
 import { t, tNodes } from './i18n.js'
 import { CreditFaces, PersonPortrait, splitCredits } from './people.jsx'
 import {
   ConfirmDialog,
+  CountLine,
+  GhostButton,
   EmptyState,
   ErrorText,
   ExpandableDescription,
@@ -36,6 +38,7 @@ import {
   SheetFooter,
   StateTag,
   StatusBar,
+  STATUS_BAR_PX,
   useCrumb,
   useIsMobileScreen,
   useScrolledPast,
@@ -858,7 +861,9 @@ export function WorkCard({ kind, item, index = 0, onOpen, people = {}, seps, onC
         {isActive(kind, item) && <ReadingBadge kind={capKeyFor(kind, item)} stacked={isShow} />}
         {item.favorite && <FavBadge />}
       </HandCard>
-      <NameScroll as="p" className="mt-2.5" style={{ fontFamily: 'var(--font-quote-base)', fontStyle: 'var(--font-quote-base-style)', fontVariantCaps: 'var(--font-quote-base-caps)', textTransform: 'var(--font-quote-base-case)', fontVariantNumeric: 'var(--font-quote-base-figures)', fontWeight: 600, fontSize: 'var(--type-display-15)', color: 'var(--ink)' }}>
+      {/* A tile with no shelf strip gets the strip's height as air instead, so the
+          titles along a row sit on one line. The strip stays off the artwork. */}
+      <NameScroll as="p" className="mt-2.5" style={{ marginTop: state ? undefined : `calc(0.625rem + ${STATUS_BAR_PX}px)`, fontFamily: 'var(--font-quote-base)', fontStyle: 'var(--font-quote-base-style)', fontVariantCaps: 'var(--font-quote-base-caps)', textTransform: 'var(--font-quote-base-case)', fontVariantNumeric: 'var(--font-quote-base-figures)', fontWeight: 600, fontSize: 'var(--type-display-15)', color: 'var(--ink)' }}>
         {item.title}
       </NameScroll>
       <div className="flex items-center gap-1.5">
@@ -1064,7 +1069,10 @@ export function HeroCounts({ counts, noun, tone = 'accent' }) {
         ) : (
           <>
             <span className="hero-counts-total">{total}</span>
-            <span className="hero-counts-word">{total === 1 ? pair[0] : pair[1]}</span>
+            <span className="hero-counts-word">
+              {total === 1 ? pair[0] : pair[1]}
+              <span className="tally-icon" aria-hidden="true"><IconNavQuotes /></span>
+            </span>
           </>
         )}
       </div>
@@ -1441,14 +1449,18 @@ export function pinInProgress(list, kind) {
 export function WorkListScaffold({
   mobile,
   title,
+  // The counts under the name, as CountLine's parts, so this shell can say them in
+  // the header on a desk and under the screen's name on a phone. `countsTail` is
+  // words after them.
   counts,
+  countsTail = '',
   error,
-  // onBack makes this scaffold a DETAIL page rather than a list one: the back arrow
-  // comes INSIDE the sticky bar, drawn by the same MobileDetailBar a work's page
-  // uses. Absent on the top-level lists, which have nowhere to go back to.
+  // onBack makes this scaffold a DETAIL page rather than a list one. On a desk it
+  // draws the way back, named `backLabel`, at the head of the header row. Absent on
+  // the top-level lists, which have nowhere to go back to.
   onBack,
+  backLabel = '',
   onExport,
-  headerAside,
   loaded, // items != null (data has arrived)
   hasItems, // items && items.length > 0
   shownCount,
@@ -1460,6 +1472,7 @@ export function WorkListScaffold({
   setSort,
   sortOptions = [],
   trailing, // desktop extra control after the sort (a board's own button)
+  notice, // said between the header and the list, whether or not the list is empty
   onReset,
   children, // the list
   exportDialog,
@@ -1479,6 +1492,14 @@ export function WorkListScaffold({
   // A sub-board reached from somewhere publishes its title for the breadcrumb; a
   // top-level board's name is already what the shell calls the tab.
   useCrumb(onBack ? title : null)
+  // ONE ELEMENT PER SET OF FIGURES. useScreenBar publishes `sub` when it changes,
+  // and publishing redraws this screen, so an element rebuilt on every render
+  // would publish for ever.
+  const countsKey = JSON.stringify([countsTail, (counts || []).map(({ unit, n, shown }) => [unit, n, shown ?? n])])
+  const countLine = useMemo(
+    () => (counts ? <CountLine parts={counts} tail={countsTail} /> : null),
+    [countsKey], // eslint-disable-line react-hooks/exhaustive-deps
+  )
   // THE BOARD'S SET, for the top bar's ⋯. Sort and the favourites toggle are on
   // the page at desktop widths and behind the Filter key on a phone, so the ⋯ only
   // carries the verbs.
@@ -1495,7 +1516,7 @@ export function WorkListScaffold({
       }
       return out
     },
-    sub: mobile ? counts : null,
+    sub: mobile ? countLine : null,
     keys: mobile ? [
       {
         id: 'filter',
@@ -1510,40 +1531,34 @@ export function WorkListScaffold({
 
   return (
     <section>
-      <div>
-        <PageHeader
-          title={title}
-          counts={mobile ? null : counts}
-          right={mobile ? null : (
-            <>
-              {headerAside}
-              {/* Export is a glyph, not a word, and it says "Export" because it
-                  posts `shown` — the filtered view — and the confirm dialog says
-                  "N in view". */}
-              {!DEMO && (
-                <IconButton icon={<IconExport />} label={t('common.action.export.label')}
-            ariaLabel={t('common.action.export.label')} onClick={onExport} tooltip={t('common.action.export.shown.tip')} />
-              )}
-            </>
-          )}
-        />
-      </div>
-      <ErrorText>{error}</ErrorText>
-
-      {hasItems && !mobile && (hasFav || hasSort || trailing) && (
-        <div className="filter-row mb-5">
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            {favChip}
-            {trailing}
-            {hasSort && (
+      {/* ONE ROW ON A DESK: the way back, the counts, then what filters, sorts and
+          exports them. They were three mostly empty rows above the quotes (#165). */}
+      <PageHeader
+        title={title}
+        lead={!mobile && onBack ? <GhostButton icon={<IconBack />} onClick={onBack}>{backLabel}</GhostButton> : null}
+        counts={mobile ? null : countLine}
+        right={mobile ? null : (
+          <>
+            {hasItems && favChip}
+            {hasItems && trailing}
+            {hasItems && hasSort && (
               <label className="flex items-center gap-2">
                 <MonoLabel>{t('common.filters.sort.label')}</MonoLabel>
                 {sortSelect}
               </label>
             )}
-          </div>
-        </div>
-      )}
+            {/* Export is a glyph, not a word, and it says "Export" because it
+                posts `shown` — the filtered view — and the confirm dialog says
+                "N in view". */}
+            {!DEMO && (
+              <IconButton icon={<IconExport />} label={t('common.action.export.label')}
+                ariaLabel={t('common.action.export.label')} onClick={onExport} tooltip={t('common.action.export.shown.tip')} />
+            )}
+          </>
+        )}
+      />
+      <ErrorText>{error}</ErrorText>
+      {notice}
 
       {mobile && (
         <MobileSheet

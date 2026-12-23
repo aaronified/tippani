@@ -20,7 +20,7 @@
 //     LOOKS pressed except what the browser painted.
 //
 // THE MUTATIONS, each run red and put back:
-//   - `.anthology-tile .board-tile-tools` back to the shared absolute corner: the menu overlaps the cover
+//   - `.board-tile-tools` floated in the top corner (position absolute, top and right 6px): the menu overlaps the cover
 //     (both widths, both themes);
 //   - `.anthology-reader-page` max-width back to 56rem: the passage is 819px, over the 760 ceiling;
 //     back to 38rem it is under the 560 floor;

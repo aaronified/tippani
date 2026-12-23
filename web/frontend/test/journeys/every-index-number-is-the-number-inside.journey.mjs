@@ -93,7 +93,7 @@ async function landedCount(label) {
   // Which words to read follows the pill: the console's own count sits on the
   // same screen as the other two, and is not what they promised.
   const says = seen.match(
-    label === 'no actor' ? /(\d+)\s+lines?\s+ha(?:s|ve)\s+no\s+actor/i
+    label === 'no actor' ? /(\d+)\s+quotes?\s+ha(?:s|ve)\s+no\s+actor/i
       : / may be the same /.test(label) ? /Possible duplicates \((\d+)\)/i
         : /(\d+)\s+(?:works?|people|persons?|characters?)\s+shown/i,
   )

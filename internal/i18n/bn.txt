@@ -682,6 +682,8 @@ unit.row.other = সারি
 # The sentence that puts a number in front of one of the words above. ALSO
 # EMITTED BY GROUP C (bulkOps.jsx composes it) — same key, same value.
 common.count.phrase = {n} {noun}
+# A count a filter has narrowed: "7 of 29 books".
+common.count.of = {total}-এর মধ্যে {shown}
 
 # ---------------------------------------------------------------------------
 # common.* continued — works.jsx: the shelf, the read log, the shared filter
@@ -1375,6 +1377,8 @@ quotes.board.kind.proverb.label = প্রবাদ
 # Under the three starter chips. Pressing one fills the form in; it does not
 # create anything.
 quotes.board.form.starters.hint = ফর্মটা ভরে দেয়। তৈরি করার আগে যা খুশি বদলে নিন।
+# On a starter whose board the reader already has.
+quotes.board.form.starters.made.tip = এই বোর্ডটা আপনার আগে থেকেই আছে
 quotes.board.form.languages.label = ভাষা
 quotes.board.form.languages.hint = উদ্ধৃতির ফর্মে বাছার জন্য থাকে, আর ভাষার ভাগগুলো এই ধরেই সাজানো হয়।
 quotes.board.form.language.label = আরেকটা ভাষা
@@ -1699,10 +1703,6 @@ quotes.form.kind.label = ধরন
 quotes.board.back.label = সব বোর্ড
 quotes.board.empty = এই বোর্ডে এখনও কিছু নেই — উপরের বারের ＋ দিয়ে যেখান থেকে খুশি একটা বাক্য তুলে রাখুন
 quotes.board.nomatch = এই ফিল্টারে কোনও উক্তি মিলল না
-# Under the board title. The second form is used where the board has a
-# description of its own; the separator is inside the value on purpose.
-quotes.board.counts = {n} {noun}
-quotes.board.counts-described = {n} {noun} · {description}
 
 
 
@@ -2337,11 +2337,6 @@ error.bulk.failed = একসঙ্গে কাজটা করা গেল �
 # ---------------------------------------------------------------------------
 
 # The board.
-library.header.counts = {a} · {b}
-# Beside the title on a wide screen: what a lookup here takes. The Catalogue's
-# equivalent is movies.header.lookup.label, and the two are separate keys because
-# the two searches take different things.
-library.header.lookup.label = খোঁজা যায় ISBN বা নামে
 library.board.empty = এখনও কোনও বই নেই — উপরের বারের ＋ দিয়ে একটা যোগ করুন, বা উদ্ধৃতির ফাইল ইমপোর্ট করুন
 library.board.nomatch = এই ফিল্টারে কোনও বই মিলল না
 
@@ -2426,10 +2421,6 @@ error.save.annotation = উদ্ধৃতিটা সেভ করা গে�
 
 # The board. ⚠ The page title says "Movies & Shows" and predates games.
 movies.header.title = সিনেমা আর শো
-movies.header.counts = {a} · {b}
-# Beside the title on a wide screen: whether a lookup is even possible.
-movies.header.nokey.label = TMDB-র চাবি নেই — নিজে হাতে যোগ করুন
-movies.header.lookup.label = খোঁজা যায় নাম + সাল দিয়ে
 movies.board.empty = এখনও কোনও টাইটেল নেই — TMDB/TVDB-তে খুঁজে নিন, বা নিজে হাতে যোগ করুন।
 movies.board.nomatch = এই ফিল্টারে কোনও টাইটেল মিলল না
 

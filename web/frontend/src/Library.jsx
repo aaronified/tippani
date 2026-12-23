@@ -40,6 +40,8 @@ import {
   Field,
   FormModal,
   GhostButton,
+  IconNavLibrary,
+  IconNavQuotes,
   HandCard,
   HandNote,
   MonoLabel,
@@ -221,15 +223,12 @@ function BookList({ onOpen, onOpenMovie, creditSeparators, dataNonce }) {
     <WorkListScaffold
       mobile={mobile}
       title={t('nav.tab.library.label')}
-      counts={books
-        ? t('library.header.counts', {
-            a: t('common.count.phrase', { n: books.length, noun: t('unit.book', { count: books.length }) }),
-            b: t('common.count.phrase', { n: quoteTotal, noun: t('unit.quote', { count: quoteTotal }) }),
-          })
-        : ''}
+      counts={books ? [
+        { n: books.length, shown: shown.length, unit: 'unit.book', icon: <IconNavLibrary /> },
+        { n: quoteTotal, shown: shown.reduce((n, b) => n + (b.annotation_count || 0), 0), unit: 'unit.quote', icon: <IconNavQuotes /> },
+      ] : null}
       error={error}
       onExport={() => setExporting(true)}
-      headerAside={<MonoLabel className="hidden sm:inline">{t('library.header.lookup.label')}</MonoLabel>}
       loaded={books != null}
       hasItems={!!(books && books.length > 0)}
       shownCount={shown.length}
@@ -1303,7 +1302,7 @@ function Annotations({ bookId, book, authorMap = {}, seps, onStats, onAdd, dataN
   return (
     <div className="space-y-4">
       <BoardHead
-        count={displayRows.length ? countOf(displayRows.length, 'unit.quote') : ''}
+        count={displayRows.length}
         sort={sort}
         onSort={setSort}
         sortOptions={[['default', t('board.sort.default.label')], ['date', t('board.sort.date.label')]]}

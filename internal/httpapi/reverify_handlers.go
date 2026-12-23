@@ -1018,10 +1018,7 @@ func cappedGenres(in []string) []string {
 	if len(out) > 5 {
 		out = out[:5]
 	}
-	for i := range out {
-		out[i] = titleCaseGenre(out[i])
-	}
-	return out
+	return genreNames(out)
 }
 
 // sameCast compares billing order and the visible (character, actor) pairs —

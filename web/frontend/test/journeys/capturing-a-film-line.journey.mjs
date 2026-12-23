@@ -77,12 +77,12 @@ const CHARACTER = 'Corvid Ashwright'
 it('a viewer captures a line of dialogue with its character, and both are still there after a reload', async () => {
   await app.goto('/catalogue')
   await app.press('A Serial In Several Parts')
-  await app.see('Capture a line')
+  await app.see('Capture a quote')
 
   // The one ＋ on a title's own page already knows which title this is, so it
   // goes straight to the capture form rather than asking which title the line
   // belongs to.
-  await app.press('Capture a line')
+  await app.press('Capture a quote')
 
   await app.type('Quote', LINE)
   await app.type('Character', CHARACTER)
@@ -120,7 +120,7 @@ const QUICK_CHARACTER = 'Perrin Vosschart'
 it('a viewer who types a character and goes straight for Save keeps the name', async () => {
   await app.goto('/catalogue')
   await app.press('A Serial In Several Parts')
-  await app.press('Capture a line')
+  await app.press('Capture a quote')
 
   await app.type('Quote', QUICK_LINE)
   await app.type('Character', QUICK_CHARACTER)
