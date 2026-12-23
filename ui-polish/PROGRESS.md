@@ -30,7 +30,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
-| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #331 and server #158 |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #331 and server #165 |
 
 ## Screenshots
 
@@ -88,7 +88,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#155 | Large text breaks layouts | high | merged (tippani#171), closed |
 | tippani#156 | Share window, export message and quote text | high | closed (tippani#172) |
 | tippani#157 | KOReader sheet and the Server settings page | high | closed (tippani#173) |
-| tippani#158 | Work page and Details sheet | high | open |
+| tippani#158 | Work page and Details sheet | high | closed (tippani#174) |
 | tippani#159 | Person, character and company pages | medium | open |
 | tippani#160 | Metadata lists: works, people and characters | medium | open |
 | tippani#161 | Re-verify and delete dialogs | medium | open |
@@ -125,3 +125,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: app #321 merged (tippani-app#345) and closed; leftovers filed as tippani-app#346 and a comment on #326; app fixer started on #330.
 - 2026-12-23: server #157 merged (tippani#173) and closed, W-082 labels left for the owner; server fixer started on #158.
 - 2026-12-23: app #330 merged (tippani-app#347) and closed; #348, #349, #350 filed; app fixer started on #331.
+- 2026-12-23: server #158 merged (tippani#174) and closed, W-079 partly (heart not moved). Sightings noted on #167. context-rule.test.jsx failed once in CI and passed on re-run (flake, not filed). Server fixer started on #165.
