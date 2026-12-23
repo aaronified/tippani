@@ -31,6 +31,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
 | 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #350 and server #159 |
+| 7 | App screens the first capture missed, then their review | Catalogue and Quotes board captured (the first shots showed a book sheet: a row chevron was pressed for the header arrow, fixed). Left: Grimmory, Speech models and Audiobookshelf settings past their errors, Find a cover, "Which one is it?", "What the web says" with results, paired About and updates (each needs a fake that succeeds). Then an Opus review when a fixer slot is free |
 
 ## Screenshots
 
@@ -131,3 +132,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: owner's decision for the mini player (tippani-app#351): "close can be a swipe gesture instead of a button. when stopped / paused, swipe will dismiss the player. when playing, swipe will initiate a jiggle (normal behaviour that you can copy from music player etc) and not dismiss (no toast needed)." Equal side insets too.
 - 2026-12-23: tippani-app#331 closed (tippani-app#351, 5a082e38), mini player closes by swipe, no close button. Filed tippani-app#352 (Library at 150%: add button covers arranging buttons, no books visible).
 - 2026-12-23: tippani-app#348 closed (tippani-app#353).
+- 2026-12-23: 12:50 UTC resume check: both fixers running (app #350, server #159). Board pages re-captured from main (aee9f18) in the scratchpad worktree capture-app; regenerate with TIPPANI_REVIEW_ONLY="^boards (catalogue|quotes|anthologies)".
