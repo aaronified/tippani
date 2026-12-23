@@ -24,8 +24,8 @@
 //   - `flex-wrap` taken off the book page's split: red, the title's words split.
 //     (The page stays put under that alone, since the title may break anywhere;
 //     with the whole of the old layout back it slid by 41px.)
-//   - the boards' column floor put back to `220px`-style fixed tracks: red,
-//     "Bengali" and "Proverbs" split;
+//   - the boards' column floor put back to nine rem: red, "Bengali" and
+//     "Proverbs" split;
 //   - the source rows' narrow layout taken out: red, "Wikipedia" split;
 //   - `.hand-card.more-menu` taken out: red, "Catalogue" split in the menu;
 //   - the shelf's author line put back to 13px: red, it grew by 1.0;
