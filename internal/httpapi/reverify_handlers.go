@@ -131,7 +131,8 @@ type fetchedSource struct {
 // reverifyItem statuses: "ok" (checked; Diffs empty = up to date),
 // "unpinned" (no identity id to target — use Look up to pin it first),
 // "fetch_failed" (the provider call failed; Error carries a short hint),
-// "not_found" (not the caller's row — indistinguishable from missing).
+// "not_found" (not the caller's row — indistinguishable from missing; or, for a
+// person, no confident match for the name, which Error says).
 type reverifyItem struct {
 	Type   string `json:"type"` // "book" | "movie" | "person"
 	ID     int64  `json:"id,omitempty"`
@@ -352,6 +353,8 @@ func keptReverifyItem(it reverifyItem) ([]byte, error) {
 func reverifyLine(it reverifyItem) (level, line string) {
 	name := itemName(it.Type, it.ID, it.Title)
 	switch {
+	case it.Status == "not_found" && it.Error != "":
+		return jobs.LevelInfo, name + " — " + it.Error
 	case it.Status == "not_found":
 		return jobs.LevelWarn, name + " — not found"
 	case it.Status == "unpinned":
@@ -1089,7 +1092,9 @@ func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name strin
 		return it
 	}
 	if source == "" && imageURL == "" && len(links) == 0 && bio == "" && born == "" && died == "" {
-		it.Error = "no confident match found"
+		// Not "ok": an ok item with no diffs is counted as up to date, and
+		// nothing about this person was compared.
+		it.Status, it.Error = "not_found", "no confident match found"
 		return it
 	}
 	it.Source = source

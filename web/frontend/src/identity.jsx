@@ -35,6 +35,7 @@ import { quotePairDoors } from './quotePair.jsx'
 import { CharacterLocal, GLYPH_NAME } from './identityLocal.jsx'
 import { ChooseList, ChoosePicker, FieldPicker } from './identityPicker.jsx'
 import { peopleChanged } from './credits.jsx'
+import { offerUndo } from './undo.jsx'
 import { buildProviderLink, creditKind, detectProviderLink, linkLine, organisationNoun, personImgURL, providerLinksFor, providerRule, ProviderChips, SpeakerChips } from './people.jsx'
 // A STATIC EDGE THAT CLOSES NO CYCLE: personOpen.jsx imports THIS file
 // dynamically and nothing else at all, which is the reason its header gives for
@@ -665,7 +666,12 @@ function MergeControl({ into, onMerged, onError, table = 'people', noun = 'perso
     const r = await json('POST', `/${table}/merge`, { keep_id: into.id, drop_id: pick.id })
     setBusy(false)
     if (!r.ok) return onError(errText(r))
-    toast(t('identity.merge.done', { name: pick.name, into: into.name }))
+    // The message carries the way back, because the web page has no bin to send
+    // a reader to (ADR-0945). The Undo re-reads what the merge re-read.
+    offerUndo([r.data?.trash_id].filter(Boolean), {
+      label: t('identity.merge.done', { name: pick.name, into: into.name }),
+      reload: onMerged,
+    })
     setPick(null)
     setQ('')
     onMerged()
@@ -712,9 +718,9 @@ function MergeControl({ into, onMerged, onError, table = 'people', noun = 'perso
           <div style={FIELDS}>
             <p className="microcopy">{t('identity.merge.confirm.body', { name: pick?.name || '', into: into.name })}</p>
             <p className="microcopy">{t('identity.merge.confirm.covers')}</p>
-            <p className="microcopy">{t('identity.merge.confirm.undo')}</p>
           </div>
         }
+        reversible
         confirmLabel={t('identity.merge.confirm.action')}
         confirmDisabled={busy}
         onConfirm={merge}

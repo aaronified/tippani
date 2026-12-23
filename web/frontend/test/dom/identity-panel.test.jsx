@@ -251,9 +251,11 @@ describe('merging two records into one', () => {
     // a prose pass that changed nothing about the behaviour — the owner's rule for
     // this repo is that a test checks the feature and never the wording. What the
     // dialog owes the reader is that the merge is undoable and WHERE from; the
-    // place is the durable half of that.
-    expect(screen.getByText(/\bbin\b/i), 'the confirm no longer says the merge can be undone, or where from')
+    // place is the durable half of that. The place is the message after the
+    // merge: the web page has no bin (#184), so naming one is a defect.
+    expect(screen.getByText(/press undo/i), 'the confirm no longer says the merge can be undone, or where from')
       .toBeTruthy()
+    expect(screen.queryByText(/\bbin\b/i)).toBeNull()
     // Nothing has been written yet — the dialog is a question, not a receipt.
     expect(MERGED).toBeNull()
 

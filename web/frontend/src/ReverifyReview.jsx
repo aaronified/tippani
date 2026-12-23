@@ -290,15 +290,18 @@ function ReverifyItemCard({ item, open, onToggleOpen, approvals, onToggleField, 
 
 // uncheckedGroups — the items nothing could be said about, gathered by what happened to them. A person nothing was
 // ever saved for is its own group whatever the server's sentence says, because it is the one group a press can mend.
+// A person no source could be matched to has a group of their own too, with its own sentence: nothing failed, and
+// there is nothing to fetch.
 function uncheckedGroups(items) {
   const groups = new Map()
   for (const it of items) {
     if (it.status !== 'unpinned' && it.status !== 'fetch_failed' && it.status !== 'not_found') continue
-    const failed = it.status !== 'unpinned'
-    const person = it.type === 'person' && !failed
+    const unmatched = it.type === 'person' && it.status === 'not_found'
+    const failed = it.status !== 'unpinned' && !unmatched
+    const person = it.type === 'person' && it.status === 'unpinned'
     const reason = it.error || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)
-    const key = person ? 'person' : `${failed ? 'failed' : 'skipped'}|${reason}`
-    if (!groups.has(key)) groups.set(key, { key, person, failed, reason, items: [] })
+    const key = person ? 'person' : unmatched ? 'unmatched' : `${failed ? 'failed' : 'skipped'}|${reason}`
+    if (!groups.has(key)) groups.set(key, { key, person, unmatched, failed, reason, items: [] })
     groups.get(key).items.push(it)
   }
   return [...groups.values()]
@@ -309,7 +312,8 @@ function uncheckedGroups(items) {
 function UncheckedGroup({ group, open, onToggle, children }) {
   const names = group.items.map((it) => it.title || it.name)
   const n = names.length
-  const key = group.person ? 'reverify.skipped.person' : group.failed ? 'reverify.failed.reason' : 'reverify.skipped.reason'
+  const key = group.person ? 'reverify.skipped.person' : group.unmatched ? 'reverify.unmatched.person'
+    : group.failed ? 'reverify.failed.reason' : 'reverify.skipped.reason'
   const sentence = t(key, { count: n, n, name: names[0], reason: group.reason })
   const toggle = t(open ? 'reverify.skipped.names.hide' : 'reverify.skipped.names.show')
   return (

@@ -38,7 +38,8 @@ const DEFAULT_TIMEOUT = 15000
 
 // What a person can press. Roles, not tag names, because the role is what the
 // app promises and what a reader navigates by.
-const PRESSABLE = ['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'checkbox', 'radio', 'switch']
+// Chrome calls a <summary>, the word that opens a fold, a DisclosureTriangle.
+const PRESSABLE = ['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'checkbox', 'radio', 'switch', 'DisclosureTriangle']
 // What a person can type in or choose from.
 const FILLABLE = ['textbox', 'searchbox', 'combobox', 'spinbutton', 'listbox', 'slider']
 

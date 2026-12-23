@@ -2688,6 +2688,8 @@ reverify.summary = {checked} checked · {changed} with changes · {clean} up to 
 reverify.clean = everything checked is already up to date ✓
 reverify.skipped.person.one = {name} had nothing saved, so was not checked.
 reverify.skipped.person.other = {n} people had nothing saved, so they were not checked.
+reverify.unmatched.person.one = No confident match was found for {name}, so it was not checked.
+reverify.unmatched.person.other = No confident match was found for {n} people, so they were not checked.
 reverify.skipped.reason.one = {name} was not checked: {reason}
 reverify.skipped.reason.other = {n} were not checked: {reason}
 reverify.failed.reason.one = {name} could not be checked: {reason}
@@ -4535,7 +4537,7 @@ anthologies.help.remove.what = Removes the passage and your note on it from this
 
 anthologies.help.delete.term = Delete an anthology
 anthologies.help.delete.what = The introduction and all entry notes are deleted. The quotes stay where they are.
-anthologies.help.delete.more = This does not go to the bin, so it asks first. Only your writing is lost, never the quotes.
+anthologies.help.delete.more = There is no Undo for this, so it asks first. Only your writing is lost, never the quotes.
 
 anthologies.help.export.term = Export
 anthologies.help.export.what = The whole anthology as Markdown or EPUB: the introduction, then each entry with your note above and its credit below.
@@ -4806,7 +4808,7 @@ common.help.selecting.what = Act on several cards at once — quotes, books, fil
 common.help.selecting.how.1 = Tick a card’s corner, Ctrl-click it, or Select from its own menu.
 common.help.selecting.how.2 = Shift-click selects a range. Select all takes only what is on screen.
 common.help.selecting.how.3 = A bar appears with three actions; the rest are under ⋯. Hold one to see its name.
-common.help.selecting.more = For quotes: colour, ♥ and quiz on the bar; tags, sticker, move to a board and delete under ⋯. For works: fill gaps, move to a shelf, quiz, and delete under ⋯. With exactly one selected, Edit appears. Deleting asks you to confirm and goes to the bin as one item with one Undo.
+common.help.selecting.more = For quotes: colour, ♥ and quiz on the bar; tags, sticker, move to a board and delete under ⋯. For works: fill gaps, move to a shelf, quiz, and delete under ⋯. With exactly one selected, Edit appears. Deleting asks you to confirm, and one Undo brings them all back.
 
 # Favouriting one quote from its own menu.
 common.help.favourite.term = Favourite one thing
@@ -5410,9 +5412,10 @@ identity.merge.search.into = find the record to fold into {name}…
 identity.merge.confirm.title = Merge {name} into {into}?
 identity.merge.confirm.body = {name} is merged into {into}. Everything credited to it moves there, and its name is kept as a spelling so future imports match it.
 identity.merge.confirm.covers = No cover changes. Every work goes on printing exactly the name it prints today.
-identity.merge.confirm.undo = Undo it from the bin, for as long as the bin keeps anything else.
 identity.merge.confirm.action = Merge them
 identity.merge.done = {name} is part of {into} now
+# The same message when one press folded several records into one.
+identity.merge.done.many = {n} records are part of {into} now
 
 # Scope 3: the record itself.
 identity.field.sort = Sorts as

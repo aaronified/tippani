@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose } from "./ui.jsx";
+import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Scroller, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose } from "./ui.jsx";
 import { buildModel, drawQuoteCard, ensureFonts, loadFaceImages, loadTileImage, readTheme, tileImage } from "./quoteImage.js";
 import { t } from "./i18n.js";
 import { DEFAULT_CREDIT_SEPS, splitCredits } from "./people.jsx";
@@ -1157,6 +1157,13 @@ export function ShareDialog({ share, seen, onClose }) {
   const [text, setText] = useState("");
   const [copied, setCopied] = useState(false);
   const mobile = useIsMobileScreen()
+  // A tab pressed where the row runs under its fade is brought whole into view,
+  // which shows the one after it: the way along the row for a mouse that cannot
+  // scroll sideways and does not think to drag.
+  const formatRow = useRef(null);
+  useEffect(() => {
+    formatRow.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [format]);
   // Sharing a quote counts as "seeing" it (spaced-repetition reinforcement).
   // Fire once per dialog, on the first successful copy/download, for the item
   // being shared. Fire-and-forget: it's a marginal bump, off unless srSeen > 1.
@@ -1273,40 +1280,46 @@ export function ShareDialog({ share, seen, onClose }) {
         {/* format toggle; what each one produces lives behind the dot */}
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <MonoLabel>{t("share.format.label")}</MonoLabel>
-          {mobile ? (
-            <Select
-              ariaLabel={t("share.format.aria")}
-              value={format}
-              onChange={setFormat}
-              options={formatOptions}
-            />
-          ) : (
-            <div className="share-format-toggle">
-              <Toggle
+          {/* THE CONTROL AND ITS DOT WRAP AS ONE, so the dot is never left on a
+              line of its own under the label. */}
+          <div className="flex min-w-0 max-w-full items-center gap-3">
+            {mobile ? (
+              <Select
                 ariaLabel={t("share.format.aria")}
                 value={format}
                 onChange={setFormat}
                 options={formatOptions}
               />
-            </div>
-          )}
-          {/* The dot is TITLED with the format, so it announces as "More
-              information: WhatsApp" and re-reads as the selection changes,
-              rather than sitting there as an anonymous i beside a control whose
-              meaning it depends on. */}
-          <InfoDot
-            title={isImage ? t("share.format.image.name") : active.name}
-            text={
-              isImage ? (
-                IMAGE_LOGIC()
-              ) : (
-                <>
-                  {active.logic}
-                  <code className="share-hint mt-2">{active.hint}</code>
-                </>
-              )
-            }
-          />
+            ) : (
+              // Five named tabs are wider than the window once the type is turned
+              // up, so the row scrolls under a fade there.
+              <Scroller className="share-format-toggle" innerRef={formatRow}>
+                <Toggle
+                  ariaLabel={t("share.format.aria")}
+                  value={format}
+                  onChange={setFormat}
+                  options={formatOptions}
+                />
+              </Scroller>
+            )}
+            {/* The dot is TITLED with the format, so it announces as "More
+                information: WhatsApp" and re-reads as the selection changes,
+                rather than sitting there as an anonymous i beside a control whose
+                meaning it depends on. */}
+            <InfoDot
+              title={isImage ? t("share.format.image.name") : active.name}
+              text={
+                isImage ? (
+                  IMAGE_LOGIC()
+                ) : (
+                  <>
+                    {active.logic}
+                    <code className="share-hint mt-2">{active.hint}</code>
+                  </>
+                )
+              }
+            />
+          </div>
         </div>
 
         {/* choose what to include */}

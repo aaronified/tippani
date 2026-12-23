@@ -370,6 +370,27 @@ func TestReverifyApplyPerson(t *testing.T) {
 	}
 }
 
+// A person no source could be matched to was not compared with anything, so the
+// preview must not answer "ok" for them: the review counts an ok item with no
+// diffs as up to date. A director with no TMDB key is such a person, and needs
+// no stub: there is nobody to ask.
+func TestReverifyAPersonNobodyMatchedIsNotUpToDate(t *testing.T) {
+	srv := newTestServer(t)
+	h := srv.Handler()
+	c := signupAdmin(t, h)
+	c.mustDo("PUT", "/people", map[string]any{"kind": "director", "name": "Oriel Thistlewick", "bio": "kept"}, 200)
+
+	res := decode[reverifyResp](t, c.mustDo("POST", "/metadata/reverify", map[string]any{
+		"people": []map[string]any{{"kind": "director", "name": "Oriel Thistlewick"}},
+	}, 200))
+	if len(res.Items) != 1 || res.Items[0].Status != "not_found" || res.Items[0].Error != "no confident match found" {
+		t.Fatalf("an unmatched person: %+v", res.Items)
+	}
+	if res.Changed != 0 || len(res.Items[0].Diffs) != 0 {
+		t.Fatalf("an unmatched person carries changes: %+v", res)
+	}
+}
+
 // A RE-VERIFY'S APPLY, WHEN THE LIBRARY MOVED BETWEEN THE REVIEW AND THE PRESS.
 //
 // The review shows each field as stored and what the suppliers say; the reader

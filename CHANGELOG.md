@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Nothing is deleted or merged without a way back.** Delete on a work’s Details sheet asks
+  what the menu’s Delete asks. The message after merging people or characters offers Undo, and
+  the merge question and the help no longer speak of a bin the web page has not got. Re-verify
+  says which person it found no match for, where it counted them as up to date. At large type
+  the share window’s formats scroll inside the window (#184).
+
 ## [3.23.2] - 2026-12-23
 
 ### Fixed

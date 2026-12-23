@@ -2617,6 +2617,8 @@ reverify.summary = {checked}টা দেখা হল · {changed}টায় 
 reverify.clean = যা যা দেখা হল, সব আগে থেকেই ঠিক ✓
 reverify.skipped.person.one = {name}-এর কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
 reverify.skipped.person.other = {n} জনের কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
+reverify.unmatched.person.one = {name}-এর জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
+reverify.unmatched.person.other = {n} জনের জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
 reverify.skipped.reason.one = {name} মিলিয়ে দেখা হয়নি: {reason}
 reverify.skipped.reason.other = {n}টা মিলিয়ে দেখা হয়নি: {reason}
 reverify.failed.reason.one = {name} মিলিয়ে দেখা গেল না: {reason}
@@ -4363,7 +4365,7 @@ anthologies.help.remove.what = অংশটা আর তার ওপর আপ
 
 anthologies.help.delete.term = সংকলন মুছে ফেলা
 anthologies.help.delete.what = ভূমিকা আর সব অংশের নোট মুছে যায়। উদ্ধৃতিগুলো নিজেদের জায়গাতেই থাকে।
-anthologies.help.delete.more = এটা বিনে যায় না, তাই আগে জিজ্ঞেস করে। হারায় শুধু আপনার লেখা, উদ্ধৃতি কখনো নয়।
+anthologies.help.delete.more = এর কোনো “আনডু” নেই, তাই আগে জিজ্ঞেস করে। হারায় শুধু আপনার লেখা, উদ্ধৃতি কখনো নয়।
 
 anthologies.help.export.term = এক্সপোর্ট
 anthologies.help.export.what = পুরো সংকলন Markdown বা EPUB হিসেবে: আগে ভূমিকা, তারপর প্রতিটা অংশ — ওপরে আপনার নোট, নিচে উৎসের নাম।
@@ -4636,7 +4638,7 @@ common.help.selecting.what = একসঙ্গে অনেকগুলো ক�
 common.help.selecting.how.1 = কার্ডের কোণে টিক দিন, Ctrl চেপে ক্লিক করুন, বা তার নিজের মেনু থেকে “বাছুন”।
 common.help.selecting.how.2 = Shift চেপে ক্লিক করলে মাঝের সবগুলো বাছা হয়। “সব বাছুন” শুধু স্ক্রিনে যা আছে সেগুলোই নেয়।
 common.help.selecting.how.3 = একটা বার আসে, তাতে তিনটে কাজ; বাকিগুলো ⋯-এর ভেতরে। কোনোটা চেপে ধরলে নাম দেখায়।
-common.help.selecting.more = উদ্ধৃতির জন্য: রং, ♥ আর অনুশীলনী বারেই; ট্যাগ, স্টিকার, অন্য বোর্ডে সরানো আর মোছা ⋯-এর ভেতরে। বই-সিনেমার জন্য: ফাঁক ভরা, তাকে সরানো, অনুশীলনী, আর মোছা ⋯-এর ভেতরে। ঠিক একটা বাছলে “এডিট” আসে। মুছতে গেলে নিশ্চিত করতে বলে, আর সব একটাই জিনিস হিসেবে বিনে যায়, একবারেই ফেরানো যায়।
+common.help.selecting.more = উদ্ধৃতির জন্য: রং, ♥ আর অনুশীলনী বারেই; ট্যাগ, স্টিকার, অন্য বোর্ডে সরানো আর মোছা ⋯-এর ভেতরে। বই-সিনেমার জন্য: ফাঁক ভরা, তাকে সরানো, অনুশীলনী, আর মোছা ⋯-এর ভেতরে। ঠিক একটা বাছলে “এডিট” আসে। মুছতে গেলে নিশ্চিত করতে বলে, আর একবার “আনডু” চাপলেই সব ফেরে।
 
 # Favouriting one quote from its own menu.
 common.help.favourite.term = একটাকে প্রিয় করা
@@ -5086,9 +5088,9 @@ identity.merge.search.into = {name}-এর সঙ্গে যে রেকর�
 identity.merge.confirm.title = {name}-কে {into}-এ মেলাবেন?
 identity.merge.confirm.body = {name} মিশে যাবে {into}-এ। এর নামে যা আছে সব ওখানে চলে যাবে, আর নামটা বানান হিসেবে থেকে যাবে, যাতে পরের ইমপোর্টে আবার নতুন রেকর্ড না হয়।
 identity.merge.confirm.covers = কোনও প্রচ্ছদ বদলাবে না। প্রতিটা কাজ আজ যে নাম ছাপে, তা-ই ছাপবে।
-identity.merge.confirm.undo = বিন থেকে ফেরাতে পারবেন, যতদিন বিন বাকি সবকিছু রাখে।
 identity.merge.confirm.action = মিলিয়ে দিন
 identity.merge.done = {name} এখন {into}-এর অংশ
+identity.merge.done.many = {n}টা রেকর্ড এখন {into}-এর অংশ
 identity.field.sort = যেভাবে সাজে
 identity.field.born = জন্ম
 identity.field.died = মৃত্যু

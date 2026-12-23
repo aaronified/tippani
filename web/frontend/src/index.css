@@ -7874,11 +7874,15 @@ html[data-theme="dark"] .to-top { box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .7
   .drawer, .drawer-scrim, .toast, .review-card-body { animation: none; }
 }
 
-/* Hide the scrollbar on the format-toggle overflow wrapper (touch-scrollable
-   but the bar looks out of place on a phone). Works alongside overflow-x:auto
-   set inline on the wrapper div in share.jsx. */
-.share-format-scroll { scrollbar-width: none; }
-.share-format-scroll::-webkit-scrollbar { display: none; }
+/* THE SHARE WINDOW'S FORMAT TABS, which are wider than the window once the type
+   is turned up: the tabs keep their width and the row around them scrolls under
+   the fade (`Scroller`). The room left at each side is the fade's, so a tab
+   brought into view is not brought under it. */
+.share-format-toggle { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 26px; }
+.share-format-toggle > .tp-toggle { max-width: none; }
+/* A toggle claims the sideways gesture for its thumb. In a row that is scrolling,
+   the finger has to move the row. */
+.share-format-toggle[data-scroll-x] > .tp-toggle { touch-action: pan-x pan-y; }
 
 /* ---- Stats activity calendar dots (StatsPage.jsx) ---- */
 /* A dot with saves is a button that jumps to that day's additions on the
