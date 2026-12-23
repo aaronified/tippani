@@ -113,8 +113,9 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#178 | SHOW/FILM/GAME tags in Bengali | low | open |
 | tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | open |
 | tippani#182 | Metadata list leftovers | low | open |
-| tippani#184 | Delete, merge and re-verify leftovers | medium | open |
+| tippani#184 | Delete, merge and re-verify leftovers | medium | closed (tippani#186) |
 | tippani#185 | Shared text doubles the page prefix | medium | open |
+| tippani#187 | Re-verify, help and merge leftovers | medium | open |
 
 ## Log
 
@@ -150,3 +151,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: tippani#161 closed (tippani#183, 58e11b8); leftovers filed as tippani#184. Server fixer started on tippani#184 (a delete with no question).
 - 2026-12-23: tippani-app#322 closed (tippani-app#362, f71245e); filed tippani-app#363 and tippani#185. App fixer started on tippani-app#323.
 - 2026-12-23: owner asked for a release before more work. Released server v3.23.2 and app app-v0.27.2 (all merged fixes up to tippani#183 and tippani-app#362).
+- 2026-12-23: tippani#184 closed (tippani#186, 982db86); filed tippani#187. Server fixer started on tippani#185 and #187.
