@@ -149,3 +149,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: owner: "Keep fixing everything". Filed tippani-app#361 (checked in code). tippani#58, #49, #14 stay open: they need the owner's library, have not reproduced, or cannot be fixed.
 - 2026-12-23: tippani#161 closed (tippani#183, 58e11b8); leftovers filed as tippani#184. Server fixer started on tippani#184 (a delete with no question).
 - 2026-12-23: tippani-app#322 closed (tippani-app#362, f71245e); filed tippani-app#363 and tippani#185. App fixer started on tippani-app#323.
+- 2026-12-23: owner asked for a release before more work. Released server v3.23.2 and app app-v0.27.2 (all merged fixes up to tippani#183 and tippani-app#362).
