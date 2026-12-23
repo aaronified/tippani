@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.2] - 2026-12-23
+
 ### Fixed
 
 - **Re-verify says what it did not check, and a delete can be taken back.** People with nothing
