@@ -7,6 +7,12 @@
 // menu printed "Catalogu" over an "e", and the shelf's author lines, the account
 // card's sentences and every drawing stayed the size they were at 100%.
 //
+// DECLARED EXCEPTION: `app.page` MEASURES how tall some words are drawn, and how
+// tall the drawing on the Menu button is, at 100% and again at 175%, because no
+// word of the vocabulary measures a size and `see` passes over words that stayed
+// small. It finds them by what a reader reads: the words on the screen, and the
+// button's name.
+//
 // SETUP KNOWS: `PUT /auth/me/preferences` with sizeDisplay, sizeUi, sizeMono and
 // sizeHand, the four type dials, and `POST /books` with `title` and `author`, for a
 // long title. Turning the dials on the Theme screen is that screen's journey, not
@@ -37,6 +43,30 @@ const LONG_TITLE = 'The Long and Unreasonably Detailed Chronicle of a Household 
 const dials = (n) => app.setup('PUT', '/auth/me/preferences', { sizeDisplay: n, sizeUi: n, sizeMono: n, sizeHand: n })
 
 const nothingThrew = () => expect(app.pageErrors(), 'the page threw on the way').toEqual([])
+
+// The height of the first painted line of the first text holding these words.
+const tall = (words) => app.page.evaluate((want) => {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.data.includes(want)) continue
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    const line = [...range.getClientRects()].find((r) => r.width > 0 && r.height > 0)
+    if (line) return line.height
+  }
+  return null
+}, words)
+
+// The height of the INK of the drawing on a button, through its viewBox.
+async function drawingOn(name) {
+  const button = await app.page.waitForSelector(`aria/${name}[role="button"]`)
+  return button.evaluate((node) => {
+    const svg = node.querySelector('svg')
+    const box = svg.getBoundingClientRect()
+    const vb = svg.viewBox.baseVal
+    return svg.getBBox().height * Math.min(box.width / vb.width, box.height / vb.height)
+  })
+}
 
 it('no screen slides sideways', async () => {
   await dials(175)
@@ -78,11 +108,11 @@ it('the words and drawings grow with the type', async () => {
   const measure = async () => {
     await app.goto('/library')
     await app.see('Rhoda Thurlow')
-    const author = await app.sizeOf('Rhoda Thurlow')
-    const drawing = await app.drawingOf('Menu')
+    const author = await tall('Rhoda Thurlow')
+    const drawing = await drawingOn('Menu')
     await app.goto('/profile')
     await app.see('Switch account')
-    return { author, drawing, account: await app.sizeOf('Switch account') }
+    return { author, drawing, account: await tall('Switch account') }
   }
 
   await dials(100)

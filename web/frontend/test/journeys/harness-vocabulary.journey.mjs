@@ -171,17 +171,3 @@ it('refuses an option a list does not offer, and says what it does offer', async
 
   nothingThrew()
 })
-
-// A MEASURE OF NOTHING IS REFUSED. `sizeOf` and `drawingOf` are read as ratios, and
-// a zero for words that are not there, or for a control with no drawing, would make
-// a ratio that passes or fails for no reason anybody can see.
-it('refuses to measure words that are not there, or a drawing a control has not got', async () => {
-  await app.goto('/')
-  await app.see('Library')
-  await expect(app.sizeOf('Words nothing on this screen says')).rejects.toThrow(/nothing on this screen says/)
-  await app.press('Settings')
-  await app.press('Theme')
-  await expect(app.drawingOf('Match system', shortWait)).rejects.toThrow(/has no drawing in it/)
-
-  nothingThrew()
-})
