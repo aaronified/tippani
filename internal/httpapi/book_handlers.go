@@ -242,6 +242,11 @@ type bookDetail struct {
 	ProviderRatings []bookProviderRating `json:"provider_ratings"`
 	// The fields Grimmory holds only in a nearest form, while this book keeps the true value (0111, ADR-0978). Empty, never null.
 	GrimmoryLimited []grimmoryLimit `json:"grimmory_limited"`
+	// How many quotes this book holds and how many of them are favourites, counted as on
+	// the list row. The Details sheet is opened with the id alone, so without these it
+	// read "0 quotes" over a book full of them (#158).
+	AnnotationCount int `json:"annotation_count"`
+	FavouriteCount  int `json:"favourite_count"`
 }
 
 func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
@@ -252,7 +257,9 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 		       language, orig_language, subtitle, publisher, pages, links,
 		       COALESCE(google_id, ''), COALESCE(openlibrary_id, ''), COALESCE(cover_path, ''),
 		       COALESCE(series, ''), COALESCE(series_index, 0), favorite, status, progress,
-		       pos_unit, pos, pos_total, created_at, text_order, audio_status, audio_progress
+		       pos_unit, pos, pos_total, created_at, text_order, audio_status, audio_progress,
+		       (SELECT count(*) FROM annotations a WHERE a.book_id = books.id),
+		       (SELECT count(*) FROM annotations a WHERE a.book_id = books.id AND a.favorite = 1)
 		FROM books WHERE id = ? AND user_id = ?`, id, uid).
 		Scan(&b.ID, &b.Title, &b.Author, &b.Translator, &b.Editor, &b.ISBN, &b.ASIN,
 			&b.Description, &b.PublishedYear, &b.PublishedCirca,
@@ -260,7 +267,8 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 			&b.Language, &b.OrigLanguage, &b.Subtitle, &b.Publisher, &b.Pages, &b.Links,
 			&b.GoogleID, &b.OpenLibraryID, &b.CoverPath,
 			&b.Series, &b.SeriesIndex, &b.Favorite, &b.Status, &b.Progress,
-			&b.Unit, &b.Pos, &b.PosTotal, &b.CreatedAt, &b.TextOrder, &b.AudioStatus, &b.AudioProgress)
+			&b.Unit, &b.Pos, &b.PosTotal, &b.CreatedAt, &b.TextOrder, &b.AudioStatus, &b.AudioProgress,
+			&b.AnnotationCount, &b.FavouriteCount)
 	if err != nil {
 		return nil, err
 	}

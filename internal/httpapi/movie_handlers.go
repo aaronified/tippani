@@ -291,6 +291,9 @@ type movieDetail struct {
 	Reads        []readRow             `json:"reads"` // oldest first
 	Cast         []metadata.CastMember `json:"cast"`
 	CreatedAt    string                `json:"created_at"`
+	// Counted as on the list row, for the Details sheet (see bookDetail).
+	DialogueCount  int `json:"dialogue_count"`
+	FavouriteCount int `json:"favourite_count"`
 }
 
 func (s *Server) fetchMovie(uid, id int64) (*movieDetail, error) {
@@ -300,13 +303,16 @@ func (s *Server) fetchMovie(uid, id int64) (*movieDetail, error) {
 		       COALESCE(tvdb_id, 0), COALESCE(igdb_id, 0), media_type, COALESCE(poster_path, ''), COALESCE(description, ''),
 		       COALESCE(series, ''), COALESCE(series_index, 0), favorite, status, progress,
 		       pos_unit, pos, pos_total, season, season_total, created_at,
-		       COALESCE(imdb_id, ''), publisher, COALESCE(fandom_wiki, ''), links, cast_role, text_order
+		       COALESCE(imdb_id, ''), publisher, COALESCE(fandom_wiki, ''), links, cast_role, text_order,
+		       (SELECT count(*) FROM dialogues d WHERE d.movie_id = movies.id),
+		       (SELECT count(*) FROM dialogues d WHERE d.movie_id = movies.id AND d.favorite = 1)
 		FROM movies WHERE id = ? AND user_id = ?`, id, uid).
 		Scan(&m.ID, &m.Title, &m.Director, &m.ReleaseYear, &m.ReleaseCirca, &m.TMDBID,
 			&m.TVDBID, &m.IGDBID, &m.MediaType, &m.PosterPath, &m.Description,
 			&m.Series, &m.SeriesIndex, &m.Favorite, &m.Status, &m.Progress,
 			&m.Unit, &m.Pos, &m.PosTotal, &m.Season, &m.SeasonTotal,
-			&m.CreatedAt, &m.IMDbID, &m.Publisher, &m.FandomWiki, &m.Links, &m.CastRole, &m.TextOrder)
+			&m.CreatedAt, &m.IMDbID, &m.Publisher, &m.FandomWiki, &m.Links, &m.CastRole, &m.TextOrder,
+			&m.DialogueCount, &m.FavouriteCount)
 	if err != nil {
 		return nil, err
 	}

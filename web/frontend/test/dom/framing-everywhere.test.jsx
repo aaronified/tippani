@@ -75,7 +75,7 @@ describe('a board’s picture', () => {
     picturesAre(900, 900)
     const onSubmit = form({ id: 3, name: 'Shelf', image_path: '' })
     await chooseFile()
-    await screen.findByText(/^Frame — Shelf/)
+    await screen.findByText('Adjust picture')
     await keepTheFraming()
     await waitFor(() => expect(SENT).toEqual(['/boards/3/cover']))
     expect(onSubmit, 'framing the picture saved the board').not.toHaveBeenCalled()

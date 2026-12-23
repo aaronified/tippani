@@ -98,6 +98,7 @@ import {
   useBackToTop,
   useBodyScrollLock,
   useCrumbTitle,
+  useCrumbMedium,
   useScreenScroll,
   useEdgeScroll,
   useScreenBarState,
@@ -1011,6 +1012,9 @@ export function Breadcrumb({ tab, detail, title, crumb, onRoot }) {
     </nav>
   )
 }
+
+// What a work's page calls itself in the search bar, by media type. A film is the default.
+const THIS_WORK = { show: 'shell.search.scope.thisshow', game: 'shell.search.scope.thisgame' }
 
 // TopBarSearch — a field rather than a key, with the scope worn as a pill you can drop.
 //
@@ -2050,6 +2054,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // function the old button used, so the field and the search screen cannot disagree
   // about what "here" means.
   const detailTitle = useCrumbTitle()
+  const detailMedium = useCrumbMedium()
   // THE TRAIL IS RECORDED HERE RATHER THAN INSIDE pushRoute, and the reason is the
   // second argument. A work's name arrives AFTER the work does — `useCrumb`
   // publishes it once the fetch lands — so a name taken at push time would be
@@ -2157,7 +2162,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   const barScope = searchScope(tab, detail)
   const scopeLabel = (sc) => t(
     sc === 'books' ? (detail ? 'shell.search.scope.thisbook' : 'nav.tab.library.label')
-      : sc === 'movies' ? (detail ? 'shell.search.scope.thisfilm' : 'nav.tab.movies.label')
+      : sc === 'movies' ? (detail ? THIS_WORK[detailMedium] || 'shell.search.scope.thisfilm' : 'nav.tab.movies.label')
       : sc === 'quotes' ? 'nav.tab.quotes.label'
       : 'shell.search.scope.all',
   )

@@ -444,17 +444,21 @@ export function useBackToTop({ enabled = true, target = null } = {}) {
 // a stale title outliving its screen is a breadcrumb pointing at a work you have
 // closed, which is worse than no breadcrumb.
 let crumbTitle = null
+let crumbMedium = null
 const crumbSubs = new Set()
-function publishCrumb(v) {
+function publishCrumb(v, medium) {
   crumbTitle = v || null
-  for (const fn of crumbSubs) fn(crumbTitle)
+  crumbMedium = (v && medium) || null
+  for (const fn of crumbSubs) fn(crumbTitle, crumbMedium)
 }
-// Called by whatever screen owns a detail. Cleans up after itself.
-export function useCrumb(title) {
+// Called by whatever screen owns a detail. Cleans up after itself. `medium` is a
+// work's media type, which the route does not carry: /movies/{id} is a film, a show
+// or a game, and the search bar has to say which (#158).
+export function useCrumb(title, medium) {
   useEffect(() => {
-    publishCrumb(title)
+    publishCrumb(title, medium)
     return () => publishCrumb(null)
-  }, [title])
+  }, [title, medium])
 }
 // Called by the shell.
 export function useCrumbTitle() {
@@ -463,6 +467,16 @@ export function useCrumbTitle() {
     crumbSubs.add(setV)
     setV(crumbTitle)
     return () => crumbSubs.delete(setV)
+  }, [])
+  return v
+}
+export function useCrumbMedium() {
+  const [v, setV] = useState(crumbMedium)
+  useEffect(() => {
+    const sub = (_, medium) => setV(medium)
+    crumbSubs.add(sub)
+    setV(crumbMedium)
+    return () => crumbSubs.delete(sub)
   }, [])
   return v
 }
@@ -6289,7 +6303,6 @@ export function PanelHost({ stack }) {
                   ariaLabel={t("common.action.save.label")}
                   tooltip={blocked || panel.saveTip || t("common.action.save.label")}
                   disabled={!!blocked}
-                  style={{ width: 34, height: 34, padding: 0, flexShrink: 0 }}
                   wrapClassName="shrink-0"
                 />
                 {dirty > 0 ? <span className="tp-tick-count" aria-hidden="true">{dirty}</span> : null}
@@ -6491,7 +6504,6 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
         ariaLabel={t("common.action.save.label")}
         tooltip={blocked || saveTip || t("common.action.save.label")}
         disabled={!!blocked}
-        style={{ width: 34, height: 34, padding: 0, flexShrink: 0 }}
         wrapClassName="shrink-0"
       />
       {armed && typeof dirty === 'number' ? <span className="tp-tick-count" aria-hidden="true">{dirty}</span> : null}
@@ -6612,10 +6624,7 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
               ariaLabel={t("common.action.close.label")}
               tooltip={t("common.form.close.tip")}
               onClick={onClose}
-              style={{
-                width: 34, height: 34, padding: 0, flexShrink: 0,
-                ...(closeDanger ? { color: 'var(--error)' } : null),
-              }}
+              style={closeDanger ? { color: 'var(--error)' } : undefined}
               wrapClassName="shrink-0"
             />
           )}
@@ -7480,7 +7489,6 @@ export function HelpSheet({ open, title, wide = false, onClose, children }) {
             icon={<IconClose />}
             ariaLabel={t("common.action.close.label")}
             onClick={onClose}
-            style={{ width: 34, height: 34, padding: 0, flexShrink: 0 }}
           />
         </div>
         <div className="help-sheet-body">{children}</div>
@@ -8753,8 +8761,9 @@ export function mediaLow(dim, floor, shape) {
   return (shape === "round" ? Math.min(dim.w, dim.h) : dim.w) < floor;
 }
 
-// MediaBlock — one picture, stated at its true size, with the verbs that change
-// it, drawn as a single object rather than a thumbnail beside a toolbar.
+// MediaBlock — one picture and the verbs that change it, drawn as a single object
+// rather than a thumbnail beside a toolbar. It speaks about the picture's size only
+// when the size is a problem (#158): a red "300×450 px" read as a technical code.
 //
 // WHY THE SIZE IS MEASURED AND NOT ASKED FOR. `naturalWidth`/`naturalHeight` are
 // the dimensions of the bytes the browser actually loaded, which are the stored
@@ -8795,17 +8804,11 @@ export function MediaBlock({
     setBroke(false);
   }, [src]);
 
-  // THREE STATES, AND ONLY ONE OF THEM IS RED.
-  //   no picture at all  -> 0x0 px, under every floor, and inked: it is not
-  //                         usable either, which is one rule rather than two.
-  //   loading, or failed -> no line. A picture the page could not DRAW (a
-  //                         pasted URL from a host the CSP will not allow) has
-  //                         a perfectly good size that this page cannot read,
-  //                         and "0x0 px" in red would be a plain lie about it.
-  //   drawn              -> what it actually measured.
+  // ONE LINE, AND ONLY WHEN IT MATTERS: a picture that drew and is under its floor.
+  // No picture needs no sentence, and one still loading or blocked (a pasted URL from
+  // a host the CSP will not allow) has a size this page cannot read.
   const has = !!src && !broke;
-  const size = !src ? { w: 0, h: 0 } : broke ? null : dim;
-  const low = mediaLow(size, floor, shape);
+  const low = has && mediaLow(dim, floor, shape);
 
   const pic = has ? (
     <img
@@ -8829,14 +8832,12 @@ export function MediaBlock({
     <div className={("tp-media " + className).trim()}>
       <div className="tp-media-pic-col">
         <span className={"tp-media-pic" + (round ? " is-round" : "")}>{pic}</span>
-        {size && (
+        {low && (
           // The line is inked, and colour alone is not a message — so the reason
-          // is also the line's accessible name. Three of them, because "under
-          // 500px wide" is wrong for a circle and wrong again for no picture.
-          <Tooltip label={!has ? t("media.dims.none.tip") : !low ? t("media.dims.tip") : t(round ? "media.dims.low.side.tip" : "media.dims.low.tip", { floor })}>
-            <span className={"tp-media-dims" + (low ? " is-low" : "")}>
-              {t("media.dims", { w: size.w, h: size.h })}
-            </span>
+          // and the measurement are its accessible description. Two of them, because
+          // "under 500px wide" is wrong for a circle.
+          <Tooltip label={t(round ? "media.dims.low.side.tip" : "media.dims.low.tip", { floor, w: dim.w, h: dim.h })}>
+            <span className="tp-media-dims">{t("media.low")}</span>
           </Tooltip>
         )}
       </div>
@@ -8868,19 +8869,15 @@ if (import.meta.env.DEV) {
   MediaBlock.glossary = {
     demo: (h) => {
       // The real four, in the real order, drawn with the real glyphs: a page
-      // that documents the 2x2 with stand-in characters documents a 2x2 that
+      // that documents the row with stand-in characters documents a row that
       // does not exist anywhere.
       const verbs = [
-        [IconMetadata, "Fetch"],
-        [IconSearch, "Search"],
+        [IconMetadata, "Edition"],
+        [IconFetch, "Fetch"],
         [IconUpload, "Upload"],
         [IconLink, "Paste URL"],
       ].map(([Icon, name]) =>
-        h(
-          "button",
-          { type: "button", className: "field-icon-btn field-icon-btn-boxed tactile", "aria-label": name },
-          h(Icon, null),
-        ),
+        h(GhostButton, { type: "button", icon: h(Icon, null) }, name),
       );
       return h("div", { style: { display: "grid", gap: 14 } }, [
         h(MediaBlock, { key: "r", label: "Cover", verbs }),
@@ -9586,7 +9583,7 @@ export function IconButton({ icon, label, ariaLabel, tooltip, tipSide = "top", d
     <Tooltip label={tip} side={tipSide} className={wrapClassName}>
       <button
         type="button"
-        className={`tp-btn tp-btn-ghost tactile flex items-center justify-center rounded-full${named && !keepLabel ? " has-btn-icon" : ""}${named && keepLabel ? " has-fixed-label" : ""}${danger ? " tp-btn-danger" : ""}${ok ? " tp-btn-ok" : ""} ${className}`}
+        className={`tp-btn tp-btn-ghost tactile rounded-full flex items-center justify-center${named && !keepLabel ? " has-btn-icon" : ""}${named && keepLabel ? " has-fixed-label" : ""}${danger ? " tp-btn-danger" : ""}${ok ? " tp-btn-ok" : ""} ${className}`}
         style={named
           ? { height: 44, flexShrink: 0, ...style }
           : { width: 44, height: 44, padding: 0, flexShrink: 0, ...style }}

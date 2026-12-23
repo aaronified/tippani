@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A work page and its Details say what is there.** Details counted no quotes for a work that
+  held some, a film or show page's sort read "Select…", and a show and a game were "this film"
+  in the search bar. A book's page on a phone now says how many quotes it holds, a cast name is
+  printed once, a game shows the same fields wherever it is opened, and a long title takes
+  smaller type so its buttons stay on screen. The capture button spans a phone, pencils stay at
+  the top of their cards, the tick is round, the cover's buttons sit in one row, "Low
+  resolution" replaces the pixel size, and framing a picture says it can be moved (#158).
+
 - **The Server settings page is tidier.** Its tab wears a server icon, the Updates card uses the
   full width, the version's link mark stays beside it, connect forms have labels and mark what
   is missing, speech models keep their licences behind an i and show a refused fetch under the

@@ -1021,13 +1021,13 @@ The book cover image (locally served — remote images are never hotlinked), or 
 
 *Defined in:* MediaBlock — ui.jsx · .tp-media / .tp-media-pic / .tp-media-dims / .tp-media-verbs — index.css
 
-A picture is not a field. **Cover** and **Photograph** used to be rows reading `none · ✎` that opened a grid the row could not preview; this is one object instead — the picture at a usable size, **its real pixel size stated underneath**, and the verbs that change it in a 2×2 grid at 36px, so it reads as one thing rather than a thumbnail that happens to sit near a toolbar. 
+A picture is not a field. **Cover** and **Photograph** used to be rows reading `none · ✎` that opened a grid the row could not preview; this is one object instead — the picture at a usable size and the verbs that change it in one row that wraps, so it reads as one thing rather than a thumbnail that happens to sit near a toolbar. It says **Low resolution** underneath only when the picture is under its floor, with the measured pixels in that line's tooltip. 
  
 **The size is measured, not asked for.** It is `naturalWidth`/`naturalHeight` of the bytes the browser loaded, which are the stored file's because `/covers/{name}` is a plain `http.ServeFile` — the day that route learns a `?w=` variant, this line becomes a confident lie about the exact number a reader uses to decide whether to replace their cover. 
  
-**The ink is a promise Fetch can keep.** Below the floor the line goes `--error`, and the floor is `COVER_MIN_W` — the same 500px the server's `lowResCoverWidth` uses to decide whether a refetch replaces stored art, and the same test Metadata's *low-res* gap counts. The design pack proposed 400×600; a height half would have inked a 600×500 cover red with nothing on the server willing to change it. `cover-floor.test.js` reads both sides so the two cannot drift. 
+**The ink is a promise Fetch can keep.** The floor is `COVER_MIN_W` — the same 500px the server's `lowResCoverWidth` uses to decide whether a refetch replaces stored art, and the same test Metadata's *low-res* gap counts. The design pack proposed 400×600; a height half would have inked a 600×500 cover red with nothing on the server willing to change it. `cover-floor.test.js` reads both sides so the two cannot drift. 
  
-**Three states, one of them red.** No picture is `0×0 px` and inked — it is not usable either. A picture still loading, or one the page is forbidden to draw (a pasted URL from a host `img-src 'self'` excludes), states *nothing*: it has a perfectly good size this page cannot read, and zero would be a plain lie about it. 
+**Silence otherwise.** No picture, a picture still loading, and one the page is forbidden to draw (a pasted URL from a host `img-src 'self'` excludes) say nothing about size. 
  
 **Shape carries the kind.** A portrait is round and judged on its shorter side (a round crop keeps that one); a cover is the rectangle and judged on width. A missing face is a silhouette, a missing cover is the `.ph` hatch, and they are not interchangeable. Only the rectangle has a caller in the app today — the portrait half lands with the person panel, so this page is where it is seen at all.
 

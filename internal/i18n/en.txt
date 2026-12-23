@@ -1009,6 +1009,8 @@ shell.totop.aria = Back to the top
 shell.crumbs.aria = Where you are
 shell.search.scope.thisbook = this book
 shell.search.scope.thisfilm = this film
+shell.search.scope.thisshow = this show
+shell.search.scope.thisgame = this game
 shell.search.scope.all = everything
 shell.search.scope.key = in
 shell.search.scope.drop.tip = Search everything instead
@@ -2105,7 +2107,7 @@ vocab.source.igdb.label = IGDB
 # a series where a film's is a collection.
 common.field.publisher.label = Publisher
 common.field.collection.label = Collection
-common.field.collection-no.label = Collection #
+common.field.collection-no.label = Collection #
 common.field.cover.label = Cover
 common.field.poster.label = Poster
 
@@ -2471,8 +2473,8 @@ common.locator.chapter.label = CH. {name}
 book.quotes.counts.shown = {a} · {n} shown
 book.quotes.filter.title = Filter annotations
 book.quotes.capture.label = ＋ Capture a quote
-book.quotes.empty = no annotations yet — the ＋ in the bar above captures your first
-book.quotes.nomatch = no annotations match the filters
+book.quotes.empty = No quotes yet. Press Capture a quote.
+book.quotes.nomatch = No quotes match the filters.
 book.quotes.delete.confirm = Delete this annotation?
 
 # The highlight form.
@@ -2568,8 +2570,8 @@ film.shelf.cap.past.label = Mark as watched
 film.lines.filter.title = Filter dialogues
 film.lines.filter.tag.all.label = All tags
 film.lines.capture.label = ＋ Capture a line
-film.lines.empty = No dialogues yet — the ＋ in the bar above captures the first line.
-film.lines.nomatch = No dialogues match the filters.
+film.lines.empty = No lines yet. Press Capture a line.
+film.lines.nomatch = No lines match the filters.
 film.lines.delete.confirm = Delete this dialogue?
 
 
@@ -2954,10 +2956,9 @@ cover.clearing = {noun} will be removed on Save
 # opinion about what a good cover is.
 # ---------------------------------------------------------------------------
 media.dims = {w}×{h} px
-media.dims.tip = The image's real pixel size, measured as it loaded
-media.dims.low.tip = Narrower than {floor} px — Fetch will swap it for a larger one
-media.dims.low.side.tip = Under {floor} px on its shorter side — too small to crop to a circle
-media.dims.none.tip = No picture yet
+media.low = Low resolution
+media.dims.low.tip = {w}×{h} px, narrower than {floor} px — Fetch will swap it for a larger one
+media.dims.low.side.tip = {w}×{h} px, under {floor} px on its shorter side — too small to crop to a circle
 
 # One compact look-up match, shared by the Add surface and the edition picker.
 cover.candidate.editions = {n} eds
@@ -4041,7 +4042,7 @@ common.field.text-order.inherit.note = Following your settings for this language
 common.field.year.circa.label = The year is approximate
 common.field.pages.label = Pages
 common.field.series.label = Series
-common.field.series-no.label = Series #
+common.field.series-no.label = Series #
 common.field.isbn.label = ISBN
 common.field.asin.label = ASIN
 common.field.genres.label = Genres
@@ -5005,12 +5006,14 @@ identity.signature.preview.failed = Couldn't clean that image
 # character, 2:3 for a cover or a poster — so the reader sees what will be shown
 # before it is shown. The circle is stored as its square and clipped by the screen
 # it is drawn on, which is what the face hint says.
-frame.dialog.title = Frame — {name}
+frame.dialog.title.cover = Adjust cover
+frame.dialog.title.poster = Adjust poster
+frame.dialog.title.portrait = Adjust portrait
+frame.dialog.title.picture = Adjust picture
 frame.save.tip = Use this framing
 frame.stage.aria = Frame for {name}'s picture. Drag the picture, or use the arrow keys, to move it.
-frame.hint.face = Shown as a circle — the dimmed part is cut off
-frame.hint.work = Shown as a 2:3 picture — the frame is all that is kept
-frame.hint.board = Shown as a 3:2 picture — the frame is all that is kept
+frame.hint.face = Drag to move, slide to zoom — the dimmed part is cut off
+frame.hint.move = Drag to move, slide to zoom
 frame.preparing = Opening the picture to frame it…
 frame.zoom.label = Zoom
 frame.fill.label = Fill the frame
