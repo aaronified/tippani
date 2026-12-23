@@ -137,17 +137,15 @@ describe('fetching covers, as a job', () => {
 
 describe('fetching what People is missing, as a job', () => {
   const people = async (props = {}) => {
-    const flashes = []
-    render(<PeopleConsole onFlash={(m) => flashes.push(m)} onSearch={() => {}} {...props} />)
+    render(<PeopleConsole onFlash={() => {}} onSearch={() => {}} {...props} />)
     await screen.findByText('Ursula K. Le Guin')
-    return flashes
   }
   const fetchMissing = () => screen.getByRole('button', { name: /^Fetch missing/ })
   const recordReads = () => CALLS.filter(([m, p]) => m === 'GET' && p === '/people/records').length
 
   it('is one job over exactly the rows still missing something, and re-reads them when it ends', async () => {
     JOBS.hold('people')
-    const flashes = await people()
+    await people()
     fireEvent.click(screen.getByRole('button', { name: 'Fetch missing (2)' }))
     await waitFor(() => expect(JOBS.started()).toEqual([['people', { ids: [7, 9] }]]))
     expect(await screen.findByRole('progressbar', { name: 'fetching photos & links · 0/2' })).toBeTruthy()
@@ -156,7 +154,8 @@ describe('fetching what People is missing, as a job', () => {
     const before = recordReads()
     const [id] = [...JOBS.jobs.keys()]
     JOBS.finish(id, { counts: { ok: 1, failed: 1, first_error: 'not found' } })
-    await waitFor(() => expect(flashes).toContain('people: 1 fetched · 1 failed (not found)'), { timeout: 4000 })
+    // Said on the People screen itself, above the list it was about.
+    expect(await screen.findByText('new details for 1 person · 1 person could not be looked up (not found)', {}, { timeout: 4000 })).toBeTruthy()
     await waitFor(() => expect(recordReads()).toBeGreaterThan(before))
   })
 

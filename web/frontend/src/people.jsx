@@ -453,7 +453,8 @@ export function namedLinks(text, { web = hostOf } = {}) {
 export function ProviderChips({ links, marks = false }) {
   const { known } = parseLinks(links)
   const items = PROVIDERS.filter(([slug]) => known[slug])
-  if (items.length === 0) return <span className="microcopy">—</span>
+  // A console row with no links says nothing; a bare dash there was a mark nobody could read.
+  if (items.length === 0) return marks ? null : <span className="microcopy">—</span>
   // MARKS, NOT WORDS, WHERE THE ROW IS TIGHT. The owner, on the people console:
   // "Instead of name chips for providers, can't you use icons?" Eight suppliers
   // spelled out — IMDb, TMDB, TheTVDB, Letterboxd, Wikipedia, Wikidata, Open

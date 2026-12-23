@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Metadata lists read cleanly on a phone.** A work's glyph, author and count share a line,
+  its missing-field chips scroll in one row and its buttons sit underneath, so a long title no
+  longer breaks a word to a line at large type. People's fetch and re-verify are words, a failed
+  lookup is said on its row, a fetch run says who got something new, long names end in an
+  ellipsis, a character's chip leads with the work, merging keeps a name ticked and its button
+  on screen, a filter that finds nobody says so, and games wear the gamepad (#160, #177).
+
 - Choosing a character or a performer from a cover’s “Which do you want?” list opens their page,
   where it closed the list and opened nothing.
 

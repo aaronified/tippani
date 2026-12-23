@@ -190,6 +190,8 @@ export function jobOutcome(job) {
     enriched: num(c.enriched),
     ok: num(c.ok),
     unpinned: num(c.unpinned),
+    // People fetched with no error that got nothing new (absent when none did).
+    nothing: num(c.nothing),
     skipped: num(c.skipped),
     failed: num(c.failed),
     firstError: typeof c.first_error === 'string' ? c.first_error : '',

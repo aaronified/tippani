@@ -3056,9 +3056,9 @@ metadata.select-all.label = যা দেখাচ্ছে, সব বাছু
 
 # --- the bulk bar over a selection. Bulk edit is books-only, so its button says
 # so; the actors one greys out when nothing selected has a cast to fill from.
-metadata.bulk.open.label = বই একসঙ্গে এডিট করুন…
+metadata.bulk.open.label = বই এডিট…
 metadata.bulk.close.label = একসঙ্গে এডিট বন্ধ করুন
-metadata.actors.fill.label = কাস্ট থেকে অভিনেতা ভরান
+metadata.actors.fill.label = অভিনেতা ভরান
 metadata.actors.fill.disabled.tip = বাছা টাইটেলগুলোর কোনওটায়ই কাস্ট নেই — ভরানোর কিছু নেই
 metadata.reverify.open.label = আবার মিলিয়ে দেখুন…
 metadata.fills.open.label = ফাঁকা ঘরগুলো আনুন…
@@ -3119,7 +3119,7 @@ metadata.duplicates.groups.other = {n}টা গ্রুপ
 metadata.duplicates.scan.label = একই রচনা খুঁজুন
 metadata.duplicates.rescan.aria = ডুপ্লিকেট আবার খুঁজুন
 metadata.duplicates.rescan.tip = আবার খুঁজুন
-metadata.duplicates.none = কোনও ডুপ্লিকেট পাওয়া গেল না ✓
+metadata.duplicates.none = কোনও ডুপ্লিকেট পাওয়া গেল না
 # The keeper, and the confirm before the others go. BOTH HALVES of that sentence
 # have to agree with the count, so each form is written whole rather than as a
 # shared head and a tail.
@@ -3162,6 +3162,8 @@ metadata.characters.delete.confirm.title = {name}-কে মুছবেন?
 metadata.characters.delete.confirm.body = এটা বিনে যাবে, পরে ফেরানো যায়। বই-সিনেমায় চরিত্রের জায়গাগুলো থেকে যাবে, তবে আর কোনো রেকর্ডের সঙ্গে জোড়া থাকবে না।
 metadata.characters.delete.done = {name} ঝুড়িতে গেল
 metadata.characters.empty = এখনও কোনও চরিত্র নেই। চলচ্চিত্রের কাস্টের সঙ্গে আসে, নয়তো কোনও কাজে যোগ করুন।
+metadata.characters.empty.no-works = প্রতিটি চরিত্রই কোনও না কোনও কাজে আছে।
+metadata.characters.nomatch = এই ফিল্টারে কোনও চরিত্র মিলল না।
 metadata.characters.work.aria = কোন সৃষ্টি
 metadata.characters.work.all.label = সব সৃষ্টি
 metadata.characters.work.filter.placeholder = সৃষ্টি খুঁজুন
@@ -3181,7 +3183,12 @@ metadata.people.kind.speaker.label = বক্তা
 metadata.people.fetch.label = যা নেই, আনুন
 metadata.people.fetch.count.label = যা নেই, আনুন ({n})
 metadata.people.fetch.progress = ছবি আর লিংক আসছে · {done}/{total}
-metadata.people.fetch.flash = মানুষ: {ok}টা এসেছে · {failed}টা পারা গেল না
+metadata.people.fetch.flash.got.one = {n} জনের নতুন তথ্য মিলল
+metadata.people.fetch.flash.got.other = {n} জনের নতুন তথ্য মিলল
+metadata.people.fetch.flash.none.one = {n} জনের নতুন কিছু নেই
+metadata.people.fetch.flash.none.other = {n} জনের নতুন কিছু নেই
+metadata.people.fetch.flash.failed.one = {n} জনকে খোঁজা গেল না
+metadata.people.fetch.flash.failed.other = {n} জনকে খোঁজা গেল না
 # The first thing that went wrong, bracketed after the tally. The joining space
 # is in the code, because the parser trims a value's ends.
 metadata.people.fetch.flash.reason = ({error})
@@ -3219,12 +3226,10 @@ metadata.people.delete.confirm.body.cast = এটা বিনে যাবে, 
 metadata.people.delete.done = {name} বিনে আছে
 metadata.people.row.fetch.busy.aria = {name}-এর ছবি ও লিংক আনা হচ্ছে
 metadata.people.row.refetch.aria = {name}-এর ছবি ও লিংক আবার আনুন
-metadata.people.row.error = {name}: {error}
 # Near-duplicate spellings of one person, offered as a one-click merge. Same
 # glyph and same act as the book merge above, and it rewrites names across the
 # library either way.
-metadata.people.dups.count = সম্ভবত ডুপ্লিকেট ({n})
-metadata.people.dup.title = সম্ভবত ডুপ্লিকেট — কোন বানানটা রাখবেন?
+metadata.people.dups.count = সম্ভবত ডুপ্লিকেট ({n}): কোন বানানটা রাখবেন?
 # bn: রেখে rather than a marker on the hole: “{name}”-এ would be wrong for half the names that land there (§5.4).
 metadata.people.merge.label = “{name}” রেখে এক করুন
 metadata.people.merge.busy = এক করা হচ্ছে…

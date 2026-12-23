@@ -3151,12 +3151,12 @@ metadata.select-all.label = select all shown
 
 # --- the bulk bar over a selection. Bulk edit is books-only, so its button says
 # so; the actors one greys out when nothing selected has a cast to fill from.
-metadata.bulk.open.label = Bulk edit books…
+metadata.bulk.open.label = Edit books…
 metadata.bulk.close.label = Close bulk edit
-metadata.actors.fill.label = Fill actors from cast
+metadata.actors.fill.label = Fill actors
 metadata.actors.fill.disabled.tip = none of the selected titles have a cast to fill from
 metadata.reverify.open.label = Re-verify…
-metadata.fills.open.label = Fetch empty fields…
+metadata.fills.open.label = Fetch empty…
 # What each bulk action asks and reports. The failed tail hangs off whichever ran.
 metadata.delete.confirm.one = Delete {n} item and all its quotes?
 metadata.delete.confirm.other = Delete {n} items and all their quotes?
@@ -3220,7 +3220,7 @@ metadata.duplicates.groups.other = {n} groups
 metadata.duplicates.scan.label = Scan for duplicate works
 metadata.duplicates.rescan.aria = Scan again for duplicates
 metadata.duplicates.rescan.tip = Scan again
-metadata.duplicates.none = no duplicate works found ✓
+metadata.duplicates.none = no duplicate works found
 # The keeper, and the confirm before the others go. BOTH HALVES of that sentence
 # have to agree with the count, so each form is written whole rather than as a
 # shared head and a tail.
@@ -3268,6 +3268,8 @@ metadata.characters.delete.confirm.title = Delete {name}?
 metadata.characters.delete.confirm.body = It goes to the bin and can be restored. Its works keep their cast entries, which no longer link to a record.
 metadata.characters.delete.done = {name} is in the bin
 metadata.characters.empty = No characters yet. They arrive with a film's cast, or add one on a work.
+metadata.characters.empty.no-works = Every character is in a work.
+metadata.characters.nomatch = No character matches these filters.
 metadata.characters.work.aria = Which work
 metadata.characters.work.all.label = every work
 metadata.characters.work.filter.placeholder = Find a work
@@ -3285,7 +3287,12 @@ metadata.people.kind.speaker.label = Speakers
 metadata.people.fetch.label = Fetch missing
 metadata.people.fetch.count.label = Fetch missing ({n})
 metadata.people.fetch.progress = fetching photos & links · {done}/{total}
-metadata.people.fetch.flash = people: {ok} fetched · {failed} failed
+metadata.people.fetch.flash.got.one = new details for {n} person
+metadata.people.fetch.flash.got.other = new details for {n} people
+metadata.people.fetch.flash.none.one = nothing new for {n} person
+metadata.people.fetch.flash.none.other = nothing new for {n} people
+metadata.people.fetch.flash.failed.one = {n} person could not be looked up
+metadata.people.fetch.flash.failed.other = {n} people could not be looked up
 # The first thing that went wrong, bracketed after the tally. The joining space
 # is in the code, because the parser trims a value's ends.
 metadata.people.fetch.flash.reason = ({error})
@@ -3321,12 +3328,10 @@ metadata.people.delete.confirm.body.cast = It goes to the bin and can be restore
 metadata.people.delete.done = {name} is in the bin
 metadata.people.row.fetch.busy.aria = Fetching {name}’s photo and links
 metadata.people.row.refetch.aria = Fetch {name}’s photo and links again
-metadata.people.row.error = {name}: {error}
 # Near-duplicate spellings of one person, offered as a one-click merge. Same
 # glyph and same act as the book merge above, and it rewrites names across the
 # library either way.
-metadata.people.dups.count = Possible duplicates ({n})
-metadata.people.dup.title = Possible duplicate — keep which spelling?
+metadata.people.dups.count = Possible duplicates ({n}): keep which spelling?
 metadata.people.merge.label = Merge into “{name}”
 metadata.people.merge.busy = Merging…
 
