@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Stray marks shows what it found, and the quote editor shows the whole quote.** The find is
+  highlighted in the words, even an invisible one, where it sat between » « marks, and the arrow
+  is on the corrected line. On a phone the rule chips take one row and the page no longer prints
+  its name twice. The count reads “4 to check of 766 quotes”, “select all” means the same with a
+  book folded shut, and a find that cannot be corrected says so in place of “Accept 0”. A lone
+  book uses the whole width and Checks stays lit in the sidebar. An edit form’s tick is plain
+  until something changes, and its quote, translation and note boxes grow to fit (#163).
+
 - **Metadata’s Sources page says a thing once.** A source that could not be reached says so in a
   sentence on its own row, with the web address and error behind Details, and the card opens
   with one count of the failures in place of the list of red labels under it. A row with nothing

@@ -1180,5 +1180,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0979](ADR-0979-The-Server-Says-The-Lowest-App-Version-It-Serves-And-What-It-Can-Do-Is-Its-Feature-List.md): The server says the lowest app version it serves, and what it can do is its feature list
 - [ADR-0980](ADR-0980-A-Circa-Year-Is-Exported-As-Its-Own-Key-And-A-Book-Files-Year-Is-Read-Back.md): A circa year is exported as its own key, and a book file's year is read back
 - [ADR-0981](ADR-0981-Metadata-Sources-Says-A-Thing-Once-And-A-Failure-Is-Told-In-Words.md): Metadata Sources says a thing once, and a failure is told in words
+- [ADR-0982](ADR-0982-A-Stray-Mark-Is-Highlighted-From-Parts-The-Server-Sends-And-A-Folded-Work-Still-Counts.md): A stray mark is highlighted from parts the server sends, and a folded work still counts
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

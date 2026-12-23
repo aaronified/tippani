@@ -44,9 +44,40 @@
 // real option and a real cost — a megabyte-plus of
 // WebAssembly, English only — so it is the owner's call, not a detail of this
 // helper. See the note in the task queue.
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { languageFor } from './iso639.js'
+
+// useGrowToFit sizes a textarea to its content. Measured in script rather than with CSS
+// `field-sizing`, which the older iOS Safari this web app serves does not have.
+function useGrowToFit(ref, on, value) {
+  const fit = () => {
+    const el = ref.current
+    if (!on || !el || !el.scrollHeight) return
+    // Held while the box is collapsed to be measured, or a long form jumps to a new scroll position.
+    const wrap = el.parentElement
+    wrap.style.minHeight = `${wrap.offsetHeight}px`
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
+    wrap.style.minHeight = ''
+  }
+  useLayoutEffect(fit, [on, value])
+  useEffect(() => {
+    const el = ref.current
+    if (!on || !el) return undefined
+    // The same words take more lines in a narrower box, and again once the face has loaded.
+    document.fonts?.ready.then(fit)
+    if (typeof ResizeObserver === 'undefined') return undefined
+    let width = el.offsetWidth
+    const ro = new ResizeObserver(() => {
+      if (el.offsetWidth === width) return
+      width = el.offsetWidth
+      fit()
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [on])
+}
 
 // ProseArea — a textarea that is spell-checked while somebody is typing in it.
 //
@@ -67,7 +98,13 @@ import { languageFor } from './iso639.js'
 // IT COMPOSES THE HANDLERS A CALLER ALREADY HAS. Several of these boxes blur to
 // save; a wrapper that overwrote `onBlur` would stop them committing and nothing
 // would fail — the field would simply stop working.
-export function ProseArea({ language = '', onFocus, onBlur, ...rest }) {
+//
+// `grow` MAKES THE BOX AS TALL AS ITS TEXT, never shorter than `rows`. An edit form opens on
+// words that already exist, and a box of three lines sliced the fourth through the middle
+// with the window standing empty round it.
+export function ProseArea({ language = '', grow = false, onFocus, onBlur, ...rest }) {
+  const box = useRef(null)
+  useGrowToFit(box, grow, rest.value)
   const [editing, setEditing] = useState(false)
   // A LANGUAGE THIS APP DOES NOT KNOW GETS NO `lang` AT ALL, rather than a guess.
   // An unknown tag is worse than none: the browser either ignores it, or picks a
@@ -75,6 +112,7 @@ export function ProseArea({ language = '', onFocus, onBlur, ...rest }) {
   const tag = languageFor(language)?.code || ''
   return (
     <textarea
+      ref={box}
       {...rest}
       // EXPLICITLY FALSE AT REST, never undefined. Left off, the element inherits
       // from the document and each engine decides for itself, so "off while not

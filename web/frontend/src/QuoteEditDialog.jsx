@@ -60,10 +60,8 @@ export default function QuoteEditDialog({ kind, id, onClose, onSaved }) {
   if (!row) return null
   const form = { initial: row, onSubmit: save, onCancel: onClose, submitLabel: t('common.action.save.label') }
   return (
-    // dirty={true}: the tick is the form's save, as on the signature sheet. The forms hold their
-    // own draft, so the dialog cannot count what changed, and a badge reading 1 whatever you did
-    // would be a number that means nothing. Lit, with no count.
-    <FormModal open onClose={onClose} title={t(spec.title)} dirty={true}>
+    // No `dirty` here: the form inside holds the draft, so it reports what has changed.
+    <FormModal open onClose={onClose} title={t(spec.title)}>
       <Suspense fallback={null}>
         {kind === 'book' && <AnnotationForm {...form} />}
         {kind === 'screen' && <DialogueForm {...form} />}

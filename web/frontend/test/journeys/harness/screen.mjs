@@ -526,7 +526,10 @@ export function screenVerbs(getPage) {
         // null — "not a toggle" — and a journey could not ask which of four
         // radios was the one in force.
         const v = e.getAttribute('aria-pressed') ?? e.getAttribute('aria-selected') ?? e.getAttribute('aria-checked')
-        return v === null ? null : v === 'true'
+        // aria-current is how a navigation row says it is the one you are on ("current page" to a
+        // screen reader, the filled row to an eye). Absent stays null, as above.
+        const here = v ?? e.getAttribute('aria-current')
+        return here === null ? null : here !== 'false'
       })
     } finally {
       await el.dispose()

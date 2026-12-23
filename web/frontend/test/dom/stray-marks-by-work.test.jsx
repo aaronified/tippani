@@ -104,13 +104,16 @@ describe('stray marks, grouped by work', () => {
     expect(groupsOf()).toHaveLength(2)
   })
 
-  it('folds a work shut and open again, and a folded work is not reached by Select all', async () => {
+  it('folds a work shut and open again, and Select all counts the same either way', async () => {
     render(<CleanupPage embedded onOpenBook={() => {}} onOpenMovie={() => {}} onOpenQuotes={() => {}} />)
     await screen.findByRole('button', { name: 'Open Moby-Dick' })
     expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(3)
     fireEvent.click(screen.getByRole('button', { name: 'Hide the quotes of Moby-Dick' }))
     expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(1)
-    expect(screen.getByText(/select all 1$/i)).toBeTruthy()
+    // Folding tidies the page. It does not change what "all" is.
+    expect(screen.getByText(/select all 3$/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('checkbox', { name: /select all 3/i }))
+    expect(screen.getByText(/3 selected/i)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show the quotes of Moby-Dick' }))
     expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(3)
   })

@@ -58,6 +58,7 @@ import {
   useConfirm,
   useColumnsAt,
   useFormHost,
+  useReportChanges,
   useIsMobileScreen,
   usePersistedState,
   PanelHost,
@@ -370,47 +371,53 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
   // Joins the dialog's header ✓ when there is one — see FormHostContext.
   const host = useFormHost(busy ? t('common.action.save.busy') : missing)
 
+  // What a save would send. A full-state PUT, so every field is here whether or not
+  // this form draws it.
+  const draft = {
+    quote: quote.trim(),
+    note: note.trim(),
+    speaker: speaker.trim(),
+    occasion: occasion.trim(),
+    // NORMALISED HERE, not as it is typed. The box holds the phrase the reader
+    // wrote ('399 BCE'); the column holds the canonical form ('-0399'), because
+    // it is sorted and grouped as text. Rewriting the box mid-keystroke would
+    // make the era unspellable — you cannot type B, C, E into a field that
+    // reformats after each one.
+    occasion_date: partialDateValue(parsePartialDate(occasionDate, { historical: true })),
+    place: place.trim(),
+    // Carried, not offered: the box is gone and the value is not.
+    medium: initial?.medium || '',
+    kind,
+    category,
+    board_id: boardID,
+    language: language.trim(),
+    translation: translation.trim(),
+    // 0047's five. Sent because this PUT is full-state: omitting one is not
+    // "leave it alone", it is "empty it".
+    region: region.trim(),
+    recipient: recipient.trim(),
+    work_title: workTitle.trim(),
+    source_author: sourceAuthor.trim(),
+    locator: locator.trim(),
+    occasion_circa: circa,
+    color,
+    tags,
+    // favorite is edited on the card, not here — but PUT is full-state, so
+    // carry the existing value through.
+    favorite: !!initial?.favorite,
+    sticker_id: stickerId,
+    sticker_x: initial?.sticker_x ?? null,
+    sticker_y: initial?.sticker_y ?? null,
+  }
+  // Only an edit has something stored to differ from.
+  useReportChanges(initial ? host : null, draft)
+
   async function submit(e) {
     e.preventDefault()
     if (missing) return setError(missing.toLowerCase())
     setBusy(true)
     setError('')
-    const err = await onSubmit({
-      quote: quote.trim(),
-      note: note.trim(),
-      speaker: speaker.trim(),
-      occasion: occasion.trim(),
-      // NORMALISED HERE, not as it is typed. The box holds the phrase the reader
-      // wrote ('399 BCE'); the column holds the canonical form ('-0399'), because
-      // it is sorted and grouped as text. Rewriting the box mid-keystroke would
-      // make the era unspellable — you cannot type B, C, E into a field that
-      // reformats after each one.
-      occasion_date: partialDateValue(parsePartialDate(occasionDate, { historical: true })),
-      place: place.trim(),
-      // Carried, not offered: the box is gone and the value is not.
-      medium: initial?.medium || '',
-      kind,
-      category,
-      board_id: boardID,
-      language: language.trim(),
-      translation: translation.trim(),
-      // 0047's five. Sent because this PUT is full-state: omitting one is not
-      // "leave it alone", it is "empty it".
-      region: region.trim(),
-      recipient: recipient.trim(),
-      work_title: workTitle.trim(),
-      source_author: sourceAuthor.trim(),
-      locator: locator.trim(),
-      occasion_circa: circa,
-      color,
-      tags,
-      // favorite is edited on the card, not here — but PUT is full-state, so
-      // carry the existing value through.
-      favorite: !!initial?.favorite,
-      sticker_id: stickerId,
-      sticker_x: initial?.sticker_x ?? null,
-      sticker_y: initial?.sticker_y ?? null,
-    })
+    const err = await onSubmit(draft)
     setBusy(false)
     if (err) return setError(err)
     if (!initial) {
@@ -428,13 +435,13 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
       <label className="block">
         <MonoLabel className="mb-1.5 block">{t('common.field.quote.label')}</MonoLabel>
         {/* Spell-checked while it is being edited — see proseField.jsx. */}
-        <ProseArea language={language} className="tp-input" rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
+        <ProseArea grow language={language} className="tp-input" rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
       </label>
       {/* The lines around this quote in its essay's, poem's or song's file. */}
       <QuoteContext kind="utterance" id={initial?.id} subject="utterance" workId={initial?.id} />
       <label className="block">
         <MonoLabel className="mb-1.5 block">{t('common.field.note.label')}</MonoLabel>
-        <ProseArea language={language} className="tp-input" rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
+        <ProseArea grow language={language} className="tp-input" rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       {/* THE PAIRS SURVIVE A HALF, which is why each box is gated rather than each
           row: a poem has `when` and no `place`, so the row that held both draws
@@ -618,7 +625,7 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
           other kinds' forms now offer the same control for the same field. */}
       <label className="block">
         <MonoLabel className="mb-1.5 block">{t('common.field.translation.label')}</MonoLabel>
-        <ProseArea language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
+        <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
                   value={translation} onChange={(e) => setTranslation(e.target.value)} />
       </label>
       <label className="block">

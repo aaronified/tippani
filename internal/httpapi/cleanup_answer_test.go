@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 // Answering the cleanup list: accept, ignore, restore — over a real server and a
@@ -430,5 +432,67 @@ func TestCleanupRowCarriesTheWorksCover(t *testing.T) {
 	}
 	if withCover != 1 || standalone != 1 {
 		t.Errorf("a book's finding named its cover %d times and a standalone quote had none %d times, want 1 and 1", withCover, standalone)
+	}
+}
+
+// The parts are what a client highlights from, so they have to say where the find is without a
+// marker: French quotes its speech in the very characters the marker uses. And the context is
+// counted in characters, so a Bengali line is not cut to a third, or through a letter.
+func TestCleanupSnippetPartsSayWhereTheFindIs(t *testing.T) {
+	srv := newTestServer(t)
+	c := signupAdmin(t, srv.Handler())
+	book := decode[struct{ ID int64 }](t, c.mustDo("POST", "/books",
+		map[string]any{"title": "Moby-Dick"}, http.StatusCreated))
+	french := "Il a dit « bonjour  à tous » en partant."
+	bengali := strings.Repeat("আকাশ ", 30) + " তারা"
+	hidden := "A soft\u00adhyphen."
+	for _, q := range []string{french, bengali, hidden} {
+		c.mustDo("POST", "/annotations", map[string]any{"book_id": book.ID, "quote": q}, http.StatusCreated)
+	}
+
+	type finding struct {
+		Rule    string   `json:"rule"`
+		Snippet string   `json:"snippet"`
+		Parts   []string `json:"snippet_parts"`
+		After   []string `json:"after_parts"`
+	}
+	list := decode[struct {
+		Items []struct {
+			Findings []finding `json:"findings"`
+		} `json:"items"`
+	}](t, c.mustDo("GET", "/cleanup", nil, http.StatusOK))
+	if len(list.Items) != 3 {
+		t.Fatalf("got %d quotes with finds, want 3", len(list.Items))
+	}
+	of := func(i int, rule string) finding {
+		t.Helper()
+		for _, f := range list.Items[i].Findings {
+			if f.Rule == rule && len(f.Parts) == 3 && len(f.After) == 3 {
+				return f
+			}
+		}
+		t.Fatalf("quote %d has no %s find in three parts: %+v", i, rule, list.Items[i].Findings)
+		return finding{}
+	}
+
+	f := of(0, "double-space")
+	if want := []string{"Il a dit « bonjour", "  ", "à tous » en partant."}; !slices.Equal(f.Parts, want) {
+		t.Errorf("parts = %q, want %q", f.Parts, want)
+	}
+	if want := f.Parts[0] + "»" + f.Parts[1] + "«" + f.Parts[2]; f.Snippet != want {
+		t.Errorf("snippet = %q, want the parts marked: %q", f.Snippet, want)
+	}
+
+	f = of(1, "double-space")
+	if strings.ContainsRune(strings.Join(f.Parts, ""), '\uFFFD') {
+		t.Errorf("the cut split a character: %q", f.Parts)
+	}
+	if n := utf8.RuneCountInString(f.Parts[0]); n != 61 {
+		t.Errorf("%d characters before the find, want 60 and an ellipsis", n)
+	}
+
+	// A find that is removed leaves an empty middle at the join, not a missing part.
+	if f = of(2, "invisible"); f.Parts[1] != "\u00ad" || f.After[1] != "" {
+		t.Errorf("parts %q then %q", f.Parts, f.After)
 	}
 }

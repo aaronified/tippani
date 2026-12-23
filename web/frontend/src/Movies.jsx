@@ -63,6 +63,7 @@ import {
   coverColumns,
   useCoverSize,
   useFormHost,
+  useReportChanges,
   useFrameBase,
   useIsMobileScreen,
   useReveal,
@@ -1439,52 +1440,58 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
   // Joins the dialog's header ✓ when there is one — see FormHostContext.
   const host = useFormHost(busy ? t('common.action.save.busy') : missing)
 
+  // What a save would send. A full-state PUT, so every field is here whether or not
+  // this form draws it.
+  const draft = {
+    quote: quote.trim(),
+    note: note.trim(),
+    season: episodeFields ? seasonNum : null,
+    episode: episodeFields ? episodeVal : null,
+    character: characters.map((c) => c.trim()).filter(Boolean).join(', '),
+    // Actor is derived from the characters via the cast, server-side. Send it
+    // empty so the server maps it; but if no character is chosen, carry any
+    // existing actor through untouched (don't silently wipe a legacy credit).
+    actor: characters.length ? '' : (initial?.actor || ''),
+    // A GAME SENDS NO TIMESTAMP. The server clears one on a game's line anyway
+    // (normalizeLocator), and this form no longer shows the box — so sending the
+    // stale value back would be asserting something it does not display.
+    timestamp: game ? '' : timestamp.trim(),
+    // Both ends together, and both cleared on a game for the same reason: the
+    // server discards a runtime a game's line does not have, so sending a stale
+    // one would be asserting something this form does not show.
+    timestamp_end: game ? '' : timestampEnd.trim(),
+    // A PACK IS A GAME'S ALONE. A film or a show has no DLC column to fill, and
+    // the server refuses one — so it goes out empty rather than carrying whatever
+    // was there, exactly as `timestamp` does in the other direction.
+    dlc: game ? dlc.trim() : '',
+    language: language.trim(),
+    translation: translation.trim(),
+    // An episode's title is carried through — it has no box here — and a game's
+    // act and quest are EDITED now, from the two fields below. Both must be SENT
+    // either way: omitting a field would clear it on every save, which is the same
+    // reason `actor` above is carried rather than blanked.
+    episode_name: initial?.episode_name || '',
+    act: game ? act.trim() : initial?.act || '',
+    quest: game ? quest.trim() : initial?.quest || '',
+    color,
+    tags,
+    // favorite is edited on the frame, not in the form — but PUT is
+    // full-state, so carry the existing value through.
+    favorite: !!initial?.favorite,
+    // sticker: id chosen here; position is dragged on the frame, carry through.
+    sticker_id: stickerId,
+    sticker_x: initial?.sticker_x ?? null,
+    sticker_y: initial?.sticker_y ?? null,
+  }
+  // Only an edit has something stored to differ from.
+  useReportChanges(initial ? host : null, draft)
+
   async function submit(e) {
     e.preventDefault()
     if (missing) return setError(missing.toLowerCase())
     setBusy(true)
     setError('')
-    const err = await onSubmit({
-      quote: quote.trim(),
-      note: note.trim(),
-      season: episodeFields ? seasonNum : null,
-      episode: episodeFields ? episodeVal : null,
-      character: characters.map((c) => c.trim()).filter(Boolean).join(', '),
-      // Actor is derived from the characters via the cast, server-side. Send it
-      // empty so the server maps it; but if no character is chosen, carry any
-      // existing actor through untouched (don't silently wipe a legacy credit).
-      actor: characters.length ? '' : (initial?.actor || ''),
-      // A GAME SENDS NO TIMESTAMP. The server clears one on a game's line anyway
-      // (normalizeLocator), and this form no longer shows the box — so sending the
-      // stale value back would be asserting something it does not display.
-      timestamp: game ? '' : timestamp.trim(),
-      // Both ends together, and both cleared on a game for the same reason: the
-      // server discards a runtime a game's line does not have, so sending a stale
-      // one would be asserting something this form does not show.
-      timestamp_end: game ? '' : timestampEnd.trim(),
-      // A PACK IS A GAME'S ALONE. A film or a show has no DLC column to fill, and
-      // the server refuses one — so it goes out empty rather than carrying whatever
-      // was there, exactly as `timestamp` does in the other direction.
-      dlc: game ? dlc.trim() : '',
-      language: language.trim(),
-      translation: translation.trim(),
-      // An episode's title is carried through — it has no box here — and a game's
-      // act and quest are EDITED now, from the two fields below. Both must be SENT
-      // either way: omitting a field would clear it on every save, which is the same
-      // reason `actor` above is carried rather than blanked.
-      episode_name: initial?.episode_name || '',
-      act: game ? act.trim() : initial?.act || '',
-      quest: game ? quest.trim() : initial?.quest || '',
-      color,
-      tags,
-      // favorite is edited on the frame, not in the form — but PUT is
-      // full-state, so carry the existing value through.
-      favorite: !!initial?.favorite,
-      // sticker: id chosen here; position is dragged on the frame, carry through.
-      sticker_id: stickerId,
-      sticker_x: initial?.sticker_x ?? null,
-      sticker_y: initial?.sticker_y ?? null,
-    })
+    const err = await onSubmit(draft)
     setBusy(false)
     if (err) return setError(err)
     if (!initial) {
@@ -1509,6 +1516,7 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
     <form id={host?.formId} onSubmit={submit} className="space-y-2.5">
       {/* Spell-checked while it is being edited — see proseField.jsx. */}
       <ProseArea
+        grow
         language={language}
         className="tp-input"
         rows="3"
@@ -1662,10 +1670,10 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
         value={language}
         onChange={setLanguage}
       />
-      <ProseArea language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
+      <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
                 aria-label={t('common.field.translation.label')}
                 value={translation} onChange={(e) => setTranslation(e.target.value)} />
-      <ProseArea language={language} className="tp-input" rows="2" placeholder={t('common.field.note.label')} value={note} onChange={(e) => setNote(e.target.value)} />
+      <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.note.label')} value={note} onChange={(e) => setNote(e.target.value)} />
       <TokenInput value={tags} onChange={setTags} suggestions={tagSuggestions} placeholder={t('common.field.tags.placeholder')} ariaLabel={t('common.field.tags.label')} />
       <div className="flex items-center gap-3">
         <MonoLabel>{t('common.mono.colour.label')}</MonoLabel>

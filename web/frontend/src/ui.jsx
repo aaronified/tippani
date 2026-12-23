@@ -2748,7 +2748,7 @@ export function PageHeader({ title, counts, right, lead = null }) {
 // One component rather than a conditional at each of the four call sites: the
 // two pages would otherwise disagree about what "embedded" changes the first
 // time one of them grows a fourth header.
-export function SectionHead({ embedded = false, title, counts, right, open, onToggle }) {
+export function SectionHead({ embedded = false, title, titleHidden = false, counts, right, open, onToggle }) {
   if (!embedded) return <PageHeader title={title} counts={counts} right={right} />;
   // A section that can be folded away (Checks' Files tab) makes its title the disclosure.
   const heading = onToggle ? (
@@ -2757,7 +2757,7 @@ export function SectionHead({ embedded = false, title, counts, right, open, onTo
       <h2>{title}</h2>
     </button>
   ) : (
-    <h2>{title}</h2>
+    <h2 className={titleHidden ? "sr-only" : undefined}>{title}</h2>
   );
   return (
     <header className="section-header">
@@ -5847,6 +5847,22 @@ export function usePanelHead(head) {
   return !!setHead;
 }
 
+// useReportChanges — how many of a form's fields the next save would change, told to
+// the header's ✓. `draft` is exactly what the form would send; the first one seen is
+// what is stored, so typing a value back to where it started counts as no change.
+export function useReportChanges(host, draft) {
+  const stored = useRef(draft);
+  const changes = Object.keys(draft).filter(
+    (k) => JSON.stringify(draft[k]) !== JSON.stringify(stored.current[k]),
+  ).length;
+  const setDirty = host?.setDirty;
+  useEffect(() => {
+    if (!setDirty) return;
+    setDirty(changes);
+    return () => setDirty(0);
+  }, [setDirty, changes]);
+}
+
 // useFormHost — what a form calls to join its dialog's header. Returns the host
 // (or null when rendered inline) and reports why saving is blocked, if it is.
 // `reason` is shown on the disabled ✓, so it stays inside the five-word rule;
@@ -6511,7 +6527,9 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   const formId = useId();
   // null = no form has registered, so there is nothing to commit and no ✓.
   const [blocked, setBlocked] = useState(null);
-  const host = useMemo(() => ({ formId, setBlocked }), [formId]);
+  // What the form itself reports as changed, for a caller that passes no `dirty`.
+  const [reported, setReported] = useState(0);
+  const host = useMemo(() => ({ formId, setBlocked, setDirty: setReported }), [formId]);
   // ONE OWNER FOR ESCAPE — see useEscape.
   useEscape(open, () => onClose && onClose());
   // A closed dialog holds no form, so its last blocked reason must not survive
@@ -6522,7 +6540,8 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // reading it, so the accent and the badge both wait for a real change.
   // `dirty` is a count of what changed, or `true` for a form that cannot count its own draft: the
   // tick is lit and wears no badge, because a "1" that is always 1 says nothing about the form.
-  const armed = dirty === true || (typeof dirty === 'number' && dirty > 0);
+  const changes = dirty ?? reported;
+  const armed = changes === true || (typeof changes === 'number' && changes > 0);
   const save = blocked === null ? null : (
     <span className={'tp-tick-slot' + (armed ? ' is-armed' : '')}>
       <IconButton
@@ -6534,7 +6553,7 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
         disabled={!!blocked}
         wrapClassName="shrink-0"
       />
-      {armed && typeof dirty === 'number' ? <span className="tp-tick-count" aria-hidden="true">{dirty}</span> : null}
+      {armed && typeof changes === 'number' ? <span className="tp-tick-count" aria-hidden="true">{changes}</span> : null}
     </span>
   );
   // INSIDE THE PANEL, WITH THE PANEL'S OWN BACK KEY. Not a scrim over the
