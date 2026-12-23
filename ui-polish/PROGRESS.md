@@ -55,7 +55,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#319 | The floating button and message bar cover content | high | merged (tippani-app#343), closed |
 | tippani-app#320 | Home: headings, banner, empty states | medium | closed (tippani-app#359) |
 | tippani-app#321 | Library shelf and filters | high | closed (tippani-app#345) |
-| tippani-app#322 | Work sheet | medium | open |
+| tippani-app#322 | Work sheet | medium | closed (tippani-app#362) |
 | tippani-app#323 | Editing on the work sheet and in dialogs | medium | open |
 | tippani-app#324 | Boards, anthologies and tags | medium | open |
 | tippani-app#325 | Quote sheet and reading screens | medium | open |
@@ -86,6 +86,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#358 | Lookup and server settings screens | medium | open |
 | tippani-app#360 | Continue listening cuts a long title | medium | open |
 | tippani-app#361 | A refused offline change is not shown | medium | open |
+| tippani-app#363 | Overlapping character chips and detail page leftovers | medium | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -113,6 +114,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | open |
 | tippani#182 | Metadata list leftovers | low | open |
 | tippani#184 | Delete, merge and re-verify leftovers | medium | open |
+| tippani#185 | Shared text doubles the page prefix | medium | open |
 
 ## Log
 
@@ -146,3 +148,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: tippani-app#320 closed (tippani-app#359, 7866414); filed tippani-app#360. App fixer started on tippani-app#322.
 - 2026-12-23: owner: "Keep fixing everything". Filed tippani-app#361 (checked in code). tippani#58, #49, #14 stay open: they need the owner's library, have not reproduced, or cannot be fixed.
 - 2026-12-23: tippani#161 closed (tippani#183, 58e11b8); leftovers filed as tippani#184. Server fixer started on tippani#184 (a delete with no question).
+- 2026-12-23: tippani-app#322 closed (tippani-app#362, f71245e); filed tippani-app#363 and tippani#185. App fixer started on tippani-app#323.
