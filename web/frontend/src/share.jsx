@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose } from "./ui.jsx";
 import { buildModel, drawQuoteCard, ensureFonts, loadFaceImages, loadTileImage, readTheme, tileImage } from "./quoteImage.js";
 import { t } from "./i18n.js";
@@ -737,7 +738,7 @@ function renderBlock(blk, fmt, patterns, i) {
   ) {
     const inner = lines.map((l) => l.replace(/^>\s?/, "")).join("\n");
     return (
-      <blockquote key={i} className="share-quote">
+      <blockquote key={i} className="share-quote" dir="auto">
         {multiline(inner, patterns, `q${i}`)}
       </blockquote>
     );
@@ -749,7 +750,7 @@ function renderBlock(blk, fmt, patterns, i) {
       const lvl = Math.min(h[1].length + 2, 6); // keep previews modest (h3–h6)
       const Tag = `h${lvl}`;
       return (
-        <Tag key={i} className="share-h">
+        <Tag key={i} className="share-h" dir="auto">
           {inlineNodes(h[2], patterns)}
         </Tag>
       );
@@ -764,7 +765,7 @@ function renderBlock(blk, fmt, patterns, i) {
     return (
       <ul key={i} className="share-ul">
         {nonEmpty.map((l, j) => (
-          <li key={j}>{inlineNodes(l.replace(/^[-*+]\s+/, ""), patterns)}</li>
+          <li key={j} dir="auto">{inlineNodes(l.replace(/^[-*+]\s+/, ""), patterns)}</li>
         ))}
       </ul>
     );
@@ -778,13 +779,13 @@ function renderBlock(blk, fmt, patterns, i) {
     return (
       <ol key={i} className="share-ol">
         {nonEmpty.map((l, j) => (
-          <li key={j}>{inlineNodes(l.replace(/^\d+[.)]\s+/, ""), patterns)}</li>
+          <li key={j} dir="auto">{inlineNodes(l.replace(/^\d+[.)]\s+/, ""), patterns)}</li>
         ))}
       </ol>
     );
   }
   return (
-    <p key={i} className="share-p">
+    <p key={i} className="share-p" dir="auto">
       {multiline(blk, patterns, `p${i}`)}
     </p>
   );
@@ -1225,7 +1226,11 @@ export function ShareDialog({ share, seen, onClose }) {
 
   const preview = useMemo(() => renderShareHTML(text, format), [text, format]);
 
-  return (
+  // PORTALLED TO <body>, as ConfirmDialog and FormModal are. Drawn in place, this
+  // window sat inside whatever opened it: a book page's quote column is masked by
+  // its own edge fade, which clips a fixed child to the column and lets the header
+  // and the title column paint over it (W-084).
+  return createPortal(
     <div
       className={SCRIM}
       onMouseDown={backdropClose(onClose)}
@@ -1338,6 +1343,7 @@ export function ShareDialog({ share, seen, onClose }) {
             <div>
               <MonoLabel className="mb-1.5 block">{t("share.text.label")}</MonoLabel>
               <textarea
+                dir="auto"
                 className="tp-input share-source"
                 rows="11"
                 value={text}
@@ -1366,6 +1372,7 @@ export function ShareDialog({ share, seen, onClose }) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

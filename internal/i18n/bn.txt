@@ -2349,7 +2349,7 @@ library.sort.title.label = নাম
 
 # Exporting the board.
 library.export.confirm.title = গ্রন্থাগার এক্সপোর্ট
-library.export.confirm.body = চোখের সামনের {a} · {b} এক্সপোর্ট হবে — প্রতি বইয়ে একটা Markdown ফাইল, এক ডাউনলোডে। টিপ্পনীতে আবার ইমপোর্ট করা যায়।
+library.export.confirm.body = চোখের সামনের {a} · {b} একটাই Markdown ফাইলে এক্সপোর্ট হবে। টিপ্পনীতে আবার ইমপোর্ট করা যায়।
 
 # A BOOK'S OWN PAGE.
 book.title.fallback = নামহীন

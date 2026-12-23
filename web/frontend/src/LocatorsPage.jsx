@@ -138,7 +138,7 @@ export default function LocatorsPage({ embedded = false, open = true, onToggle, 
                   return (
                     <div key={`${p.kind}:${p.id}`} className="flex flex-wrap items-start gap-3" data-testid="locator-row">
                       <div className="min-w-0 flex-1 flex flex-col gap-1">
-                        <p>{p.quote}</p>
+                        <p dir="auto">{p.quote}</p>
                         <p className="microcopy">
                           <button type="button" className="tp-link" onClick={() => open?.(p.work_id)}>
                             {p.work_title}

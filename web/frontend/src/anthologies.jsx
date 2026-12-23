@@ -1489,8 +1489,8 @@ function QuoteParts({ entry, fields = {}, reading = false }) {
   const cls = reading ? 'anthology-reader-part' : 'microcopy mt-1 opacity-80'
   return (
     <>
-      {note ? <p className={cls}>{entry.quote_note}</p> : null}
-      {translation ? <p className={`anthology-translation ${cls}`}>{entry.translation}</p> : null}
+      {note ? <p className={cls} dir="auto">{entry.quote_note}</p> : null}
+      {translation ? <p className={`anthology-translation ${cls}`} dir="auto">{entry.translation}</p> : null}
       {language ? <p className={cls}>{entry.language}</p> : null}
       {tags ? <p className={cls}>{tags}</p> : null}
     </>
@@ -1519,7 +1519,7 @@ function AnthologyEntry({ entry, fields: anthologyFields = {}, first, last, onNo
     <Card className="mt-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-    {!fields.hide_commentary && entry.note && <p className="anthology-prose">{entry.note}</p>}
+    {!fields.hide_commentary && entry.note && <p className="anthology-prose" dir="auto">{entry.note}</p>}
     {/* THE COLOUR BAR IS A NOTE TO YOURSELF, not to a reader — which is why it
         is one of the six switches. Hidden, the bar takes the neutral rule the
         card would have had anyway rather than disappearing and leaving the
@@ -1529,6 +1529,7 @@ function AnthologyEntry({ entry, fields: anthologyFields = {}, first, last, onNo
         a reader's German in the display face. */}
     <ContextLine entry={entry} fields={fields} side="before" />
     <blockquote
+      dir="auto"
       className={`anthology-quote ${languageClass(entry.language)}`.trim()}
       style={{ '--entry-color': fields.hide_colour ? 'var(--line)' : categoryVar(entry.color) }}
     >
@@ -1820,7 +1821,7 @@ function AnthologyReader({ anthology, slots, groupBy, onClose }) {
     <img className="anthology-cover" src={apiURL(`/covers/${anthology.cover_path}`)} alt={t('anthologies.front.cover.alt')} />
         )}
         {anthology?.dedication && <p className="anthology-dedication">{anthology.dedication}</p>}
-        {anthology?.epigraph && <blockquote className="anthology-epigraph">{anthology.epigraph}</blockquote>}
+        {anthology?.epigraph && <blockquote className="anthology-epigraph" dir="auto">{anthology.epigraph}</blockquote>}
         {paragraphs(anthology?.intro).map((p, i) => <p key={i} className="anthology-reader-intro">{p}</p>)}
         {slots.map((slot, i) => {
     if (slot.type === 'section') {
@@ -1841,9 +1842,9 @@ function AnthologyReader({ anthology, slots, groupBy, onClose }) {
     return (
       <div key={`${entry.kind}:${entry.item_id}`} className="anthology-reader-entry">
         {header && <h3 className="anthology-group">{header}</h3>}
-        {!ef.hide_commentary && entry.note && <p className="anthology-reader-note">{entry.note}</p>}
+        {!ef.hide_commentary && entry.note && <p className="anthology-reader-note" dir="auto">{entry.note}</p>}
         <ContextLine entry={entry} fields={ef} side="before" reading />
-        <blockquote className={`anthology-reader-quote ${languageClass(entry.language)}`.trim()}>{entry.quote}</blockquote>
+        <blockquote dir="auto" className={`anthology-reader-quote ${languageClass(entry.language)}`.trim()}>{entry.quote}</blockquote>
         <ContextLine entry={entry} fields={ef} side="after" reading />
         {(!ef.hide_credit || !ef.hide_source) && <EntryAttribution entry={entry} fields={ef} />}
         <QuoteParts entry={entry} fields={ef} reading />
@@ -2434,7 +2435,7 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
                 <img className="anthology-cover" src={apiURL(`/covers/${anthology.cover_path}`)} alt={t('anthologies.front.cover.alt')} />
               )}
               {anthology.dedication && <p className="anthology-dedication">{anthology.dedication}</p>}
-              {anthology.epigraph && <blockquote className="anthology-epigraph">{anthology.epigraph}</blockquote>}
+              {anthology.epigraph && <blockquote className="anthology-epigraph" dir="auto">{anthology.epigraph}</blockquote>}
             </div>
           )}
           {anthology.intro && <p className="anthology-prose anthology-intro">{anthology.intro}</p>}

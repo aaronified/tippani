@@ -2279,12 +2279,20 @@
   }
   @media (prefers-reduced-motion: reduce) { .tag-chip, html .btn-sticker, html .tp-btn-primary{ transform: none; } }
 
+  /* ---- text that reads from the right ---- */
+  /* dir="auto" turns the words round, but an inherited `text-align: left` still
+     holds them at the left edge: a search result is a button that sets one. Only
+     right-to-left text matches, so nothing else moves. */
+  [dir="auto"]:dir(rtl) { text-align: start; }
+
   /* ---- highlight span (§6) ---- */
   .hl {
     background: color-mix(in oklab, var(--accent) 24%, var(--card));
     color: inherit;
     border-radius: 6px 3px 5px 4px / 4px 6px 3px 5px;
-    padding: 0 3px;
+    /* NO PADDING. A match is often part of a word, and any air beside it splits
+       the word: "whether" read "whe the r". */
+    padding: 0;
   }
 
   /* ---- handwritten note (§6): Caveat on paper, Newsreader italic on film ---- */
@@ -7015,8 +7023,8 @@
   .share-preview .share-p { margin: 0 0 .6em; line-height: 1.55; }
   .share-preview .share-quote {
     margin: 0 0 .6em;
-    padding-left: 12px;
-    border-left: 3px solid var(--accent-ui);
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--accent-ui);
     color: var(--soft);
     font-style: italic;
   }

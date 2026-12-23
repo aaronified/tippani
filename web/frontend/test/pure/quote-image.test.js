@@ -213,3 +213,48 @@ describe('drawQuoteCard', () => {
     expect(text).toContain(flat('As the deed, so the fruit'))
   })
 })
+
+// ---- a right-to-left quote on the picture --------------------------------
+//
+// The canvas was handed one word at a time, each placed to the right of the one
+// before, so an Arabic sentence came out with its words in reverse order (found
+// while fixing #156, W-006). What the canvas is given, in which direction, is the
+// only place that shows: a fake canvas cannot be read back as a picture.
+describe('drawQuoteCard, right-to-left text', () => {
+  // Records each string with the direction and alignment it was drawn under.
+  function bidiCanvas() {
+    const drawn = []
+    const state = { direction: 'ltr', textAlign: 'left' }
+    const saved = []
+    const ctx = new Proxy(state, {
+      get(target, key) {
+        if (key === 'measureText') return (s) => ({ width: String(s).length * 7 })
+        if (key === 'fillText') return (text, x) => drawn.push({ text: String(text), x, direction: target.direction, textAlign: target.textAlign })
+        if (key === 'save') return () => saved.push({ ...target })
+        if (key === 'restore') return () => Object.assign(target, saved.pop())
+        if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} })
+        if (key in target) return target[key]
+        return () => undefined
+      },
+    })
+    return { getContext: () => ctx, width: 0, height: 0, style: {}, drawn }
+  }
+  const draw = (quote, translation = '') => {
+    const canvas = bidiCanvas()
+    drawQuoteCard(canvas, buildModel({ quote, translation }, ALL, null), readTheme())
+    return canvas.drawn
+  }
+
+  it('draws an Arabic line as one right-to-left string, its words in order', () => {
+    const drawn = draw('الكتاب خير جليس.', 'A book is good company.')
+    expect(drawn.find((d) => d.text.includes('الكتاب خير جليس.')))
+      .toMatchObject({ direction: 'rtl', textAlign: 'right' })
+    // The translation under it is English and stays as it was.
+    expect(drawn.find((d) => d.text === 'book')).toMatchObject({ direction: 'ltr', textAlign: 'left' })
+  })
+
+  it('keeps Arabic words in order inside an English line', () => {
+    const drawn = draw('He wrote خير جليس on the door.')
+    expect(drawn.find((d) => d.text.includes('خير جليس'))).toMatchObject({ direction: 'ltr' })
+  })
+})

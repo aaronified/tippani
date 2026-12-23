@@ -55,6 +55,10 @@ it('a reader exports their whole library and the file holds their books', async 
 
   await app.press('Export')
   await app.see('Export library')
+  // ONE SENTENCE FOR ONE FILE (#156, W-085): a second, untranslated one was typed
+  // after it, so the two ran together and disagreed about how many files.
+  await app.see('in view as one Markdown file. Tippani can import it back.')
+  await app.gone('be exported')
 
   // The confirm dialog's own button carries the same name as the one that
   // opened it — the screen puts one "Export" in front of the reader at a time,
