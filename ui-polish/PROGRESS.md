@@ -126,3 +126,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: server #157 merged (tippani#173) and closed, W-082 labels left for the owner; server fixer started on #158.
 - 2026-12-23: app #330 merged (tippani-app#347) and closed; #348, #349, #350 filed; app fixer started on #331.
 - 2026-12-23: server #158 merged (tippani#174) and closed, W-079 partly (heart not moved). Sightings noted on #167. context-rule.test.jsx failed once in CI and passed on re-run (flake, not filed). Server fixer started on #165.
+- 2026-12-23: app #331 PR tippani-app#351 (head 964d57bd) sent back: cover ~60dp at 200% on 360x640; landscape right column scaled to half. Fixer resumed (agent a3b615745e1bb826c). Server #165 fixer running (a88b6d77d248a364b). Tell the owner at the end: mini player now wears the tab bar surface instead of the Audiobookshelf-style plum glass (ADR-0130).
