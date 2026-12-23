@@ -7281,7 +7281,8 @@ html[data-theme="dark"] .mobile-topbar {
   bottom: 0;
   left: 0;
   z-index: 50;
-  width: 290px;
+  /* Grows with the reader's type: at 290px a count wraps under its word at large sizes. */
+  width: max(290px, calc(var(--type-ui-15) * 19));
   max-width: 82%;
   display: flex;
   flex-direction: column;
