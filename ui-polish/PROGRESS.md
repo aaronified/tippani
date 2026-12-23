@@ -90,7 +90,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#156 | Share window, export message and quote text | high | closed (tippani#172) |
 | tippani#157 | KOReader sheet and the Server settings page | high | closed (tippani#173) |
 | tippani#158 | Work page and Details sheet | high | closed (tippani#174) |
-| tippani#159 | Person, character and company pages | medium | open |
+| tippani#159 | Person, character and company pages | medium | closed (tippani#179) |
 | tippani#160 | Metadata lists: works, people and characters | medium | open |
 | tippani#161 | Re-verify and delete dialogs | medium | open |
 | tippani#162 | Metadata sources page | medium | open |
@@ -101,6 +101,10 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#167 | Home, help, menus, sheets and buttons | medium | open |
 | tippani#168 | Settings and Profile | medium | open |
 | tippani#169 | Sign-in, first run and Bengali | medium | open |
+| tippani#176 | Unselected chip borders on a paper sheet | low | open |
+| tippani#177 | Metadata works rows at 175% | medium | open |
+| tippani#178 | SHOW/FILM/GAME tags in Bengali | low | open |
+| tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | open |
 
 ## Still to do (app coverage gap)
 
@@ -133,3 +137,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: tippani-app#331 closed (tippani-app#351, 5a082e38), mini player closes by swipe, no close button. Filed tippani-app#352 (Library at 150%: add button covers arranging buttons, no books visible).
 - 2026-12-23: tippani-app#348 closed (tippani-app#353).
 - 2026-12-23: 12:50 UTC resume check: both fixers running (app #350, server #159). Board pages re-captured from main (aee9f18) in the scratchpad worktree capture-app; regenerate with TIPPANI_REVIEW_ONLY="^boards (catalogue|quotes|anthologies)".
+- 2026-12-23: tippani#159 closed (tippani#179, 199b36e). Filed tippani#180 (W-196 to W-199). Server fixer started on #160.
