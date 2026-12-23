@@ -110,7 +110,9 @@ export function CardHead({ title, info = null, aside = null, door = null, childr
   const label = <MonoLabel><span className="card-num" />{title}</MonoLabel>
   return (
     <div className="pref-group-head card-head">
-      <span className="flex flex-wrap items-baseline gap-1.5">
+      {/* NOT WRAPPING, so the ⓘ stays beside the heading: allowed to wrap, it fell to a line of its own
+          under a heading that filled the first. The heading's words wrap inside their own box. */}
+      <span className="flex min-w-0 items-baseline gap-1.5">
         {door ? (
           <button type="button" className="card-head-door" aria-expanded={door.open} aria-label={door.label} onClick={door.onToggle}>
             <IconChevron open={door.open} size={16} />

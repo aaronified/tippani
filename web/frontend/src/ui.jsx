@@ -3954,6 +3954,13 @@ export function useCoverSize(key, def = 150, min = 95, max = 240, step = 5) {
   return [size, setSize];
 }
 
+// coverColumns — the shelf's columns for a cover size. At 100% text a column's floor is `px` exactly;
+// the second half of it is in the title's own size, so large text gets fewer, wider columns instead of
+// three that each show one word of a title.
+export function coverColumns(px) {
+  return `repeat(auto-fill, minmax(min(100%, calc(${px / 2}px + var(--type-display-15) * ${px / 30})), 1fr))`;
+}
+
 // ClampMore — the ONLY affordance for a clamped/expandable block now that the
 // "show more / show less" text buttons are gone everywhere. A small muted chevron
 // that points down when text is hidden and flips up when expanded; the block
@@ -3984,7 +3991,7 @@ export function onActivate(fn) {
 export function ClampMore({ open }) {
   return (
     <span aria-hidden="true" className="clamp-more" data-open={open ? "1" : "0"}>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="tp-glyph" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="6 9 12 15 18 9" />
       </svg>
     </span>
@@ -5096,7 +5103,7 @@ export function EditReveal({ open, children }) {
 // are NOT renormalised, because rewriting somebody's path data to fit a house
 // viewBox is how a curve quietly changes shape. `fill: currentColor` is the only
 // thing that matters for theming, and they have it.
-const drawnGlyph = { viewBox: "-32 -32 1088 1088", fill: "currentColor", stroke: "none", "aria-hidden": "true" };
+const drawnGlyph = { className: "tp-glyph", viewBox: "-32 -32 1088 1088", fill: "currentColor", stroke: "none", "aria-hidden": "true" };
 const DrawnMark = ({ size, d }) => (
   <svg {...drawnGlyph} width={size} height={size}>
     <g transform="translate(0, 960) scale(1, -1)"><path d={d} /></g>
@@ -5355,7 +5362,7 @@ export function Select({
             won their clip on. */}
         <span className={`tp-select-value${idx >= 0 ? "" : " tp-select-ph"}`}>{label}</span>
         <svg
-          className="tp-select-chev"
+          className="tp-select-chev tp-glyph"
           width="14"
           height="14"
           viewBox="0 0 16 16"
@@ -7785,9 +7792,13 @@ export function InlineField({
   return (
     <div className={"inline-field" + (half ? " is-half" : "")}>
       <div className="inline-field-head">
-        <MonoLabel>{label}</MonoLabel>
-        {hint && <InfoDot text={hint} title={label} />}
-        {limited && <InfoDot text={limited} title={t("work.grimmory.limited.title", { field: label })} />}
+        {/* The label and its ⓘ are one item: the line wraps, and the mark does not go to the next line
+            without the word it explains. */}
+        <span className="inline-field-name">
+          <MonoLabel>{label}</MonoLabel>
+          {hint && <InfoDot text={hint} title={label} />}
+          {limited && <InfoDot text={limited} title={t("work.grimmory.limited.title", { field: label })} />}
+        </span>
         <span className="flex-1" />
         {/* WHO WROTE THIS FIELD, on the field's own row and nowhere else. It sits
             before the pencil, and only at rest: while you are editing, the row's
@@ -7882,9 +7893,13 @@ export function BigField({ label, display, placeholder, hint, limited, source, s
   return (
     <div className={"inline-field" + (half ? " is-half" : "")}>
       <div className="inline-field-head">
-        <MonoLabel>{label}</MonoLabel>
-        {hint && <InfoDot text={hint} title={label} />}
-        {limited && <InfoDot text={limited} title={t("work.grimmory.limited.title", { field: label })} />}
+        {/* The label and its ⓘ are one item: the line wraps, and the mark does not go to the next line
+            without the word it explains. */}
+        <span className="inline-field-name">
+          <MonoLabel>{label}</MonoLabel>
+          {hint && <InfoDot text={hint} title={label} />}
+          {limited && <InfoDot text={limited} title={t("work.grimmory.limited.title", { field: label })} />}
+        </span>
         <span className="flex-1" />
         {source ? <FieldSourceTag source={source} at={sourceAt} onOpen={sourceOpen} disabled={disabled} /> : null}
         {!disabled && (
@@ -8929,6 +8944,7 @@ export function Cover({ path, title, large = false, hero = false, zoomable = fal
 // ViewIcon draws the tiles / list / table glyphs for the ViewToggle.
 export function ViewIcon({ kind }) {
   const p = {
+    className: "tp-glyph",
     width: 15,
     height: 15,
     viewBox: "0 0 16 16",
@@ -9651,7 +9667,7 @@ export function FieldIconButton({
   )
 }
 
-const iconStroke = { width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.85, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }
+const iconStroke = { className: "tp-glyph", width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.85, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }
 
 // Slider — a stepped range that commits when the reader lets go.
 //
@@ -9680,7 +9696,8 @@ export function Slider({ label, hideLabel = false, min, max, step, value, format
     // stops at 55% of the row is 45% of a control nobody can aim at. `.pref-row`
     // keys off this; nothing else styles it.
     <div className="tp-slider">
-      <div className="mb-1.5 flex items-baseline justify-between">
+      {/* Wrapping with a gap: where label and value fill the line, the value takes the next one. */}
+      <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
         {hideLabel ? <span /> : <MonoLabel>{label}</MonoLabel>}
         <span style={{ fontFamily: "var(--font-mono)", fontWeight: "var(--font-mono-weight)", fontStyle: "var(--font-mono-style)", fontVariantCaps: "var(--font-mono-caps)", textTransform: "var(--font-mono-case)", fontVariantNumeric: "var(--font-mono-figures)", fontSize: "var(--type-mono-12)", color: "var(--faint)" }}>{show}</span>
       </div>
@@ -9753,9 +9770,9 @@ if (import.meta.env.DEV) {
 // thirteen sizes. Each glyph therefore carries a box cropped to its own ink, sized so
 // the long side is 0.82 of it. That is uniform scaling: nothing is stretched, the
 // drawing stays the pack's, and icons.test.jsx holds the 0.82 for the whole rail.
-const tracedFill = { width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "currentColor", fillRule: "evenodd", stroke: "none", "aria-hidden": "true" }
-const tracedStroke = { width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.1, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }
-const iconFill = { width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 256 256", fill: "currentColor", stroke: "none", "aria-hidden": "true" }
+const tracedFill = { className: "tp-glyph", width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "currentColor", fillRule: "evenodd", stroke: "none", "aria-hidden": "true" }
+const tracedStroke = { className: "tp-glyph", width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.1, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }
+const iconFill = { className: "tp-glyph", width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 256 256", fill: "currentColor", stroke: "none", "aria-hidden": "true" }
 
 export function IconBack({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg> }
 export function IconFilter() { return <svg {...iconStroke}><path d="M22 3H2l9 9v9l4-2v-7z"/></svg> }
@@ -9900,7 +9917,7 @@ export function IconQuote({ size = ICON_SIZE }) {
 // both callers sit inside a row rather than in a bar.
 export function IconEye() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="tp-glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
       <circle cx="12" cy="12" r="3.2" />
     </svg>
@@ -9908,7 +9925,7 @@ export function IconEye() {
 }
 export function IconEyeOff() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="tp-glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M9.9 5.9A9.3 9.3 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8" />
       <path d="M6.3 7.7A17.6 17.6 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 3.6-.7" />
       <path d="M4 4l16 16" />
@@ -9962,7 +9979,7 @@ export function IconTextOrder({ order, size = ICON_SIZE }) {
 // The colour is on the glyph itself (`.icon-x`), so it follows the drawing into a
 // close button, a chip's remove key and a ghost button alike, rather than each
 // site having to remember a danger class.
-export function IconClose({ size = ICON_SIZE }) { return <svg {...iconStroke} className="icon-x" width={size} height={size}><path d="M6 6l12 12M18 6 6 18"/></svg> }
+export function IconClose({ size = ICON_SIZE }) { return <svg {...iconStroke} className="tp-glyph icon-x" width={size} height={size}><path d="M6 6l12 12M18 6 6 18"/></svg> }
 export function IconDownload({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v1A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-1"/></svg> }
 // THE PAIR THAT ACTS ON A WHOLE LIST, and they are two glyphs rather than the two
 // above because one picture may not hold two jobs.
@@ -10088,7 +10105,7 @@ export function IconGrip({ size = ICON_SIZE }) {
     // but rather than widen a rule that has caught real duplicates, the dots are
     // rects with a full corner radius. At rx = half the side they render as the
     // same dots.
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg className="tp-glyph" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <rect x="7.3" y="4.3" width="3.4" height="3.4" rx="1.7" />
       <rect x="13.3" y="4.3" width="3.4" height="3.4" rx="1.7" />
       <rect x="7.3" y="10.3" width="3.4" height="3.4" rx="1.7" />

@@ -3,6 +3,18 @@
 /* Old pages' dark: variants follow the resolved app theme set by theme.js. */
 @custom-variant dark (&:where(html[data-theme="dark"], html[data-theme="dark"] *));
 
+/* TAILWIND'S OWN SIZES ANSWER THE INTERFACE DIAL. `text-sm` and its siblings ship in rem, which the
+   dials do not move, so a row labelled with one stayed at 14px beside doubled buttons. Each is the
+   nearest step of the scale times its own ratio, so nothing changes size at 100%. */
+@theme {
+  --text-xs: var(--type-ui-12);
+  --text-sm: calc(var(--type-ui-13) * 14 / 13);
+  --text-base: calc(var(--type-ui-15) * 16 / 15);
+  --text-lg: calc(var(--type-ui-17) * 18 / 17);
+  --text-xl: calc(var(--type-ui-19) * 20 / 19);
+  --text-2xl: calc(var(--type-ui-22) * 24 / 22);
+}
+
 @layer base {
   :root {
     /* ---- how wide the app is allowed to be -------------------------------
@@ -657,6 +669,7 @@
     border-radius: 11px;
     overflow: hidden;
     isolation: isolate;
+    max-width: 100%;
     /* a recessed well (top-lit): sunk shadow up top, a lit lip along the bottom */
     box-shadow: inset 0 2px 4px rgba(41,38,29,.14), inset 0 -1px 0 rgba(255,255,255,.5);
     /* draggable thumb: claim horizontal gestures + don't select labels mid-drag */
@@ -706,7 +719,11 @@
     font-size: var(--type-ui-15);
     font-weight: 600;
     color: var(--soft);
-    white-space: nowrap;
+    /* An option keeps one line while there is room for it. Where the control is squeezed, "Match
+       system" takes two, and the well does not cut the last choice off the screen. Words stay whole:
+       a card's `overflow-wrap: anywhere` otherwise squeezed "Light" into "Lig" and "ht". */
+    overflow-wrap: normal;
+    text-wrap: balance;
     transition: color .25s ease;
   }
   /* Selected label always rides light over the textured accent thumb — a dark
@@ -2288,23 +2305,22 @@
     line-height: 1.35;
     color: var(--note);
     transform: rotate(-0.5deg);
+    position: relative;
+    padding-inline-start: 9px;
   }
   /* THE NOTE'S TICK IS DRAWN, NOT TYPED. See HandNote: it was a literal ▍, a
      letter standing in for a rule, and a font without that glyph puts tofu beside
-     every margin note. 2px wide and as tall as the line it marks — `em`, so it
-     grows with the note rather than against it, which the standing rule requires
-     of anything holding or accompanying text. */
+     every margin note. 2px wide and as tall as the note: it stood one line tall
+     beside the first line only, so a second line started under it and left of the
+     first. */
   .hand-note .tick {
-    display: inline-block;
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.2em;
+    bottom: 0.2em;
     width: 2px;
-    height: 0.95em;
-    margin-right: 7px;
     border-radius: 1px;
     background: var(--accent-ui);
-    /* The note is rotated -0.5deg and the tick rides with it; vertical-align
-       keeps the bar centred on the x-height rather than hanging off the
-       baseline, which at 19px hand type is a visible drop. */
-    vertical-align: -0.12em;
   }
   /* FILM note = a cream paper label, hand-written, taped onto the dark frame
      (§1: "tiles to pasted notes, like the ones pasted on reels"). */
@@ -2409,6 +2425,10 @@
     border-radius: 6px;
   }
   .ph-label { font-size: var(--type-ui-9); letter-spacing: .3em; }
+  /* A thumbnail too narrow for the word draws the hatch alone, rather than "COVE" over "R". The
+     threshold is in the label's own em, so it moves with the type dial. */
+  .ph { container-type: inline-size; font-size: var(--type-ui-9); }
+  @container (max-width: 6.5em) { .ph-label { display: none; } }
 
   /* ---- a picture that has been asked for and has not arrived --------------
      ON THE `img` ITSELF, not on a box around it, and that is the whole reason
@@ -3090,6 +3110,8 @@
     font-size: var(--type-mono-11);
     letter-spacing: .03em;
   }
+  /* "None" is a word, so its box grows with it. */
+  .sticker-none { width: auto; height: auto; min-width: 46px; min-height: 46px; padding-inline: 8px; }
   .sticker-add { font-size: var(--type-mono-19); line-height: 1; color: var(--accent-ui); border-style: dashed; }
   .sticker-add:disabled { opacity: .55; cursor: default; }
 
@@ -3789,7 +3811,9 @@
      and the line still reads across. */
   .inline-field-rows { display: flex; flex-wrap: wrap; column-gap: var(--edge); row-gap: 7px; }
   .inline-field-rows > .inline-field { flex: 0 0 100%; min-width: 0; }
-  .inline-field-rows > .inline-field.is-half { flex: 1 1 42%; }
+  /* 42%, and never narrower than thirteen of the label's letters' size: at large text two fields
+     side by side had room for neither label. */
+  .inline-field-rows > .inline-field.is-half { flex: 1 1 max(42%, calc(var(--type-mono-11) * 13)); }
   /* THE ROW GAP IS WHAT SEPARATES THEM NOW, so the rule that used to flush the
      last row's hairline has nothing left to suppress. */
   .inline-field-rows > .inline-field:last-child { border-bottom: 1px solid var(--line); }
@@ -3803,6 +3827,7 @@
   /* Nothing below the row: the gap it was leaving is for a value line or an
      editor that is not there, and a settings card is mostly rows like this. */
   .inline-field-head.is-flush { margin-bottom: 0; }
+  .inline-field-name { display: inline-flex; align-items: center; gap: 7px; overflow-wrap: normal; }
   /* A value that is not a secret, shown on the row rather than under it. */
   .inline-field-inline {
     font-family: var(--font-ui);
@@ -4417,7 +4442,7 @@
      A grid rather than a flex line because the row has a fixed shape — mark,
      what it is, how much it gave, the verb — and the middle column is the only
      one that may take what is left. */
-  .src-rows { display: grid; gap: 2px; margin-bottom: var(--row, 12px); }
+  .src-rows { display: grid; gap: 2px; margin-bottom: var(--row, 12px); container-type: inline-size; font-size: var(--type-ui-15); }
   .src-row {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center;
     gap: 10px; padding: 7px 0; border-top: 1px solid color-mix(in oklab, var(--line), transparent 55%);
@@ -4454,6 +4479,15 @@
   /* THE SETUP, UNDER THE ROW IT BELONGS TO and across the whole of it, like the
      answer line: the fields are the row's, and a key is wider than any column. */
   .src-row-keys { grid-column: 1 / -1; padding: 2px 0 4px; }
+  /* Four columns leave the name a few letters wide at large text, so the count and the verbs take
+     their own lines under it. In em of the name's size, so it follows the dial and not the screen. */
+  @container (max-width: 20em) {
+    .src-row { grid-template-columns: auto minmax(0, 1fr); }
+    /* The grid item is the count's tooltip wrapper, not the count. */
+    .src-row > :has(.src-row-count) { grid-column: 2; }
+    .src-row-count { text-align: start; }
+    .src-row-verbs { grid-column: 2; justify-content: flex-start; }
+  }
   .src-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--edge); margin-bottom: 9px; }
   .src-legend-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--soft); }
   .src-legend-dot {
@@ -4907,7 +4941,7 @@
   html[data-theme="dark"] .rail-row[aria-current="page"] {
     background: var(--accent-dark);
   }
-  .rail-icon { width: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+  .rail-icon { min-width: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
   .rail-icon svg { width: 19px; height: 19px; }
   /* Hidden rather than absent at 68px: the label is what a screen reader reads, and
      an icon-only rail that dropped it would be nine unnamed buttons. The WORDMARK is
@@ -5621,7 +5655,8 @@
      Everything overlaid today is portalled, which is why this is a note for the
      next person rather than a bug now.) */
   .tp-detail {
-    --hero-w: 300px;
+    /* 300px, and wider where the title's own size asks for it, never past a third of the window. */
+    --hero-w: max(300px, min(calc(var(--type-display-30) * 9.5), 36vw));
     --cover-w: calc(var(--hero-w) * 0.44); /* the pack's 132 in its 300 */
     --detail-pad: max(1.6em, 22px);
     --row: 18px;
@@ -6021,11 +6056,14 @@
      header fits above the fold. */
   .work-hero-split {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 13px;
     min-width: 0;
   }
-  .work-hero-facts { flex: 1; min-width: 0; }
+  /* A basis of eight title letters' size: beside the cover while the title has that much room, and
+     under it, with the whole width, once the type is large enough that it has not. */
+  .work-hero-facts { flex: 1 1 calc(var(--hero-title, var(--type-display-30)) * 8); min-width: 0; }
 
   /* THE ONE BRANCH, AND IT ASKS A QUESTION ABOUT THE CONTAINER, NOT THE WINDOW.
      The pack's condition is `twoCol || phone` — stacked in the two-column frame
@@ -6236,7 +6274,7 @@
   /* overflow-wrap, not truncation: at 175% on the type dial a single long word in
      a 320px screen has to break somewhere, and the standing rule says grow the
      box or wrap — never freeze the text and never cut a name. */
-  .work-hero-title > h1 { flex: 1; min-width: 0; text-wrap: pretty; overflow-wrap: break-word; }
+  .work-hero-title > h1 { flex: 1; min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; }
 
   .work-hero-credits { display: flex; align-items: center; gap: calc(var(--row) * 0.4); min-width: 0; }
   /* overscroll-behavior on every scroller, which scroll-containment.test.js
@@ -6328,7 +6366,7 @@
     .tp-detail-hero { display: block; }
   }
   @media (min-width: 1440px) {
-    .tp-detail { --hero-w: 340px; }
+    .tp-detail { --hero-w: max(340px, min(calc(var(--type-display-30) * 9.5), 36vw)); }
   }
   /* Home is a single stack of cards rather than a board, so it reads as a
      column and widens on its own, slower schedule. */
@@ -7357,6 +7395,8 @@ html .mobile-sheet-footer::before { background-image: var(--tile-shell); }
 }
 .drawer-item {
   display: flex;
+  /* The count takes its own line where it cannot stand beside the word, rather than running off the drawer. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 11px;
   min-height: 46px;
@@ -8671,6 +8711,9 @@ html[data-theme="dark"] .mobile-sheet-footer {
   container-type: inline-size;
   container-name: card;
 }
+/* A MENU IS NOT A CARD. It is as wide as its widest row, and a size container cannot be sized by
+   what is in it: every menu drew at its minimum width and broke "Catalogue" in the middle. */
+.hand-card.more-menu { container-type: normal; }
 .cs-mini { display: none; }
 @container card (max-width: 330px) {
   .cs-full { display: none; }
@@ -8832,9 +8875,10 @@ html[data-theme="dark"] .mobile-sheet-footer {
    on one of them. */
 .board-grid {
   display: grid;
-  /* The floor is the larger of 150px and nine rems, so a reader who has turned the type up gets
-     fewer, wider tiles and not two columns of names broken in the middle of a word. */
-  grid-template-columns: repeat(auto-fill, minmax(max(150px, 9rem), 1fr));
+  /* The floor is the larger of 150px and eight of the tile name's own size, so a reader who has turned
+     the type up gets fewer, wider tiles instead of names broken in the middle of a word. Not `rem`:
+     the type dials never move the root size. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(150px, calc(var(--type-display-17) * 8))), 1fr));
   gap: 12px;
 }
 .board-tile {
@@ -9929,8 +9973,8 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   /* THE HEADING IS THE CONTROL, on the section that has exactly two answers:
      performed or voiced. A heading, a paragraph and a row of buttons stacked
      three deep is what this replaces. */
-  .cs-seg { display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px; }
-  .cs-seg .cs-section { flex: 1; min-width: 0; }
+  .cs-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 10px 6px; }
+  .cs-seg .cs-section { flex: 1 1 auto; min-width: 0; }
   .cs-seg-opt {
     min-height: 34px; padding: 0 13px; border-radius: 999px;
     font-size: var(--type-ui-12); white-space: nowrap;
@@ -9973,7 +10017,10 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
 
   /* An ordinary row: 52px, an icon or a face, a label over a subtitle, and a
      badge or a count at the far end. */
-  .cs-row-wrap { display: flex; align-items: stretch; gap: var(--cs-inset); padding: 0 var(--cs-inset); }
+  .cs-row-wrap {
+    display: flex; align-items: stretch; gap: var(--cs-inset); padding: 0 var(--cs-inset);
+    container-type: inline-size; font-size: var(--type-ui-15);
+  }
   /* A ROW YOU CAN PRESS IS AN OBJECT, and it was drawn as nothing: transparent,
      with a tint on hover as its only body. That is what "the details, cast
      screens are too flat" was about — a screen made entirely of these had no
@@ -10001,7 +10048,7 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   .cs-row.is-danger:hover { background: color-mix(in oklab, var(--error), transparent 90%); }
   .cs-row.is-tinted { background: color-mix(in oklab, var(--accent), transparent 95%); }
   .cs-row-icon {
-    width: 20px; flex: none;
+    min-width: 20px; flex: none;
     display: inline-flex; align-items: center; justify-content: center;
     color: var(--soft);
   }
@@ -10028,6 +10075,13 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   .cs-row-meta.is-mono {
     font-family: var(--font-mono); font-size: var(--type-mono-12); letter-spacing: .08em;
   }
+  /* WHERE LABEL AND VALUE CANNOT SHARE A LINE, the value takes the next one whole. In em of the
+     row's own size, so it is large text on a phone that stacks and nothing at 100%. */
+  @container (max-width: 18em) {
+    .cs-row { flex-wrap: wrap; row-gap: 2px; }
+    .cs-row-body { flex: 1 1 60%; }
+    .cs-row-meta { order: 1; flex: 1 0 100%; max-width: 100%; }
+  }
   /* THE MARK ON A ROW THAT OPENS AN EDITOR — see ScreenRow's `edit`. Fainter than
      the value it follows, because it is the row's grammar and not its content:
      what the reader came to read is the name or the year, and the pencil only has
@@ -10042,9 +10096,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   /* THREE SHORT ANSWERS ON ONE LINE. A part, a locator and an age given a row
      each took 150px of height and read as three unrelated decisions; side by side
      they are what they are — the facts of this character in this work. */
-  .cs-facts { display: flex; gap: var(--cs-inset); padding: 0 var(--cs-inset); }
+  .cs-facts { display: flex; flex-wrap: wrap; gap: var(--cs-inset); padding: 0 var(--cs-inset); }
   .cs-fact {
-    flex: 1; min-width: 0;
+    flex: 1 1 calc(var(--type-ui-15) * 6.5); min-width: 0;
     display: flex; flex-direction: column; gap: 3px;
     align-items: flex-start; justify-content: center;
     min-height: max(52px, 3.4em); padding: 7px 10px;
@@ -10075,7 +10129,7 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
 
   /* Two counts, side by side. ONE LINE AND NOT A STACKED CARD: a glyph, a number
      and its unit stacked into 78px read as a tile with something missing. */
-  .cs-pair { display: flex; gap: var(--cs-inset); padding: 0 var(--cs-inset); }
+  .cs-pair { display: flex; flex-wrap: wrap; gap: var(--cs-inset); padding: 0 var(--cs-inset); }
   /* THE TWO BOXES ALIGN WITH EACH OTHER, and centring is what stopped them.
      Each box centred its own [glyph][number][caption] group, so "11 QUOTES" and
      "1 SCENE" — different widths in equal boxes — put their glyphs, their
@@ -10091,7 +10145,8 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
      spends the row's width on air. `ch` rather than a px, because the figure is
      display type and grows with the dials. */
   .cs-count {
-    flex: 1; min-width: 0;
+    /* Never narrower than its figure and word: the pair stacks rather than spill. */
+    flex: 1 1 0; min-width: max-content;
     display: flex; align-items: center; justify-content: flex-start; gap: 9px;
     min-height: max(44px, 2.9em); padding: 0 13px; border-radius: 9px;
     border: 1px solid var(--line); background: var(--raised);
@@ -12121,7 +12176,8 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
   max-width: calc(40em / 1.6);
   line-height: 1.15;
   text-align: center;
-  overflow: hidden;
+  /* NOT `overflow: hidden`: it switches off the minimum height an aspect-ratio box takes from its
+     content, and a long title at large text was sliced at the top and the bottom. */
   overflow-wrap: anywhere;
 }
 .anthology-poster-fallback::before { content: attr(data-title); }
@@ -12241,3 +12297,15 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
 .anthology-context { font-style: italic; }
 .anthology-translation { font-style: italic; }
 .anthology-reader-part { margin-block: .35em; opacity: .8; }
+
+/* ---- GLYPHS GROW WITH THE WORDS -----------------------------------------------------------------
+   Every app glyph is sized in px, so at 175% the menu, three-dot, heart and sort marks stayed at
+   their drawn size beside doubled words. `zoom` rather than a width per site: it multiplies whatever
+   size a site gave the glyph, the prop and the dozen rules above alike. --icon-scale is the interface
+   dial, never below 1 (type.js). A glyph already measured in em follows the words by itself. */
+/* And never squeezed: a mark in a box drawn for its smaller size overflows it evenly instead. */
+.tp-glyph { zoom: var(--icon-scale, 1); flex-shrink: 0; }
+.tp-glyph[width$="em"],
+.tally-icon .tp-glyph,
+.tp-link-icon .tp-glyph,
+.meta-rail-icon .tp-glyph { zoom: 1; }

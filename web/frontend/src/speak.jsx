@@ -78,7 +78,7 @@ export function RunControls({ id }) {
 
 function IconNextAloud() {
   return (
-    <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+    <svg className="tp-glyph" width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
       <path d="M52.06 53.34A8 8 0 0 0 40 60v136a8 8 0 0 0 12.06 6.9l112-68a8 8 0 0 0 0-13.8ZM56 181.4V74.6L144 128Zm144-125.4a8 8 0 0 0-8 8v128a8 8 0 0 0 16 0V64a8 8 0 0 0-8-8Z" />
     </svg>
   )

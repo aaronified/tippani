@@ -52,6 +52,7 @@ import {
   TokenInput,
   TranslationLine,
   useCardMenu,
+  coverColumns,
   useCoverSize,
   useFormHost,
   useIsMobileScreen,
@@ -147,7 +148,7 @@ function BookGrid({ books, coverSize, onOpen, authorMap = {}, seps, leadingTile,
   // a re-filtered board starts at its own top. See useBoardWindow.
   const win = useBoardWindow(books.length, books)
   return (
-    <ul className="grid gap-x-6 gap-y-9" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${coverSize}px, 1fr))` }}>
+    <ul className="grid gap-x-6 gap-y-9" style={{ gridTemplateColumns: coverColumns(coverSize) }}>
       {/* FIRST, not last. The folder is the pile you are not looking at, and a
           pile you have to scroll past forty covers to find is a pile you will
           never open. It also keeps its place as the board is filtered. */}

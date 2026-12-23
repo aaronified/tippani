@@ -60,6 +60,7 @@ import {
   TokenInput,
   TranslationLine,
   useCardMenu,
+  coverColumns,
   useCoverSize,
   useFormHost,
   useFrameBase,
@@ -292,7 +293,7 @@ function MovieList({ onOpen, creditSeparators, dataNonce }) {
       )}
       <Reveal
         className="grid gap-x-5 gap-y-8"
-        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${coverSize}px, 1fr))` }}
+        style={{ gridTemplateColumns: coverColumns(coverSize) }}
       >
         {shown.slice(0, flatWin.count).map((m) => (
           <WorkCard key={m.id} kind="movie" item={m} onOpen={onOpen} people={directorMap} seps={creditSeps} onChanged={load} onEdit={setEditWork} />
