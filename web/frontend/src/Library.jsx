@@ -1303,6 +1303,7 @@ function Annotations({ bookId, book, authorMap = {}, seps, onStats, onAdd, dataN
   return (
     <div className="space-y-4">
       <BoardHead
+        count={displayRows.length ? countOf(displayRows.length, 'unit.quote') : ''}
         sort={sort}
         onSort={setSort}
         sortOptions={[['default', t('board.sort.default.label')], ['date', t('board.sort.date.label')]]}

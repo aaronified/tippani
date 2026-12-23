@@ -621,6 +621,9 @@ function resting(spec, it) {
 // and a plain string test would call that filled. Getting this wrong both ways
 // at once is what made it worth its own function — an unset year would refuse to
 // pre-tick, and a match that also has no year would propose "0" as a change.
+// One name, however it is cased or spaced.
+const sameName = (a, b) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase()
+
 function blank(v, kind) {
   if (Array.isArray(v)) return v.length === 0
   if (kind === 'year' || kind === 'number' || kind === 'count' || kind === 'id') return !Number(v)
@@ -750,18 +753,22 @@ function useWorkRecord({ kind, initial, onChanged, specs, creditSpecs }) {
 }
 
 export function WorkDetails({ onClose, kind, item: seed, onChanged, onDelete, stack }) {
+  // The credits are rows of the field list too, so this is the same objects filtered
+  // out again rather than a second list beside it. Still resolved on its own, because
+  // the work page's credit chips and the merge screen both want the credits AS A SET.
+  const creditSpecs = creditSpecsFor(kind)
+  const allSpecs = kind === 'book' ? BOOK_FIELDS : MOVIE_FIELDS
+  const { rec: item, path, busy, setBusy, error, setError, emit, save, saveField, saveAll } =
+    useWorkRecord({ kind, initial: seed, onChanged, specs: allSpecs, creditSpecs })
   // The medium, which decides three things on this screen: what the credit is
   // called, which supplier ids are worth showing, and what "Type" reads as.
   // `book` has no media type of its own, so it is its own answer.
-  const mediaType = kind === 'book' ? 'book' : seed?.media_type || 'movie'
-  const specs = specsFor(kind === 'book' ? BOOK_FIELDS : MOVIE_FIELDS, mediaType)
-  // THE CREDITS ARE ROWS OF `specs` NOW, so this is the same objects filtered out
-  // again rather than a second list beside it — which is why nothing concatenates
-  // the two any more. It is still resolved, because the work page's credit chips
-  // and the merge screen both want the credits AS A SET.
-  const creditSpecs = creditSpecsFor(kind)
-  const { rec: item, path, busy, setBusy, error, setError, emit, save, saveField, saveAll } =
-    useWorkRecord({ kind, initial: seed, onChanged, specs, creditSpecs })
+  //
+  // FROM THE RECORD, NOT THE SEED. The Metadata console opens this with an id and a
+  // title, so a game read as a film here and offered Director and Collection where
+  // its own page offers Studio, Publisher and Series (#158).
+  const mediaType = kind === 'book' ? 'book' : item?.media_type || 'movie'
+  const specs = specsFor(allSpecs, mediaType)
   const [view, setView] = useState('fields') // fields | lookup | merge
   const [merge, setMerge] = useState(null) // { rows, candidate }
   const [genreSuggestions, setGenreSuggestions] = useState([])
@@ -1467,35 +1474,40 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
     return () => { live = false }
   }, [kind, item.id])
 
-  const castTiles = useMemo(() => (castRows || []).map((row) => ({
-    key: String(row.id),
-    name: row.character,
-    // THE PACK PRINTS THE LINE ON BOTH MEDIA, in two different words, and this
-    // note has now been wrong about it twice. Its film strip bills an unvoiced
-    // dub as `not named` (`work-details-popup.dc.html:1123`); its BOOK strip
-    // prints `no performer` under all five tiles (`:1092-1097`). The second is
-    // what the earlier version of this comment called "a sentence repeated under
-    // every tile" and dropped — which is exactly what the pack does, on purpose:
-    // a book's cast is characters and the line says so, once per tile, rather
-    // than leaving the reader to infer it from a gap.
-    by: row.actor || t(kind === 'book' ? 'identity.credit.no-performer' : 'identity.credit.unnamed'),
-    // THREE PICTURES, IN THE ORDER OF HOW MUCH THEY KNOW ABOUT THIS TILE: the
-    // still this work holds of this character, then the character record's own
-    // default, then the performer's headshot. The last is a real fallback and not
-    // a confusion — a face under a character's name that belongs to the person
-    // playing them is what a cast list has always looked like — but it is the
-    // last, because a role in costume is what the tile is about.
-    face: row.character_image_path || row.character_record_image || row.actor_image || '',
-    faceName: row.character || row.actor,
-    title: row.actor ? `${row.character} · ${row.actor}` : row.character,
-    onOpen: row.character_id && stack
-      ? () => stack.push(characterPanel(stack, {
-          id: row.character_id,
-          name: row.character,
-          work: { kind, id: item.id, title: item.title, castId: row.id },
-        }))
-      : undefined,
-  })), [castRows, kind, item.id, item.title, stack])
+  // THE SAME NAME IS SAID ONCE. A performer billed as themselves, and an import that
+  // had one name for both, printed it on both lines under every face (#158).
+  const castTiles = useMemo(() => (castRows || []).map((row) => {
+    const same = sameName(row.actor, row.character)
+    return {
+      key: String(row.id),
+      name: row.character,
+      // THE PACK PRINTS THE LINE ON BOTH MEDIA, in two different words, and this
+      // note has now been wrong about it twice. Its film strip bills an unvoiced
+      // dub as `not named` (`work-details-popup.dc.html:1123`); its BOOK strip
+      // prints `no performer` under all five tiles (`:1092-1097`). The second is
+      // what the earlier version of this comment called "a sentence repeated under
+      // every tile" and dropped — which is exactly what the pack does, on purpose:
+      // a book's cast is characters and the line says so, once per tile, rather
+      // than leaving the reader to infer it from a gap.
+      by: same ? '' : row.actor || t(kind === 'book' ? 'identity.credit.no-performer' : 'identity.credit.unnamed'),
+      // THREE PICTURES, IN THE ORDER OF HOW MUCH THEY KNOW ABOUT THIS TILE: the
+      // still this work holds of this character, then the character record's own
+      // default, then the performer's headshot. The last is a real fallback and not
+      // a confusion — a face under a character's name that belongs to the person
+      // playing them is what a cast list has always looked like — but it is the
+      // last, because a role in costume is what the tile is about.
+      face: row.character_image_path || row.character_record_image || row.actor_image || '',
+      faceName: row.character || row.actor,
+      title: row.actor && !same ? `${row.character} · ${row.actor}` : row.character,
+      onOpen: row.character_id && stack
+        ? () => stack.push(characterPanel(stack, {
+            id: row.character_id,
+            name: row.character,
+            work: { kind, id: item.id, title: item.title, castId: row.id },
+          }))
+        : undefined,
+    }
+  }), [castRows, kind, item.id, item.title, stack])
 
   // THE MASTER SAVE. Every row still saves itself — that is what the panel is
   // for, and changing one field should not cost more than one press. What it

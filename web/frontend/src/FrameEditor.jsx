@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from 'react'
 import { json } from './api.js'
 import { t } from './i18n.js'
 import { FRAMES, clampPlacement, edgeColours, needsFrame, renderFrame, sizes, startPlacement } from './frames.js'
-import { FormModal, GhostButton, MonoLabel, Slider, toast, useFormHost } from './ui.jsx'
+import { FormModal, GhostButton, Slider, toast, useFormHost } from './ui.jsx'
 
 const PREVIEW_WIDTH = 480
 const NUDGE = 0.02
@@ -25,7 +25,17 @@ const NUDGE = 0.02
 // `reframing`: the picture is one already kept. Keeping it unmoved changes nothing, so
 // it closes without re-encoding and re-uploading it (which would lose a little quality
 // and replace its supplier's credit with the reader's, for no change at all).
-export function FrameDialog({ src, frame, name, reframing = false, onSave, onClose }) {
+// WHAT IS BEING ADJUSTED, in a word the reader has for it. The frame alone says it for a
+// face and a board; a work's is a cover or a poster, which only its picker knows.
+const TITLES = {
+  cover: 'frame.dialog.title.cover',
+  poster: 'frame.dialog.title.poster',
+  portrait: 'frame.dialog.title.portrait',
+  picture: 'frame.dialog.title.picture',
+}
+const WHAT = { face: 'portrait', work: 'cover', board: 'picture' }
+
+export function FrameDialog({ src, frame, name, what = WHAT[frame], reframing = false, onSave, onClose }) {
   // ARMED ONLY BY A CHANGE, as every tick here is: the picture moved or was zoomed from where
   // it started.
   const [changed, setChanged] = useState(0)
@@ -35,7 +45,7 @@ export function FrameDialog({ src, frame, name, reframing = false, onSave, onClo
   return (
     <FormModal
       onClose={() => { if (!saving) onClose() }}
-      title={t('frame.dialog.title', { name })}
+      title={t(TITLES[what])}
       maxWidth={460}
       // A picture not yet kept already differs from what is stored, so its tick is lit from the
       // start (accepting the centred crop is the commonest thing to do); one already kept is lit
@@ -179,7 +189,9 @@ function FrameForm({ src, frame, name, reframing, saving, setSaving, onChanged, 
         {!place && !problem ? <span className="frame-note">{t('common.state.loading')}</span> : null}
         {problem ? <span className="frame-note is-problem" role="alert">{problem}</span> : null}
       </div>
-      <MonoLabel>{t({ face: 'frame.hint.face', work: 'frame.hint.work', board: 'frame.hint.board' }[frame])}</MonoLabel>
+      {/* A SENTENCE, IN SENTENCE TYPE: it says the picture can be moved, which the
+          capitals about ratios it replaced did not. */}
+      <p className="frame-hint">{t(frame === 'face' ? 'frame.hint.face' : 'frame.hint.move')}</p>
       {place ? (
         <>
           <Slider
@@ -253,7 +265,7 @@ export function measure(src) {
 // this one is dropped and the caller does nothing). A caller that cannot frame a picture keeps
 // it as it always did, by its address, so a real fetch failure is reported by the route that
 // knows it.
-export function useFraming({ frame, name, onKeep }) {
+export function useFraming({ frame, name, what, onKeep }) {
   const [open, setOpen] = useState(null) // { src, reframing } while the dialog is up
   const [previewing, setPreviewing] = useState(false)
   const latest = useRef(0)
@@ -301,7 +313,7 @@ export function useFraming({ frame, name, onKeep }) {
 
   const dialog = open ? (
     <FrameDialog
-      src={open.src} frame={frame} name={name} reframing={open.reframing}
+      src={open.src} frame={frame} name={name} what={what} reframing={open.reframing}
       onSave={onKeep} onClose={() => setOpen(null)}
     />
   ) : null

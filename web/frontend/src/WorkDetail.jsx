@@ -436,7 +436,7 @@ export default function WorkDetail({
 
   const detailTitle = item ? item.title || t(spec.titleFallback) : ''
   // The shell's breadcrumb names what you have open; this is how it learns.
-  useCrumb(detailTitle)
+  useCrumb(detailTitle, item?.media_type)
   // The sub-line under the title, in the shell's header and again as the hero's
   // mini-sub on a phone: the primary credit — a book's author, a film's
   // director, a game's studio — falling back to the year. The catalogue side

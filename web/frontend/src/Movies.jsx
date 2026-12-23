@@ -831,12 +831,13 @@ function Dialogues({ movieId, cast, movie, creditSeps, onStats, onAdd, dataNonce
   const [fav, setFav] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
-  // Favourites, then the order: the default is the order the lines are in (by
-  // episode on a show), and the other is the time of the line.
-  const [sort, setSort] = useState({ col: show ? 'episode' : 'timestamp', dir: 'asc' })
+  // Favourites, then the order. `default` is the server's own, which is the order the
+  // lines are in (season and episode, then act and quest, then time), and the control
+  // names it by what orders this medium. It held a column no option had, so it read
+  // "Select…" over an ordered list (#158).
+  const [sort, setSort] = useState({ col: 'default', dir: 'asc' })
   const reqSeq = useRef(0)
   const base = useFrameBase() // frame codes regenerate per mount (§6)
-  const mobile = useIsMobileScreen()
   const { stickers, reload: reloadStickers } = useStickers()
   const { map: actorMap, reload: reloadActors } = usePeople('actor') // name→metadata, for actor face icons
   const boardActors = useMemo(
@@ -930,15 +931,14 @@ function Dialogues({ movieId, cast, movie, creditSeps, onStats, onAdd, dataNonce
 
   return (
     <div className="space-y-4">
-      {mobile && (
-        <div className="board-strip">
-          <MonoLabel>{countOf(sortedRows.length, 'unit.line')}</MonoLabel>
-        </div>
-      )}
       <BoardHead
+        count={sortedRows.length ? countOf(sortedRows.length, 'unit.line') : ''}
         sort={sort}
         onSort={setSort}
-        sortOptions={[['default', t('board.sort.default.label')], ['date', t('board.sort.date.label')]]}
+        sortOptions={[
+          ['default', t(show ? 'common.field.episode.label' : game ? 'common.field.act.label' : 'common.field.timestamp.label')],
+          ['date', t('board.sort.date.label')],
+        ]}
         fav={fav}
         onFav={setFav}
         captureLabel={t('film.lines.capture.label')}

@@ -1159,6 +1159,14 @@ export function HeroGenres({ genres = [], onGenre, className = 'work-hero-genres
   )
 }
 
+// A LONG TITLE TAKES A SMALLER STEP, never a cut: at the full size a title of a few
+// lines' worth ran thirteen lines down the hero column and pushed Details and
+// KOReader below the edge (#158). The stylesheet decides what each step is at each width.
+const titleStep = (title) => {
+  const n = String(title || '').length
+  return n > 120 ? ' is-longer-title' : n > 60 ? ' is-long-title' : ''
+}
+
 // WorkHero — a work's header. ONE component, ONE markup, at every width and for
 // every kind of work.
 //
@@ -1287,7 +1295,7 @@ export function WorkHero({
   const mobile = useIsMobileScreen()
   const [scrolled, mark] = useScrolledPast()
   return (
-    <div className="work-hero">
+    <div className={'work-hero' + titleStep(title)}>
       {/* A STICKY SLOT OF ZERO HEIGHT, with the bar absolutely inside it, and
           that shape is the whole trick: a sticky bar that joins the flow when it
           appears pushes everything below it down by its own height, which as a

@@ -42,7 +42,7 @@ import {
   IconClose,
   IconDelete,
   IconEdit,
-  IconOpen,
+  IconLink,
   IconPicture,
   IconPlus,
   IconFetch,
@@ -763,7 +763,7 @@ export function usePicturePicker({
         disabled={busy}
         aria-expanded={urlOpen}
         title={t('identity.picture.paste.tip')}
-        icon={<IconOpen />}
+        icon={<IconLink />}
         onClick={() => setUrlOpen((v) => !v)}
       >
         {t('identity.picture.paste.label')}

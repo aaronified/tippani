@@ -27,6 +27,7 @@ import {
   IconPlus,
   IconSearch,
   IconUpload,
+  IconFetch,
   MediaBlock,
   MonoLabel,
   NameScroll,
@@ -292,7 +293,7 @@ export function CoverControls({
   //                      which on a form stages it for Save and on the work's own panel
   //                      saves it — so that is the screen's business and not this flow's;
   //   Reframe            the stored cover, or one chosen and staged but not yet saved.
-  const framer = useFraming({ frame: 'work', name: label, onKeep: sendFile })
+  const framer = useFraming({ frame: 'work', name: noun, what: kind === 'movies' ? 'poster' : 'cover', onKeep: sendFile })
 
   // A File, not an event — FilePick reads the input and clears it.
   async function onFile(f) {
@@ -340,76 +341,82 @@ export function CoverControls({
   // 2x2 the pack shows, with the destructive one last and red.
   const verbs = [
     onFetchMeta && (
-      <IconButton
+      <GhostButton
+        type="button"
         icon={<IconMetadata />}
-        label={t('cover.verb.edition.label')}
-        ariaLabel={t('cover.fetch-meta.aria')}
+        aria-label={t('cover.fetch-meta.aria')}
         aria-pressed={!!fetchMetaOpen}
         onClick={onFetchMeta}
-        tooltip={t('cover.fetch-meta.tip')}
+        title={t('cover.fetch-meta.tip')}
         className={fetchMetaOpen ? 'is-active' : ''}
-      />
+      >
+        {t('cover.verb.edition.label')}
+      </GhostButton>
     ),
-    <IconButton
-      icon={<IconSearch />}
-      label={t('cover.verb.fetch.label')}
-      ariaLabel={t('cover.search.aria', { nouns })}
+    <GhostButton
+      type="button"
+      icon={<IconFetch />}
+      aria-label={t('cover.search.aria', { nouns })}
       onClick={searchCovers}
       disabled={searching}
       // NAMED BY WHAT ACTUALLY ANSWERS. A game's lookup goes to IGDB — it has
       // since 0040, and the request below already carries the media type — but
       // the button said "Search TMDB & TheTVDB", which is a promise about a
       // supplier that is never asked.
-      tooltip={kind === 'movies' ? coverSourceLabel(search?.mediaType) : t('cover.search.books.tip')}
-    />,
-    <Tooltip label={busy ? t('common.action.upload.busy') : t('cover.upload.tip', { noun })}>
-      {/* A FILE PICKER IS A <label>, NOT A BUTTON — the input has to be inside it
-          for a press to open the chooser, so this one wears IconButton's classes by
-          hand rather than being one. That rule is `FilePick` now, and this comment
-          is where it was first written down. `has-btn-icon` is what the Button
-          labels preference hides the word with, so it opts in like its three
-          neighbours. */}
-      <FilePick
-        className={'tp-btn tp-btn-ghost tactile flex items-center justify-center rounded-full has-btn-icon' + (busy ? ' is-busy' : '')}
-        style={{ height: 44, flexShrink: 0 }}
-        ariaLabel={t('cover.upload.aria', { noun })}
-        accept="image/*"
-        disabled={busy}
-        onFiles={onFile}
-      >
-        <span className="btn-icon"><IconUpload /></span>
-        <span className="btn-label">{t('cover.verb.upload.label')}</span>
-      </FilePick>
-    </Tooltip>,
-    <IconButton
+      title={kind === 'movies' ? coverSourceLabel(search?.mediaType) : t('cover.search.books.tip')}
+    >
+      {t('cover.verb.fetch.label')}
+    </GhostButton>,
+    // A FILE PICKER IS A <label>, NOT A BUTTON — the input has to be inside it for a press
+    // to open the chooser, so this one wears GhostButton's classes by hand rather than
+    // being one. That rule is `FilePick` now, and this comment is where it was first
+    // written down. `has-btn-icon` is what the Button labels preference hides the word
+    // with, so it opts in like its neighbours.
+    <FilePick
+      className={'tp-btn tp-btn-ghost tactile has-btn-icon' + (busy ? ' is-busy' : '')}
+      title={busy ? t('common.action.upload.busy') : t('cover.upload.tip', { noun })}
+      ariaLabel={t('cover.upload.aria', { noun })}
+      accept="image/*"
+      disabled={busy}
+      onFiles={onFile}
+    >
+      <span className="btn-icon"><IconUpload /></span>
+      <span className="btn-label">{t('cover.verb.upload.label')}</span>
+    </FilePick>,
+    <GhostButton
+      type="button"
       icon={<IconLink />}
-      label={t('cover.verb.url.label')}
-      ariaLabel={t('cover.url.aria')}
+      aria-label={t('cover.url.aria')}
       aria-pressed={urlOpen}
       onClick={() => setUrlOpen((v) => !v)}
-      tooltip={t('cover.url.tip')}
+      title={t('cover.url.tip')}
       className={urlOpen ? 'is-active' : ''}
-    />,
+    >
+      {t('cover.verb.url.label')}
+    </GhostButton>,
     // REFRAME the cover that is stored, or the one just chosen and not yet saved: a
     // stored one is drawn from its own copy, a pending one is fetched for the frame.
     (coverUrl || (currentPath && !clearCover)) && (
-      <IconButton
+      <GhostButton
+        type="button"
         icon={<IconEdit />}
-        label={t('frame.reframe.label')}
-        ariaLabel={t('frame.reframe.label')}
-        tooltip={t('frame.reframe.tip')}
+        title={t('frame.reframe.tip')}
         disabled={busy || framer.previewing}
         onClick={() => (coverUrl ? reframePending(coverUrl) : framer.reframe(coverImgURL(currentPath)))}
-      />
+      >
+        {t('frame.reframe.label')}
+      </GhostButton>
     ),
     (currentPath || coverUrl) && !clearCover && (
-      <IconButton
+      <GhostButton
+        type="button"
         icon={<IconDelete />}
-        label={t('cover.verb.clear.label')}
-        ariaLabel={t('cover.remove.aria', { noun })}
+        aria-label={t('cover.remove.aria', { noun })}
         onClick={onClear}
-        danger
-      />
+        className="tp-btn-danger"
+      >
+        {t('cover.verb.clear.label')}
+      </GhostButton>
     ),
   ].filter(Boolean)
 

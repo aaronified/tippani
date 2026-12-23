@@ -1189,8 +1189,12 @@
        room. The 44px floor under the key itself is untouched — that is the
        pack's, it is what a thumb needs, and `make controls` counts every control
        that falls under it. */
-    padding: 2px 6px;
-    min-height: 48px;
+    /* TWO MORE PIXELS ABOVE AND BELOW, because at 48 the round ✓ and ✕ touched
+       the bar's top and bottom edges (#158). Still the key plus the room a rule
+       needs — `make sheet-drag` holds it to eight. Inline, the keys stand at the
+       body's own inset. */
+    padding: 4px var(--row);
+    min-height: 52px;
     border-bottom: 1px solid var(--line);
     box-shadow: 0 6px 14px -8px rgba(var(--sh), .55);
   }
@@ -1373,6 +1377,9 @@
     overflow: hidden;
     background: linear-gradient(180deg, color-mix(in srgb, var(--card), white 6%), color-mix(in srgb, var(--card), black 4%));
   }
+  /* THIS HEAD SITS IN THE PANEL'S ROUNDED CORNER, with no grab bar above it, so
+     the ✓'s count badge was sliced by the curve (#158). */
+  .tp-subsheet > .tp-panel-head { padding-block-start: 8px; }
   /* A ROUND IS A SCREEN ON A PHONE (FormModal's `screen`). The whole glass, the
      sheet's own ground, the panel's own head — and no drag, no anchors and no
      strip of page above, because the round is the thing being done rather than
@@ -1440,7 +1447,10 @@
     overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
-    padding: 6px 6px 14px;
+    /* THE SCREEN'S OWN EDGE, 20 on a desk and 12 on a phone: at 6px a panel's
+       cards and words ran almost to its border (#158). A body's content adds no
+       inline padding of its own. */
+    padding: 6px var(--edge) 14px;
   }
   /* A HELD DEVICE PUTS ITS SURFACES AT THE EDGE THE HAND IS AT. A centred dialog
      on a tablet is a reach to the middle of the glass and a keyboard that covers
@@ -2595,7 +2605,9 @@
      Wraps, and the separators are siblings rather than borders precisely because
      of that: a border-left would leave a hairline dangling at the start of the
      second line on a 320px screen. */
-  .hero-counts { display: grid; gap: 2px; min-width: 0; }
+  /* A gap a reader can see between the total and what it breaks into: at 2px "6 quotes"
+     and "1 noted" all but touched (#158). */
+  .hero-counts { display: grid; gap: calc(var(--row) * 0.35); min-width: 0; }
   .hero-counts-lead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .hero-counts-total {
     font-family: var(--font-ui);
@@ -3834,6 +3846,14 @@
   /* 42%, and never narrower than thirteen of the label's letters' size: at large text two fields
      side by side had room for neither label. */
   .inline-field-rows > .inline-field.is-half { flex: 1 1 max(42%, calc(var(--type-mono-11) * 13)); }
+  /* AND THE PENCIL STAYS AT THE TOP RIGHT. A head that wrapped put it on a line of
+     its own at the left, and that card stood taller than its partner (#158). So in
+     a pair the head is one line, and a pair whose two heads do not fit side by side
+     stacks: the card is never narrower than its head, and what is under the head
+     has no say in that width. */
+  .inline-field-rows > .inline-field.is-half { min-width: min-content; }
+  .inline-field-rows > .inline-field.is-half > .inline-field-head { flex-wrap: nowrap; gap: 4px; }
+  .inline-field-rows > .inline-field.is-half > :not(.inline-field-head) { contain: inline-size; }
   /* THE ROW GAP IS WHAT SEPARATES THEM NOW, so the rule that used to flush the
      last row's hairline has nothing left to suppress. */
   .inline-field-rows > .inline-field:last-child { border-bottom: 1px solid var(--line); }
@@ -4619,27 +4639,21 @@
     font-size: var(--type-mono-9);
     line-height: 1.4;
     letter-spacing: .02em;
-    color: var(--soft);
+    /* Drawn only under the floor, so it wears the app's error colour. */
+    color: var(--error);
+    font-weight: 600;
     white-space: nowrap;
   }
-  /* Under the floor. The ink is the whole point of the line, so it is the app's
-     error colour and not a quieter cousin of it. */
-  .tp-media-dims.is-low { color: var(--error); font-weight: 600; }
-  /* Two columns is what makes the canonical four verbs a 2x2. A caller with a
-     fifth (Remove, which is not an acquire verb and so is not one of the four)
-     gets a third row rather than a cramped one.
-     THE CELLS ARE 44px BECAUSE THE VERBS ARE NAMED. These four are `IconButton`s
-     with a `label` — the 44px family, the one that honours the Button labels
-     preference — and not the 34px nameless control: four dense glyph boxes alone
-     beside a picture were reported as not looking like buttons at all, which is
-     the case FieldIconButton's own rule excludes ("34px exists because it sits in
-     a row that has already spent its width"). This row has not spent its width;
-     the artwork's height is what limits it, and that is a height for two rows of
-     44. With labels off the preference shrinks them back to squares and the grid
-     still holds. */
-  .tp-media-verbs { display: grid; grid-template-columns: repeat(2, minmax(44px, max-content)); gap: 8px; }
+  /* ONE ROW WHERE THERE IS ROOM, wrapping where there is not. A two-column grid
+     put Paste URL alone on a second line with most of the card free, and sized
+     Fetch's column by Paste URL's width, so the first gap read as three (#158).
+     THE CELLS ARE 44px BECAUSE THE VERBS ARE NAMED: they are the same labelled
+     buttons the person panel's picture wears, and with labels off the preference
+     shrinks them to squares. */
+  .tp-media-verbs { display: flex; flex-wrap: wrap; gap: 8px; }
   .tp-media-verb { display: flex; }
-  .tp-media-verb > * { flex: 1; min-width: 44px; min-height: 44px; }
+  .tp-media-verb > * { min-width: 44px; min-height: 44px; }
+  .tp-media-verb > .tp-btn { padding-inline: 12px; gap: 6px; }
   /* The note a pasted remote URL gets instead of a picture: the page's img-src
      is 'self', so the only place that address can be fetched is the server. */
   .tp-media-blocked {
@@ -5749,9 +5763,9 @@
      at 390 with the capture button half off the screen. At 390 it fitted only by
      squeezing the chip to nothing, so "Sort" was printed over "favourites". So the
      row wraps once it is full, one control at a time: the chip and the sort stay
-     on the first line while they fit, and "Capture a quote" takes the next one at
-     the right edge, where the eye already finds it on a desk. On a desk the row
-     has room and nothing moves. Rejected: hiding the "Sort" label on a phone,
+     on the first line while they fit, and "Capture a quote" takes the next one,
+     the width of the screen on a phone. On a desk the row has room and nothing
+     moves. Rejected: hiding the "Sort" label on a phone,
      which leaves 175% sliding, where the capture button alone is 272px wide; and
      wrapping the verbs as one block, which put the sort on a line of its own
      between the chip and the button — three lines where two do. */
@@ -5820,6 +5834,12 @@
   .board-head-verbs { display: contents; }
   .board-head-verbs > :last-child { margin-left: auto; }
   .board-head-sort { display: flex; align-items: center; gap: 4px; flex: none; }
+  /* ON A PHONE THE CAPTURE VERB TAKES THE WHOLE LINE. Wrapped alone to the right it
+     left a hole beside it that read as a mistake (#158); full width, the head is two
+     tidy rows. */
+  @media (max-width: 480px) {
+    .board-head-verbs > :last-child:not(.board-head-sort) { flex: 1 0 100%; justify-content: center; }
+  }
 
   /* ---- a credit, as an object ---------------------------------------------
      The design pack's `personChip`: a pill carrying a small round face and the
@@ -6055,6 +6075,16 @@
     align-content: start;
     min-width: 0;
   }
+  /* A long title's two steps (works.jsx's titleStep); the phone's are below. The
+     facts column still asks for the width of the usual size, or a smaller title
+     would pull it up beside the cover and break its long words there. */
+  .work-hero.is-long-title { --hero-title: var(--type-display-22); --hero-facts-em: var(--type-display-30); }
+  .work-hero.is-longer-title { --hero-title: var(--type-display-19); --hero-facts-em: var(--type-display-30); }
+  /* AND ON A DESK ITS COVER GIVES UP HEIGHT TOO: at the largest type the step alone
+     still left Details and KOReader under the edge of a 900px window. */
+  @media (min-width: 769px) {
+    .work-hero.is-long-title, .work-hero.is-longer-title { --cover-w: 96px; }
+  }
   .work-hero-facts {
     display: grid; align-content: start; min-width: 0; gap: var(--hero-fact);
     /* The leading every one-line fact in the column takes — see the ink note
@@ -6085,7 +6115,7 @@
   }
   /* A basis of eight title letters' size: beside the cover while the title has that much room, and
      under it, with the whole width, once the type is large enough that it has not. */
-  .work-hero-facts { flex: 1 1 calc(var(--hero-title, var(--type-display-30)) * 8); min-width: 0; }
+  .work-hero-facts { flex: 1 1 calc(var(--hero-facts-em, var(--hero-title, var(--type-display-30))) * 8); min-width: 0; }
 
   /* THE ONE BRANCH, AND IT ASKS A QUESTION ABOUT THE CONTAINER, NOT THE WINDOW.
      The pack's condition is `twoCol || phone` — stacked in the two-column frame
@@ -7107,6 +7137,8 @@
     --hero-fact: 7px;
     --hero-title: var(--type-display-22);
   }
+  .work-hero.is-long-title { --hero-title: var(--type-display-19); --hero-facts-em: var(--type-display-22); }
+  .work-hero.is-longer-title { --hero-title: var(--type-display-17); --hero-facts-em: var(--type-display-22); }
   .work-hero-split { gap: 13px; }
 
   /* THE COUNT IS IN THE STRIP, so it is not also in the header. The phone pack
@@ -10324,8 +10356,12 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
      whether it is about to write one field or five.
 
      THE SLOT IS RELATIVE AND THE BADGE HANGS OFF IT rather than sitting inside
-     the button: the button is a 34px square hit target and a number inside it
-     would either shrink the tick or grow the target. */
+     the button: the button is a square hit target and a number inside it would
+     either shrink the tick or grow the target.
+
+     AND IT IS THE SIZE OF THE KEY BESIDE IT, IconButton's own 44. It was asked
+     for at 34, and `.tp-btn`'s 44px floor answered the height and not the width,
+     so every ✓ in the app was drawn as an egg next to a round ✕ (#158). */
   .tp-tick-slot { position: relative; display: inline-flex; flex: none; }
   .tp-tick-slot.is-armed button {
     background: var(--accent-ui);
@@ -12065,6 +12101,7 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
 }
 .frame-note { position: relative; color: var(--faint); }
 .frame-note.is-problem { color: var(--danger); }
+.frame-hint { color: var(--soft); font-family: var(--font-ui); font-size: var(--type-ui-13); }
 .frame-presets { display: flex; flex-wrap: wrap; gap: var(--row); }
 
 /* A section of Checks that folds away: its title is the disclosure, drawn like the title it replaces. */

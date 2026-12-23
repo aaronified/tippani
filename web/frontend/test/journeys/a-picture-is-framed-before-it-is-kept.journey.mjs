@@ -39,22 +39,23 @@ it('a wide logo is shown in its circle first, backing out keeps nothing, and kee
 
   // Upload: the circle's frame opens first, and says what it will cut away.
   await app.upload('Upload', WIDE)
-  await app.see('Frame — Ursula K. Le Guin')
+  await app.see('Adjust portrait')
+  await app.see('Drag to move, slide to zoom')
   await app.see('the dimmed part is cut off')
   await app.see('Fill the frame')
   await app.see('Show it all')
 
   // Backing out keeps nothing: the person still has no picture of their own.
   await app.pressKey('Escape')
-  await app.gone('Frame — Ursula K. Le Guin')
+  await app.gone('Adjust portrait')
   expect((await app.onScreen()), 'a picture the reader backed out of was kept').not.toMatch(/\d+×\d+px/)
 
   // Again, and this time the whole picture, kept.
   await app.upload('Upload', WIDE)
-  await app.see('Frame — Ursula K. Le Guin')
+  await app.see('Adjust portrait')
   await app.press('Show it all')
   await app.press('Save')
-  await app.gone('Frame — Ursula K. Le Guin')
+  await app.gone('Adjust portrait')
 
   // The stored picture is the square the circle is cut from, not the 1600x701 that went in.
   await app.see('1000×1000px')
