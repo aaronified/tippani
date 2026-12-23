@@ -30,7 +30,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
-| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #331 and server #159 |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #348 and server #159 |
 
 ## Screenshots
 
@@ -63,7 +63,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#328 | Person and character pages | medium | open |
 | tippani-app#329 | Import, checks and pending import | medium | open |
 | tippani-app#330 | Daily quiz and review settings | high | closed (tippani-app#347) |
-| tippani-app#331 | Player and mini player | high | open |
+| tippani-app#331 | Player and mini player | high | closed (tippani-app#351) |
 | tippani-app#332 | Downloads and audiobook pages | medium | open |
 | tippani-app#333 | Bookmark tuner and speech check | medium | open |
 | tippani-app#334 | Scan, crop, dictionary and saved words | low | open |
@@ -129,3 +129,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: app #331 PR tippani-app#351 (head 964d57bd) sent back: cover ~60dp at 200% on 360x640; landscape right column scaled to half. Fixer resumed (agent a3b615745e1bb826c). Server #165 fixer running (a88b6d77d248a364b). Tell the owner at the end: mini player now wears the tab bar surface instead of the Audiobookshelf-style plum glass (ADR-0130).
 - 2026-12-23: tippani#165 closed (tippani#175, 11b05368). W-067 partly (stuck panel stays a card, earlier ruling), W-172 not changed (ADR-0478). Filed tippani#176 (chip borders on paper sheet), #177 (Metadata rows at 175%), #178 (SHOW/FILM/GAME in Bengali).
 - 2026-12-23: owner's decision for the mini player (tippani-app#351): "close can be a swipe gesture instead of a button. when stopped / paused, swipe will dismiss the player. when playing, swipe will initiate a jiggle (normal behaviour that you can copy from music player etc) and not dismiss (no toast needed)." Equal side insets too.
+- 2026-12-23: tippani-app#331 closed (tippani-app#351, 5a082e38), mini player closes by swipe, no close button. Filed tippani-app#352 (Library at 150%: add button covers arranging buttons, no books visible).
