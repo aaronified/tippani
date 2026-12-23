@@ -101,7 +101,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#159 | Person, character and company pages | medium | closed (tippani#179) |
 | tippani#160 | Metadata lists: works, people and characters | medium | closed (tippani#181; W-020 partly) |
 | tippani#161 | Re-verify and delete dialogs | medium | closed (tippani#183) |
-| tippani#162 | Metadata sources page | medium | open |
+| tippani#162 | Metadata sources page | medium | closed (tippani#190) |
 | tippani#163 | Checks: stray marks and the quote editor | medium | open |
 | tippani#164 | Search | medium | open |
 | tippani#165 | Shelves, boards and quote lists | high | closed (tippani#175; W-067, W-172 left) |
@@ -118,6 +118,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#185 | Shared text doubles the page prefix | medium | closed (tippani#188) |
 | tippani#187 | Re-verify, help and merge leftovers | medium | closed (tippani#188) |
 | tippani#189 | Stale web help and messages | medium | open |
+| tippani#191 | Picture-search errors and Sources phone layout | low | open |
 
 ## Log
 
@@ -157,3 +158,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: tippani-app#323 closed (tippani-app#364, ec54d0b); filed tippani-app#365. App fixer started on tippani-app#363 and #365.
 - 2026-12-23: tippani#185 and #187 closed (tippani#188, c228dd6); filed tippani#189. Server fixer started on tippani#162.
 - 2026-12-23: tippani-app#363 and #365 closed (tippani-app#366). App fixer started on tippani-app#324.
+- 2026-12-23: tippani#162 closed (tippani#190, 6c3fda7); filed tippani#191. Server fixer started on tippani#163.
