@@ -56,7 +56,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#320 | Home: headings, banner, empty states | medium | closed (tippani-app#359) |
 | tippani-app#321 | Library shelf and filters | high | closed (tippani-app#345) |
 | tippani-app#322 | Work sheet | medium | closed (tippani-app#362) |
-| tippani-app#323 | Editing on the work sheet and in dialogs | medium | open |
+| tippani-app#323 | Editing on the work sheet and in dialogs | medium | closed (tippani-app#364) |
 | tippani-app#324 | Boards, anthologies and tags | medium | open |
 | tippani-app#325 | Quote sheet and reading screens | medium | open |
 | tippani-app#326 | Quote and work forms | medium | open |
@@ -87,6 +87,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#360 | Continue listening cuts a long title | medium | open |
 | tippani-app#361 | A refused offline change is not shown | medium | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | open |
+| tippani-app#365 | Leftovers from the dialogs and editing pass | medium | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -152,3 +153,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-23: tippani-app#322 closed (tippani-app#362, f71245e); filed tippani-app#363 and tippani#185. App fixer started on tippani-app#323.
 - 2026-12-23: owner asked for a release before more work. Released server v3.23.2 and app app-v0.27.2 (all merged fixes up to tippani#183 and tippani-app#362).
 - 2026-12-23: tippani#184 closed (tippani#186, 982db86); filed tippani#187. Server fixer started on tippani#185 and #187.
+- 2026-12-23: tippani-app#323 closed (tippani-app#364, ec54d0b); filed tippani-app#365. App fixer started on tippani-app#363 and #365.
