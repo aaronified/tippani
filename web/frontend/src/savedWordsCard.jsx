@@ -41,7 +41,9 @@ export function SavedWordsCard() {
   useEffect(() => { refresh() }, [refresh])
 
   async function remove(w) {
-    if (!(await ask(t('settings.savedwords.delete.confirm', { word: w.word }), { danger: true, reversible: false }))) return
+    if (!(await ask(t('settings.savedwords.delete.confirm', { word: w.word }), {
+      confirmLabel: t('common.action.delete.label'), danger: true, reversible: false, note: t('settings.savedwords.delete.note'),
+    }))) return
     setError('')
     const r = await json('DELETE', `/saved-words/${w.id}`)
     if (!r.ok) setError(errText(r, t('error.generic')))

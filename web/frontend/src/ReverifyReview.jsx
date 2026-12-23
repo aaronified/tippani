@@ -8,9 +8,9 @@
 // defaults to unticked — reviewing is the point. One component serves both form
 // factors: a MobileSheet on phones, a centered scrollable overlay on desktop.
 import { useEffect, useRef, useState } from 'react'
-import { coverImgURL } from './api.js'
+import { coverImgURL, errText, json } from './api.js'
 import { t } from './i18n.js'
-import { isLive, jobStateLabel, jobTitle, jobWaitingText, limitJob, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob } from './jobs.js'
+import { isLive, jobStateLabel, jobTitle, jobWaitingText, limitJob, peopleFlash, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob, useKindJob } from './jobs.js'
 
 import {
   ariaLabelText,
@@ -24,6 +24,8 @@ import {
   MonoLabel,
   NameScroll,
   ProgressBar,
+  Scroller,
+  IconMetadata,
   ProviderMark,
   sourceName,
   Tooltip,
@@ -286,6 +288,49 @@ function ReverifyItemCard({ item, open, onToggleOpen, approvals, onToggleField, 
   )
 }
 
+// uncheckedGroups — the items nothing could be said about, gathered by what happened to them. A person nothing was
+// ever saved for is its own group whatever the server's sentence says, because it is the one group a press can mend.
+function uncheckedGroups(items) {
+  const groups = new Map()
+  for (const it of items) {
+    if (it.status !== 'unpinned' && it.status !== 'fetch_failed' && it.status !== 'not_found') continue
+    const failed = it.status !== 'unpinned'
+    const person = it.type === 'person' && !failed
+    const reason = it.error || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)
+    const key = person ? 'person' : `${failed ? 'failed' : 'skipped'}|${reason}`
+    if (!groups.has(key)) groups.set(key, { key, person, failed, reason, items: [] })
+    groups.get(key).items.push(it)
+  }
+  return [...groups.values()]
+}
+
+// UncheckedGroup — one sentence with the count, and the names behind it folded. It was one line per item, so sixty
+// people with nothing saved were sixty copies of one sentence with Cancel and Apply three screens below.
+function UncheckedGroup({ group, open, onToggle, children }) {
+  const names = group.items.map((it) => it.title || it.name)
+  const n = names.length
+  const key = group.person ? 'reverify.skipped.person' : group.failed ? 'reverify.failed.reason' : 'reverify.skipped.reason'
+  const sentence = t(key, { count: n, n, name: names[0], reason: group.reason })
+  const toggle = t(open ? 'reverify.skipped.names.hide' : 'reverify.skipped.names.show')
+  return (
+    <div className="space-y-2">
+      <p className="microcopy">{sentence}</p>
+      {(children || n > 1) && (
+        <div className="flex flex-wrap items-center gap-3">
+          {children}
+          {n > 1 && (
+            // There can be two of these on one screen, so each says which sentence its names belong to.
+            <button type="button" className="tp-link" aria-expanded={open} aria-label={`${toggle}: ${sentence}`} onClick={onToggle}>
+              {toggle} <IconChevron open={open} size={13} />
+            </button>
+          )}
+        </div>
+      )}
+      {open && n > 1 && <p className="microcopy">{names.join(', ')}</p>}
+    </div>
+  )
+}
+
 // `fillsOnly` IS THE PACK'S "FETCH EMPTY FIELDS", and it is a filter on this flow
 // rather than a second one.
 //
@@ -352,6 +397,19 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
   // Cancel said yes to: the check is being stopped, and the dialog says so until
   // it reads stopped (see cancel).
   const [stopping, setStopping] = useState(false)
+  const [namesOpen, setNamesOpen] = useState(null) // the unchecked group unfolded
+  // The Fetch on the people nothing was saved for: the People console's own job, so it outlives this dialog.
+  const [asking, setAsking] = useState(false)
+  const [fetched, setFetched] = useState('')
+  const peopleJob = useKindJob('people', {
+    discover: false,
+    onSettled: (job) => {
+      if (job.state === 'failed') setErr(job.error || t('error.generic'))
+      else setFetched(peopleFlash(job))
+      onDone?.()
+    },
+  })
+  const fetching = asking || peopleJob.live
   const check = useJob(checkId)
   const applied = useJob(applyId)
   const checkJob = check.job && check.job.id === checkId ? check.job : null
@@ -373,7 +431,7 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
   function close() {
     // A check being stopped is not "still running": it says nothing, as Cancel did.
     if (stopping) return onClose?.()
-    if (!routed && (phase === 'starting' || phase === 'checking' || phase === 'applying')) toast(t('reverify.kept.running'))
+    if (!routed && (phase === 'starting' || phase === 'checking' || phase === 'applying' || fetching)) toast(t('reverify.kept.running'))
     else if (!routed && phase === 'review' && changed.length > 0) toast(t('reverify.kept.review'))
     onClose?.()
   }
@@ -487,8 +545,24 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
 
   const changed = items.filter((it) => it.status === 'ok' && (it.diffs || []).length > 0)
   const clean = items.filter((it) => it.status === 'ok' && (it.diffs || []).length === 0).length
-  const skipped = items.filter((it) => it.status === 'unpinned').length
-  const failedCount = items.filter((it) => it.status === 'fetch_failed' || it.status === 'not_found').length
+  const unchecked = uncheckedGroups(items)
+
+  // A check names people and the fetch job takes record ids, so the records are read first. A reader reviewing a job
+  // from Settings has no console underneath to hand the ids over.
+  async function fetchPeople(list) {
+    setErr('')
+    setAsking(true)
+    const r = await json('GET', '/people/records')
+    if (!r.ok) {
+      setAsking(false)
+      return setErr(errText(r))
+    }
+    const wanted = new Set(list.map((it) => it.name.toLowerCase()))
+    const ids = (r.data.people || []).filter((p) => wanted.has(p.name.toLowerCase())).map((p) => p.id)
+    const started = ids.length ? await peopleJob.start({ ids }, { reuse: false }) : { ok: false, error: t('error.generic') }
+    setAsking(false)
+    if (!started.ok) setErr(started.error)
+  }
   const approvedTotal = changed.reduce(
     (n, it) => n + it.diffs.filter((d) => approvals[`${itemKey(it)}|${d.field}`]).length, 0)
 
@@ -674,24 +748,15 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
             : !routed && <p className="microcopy">{t('reverify.checking.away')}</p>}
         </>
       )}
-      {phase !== 'starting' && phase !== 'checking' && phase !== 'loading' && phase !== 'failed' && (
+      {/* CHECKED MEANS ASKED AND ANSWERED. What was skipped or failed is said by its own line below, so a check that
+          reached nothing prints no summary at all. */}
+      {phase !== 'starting' && phase !== 'checking' && phase !== 'loading' && phase !== 'failed' && changed.length + clean > 0 && (
         <MonoLabel className="block" style={{ fontSize: 'var(--type-ui-11)' }}>
-          {/* THE SEPARATOR IS JOINED HERE, NOT CARRIED IN THE VALUE. These three
-              read as one middot-joined line, and the first draft put the " · "
-              at the head of each tail value — where parseLocale trims it off,
-              silently, so the line came out as "9 up to date· 2 skipped". A
-              locale value cannot hold leading punctuation; the code owns it. */}
-          {[
-            t('reverify.summary', { checked: items.length, changed: changed.length, clean }),
-            skipped > 0 && t('reverify.summary.skipped', { n: skipped }),
-            failedCount > 0 && t('reverify.summary.failed', { n: failedCount }),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          {t('reverify.summary', { checked: changed.length + clean, changed: changed.length, clean })}
         </MonoLabel>
       )}
       <ErrorText>{err}</ErrorText>
-      {(phase === 'review' || phase === 'applying') && changed.length === 0 && (
+      {(phase === 'review' || phase === 'applying') && changed.length === 0 && unchecked.length === 0 && (
         <EmptyState>{t('reverify.clean')}</EmptyState>
       )}
       {(phase === 'review' || phase === 'applying') &&
@@ -708,13 +773,31 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
           />
         ))}
       {(phase === 'review' || phase === 'applying') &&
-        items.filter((it) => it.status === 'fetch_failed' || it.status === 'unpinned' || it.status === 'not_found')
-          .map((it) => (
-            <p key={itemKey(it)} className="microcopy">
-              {it.title || it.name}:{' '}
-              {it.error || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)}
-            </p>
-          ))}
+        unchecked.map((g) => (
+          <UncheckedGroup
+            key={g.key}
+            group={g}
+            open={namesOpen === g.key}
+            onToggle={() => setNamesOpen((k) => (k === g.key ? null : g.key))}
+          >
+            {g.person &&
+              (fetched ? (
+                <p className="microcopy" role="status">{fetched}</p>
+              ) : peopleJob.live ? (
+                <div className="w-full">
+                  <ProgressBar
+                    value={peopleJob.job?.done || 0}
+                    max={peopleJob.job?.total || 0}
+                    label={t('metadata.people.fetch.progress', { done: peopleJob.job?.done || 0, total: peopleJob.job?.total || g.items.length })}
+                  />
+                </div>
+              ) : (
+                <GhostButton icon={<IconMetadata />} keepLabel disabled={fetching} onClick={() => fetchPeople(g.items)}>
+                  {t('reverify.skipped.fetch', { n: g.items.length })}
+                </GhostButton>
+              ))}
+          </UncheckedGroup>
+        ))}
       {phase === 'done' && results && (
         <div className="space-y-1">
           {results.map((x, i) => (
@@ -732,9 +815,11 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
     </div>
   )
 
+  // With nothing to apply there is one thing left to do, so it is the one button.
+  const nothingToApply = phase === 'done' || phase === 'failed' || (phase === 'review' && changed.length === 0)
   const footer = (
-    <div className="flex w-full items-center gap-3">
-      {phase === 'done' ? (
+    <div className="flex w-full flex-wrap items-center gap-3">
+      {nothingToApply ? (
         <button type="button" className="tp-btn tp-btn-primary tactile ml-auto" onClick={onClose}>
           {t('common.action.close.label')}
         </button>
@@ -780,12 +865,14 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
       onMouseDown={backdropClose(close)}
     >
       {confirmDialog}
-      <HandCard variant={1} className="mx-auto w-full max-w-3xl px-6 py-5">
+      {/* The card is no taller than the window and only its middle scrolls, so the ✕ and the buttons stay put.
+          5rem is SCRIM's own py-10, top and bottom. */}
+      <HandCard variant={1} className="mx-auto flex w-full max-w-3xl flex-col px-6 py-5" style={{ maxHeight: 'calc(100dvh - 5rem)' }}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="display-title text-xl">{title}</h2>
           <CloseButton onClick={close} />
         </div>
-        {body}
+        <Scroller axis="v" className="reverify-scroll">{body}</Scroller>
         <div className="mt-4" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }}>
           {footer}
         </div>

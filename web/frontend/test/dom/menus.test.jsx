@@ -314,7 +314,7 @@ describe('work card menu', () => {
       const dialog = screen.getByRole('dialog')
       expect(dialog.textContent).toContain('delete 1 book')
 
-      const confirm = within(dialog).getByText('Delete it').closest('button')
+      const confirm = within(dialog).getByRole('button', { name: 'Delete' })
       expect(confirm.disabled).toBe(true)
       fireEvent.click(confirm)
       expect(screen.queryByRole('dialog')).not.toBeNull()

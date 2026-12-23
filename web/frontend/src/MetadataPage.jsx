@@ -16,7 +16,8 @@ import { Face } from './characterRows.jsx'
 import { RecordRow, RowArt } from './recordRow.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { ReverifyFlow } from './ReverifyReview.jsx'
-import { jobOutcome, jobStateLabel, jobWaitingText, useKindJob } from './jobs.js'
+import { jobOutcome, jobStateLabel, jobWaitingText, peopleFlash, useKindJob } from './jobs.js'
+import { deleteWithUndo, offerUndo } from './undo.jsx'
 import { CreditPills, IssuePills, RowCounts } from './issuePills.jsx'
 import { workDetailsPanel } from './WorkDetails.jsx'
 import { nearDupGroups } from './nearDupes.js'
@@ -651,22 +652,6 @@ function coversFlash(job) {
   return parts.length ? parts.join(' · ') : t('metadata.fetch.flash.uptodate')
 }
 
-// peopleFlash — what a finished people job found, counting only what it really got.
-function peopleFlash(job) {
-  const { ok, failed, nothing, firstError } = jobOutcome(job)
-  const got = ok - nothing
-  const parts = []
-  if (job.state !== 'succeeded') parts.push(jobStateLabel(job.state))
-  if (got > 0) parts.push(t('metadata.people.fetch.flash.got', { count: got, n: got }))
-  if (nothing > 0) parts.push(t('metadata.people.fetch.flash.none', { count: nothing, n: nothing }))
-  if (failed > 0) {
-    // The joining space is CODE: the parser trims a value that starts with one.
-    parts.push(t('metadata.people.fetch.flash.failed', { count: failed, n: failed }) +
-      (firstError ? ' ' + t('metadata.people.fetch.flash.reason', { error: firstError }) : ''))
-  }
-  return parts.join(' · ')
-}
-
 // GAP_KEYS — the server's gap token, to the word this screen calls it. ONE table
 // for the coverage tiles, both filter dropdowns and the per-row chips, because a
 // gap is called the same thing in all three places and three tables would be
@@ -1112,7 +1097,7 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
   async function del() {
     const total = selectedKeys.length
     // A real plural family in place of the "item(s)" hedge.
-    if (!(await ask(t('metadata.delete.confirm', { count: total, n: total }), { danger: true, reversible: true }))) return
+    if (!(await ask(t('metadata.delete.confirm', { count: total, n: total }), { confirmLabel: t('common.action.delete.label'), danger: true, reversible: true }))) return
     setBusy(true)
     setErr('')
     try {
@@ -1122,10 +1107,12 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
       })
       const fail = rs.filter((r) => !r.ok).length
       const gone = total - fail
-      onFlash(
-        t('metadata.delete.flash', { count: gone, n: gone }) +
+      onFlash('')
+      offerUndo(rs.map((r) => r.data?.trash_id).filter(Boolean), {
+        label: t('metadata.delete.flash', { count: gone, n: gone }) +
           (fail ? t('metadata.bulk.failed.suffix', { n: fail }) : ''),
-      )
+        reload: onDone,
+      })
     } finally {
       setBusy(false)
       clearSel()
@@ -2035,7 +2022,9 @@ function PruneButton({ onDone, onFlash }) {
     </div>
   )
   const run = async () => {
-    const ok = await ask(t('metadata.prune.confirm.title', { n: total }), {
+    const ok = await ask(t('metadata.prune.confirm.title', { count: total, n: total }), {
+      danger: true,
+      reversible: true,
       body: (
         <>
           <p>{t('metadata.prune.confirm.body')}</p>
@@ -2051,7 +2040,13 @@ function PruneButton({ onDone, onFlash }) {
     setBusy(false)
     if (!r.ok) return toast(errText(r, t('error.prune')))
     const n = (r.data.people || 0) + (r.data.characters || 0)
-    toast(t('metadata.prune.toast', { count: n, n }))
+    offerUndo(r.data.trash_ids || [], {
+      label: t('metadata.prune.toast', { count: n, n }),
+      reload: () => {
+        load()
+        onDone?.()
+      },
+    })
     // The count and the list both go stale in one act, so both are re-read.
     load()
     onFlash?.('')
@@ -2397,16 +2392,17 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
   // DELETE GOES TO THE BIN, which is what makes a row-level delete offerable at
   // all: `binRecord` writes the record's snapshot before the row goes, so the
   // confirm can promise the reader a way back rather than asking them to be sure.
+  // The way back the web page has is the Undo in the toast.
   const remove = async (c) => {
+    const works = c.works ? `${c.works} ${t('unit.work', { count: c.works })}` : ''
     if (!(await ask(t('metadata.characters.delete.confirm.title', { name: c.name }), {
-      body: t('metadata.characters.delete.confirm.body'),
+      body: works ? t('metadata.characters.delete.confirm.body', { works }) : t('metadata.characters.delete.confirm.body.none'),
       confirmLabel: t('common.action.delete.label'),
       danger: true,
       reversible: true,
     }))) return
-    const r = await json('DELETE', `/characters/${c.id}`)
+    const r = await deleteWithUndo(`/characters/${c.id}`, { label: t('metadata.characters.delete.done', { name: c.name }), reload: load })
     if (!r.ok) return setErr(errText(r))
-    toast(t('metadata.characters.delete.done', { name: c.name }))
     load()
   }
 
@@ -2872,13 +2868,12 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
       danger: true,
       reversible: true,
     }))) return
-    const r = await json('DELETE', `/people/${p.id}`)
+    const r = await deleteWithUndo(`/people/${p.id}`, { label: t('metadata.people.delete.done', { name: p.name }), reload: load })
     // THE 409 IS STILL HANDLED THOUGH THE GLYPH IS GATED, because the gate is a
     // number read when the list loaded: a credit added in another tab between the
     // load and the press makes a refusal the row could not have predicted. The
     // server's own words say how many works, which is the thing to act on.
     if (!r.ok) return setErr(errText(r))
-    toast(t('metadata.people.delete.done', { name: p.name }))
     load()
   }
 

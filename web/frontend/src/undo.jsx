@@ -4,8 +4,8 @@ import { toast } from './ui.jsx'
 
 // Undo, while you still remember.
 //
-// Every delete in the app is recoverable for thirty days and lives in Settings →
-// The bin. That is the safety net; this is the shortcut. Nobody who deletes the
+// A deleted quote, work or record is kept by the server for thirty days, and the web page has no bin screen (ADR-0945),
+// so this toast is the web reader's way back. Nobody who deletes the
 // wrong quote wants to be told there is a bin — they want the quote back, now,
 // without leaving the screen they are on.
 //
@@ -19,6 +19,30 @@ import { toast } from './ui.jsx'
 // afterwards: two deletes in the same second are otherwise indistinguishable by
 // time, and picking the wrong entry would restore the wrong thing.
 
+// offerUndo — the toast that says what went and puts it back. One entry or many (a delete of forty works, a prune),
+// restored one after another; a restore that fails is said, and the list is re-read either way.
+export function offerUndo(ids, { label, reload } = {}) {
+  const said = label || t('common.toast.deleted.label')
+  if (!ids.length) {
+    // An older server, or a kind that does not go to the bin. Say what happened
+    // and offer nothing — an Undo that cannot work is worse than none.
+    toast(said)
+    return
+  }
+  toast(said, {
+    label: t('common.action.undo.label'),
+    onClick: async () => {
+      let failed = null
+      for (const id of ids) {
+        const u = await json('POST', `/trash/${id}/restore`)
+        if (!u.ok) failed = u
+      }
+      toast(failed ? errText(failed, t('error.undo.generic')) : t('common.toast.restored.label'))
+      reload?.()
+    },
+  })
+}
+
 // deleteWithUndo deletes `path` and, on success, offers the Undo in the toast.
 //
 // `reload` is called after a successful restore — the caller's own list refresh,
@@ -28,24 +52,9 @@ import { toast } from './ui.jsx'
 //
 // Returns the response, so every call site keeps its own error handling.
 export async function deleteWithUndo(path, { label, reload } = {}) {
-  const said = label || t('common.toast.deleted.label')
   const r = await json('DELETE', path)
   if (!r.ok) return r
   const id = r.data?.trash_id
-  if (!id) {
-    // An older server, or a kind that does not go to the bin. Say what happened
-    // and offer nothing — an Undo that cannot work is worse than none.
-    toast(said)
-    return r
-  }
-  toast(said, {
-    label: t('common.action.undo.label'),
-    onClick: async () => {
-      const u = await json('POST', `/trash/${id}/restore`)
-      if (!u.ok) return toast(errText(u, t('error.undo.generic')))
-      toast(t('common.toast.restored.label'))
-      reload?.()
-    },
-  })
+  offerUndo(id ? [id] : [], { label, reload })
   return r
 }

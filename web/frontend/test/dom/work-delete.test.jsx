@@ -60,7 +60,7 @@ const type = (phrase) => {
   fireEvent.change(box, { target: { value: phrase } })
 }
 
-const confirmBtn = () => screen.getByRole('button', { name: /delete it/i })
+const confirmBtn = () => screen.getByRole('button', { name: 'Delete' })
 
 describe('deleting a book from its own page', () => {
   let closed

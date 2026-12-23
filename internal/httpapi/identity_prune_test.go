@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"fmt"
 	"net/http"
 	"testing"
 )
@@ -26,8 +27,9 @@ type orphansResp struct {
 }
 
 type pruneResp struct {
-	People     int `json:"people"`
-	Characters int `json:"characters"`
+	People     int     `json:"people"`
+	Characters int     `json:"characters"`
+	TrashIDs   []int64 `json:"trash_ids"`
 }
 
 // A SAVED RECORD NOTHING CREDITS is the case the button exists for: a person kept
@@ -137,6 +139,28 @@ func TestPruneLeavesASpeakerWithQuotesAlone(t *testing.T) {
 	c.mustDo("POST", "/people/prune", nil, http.StatusOK)
 	if personIDFor(t, srv, 1, "Wallace Stevens") == 0 {
 		t.Fatal("the speaker went with the sweep")
+	}
+}
+
+// THE ANSWER NAMES WHAT IT BINNED, which is what the web page's Undo restores from: it has no bin screen to go to.
+func TestPruneAnswersWithTheEntriesThatPutItAllBack(t *testing.T) {
+	srv := newTestServer(t)
+	h := srv.Handler()
+	c := signupAdmin(t, h)
+
+	c.mustDo("PUT", "/people", map[string]any{"kind": "author", "name": "Anna Bunina"}, http.StatusOK)
+	c.mustDo("PUT", "/people", map[string]any{"kind": "author", "name": "Zinaida Gippius"}, http.StatusOK)
+	swept := decode[pruneResp](t, c.mustDo("POST", "/people/prune", nil, http.StatusOK))
+	if len(swept.TrashIDs) != 2 {
+		t.Fatalf("pruned two and named %v", swept.TrashIDs)
+	}
+	for _, id := range swept.TrashIDs {
+		c.mustDo("POST", fmt.Sprintf("/trash/%d/restore", id), nil, http.StatusOK)
+	}
+	for _, name := range []string{"Anna Bunina", "Zinaida Gippius"} {
+		if personIDFor(t, srv, 1, name) == 0 {
+			t.Fatalf("%s did not come back", name)
+		}
 	}
 }
 

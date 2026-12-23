@@ -1062,6 +1062,22 @@ export async function jobAnswer(r, { alive = () => true, onJob = null } = {}) {
   return { ok: false, status: 0, data: { error: job.error || jobStateLabel(job.state) }, job }
 }
 
+// peopleFlash — what a finished people job found, counting only what it really got.
+export function peopleFlash(job) {
+  const { ok, failed, nothing, firstError } = jobOutcome(job)
+  const got = ok - nothing
+  const parts = []
+  if (job.state !== 'succeeded') parts.push(jobStateLabel(job.state))
+  if (got > 0) parts.push(t('metadata.people.fetch.flash.got', { count: got, n: got }))
+  if (nothing > 0) parts.push(t('metadata.people.fetch.flash.none', { count: nothing, n: nothing }))
+  if (failed > 0) {
+    // The joining space is CODE: the parser trims a value that starts with one.
+    parts.push(t('metadata.people.fetch.flash.failed', { count: failed, n: failed }) +
+      (firstError ? ' ' + t('metadata.people.fetch.flash.reason', { error: firstError }) : ''))
+  }
+  return parts.join(' · ')
+}
+
 // useKindJob — the one run of a kind this screen shows: a covers fetch on
 // Metadata, a people fetch on its console, a backup on the Server card.
 //

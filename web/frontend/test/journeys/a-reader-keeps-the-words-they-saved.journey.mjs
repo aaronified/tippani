@@ -7,7 +7,8 @@
 // upsert, the isolation between readers and the backup; this is the one sentence a person would say.
 //
 // Mutation, run before the commit: removing `press('Save')` leaves the dialog open and the note never reaches the list,
-// so the second `see('wandering far')` fails; removing `press('Confirm')` leaves the word listed, so `gone('flâner')` fails.
+// so the second `see('wandering far')` fails; removing the second `press('Delete')` leaves the word listed,
+// so `gone('flâner')` fails. The delete question given no label of its own (its button back to "Confirm") reddens that press.
 //
 // THE WORDS ARE SAVED THROUGH THE API, as the phone saves them: the app is what writes them, the web page only lists them.
 // Setup knows the address /saved-words and its fields language and word.
@@ -40,7 +41,8 @@ it('a reader sees the words saved on their phone by language, adds a note, and d
 
   await app.press('Delete word flâner')
   await app.see('Delete flâner?')
-  await app.press('Confirm')
+  await app.gone('Confirm')
+  await app.press('Delete')
   await app.gone('flâner')
   await app.see('peregrination')
 

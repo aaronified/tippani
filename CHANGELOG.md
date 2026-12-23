@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Re-verify says what it did not check, and a delete can be taken back.** People with nothing
+  saved are counted in one sentence with their names folded behind it and a button that fetches
+  them, where they were a line each under "everything checked is already up to date", and the
+  window's buttons stay on the screen. Delete questions no longer speak of a bin the web page
+  has not got; deleting a person or a character, pruning, and deleting works from Metadata offer
+  the Undo the question names; delete buttons say Delete; and "Can be undone" is dark enough to
+  read (#161).
+
 - **The Metadata lists read cleanly on a phone.** A work's glyph, author and count share a line,
   its missing-field chips scroll in one row and its buttons sit underneath, so a long title no
   longer breaks a word to a line at large type. People's fetch and re-verify are words, a failed
