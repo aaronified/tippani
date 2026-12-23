@@ -1456,7 +1456,7 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
   const hasChildren = Array.isArray(children) ? children.some(Boolean) : Boolean(children)
   return (
     <HandCard className="p-4">
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-4">
         <Tooltip label={t('search.hit.work.tip')} className="shrink-0">
           <button type="button" onClick={onOpen} aria-label={t('search.hit.work.aria', { title })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
             {cover ? (
@@ -1471,7 +1471,9 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
             )}
           </button>
         </Tooltip>
-        <div className="min-w-0 flex-1">
+        {/* Beside the cover while nine title letters fit there, under it at large text: in the narrow
+            column a long word was broken in the middle. */}
+        <div className="min-w-0 flex-1" style={{ flexBasis: 'calc(var(--type-display-17) * 9)' }}>
           {/* Only the title opens the parent — the credit chips below are their
               own click targets (open the person), so they sit OUTSIDE this button. */}
           <button

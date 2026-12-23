@@ -40,7 +40,8 @@ describe('a link that wraps and a section head that wraps', () => {
   })
 
   it('a board grid widens its tiles when the type is turned up, so a name is not broken mid-word', () => {
-    expect(body('.board-grid')).toMatch(/minmax\(max\(150px,\s*9rem\)/)
+    // In the display face's own size, which follows the type dial; `rem` does not.
+    expect(body('.board-grid')).toMatch(/minmax\(min\(100%,\s*max\(150px,\s*calc\(var\(--type-display-17\)/)
   })
 
   it('a section head lets its heading and count shrink so the control beside them stays on the line', () => {

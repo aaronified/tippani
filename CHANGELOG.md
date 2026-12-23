@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Large text no longer breaks layouts.** With the type turned up, on a phone or a desktop, the
+  theme screen and a long book's page no longer slide sideways, cover shelves and quote boards
+  hold whole words, the section and actions menus take the width they need, the drawer keeps its
+  counts, and the Sources list, the details and character panels and the person popup stack
+  rather than squeeze. Drawings, the author lines under covers and the small print that stayed
+  at 100% now grow with the text (#155).
+
 - **The Metadata header behaves.** Fetch and Reset section are no longer sliced by the header
   bar. Fetch is offered on Works, and on a phone's Metadata home, not over the lists it does
   nothing to. What a fetch found arrives as a pop-up ("Nothing new was found for 29 works")

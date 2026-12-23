@@ -56,8 +56,9 @@ function StatusChip({ tone = 'muted', children }) {
         background: skin.bg,
         border: `1px solid ${skin.bd}`,
         borderRadius: 5,
+        // It wraps: "Open Library people failing" in capitals is wider than a phone at large text,
+        // and on one line it pushed the whole page sideways.
         padding: '3px 9px',
-        whiteSpace: 'nowrap',
       }}
     >
       {children}

@@ -864,12 +864,12 @@ export function WorkCard({ kind, item, index = 0, onOpen, people = {}, seps, onC
       <div className="flex items-center gap-1.5">
         {/* Credit face(s): authors / directors, co-credits overlapping (first on top). */}
         <CreditFaces names={splitCredits(credit, seps)} map={people} size={24} ring="var(--bg)" />
-        <NameScroll as="p" className="min-w-0 text-[13px]" style={{ color: 'var(--soft)' }}>
+        <NameScroll as="p" className="min-w-0" style={{ color: 'var(--soft)', fontSize: 'var(--type-ui-13)' }}>
           {[credit, year || null].filter(Boolean).join(' · ') || ' '}
         </NameScroll>
       </div>
       {item.series && (
-        <NameScroll as="p" className="text-[12px]" style={{ color: 'var(--faint)', fontStyle: 'italic' }}>
+        <NameScroll as="p" style={{ color: 'var(--faint)', fontStyle: 'italic', fontSize: 'var(--type-ui-12)' }}>
           {seriesLabel(item)}
         </NameScroll>
       )}

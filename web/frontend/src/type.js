@@ -179,6 +179,10 @@ export function applyTypeScale(prefs) {
   const ui = factorsFrom(prefs).ui
   if (ui > RAIL_WORDS_MAX) root.dataset.rail = 'icons'
   else delete root.dataset.rail
+  // Glyphs grow with the interface's words (`.tp-glyph` in index.css). Never below
+  // 1: a smaller dial must not shrink what a thumb has to hit. Beside typeTokens,
+  // like the quote's two, because it is not a size on the scale.
+  root.style.setProperty('--icon-scale', String(Math.max(1, ui / 100)))
   // The quote's leading and measure, written by the same applier for the same
   // reason: one call site changes the page, so no screen has to re-render to
   // answer a dial. They are defined at the foot of this file, away from the size
