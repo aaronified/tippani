@@ -13,9 +13,11 @@
 // this one's.
 //
 // THE MUTATIONS, each run and put back:
-//   - `white-space: nowrap` put back on a toggle's options: red, the theme screen
-//     slides;
-//   - `flex-wrap` taken off the book page's split: red, the book's page slides;
+//   - a toggle's options put back on one line and the toggle let grow past its
+//     card: red, the theme screen slides by 25px;
+//   - `flex-wrap` taken off the book page's split: red, the title's words split.
+//     (The page stays put under that alone, since the title may break anywhere;
+//     with the whole of the old layout back it slid by 41px.)
 //   - the boards' column floor put back to `220px`-style fixed tracks: red,
 //     "Bengali" and "Proverbs" split;
 //   - the source rows' narrow layout taken out: red, "Wikipedia" split;
@@ -48,6 +50,7 @@ it('no screen slides sideways', async () => {
   await app.goto(`/books/${book.id}`)
   await app.see('Capture a quote')
   expect(await app.sideways(), 'a long book’s page slides').toBe(0)
+  expect(await app.splitWords(), 'in a long book’s title').toEqual([])
 
   nothingThrew()
 })
