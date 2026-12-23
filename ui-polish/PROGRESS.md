@@ -110,10 +110,9 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 
 ## Still to do (app coverage gap)
 
-No usable pictures yet of: Catalogue with content, the Quotes board; Grimmory, Speech models and Audiobookshelf settings
-past their error states (the fake server lacks the routes); Find a cover, "Which one is it?" and "What the web says" with
-results; paired About and updates. When a fixer slot is free: capture them, send the sheets to
-the app reviewer (resume it, or one Opus if it is gone), verify, file.
+Captured, not yet reviewed: Catalogue, Quotes board and Anthologies (25 pictures), and Find a cover, "Which one is it?",
+"What the web says", Audiobookshelf, Grimmory and Speech models settings (61 pictures, `review_missing_test.dart` on the
+tippani-app branch). When a fixer slot is free: one Opus reviewer over both sets, then verify and file.
 
 ## Log
 
