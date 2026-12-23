@@ -7212,10 +7212,13 @@ html[data-theme="dark"] .mobile-topbar {
      spacing between the top bar elements, like you have on desktop."
      `inline-flex` rather than `flex`, so the two-line clamp below still applies to
      the name; the baseline alignment keeps the pill sitting on the title's line
-     rather than centred against a name that wrapped. */
-  display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
+     rather than centred against a name that wrapped.
+     ONE ROW: the name wraps inside itself, so the dot and the count stay beside it. Allowed to
+     wrap, the row put the dot alone under a name that filled it. */
+  display: inline-flex; align-items: baseline; gap: 8px;
   min-width: 0;
 }
+.mobile-topbar-title > :not(.mobile-topbar-name) { flex: none; }
 /* Two lines, then it stops. A title is the one string on this bar allowed to
    wrap — cutting a work's name to one line is exactly the truncation the
    edge-fade rule forbids, and a bar has no room for a fade. It clamps the NAME
