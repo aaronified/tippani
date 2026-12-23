@@ -10149,7 +10149,7 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
      display type and grows with the dials. */
   .cs-count {
     /* Never narrower than its figure and word: the pair stacks rather than spill. */
-    flex: 1 1 0; min-width: max-content;
+    flex: 1; min-width: max-content;
     display: flex; align-items: center; justify-content: flex-start; gap: 9px;
     min-height: max(44px, 2.9em); padding: 0 13px; border-radius: 9px;
     border: 1px solid var(--line); background: var(--raised);
