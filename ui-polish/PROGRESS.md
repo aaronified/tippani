@@ -30,7 +30,7 @@ stage that is not done. This branch (`claude/relaxed-hopper-15k6h7`) is for prog
 | 3 | Screenshots of every web screen | done: 1645 pictures (`web/shoot.cjs`, variants also `phone-states`, `desk-states`) |
 | 4 | Two Opus reviewers | app done: 154 findings in `ui-polish/findings/app.md`; web done: 195 findings in `findings/web.md` (434 sheets, built by `sheets.py`) |
 | 5 | Verify findings, file issues | done: app (`findings/app-verdicts.md`) and web (`findings/web-verdicts.md`) |
-| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #330 and server #157 |
+| 6 | Close issues one by one (Sonnet) | one fixer per repo, one issue at a time; running: app #330 and server #158 |
 
 ## Screenshots
 
@@ -84,7 +84,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#154 | Source files and metadata headers | high | closed (tippani#170) |
 | tippani#155 | Large text breaks layouts | high | merged (tippani#171), closed |
 | tippani#156 | Share window, export message and quote text | high | closed (tippani#172) |
-| tippani#157 | KOReader sheet and the Server settings page | high | open |
+| tippani#157 | KOReader sheet and the Server settings page | high | closed (tippani#173) |
 | tippani#158 | Work page and Details sheet | high | open |
 | tippani#159 | Person, character and company pages | medium | open |
 | tippani#160 | Metadata lists: works, people and characters | medium | open |
@@ -120,3 +120,4 @@ the app reviewer (resume it, or one Opus if it is gone), verify, file.
 - 2026-12-23: server #156 merged (tippani#172) and closed; extra sightings noted on #161 and #164; server fixer started on #157.
 - 2026-12-23: app #321 is PR tippani-app#345 (branch claude/ui-321-library-shelf): pictures and diff reviewed, sent back for two large-text defects (arranging buttons touch at 150%; count badge digit drops out of its circle). Merge after that, then close #321 and start #330.
 - 2026-12-23: app #321 merged (tippani-app#345) and closed; leftovers filed as tippani-app#346 and a comment on #326; app fixer started on #330.
+- 2026-12-23: server #157 merged (tippani#173) and closed, W-082 labels left for the owner; server fixer started on #158.
