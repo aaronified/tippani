@@ -41,7 +41,8 @@ import { ariaLabelText, IconChevron, InfoDot, MonoLabel } from './ui.jsx'
 // where every row's control sits; a lead is what you take hold OF, and a sorter at
 // the right-hand edge is a sorter nobody finds. The owner asked for it there —
 // "a drag bar ... to the left of each section".
-export function PrefRow({ label, sub = null, said = null, info = null, infoTitle = null, changed = false, lead = null, control = null, children = null, rowProps = null }) {
+// `changedSaid` IS THE CHANGED DOT'S NAME, for the reader who cannot see it.
+export function PrefRow({ label, sub = null, said = null, info = null, infoTitle = null, changed = false, changedSaid = null, lead = null, control = null, children = null, rowProps = null }) {
   // The label is the row's identity. It is what the reader calls the row and what
   // is unique within a section, and it means a row does not have to be handed a
   // key that exists only so it can be counted.
@@ -70,7 +71,9 @@ export function PrefRow({ label, sub = null, said = null, info = null, infoTitle
               saying it in the space its own explanation needs, and on a section
               where half the rows have been touched it would be a column of the
               same word. The section's own count is where the number belongs. */}
-          {changed && <span className="pref-row-dot" aria-hidden="true" />}
+          {changed && (changedSaid
+            ? <span className="pref-row-dot" role="img" aria-label={changedSaid} />
+            : <span className="pref-row-dot" aria-hidden="true" />)}
         </span>
         {sub && <p className="cs-row-sub">{sub}</p>}
         {said}

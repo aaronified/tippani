@@ -36,7 +36,7 @@ it('a reader given a password by the admin must choose their own before the libr
   await app.goto('/profile')
   await app.press('Switch')
   await app.type('account name', 'friend-reader')
-  await app.type('their password', 'from-the-admin')
+  await app.type('Password', 'from-the-admin')
   await app.press('Sign in')
 
   await app.see('Choose your own password')
@@ -69,15 +69,15 @@ it('a reader given a password by the admin must choose their own before the libr
   await app.gone('welcome back', { timeout: 500 })
 
   // The admin's password again is not a password of one's own.
-  await app.type('current password', 'from-the-admin')
-  await app.type('new password (8–20)', 'from-the-admin')
-  await app.type('repeat new password', 'from-the-admin')
+  await app.type('Current password', 'from-the-admin')
+  await app.type('New password', 'from-the-admin')
+  await app.type('Repeat new password', 'from-the-admin')
   await app.press('Update password')
   await app.see('choose a password of your own')
 
-  await app.type('current password', 'from-the-admin')
-  await app.type('new password (8–20)', 'friends-own-pw')
-  await app.type('repeat new password', 'friends-own-pw')
+  await app.type('Current password', 'from-the-admin')
+  await app.type('New password', 'friends-own-pw')
+  await app.type('Repeat new password', 'friends-own-pw')
   await app.press('Update password')
   // Home, signed in as friend-reader. Not the greeting: on 1 January (the harness's
   // clock) it is one of several holiday lines, and which one varies by run.

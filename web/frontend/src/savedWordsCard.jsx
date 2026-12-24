@@ -3,6 +3,7 @@ import { errText, json } from './api.js'
 import { Card, ErrorText, MonoLabel, FormModal, GhostButton, IconDelete, IconEdit, useConfirm, useFormHost } from './ui.jsx'
 import { PrefGroup } from './prefRow.jsx'
 import { ProseArea } from './proseField.jsx'
+import { languageLabel } from './languages.jsx'
 import { t } from './i18n.js'
 
 // savedWordsCard.jsx — the dictionary words a reader saved in the app's ebook reader, on Settings > Language and font
@@ -10,21 +11,23 @@ import { t } from './i18n.js'
 // its next sync; there is nothing to sync by hand.
 //
 // GROUPED BY LANGUAGE, because a word means nothing without the language it was looked up in and a reader of two
-// languages saves the same spelling twice. The language is the dictionary's own tag, printed as it was sent.
+// languages saves the same spelling twice. The heading is the language's NAME, not the dictionary's tag: "en" and
+// "en-US" are one heading, and each word keeps its own tag for the way it is drawn.
 //
 // A WORD IS NOT RETYPED HERE. What was saved is the word; the only thing a reader changes on this screen is their own
 // note, and the only other press is delete, which asks first because the phone loses the word too.
 //
 // A COUNT IS NOT PRINTED, and the list is the page's own length: a reader's saved words are read down the page, not in a box.
 
-// group — the list in language order, each language's words newest first (the order the server sent them in).
+// group — the list by language name, each language's words in the order the server sent them (newest first).
 export function groupByLanguage(words) {
   const groups = new Map()
   for (const w of words) {
-    if (!groups.has(w.language)) groups.set(w.language, [])
-    groups.get(w.language).push(w)
+    const name = languageLabel(w.language)
+    if (!groups.has(name)) groups.set(name, [])
+    groups.get(name).push(w)
   }
-  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([language, items]) => ({ language, items }))
+  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, items]) => ({ name, items }))
 }
 
 export function SavedWordsCard() {
@@ -57,13 +60,13 @@ export function SavedWordsCard() {
       <PrefGroup title={t('settings.savedwords.title')} sub={t('settings.savedwords.sub')}>
         {words.length === 0 && <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--soft)' }}>{t('settings.savedwords.empty')}</p>}
         {groupByLanguage(words).map((g) => (
-          <section key={g.language} aria-label={g.language}>
-            <MonoLabel>{g.language}</MonoLabel>
+          <section key={g.name} aria-label={g.name}>
+            <MonoLabel>{g.name}</MonoLabel>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--row)' }}>
                 {g.items.map((w) => (
                   <li key={w.id} aria-label={w.word} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--row)' }}>
                     <div>
-                      <b dir="auto" lang={g.language} style={{ fontSize: 'var(--type-ui-15)' }}>{w.word}</b>
+                      <b dir="auto" lang={w.language} style={{ fontSize: 'var(--type-ui-15)' }}>{w.word}</b>
                       {w.note && <div dir="auto" style={{ fontSize: 'var(--type-ui-13)', color: 'var(--soft)', whiteSpace: 'pre-wrap' }}>{w.note}</div>}
                     </div>
                     <div style={{ display: 'flex', gap: 'var(--row)' }}>

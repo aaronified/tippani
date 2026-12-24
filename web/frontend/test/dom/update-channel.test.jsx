@@ -55,7 +55,7 @@ async function openUpdates() {
   render(<Settings user={ADMIN} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} onStartTour={() => {}} />)
   await openSettingsSection('Server')
   fireEvent.click(await screen.findByText('Check for updates'))
-  return await screen.findByText('pre-release')
+  return await screen.findByText('Pre-release')
 }
 
 describe('the release line', () => {
@@ -64,7 +64,7 @@ describe('the release line', () => {
     await openUpdates()
     expect(screen.getByText(/v3\.0\.0-rc\.1/)).toBeTruthy()
 
-    fireEvent.click(screen.getByText('stable'))
+    fireEvent.click(screen.getByText('Stable'))
 
     await waitFor(() => {
       const posts = CALLS.filter(([m, p]) => m === 'POST' && p === '/admin/update/channel')

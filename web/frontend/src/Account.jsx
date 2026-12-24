@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { json, errText } from './api.js'
-import { Card, ErrorText, Field, GhostButton, IconKey, IconLogout, IconSwitchUser, InfoDot, MonoLabel, NameInput, StickerButton } from './ui.jsx'
+import { Card, ErrorText, Field, GhostButton, IconKey, IconLogout, IconSwitchUser, InfoDot, MonoLabel, NameInput, StickerButton, toast } from './ui.jsx'
 import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem } from './secret.js'
 import { t, tNodes } from './i18n.js'
 import { UserAvatar } from './avatar.jsx'
@@ -81,6 +81,7 @@ export function PasswordForm({ onDone } = {}) {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
+  const ruleId = useId()
 
   // Every must-fill rule, in one expression the guard and the button share, so
   // the button cannot be pressable in a state the handler would refuse.
@@ -117,9 +118,14 @@ export function PasswordForm({ onDone } = {}) {
           text={t('account.password.info.body', { min: PASSWORD_MIN, max: PASSWORD_MAX })}
         />
       </span>
-      <input className="tp-input" placeholder={t('account.password.current.placeholder')} type="password" value={current} autoComplete="current-password" maxLength={PASSWORD_MAX} onChange={(e) => setCurrent(e.target.value)} />
-      <input className="tp-input" placeholder={t('account.password.new.placeholder', { min: PASSWORD_MIN, max: PASSWORD_MAX })} type="password" value={next} autoComplete="new-password" maxLength={PASSWORD_MAX} onChange={(e) => setNext(e.target.value)} />
-      <input className="tp-input" placeholder={t('account.password.repeat.placeholder')} type="password" value={repeat} autoComplete="new-password" maxLength={PASSWORD_MAX} onChange={(e) => setRepeat(e.target.value)} />
+      {/* LABELS, NOT PLACEHOLDERS: a filled box must still say which password it
+          holds, and the rule must still be there once the typing starts. */}
+      <Field label={t('account.password.current.label')} type="password" value={current} autoComplete="current-password" maxLength={PASSWORD_MAX} onChange={(e) => setCurrent(e.target.value)} />
+      <div>
+        <Field label={t('account.password.new.label')} type="password" value={next} autoComplete="new-password" maxLength={PASSWORD_MAX} aria-describedby={ruleId} onChange={(e) => setNext(e.target.value)} />
+        <p id={ruleId} className="microcopy mt-1.5">{t('account.password.rule', { min: PASSWORD_MIN, max: PASSWORD_MAX })}</p>
+      </div>
+      <Field label={t('account.password.repeat.label')} type="password" value={repeat} autoComplete="new-password" maxLength={PASSWORD_MAX} onChange={(e) => setRepeat(e.target.value)} />
       <ErrorText>{error}</ErrorText>
       {done && <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--soft)' }}>{t('account.password.done')}</p>}
       {/* Greyed with the reason on it, rather than pressable and answering with
@@ -192,7 +198,7 @@ function SwitchAccount({ me }) {
 
       {open && (
         <form onSubmit={submit} className="switch-panel">
-          {/* WHO YOU ARE LEAVING. The one fact this form is about, and it was
+          {/* WHO YOU ARE NOW. The one fact this form is about, and it was
               nowhere on it — on a server where several accounts have the same
               small avatar and adjacent names, "switch" with no subject is a
               question about a thing you cannot see. */}
@@ -201,7 +207,7 @@ function SwitchAccount({ me }) {
               <UserAvatar user={me || {}} />
             </span>
             <span>
-              {tNodes('account.switch.leaving', { name: <b>{me?.username}</b> })}
+              {tNodes('account.switch.current', { name: <b>{me?.username}</b> })}
             </span>
           </p>
           {/* Real labels, not placeholders. A placeholder is gone the moment you
@@ -230,8 +236,9 @@ function SwitchAccount({ me }) {
             <GhostButton type="button" onClick={close}>{t('common.action.cancel.label')}</GhostButton>
             {/* The reason the button is grey, in the place you are looking when
                 you wonder — rather than only in a title attribute a touch screen
-                has no way to show. */}
-            {missing && !err && <span className="microcopy" style={{ color: 'var(--faint)' }}>{missing}</span>}
+                has no way to show. Once something is typed, as every other form
+                does: over two empty boxes it only repeats their labels. */}
+            {missing && !err && (username || password) && <span className="microcopy" style={{ color: 'var(--faint)' }}>{missing}</span>}
           </div>
         </form>
       )}
@@ -244,16 +251,20 @@ function SwitchAccount({ me }) {
 // factory reset that used to sit beside it is cut from the web app (ADR-0945).
 function MaintenanceCard() {
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
+  const errRef = useRef(null)
+  // A FAILURE STAYS ON THE CARD, and this card is the last on the screen: on a
+  // phone its line arrives under the bottom bar unless it is brought into view.
+  useEffect(() => {
+    if (err) errRef.current?.scrollIntoView({ block: 'center' })
+  }, [err])
 
   async function reindex() {
     setBusy(true)
     setErr('')
-    setMsg('')
     const r = await json('POST', '/admin/search/reindex')
     setBusy(false)
-    if (r.ok && r.data.ok) setMsg(t('account.reindex.done'))
+    if (r.ok && r.data.ok) toast(t('account.reindex.done'))
     else if (r.ok)
       setErr(t('account.reindex.partial', { failed: (r.data.failed || []).join(', ') }))
     else setErr(errText(r, t('error.reindex.failed')))
@@ -276,8 +287,7 @@ function MaintenanceCard() {
           </GhostButton>
         </div>
 
-        {msg && <p className="microcopy" style={{ color: 'var(--accent-ui)' }}>{msg}</p>}
-        <ErrorText>{err}</ErrorText>
+        {err && <div ref={errRef}><ErrorText>{err}</ErrorText></div>}
       </div>
     </Card>
   )

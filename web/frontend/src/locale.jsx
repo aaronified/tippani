@@ -41,7 +41,7 @@ import { InfoDot, MonoLabel, Select } from "./ui.jsx";
 // own heading above the box would say the word twice, at two sizes, one of them in
 // the drawing a group head wears. The first-run screen has no row around it and
 // passes a `titleKey` instead.
-export function LanguagePicker({ titleKey, info = false, bare = false, onPick, width = 230 }) {
+export function LanguagePicker({ titleKey, info = false, bare = false, onPick }) {
   // Subscribed rather than read once: the coverage numbers and the selected row
   // change when GET /locales lands, which happens after the first paint and for
   // no reason this component would otherwise re-render for.
@@ -66,7 +66,7 @@ export function LanguagePicker({ titleKey, info = false, bare = false, onPick, w
         ariaLabel={t("locale.picker.aria")}
         value={localeActive()}
         onChange={pick}
-        width={width}
+        className="language-select"
         // COVERAGE BESIDE EVERY NAME, design §7 — including the two that ship in
         // the box, which is the point of showing it at all. No language is
         // second-class, so none of them gets to omit the number.

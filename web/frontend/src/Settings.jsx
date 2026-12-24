@@ -1,14 +1,14 @@
 import { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { useEffect, useState } from 'react'
 import { json, copyText } from './api.js'
-import { ACCENTS, GROUNDS, paletteFor, applyTheme, getResolvedTheme, MAT_SET_LABELS, MAT_SETS } from './theme.js'
+import { ACCENTS, GROUND_DEFAULT, GROUNDS, paletteFor, applyTheme, getResolvedTheme, MAT_SET_LABELS, MAT_SETS } from './theme.js'
 import PREF_DEFAULTS from './prefDefaults.json'
 import { PrefGroup, PrefRow } from './prefRow.jsx'
 import { SECTIONS, sectionOrder } from './routes.js'
 import { RESTART_FAILED, RESTART_NEW, RESTART_SAME, waitForRestart } from './update.js'
 import { LanguagePicker } from './locale.jsx'
 import { createPortal } from 'react-dom'
-import { fullKeys, t, tNodes } from './i18n.js'
+import { DEFAULT_LOCALE, fullKeys, t, tNodes } from './i18n.js'
 import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
@@ -125,14 +125,8 @@ export const SECTION_CARDS = {
 // It has to be computable from the stored preferences alone, which means knowing
 // which keys belong to which section.
 //
-// CHANGED MEANS SET, NOT DIFFERENT. A preference the reader has never touched is
-// ABSENT from the object the server sends; every card in this file reads its value
-// as `p.srDaily || 8`, with the default written at the point of use. Counting
-// "present" rather than "differs from default" therefore needs no second copy of
-// those defaults — and a second copy is exactly the thing that goes stale and
-// makes the badge state a number nobody can account for. The cost is that setting
-// a value back to its default still counts as changed, which is defensible: the
-// reader did go and set it.
+// CHANGED MEANS DIFFERENT FROM WHAT A NEW ACCOUNT WEARS, and `isChanged` below
+// is the one answer to it.
 //
 // EVERY SERVER-STORED KEY IS NAMED HERE OR EXCLUDED BY NAME. `settings-prefs.test.js`
 // reads the Go struct and fails when a key is in neither list, so a preference
@@ -189,42 +183,66 @@ export const UNCOUNTED_PREFS = [
   ...[1, 2, 3, 4, 5, 6].flatMap((n) => [`catName${n}`, `catColor${n}`, `catHidden${n}`]),
 ]
 
-// changedIn — how many of a section's preferences the reader has set. Pure, so it
-// is checkable without mounting a screen, which is the half of this a render can
-// never prove.
-export function changedIn(prefs, section) {
-  const keys = SECTION_PREFS[section] || []
-  return keys.filter((k) => {
-    const v = (prefs || {})[k]
-    // A PREFERENCE HAS A DEFAULT WHERE THE SERVER GIVES IT ONE, and for the rest
-    // the default is the zero value it marshals.
-    //
-    // THIS WAS WRONG TWICE AND EACH VERSION LOOKED RIGHT. The first counted any
-    // value present; only two of the Go struct's seventy-four fields carry
-    // `omitempty`, so every untouched preference arrives as `""`, `0` or `false`
-    // and a fresh account read "7 changed". The second stopped counting those, and
-    // a fresh account still read "4 changed" per section — because `loadPrefs`
-    // FILLS DEFAULTS IN ON READ, so what reaches the browser for a reader who has
-    // never opened Settings is `theme: "system"`, `accent: "terracotta"`,
-    // `srDaily: 8`. The fact "they never set this" is destroyed on the server, on
-    // purpose, because every other consumer wants the effective value.
-    //
-    // SO THE DEFAULTS COME BACK AS DATA. `prefDefaults.json` holds the ones
-    // loadPrefs applies, and `pref_defaults_test.go` in the Go package reads that
-    // same file and fails the moment the two disagree — in either direction,
-    // including a field that starts being defaulted and has no entry here. Two
-    // copies of one fact that cannot be collapsed (Go cannot import a React module
-    // and a browser cannot call loadPrefs), so the next best thing is a test that
-    // will not let them drift.
-    //
-    // NEITHER SCREEN NOR SUITE CAUGHT EITHER VERSION. A capture did, both times.
-    if (k in PREF_DEFAULTS) return v !== undefined && v !== null && v !== PREF_DEFAULTS[k]
-    return !(v === undefined || v === null || v === '' || v === '{}' || v === '[]' || v === false || v === 0)
-  }).length
+// STORED, RESET WITH ITS SECTION, AND DRAWN BY NO ROW. The web app is cut to the
+// iPhone's jobs (ADR-0945), so these have no control here any more. A count over
+// them said "3 changed" over one dot, so they are not counted; Reset section still
+// clears them, because it is the only way left to clear one from a browser.
+export const UNDRAWN_PREFS = [
+  'contrast', 'texTweak', 'trueGlass', 'savedThemes',
+  'tileGround', 'tileShell', 'tileCard', 'tileCover', 'localeFallback',
+]
+
+// DEFAULTS THE CLIENT APPLIES, where the server leaves the key empty and so has no
+// row in prefDefaults.json. Picking any one colour saves all of them, so without
+// these an untouched ground read "cream" and counted as changed.
+const CLIENT_DEFAULTS = { groundLight: GROUND_DEFAULT.light, groundDark: GROUND_DEFAULT.dark, locale: DEFAULT_LOCALE }
+
+// isChanged — does this preference differ from what a new account wears? The one
+// answer behind both the dot on a setting and the count on its section, so the
+// number and the marks cannot disagree.
+export function isChanged(prefs, k) {
+  const v = (prefs || {})[k]
+  // A PREFERENCE HAS A DEFAULT WHERE THE SERVER GIVES IT ONE, and for the rest
+  // the default is the zero value it marshals.
+  //
+  // THIS WAS WRONG TWICE AND EACH VERSION LOOKED RIGHT. The first counted any
+  // value present; only two of the Go struct's seventy-four fields carry
+  // `omitempty`, so every untouched preference arrives as `""`, `0` or `false`
+  // and a fresh account read "7 changed". The second stopped counting those, and
+  // a fresh account still read "4 changed" per section — because `loadPrefs`
+  // FILLS DEFAULTS IN ON READ, so what reaches the browser for a reader who has
+  // never opened Settings is `theme: "system"`, `accent: "terracotta"`,
+  // `srDaily: 8`. The fact "they never set this" is destroyed on the server, on
+  // purpose, because every other consumer wants the effective value.
+  //
+  // SO THE DEFAULTS COME BACK AS DATA. `prefDefaults.json` holds the ones
+  // loadPrefs applies, and `pref_defaults_test.go` in the Go package reads that
+  // same file and fails the moment the two disagree — in either direction,
+  // including a field that starts being defaulted and has no entry here. Two
+  // copies of one fact that cannot be collapsed (Go cannot import a React module
+  // and a browser cannot call loadPrefs), so the next best thing is a test that
+  // will not let them drift.
+  //
+  // NEITHER SCREEN NOR SUITE CAUGHT EITHER VERSION. A capture did, both times.
+  if (k in PREF_DEFAULTS) return v !== undefined && v !== null && v !== PREF_DEFAULTS[k]
+  if (CLIENT_DEFAULTS[k]) return !!v && v !== CLIENT_DEFAULTS[k]
+  return !(v === undefined || v === null || v === '' || v === '{}' || v === '[]' || v === false || v === 0)
 }
 
-// changedEverywhere — the same count over every section at once, which is what a
-// whole-screen reset is offering to undo.
+// changedIn — how many of a section's drawn settings differ, which is how many
+// dots its rows carry. Pure, so it is checkable without mounting a screen.
+export function changedIn(prefs, section) {
+  return (SECTION_PREFS[section] || []).filter((k) => !UNDRAWN_PREFS.includes(k) && isChanged(prefs, k)).length
+}
+
+// setIn — how many keys a reset of the section would change, drawn or not.
+export function setIn(prefs, section) {
+  return (SECTION_PREFS[section] || []).filter((k) => isChanged(prefs, k)).length
+}
+
+// changedEverywhere — what a whole-screen reset is offering to undo: every key it
+// would change, the undrawn ones included, because the confirm says how much the
+// press does.
 //
 // OVER SECTION_PREFS AND NOT OVER `prefs`. A reset can only clear keys some
 // section claims, so counting anything else would arm the row for a preference
@@ -232,7 +250,7 @@ export function changedIn(prefs, section) {
 // them would be counted twice here and cleared twice by the reset, which is the
 // same no-op — so this is a sum rather than a union.
 export function changedEverywhere(prefs) {
-  return Object.keys(SECTION_PREFS).reduce((a, id) => a + changedIn(prefs, id), 0)
+  return Object.keys(SECTION_PREFS).reduce((a, id) => a + setIn(prefs, id), 0)
 }
 
 // resetKeysEverywhere — every key a whole-screen reset clears. Deduplicated,
@@ -630,7 +648,7 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
           // RESET STAYS, and only when there is something to reset. It is the one
           // control on this row that DOES anything.
           aside={current && {
-            action: changedIn(prefs, current) > 0 && (
+            action: setIn(prefs, current) > 0 && (
               <Tooltip label={t('settings.section.reset.tip', { section: t(liveSections.find(([id]) => id === current)[1]) })}>
                 <GhostButton icon={<IconReset />} onClick={() => setResetting(current)}>
                   {t('settings.section.reset.label')}
@@ -1316,6 +1334,17 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
   // screen is calling — the doors, the panel they open and the `persist` they
   // write through are one implementation, so the day a fourth door arrives it
   // arrives on both.
+  // A ROW'S DOT AND THE NAME IT IS SAID BY, asked of the same function the
+  // section's count is.
+  const mark = (key, label) => ({
+    changed: isChanged(prefs, key),
+    changedSaid: t('settings.changed.mark.aria', { name: label }),
+  })
+  // A DOOR CARRIES ITS OWN DOT: the Colours row holds three settings, and one dot
+  // on the row under a count of three is the mismatch a reader cannot resolve.
+  const doorName = (key, name) => (isChanged(prefs, key) ? t('settings.changed.mark.aria', { name }) : name)
+  const doorDot = (key) => isChanged(prefs, key) && <span className="pref-row-dot" aria-hidden="true" />
+
   // ── THE PHONE INDEX'S TWO SLICES ────────────────────────────────────────────
   //
   // Declared before `colourDoors` is USED but after it is defined, which is why
@@ -1336,6 +1365,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
     <>
       <PrefRow
         label={t('settings.language.title')}
+        {...mark('locale', t('settings.language.title'))}
         control={
           <LanguagePicker
             bare
@@ -1351,7 +1381,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
     <>
       <PrefRow
         label={t('settings.appearance.theme.title')}
-        changed={themePref !== 'system'}
+        {...mark('theme', t('settings.appearance.theme.title'))}
         control={
           <Toggle
             ariaLabel={t('settings.appearance.match.aria')}
@@ -1367,7 +1397,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
       />
       <PrefRow
         label={t('settings.appearance.group.material.title')}
-        changed={materialSet !== 'manuscript'}
+        {...mark('materialSet', t('settings.appearance.group.material.title'))}
         control={
           <Select
             ariaLabel={t('settings.appearance.group.material.title')}
@@ -1379,7 +1409,6 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
       />
       <PrefRow
         label={t('settings.appearance.colours.title')}
-        changed={groundLight !== 'cream' || groundDark !== 'night' || accent !== 'terracotta'}
         control={colourDoors()}
       >
         {/* THE ANSWER, WHICH THE FIRST CUT OF THIS CARD LEFT BEHIND. The doors
@@ -1509,7 +1538,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
                 // again was a dead press, and the only way out was Hide.
                 onClick={() => setColourDoor(colourDoor === id ? null : id)}
                 aria-expanded={colourDoor === id}
-                aria-label={t(`settings.appearance.colours.${id}.aria`, { name: t(GROUNDS[dark ? 'dark' : 'light'][key].label) })}
+                aria-label={doorName(dark ? 'groundDark' : 'groundLight', t(`settings.appearance.colours.${id}.aria`, { name: t(GROUNDS[dark ? 'dark' : 'light'][key].label) }))}
               >
                 <span
                   className="ground-swatch"
@@ -1520,6 +1549,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
                   <span style={{ background: pal.card }} />
                 </span>
                 <MonoLabel>{t(`settings.appearance.colours.${id}.label`)}</MonoLabel>
+                {doorDot(dark ? 'groundDark' : 'groundLight')}
               </button>
             )
           })}
@@ -1528,7 +1558,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
             className={'colour-door' + (colourDoor === 'accent' ? ' is-open' : '')}
             onClick={() => setColourDoor(colourDoor === 'accent' ? null : 'accent')}
             aria-expanded={colourDoor === 'accent'}
-            aria-label={t('settings.appearance.colours.accent.aria', { name: t(`vocab.accent.${accent}.label`) })}
+            aria-label={doorName('accent', t('settings.appearance.colours.accent.aria', { name: t(`vocab.accent.${accent}.label`) }))}
           >
             <span
               className="accent-swatch"
@@ -1536,6 +1566,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
               style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${ACCENTS[accent]}, white 14%), ${ACCENTS[accent]})` }}
             />
             <MonoLabel>{t('settings.appearance.colours.accent.label')}</MonoLabel>
+            {doorDot('accent')}
           </button>
         </div>
   )

@@ -55,6 +55,7 @@ _name = বাংলা
 settings.language.title = ভাষা
 settings.changed.count = {n}টি বদলানো
 settings.rail.count.word = বদলানো
+settings.changed.mark.aria = {name}: বদলানো
 settings.section.reset.label = বিভাগ রিসেট
 settings.section.reset.tip = {section}-এর প্রতিটি পছন্দ ডিফল্টে ফেরান
 settings.section.reset.confirm.title = {section} রিসেট করবেন?
@@ -212,7 +213,7 @@ vocab.swatch.clay.label = মেটে
 vocab.swatch.stone.label = পাথর
 
 # --- vocab.accent.* — the four app accent colours, named inside a sentence in
-# Settings → Appearance ("Use the terracotta accent"), so lower case.
+# Settings → Theme, capitalised in English as the ground names beside them are.
 vocab.accent.terracotta.label = পোড়ামাটি
 vocab.accent.ochre.label = গেরুয়া
 vocab.accent.olive.label = জলপাই
@@ -2723,22 +2724,23 @@ account.name.done = নাম বদলে গেছে।
 account.password.label = পাসওয়ার্ড বদলান
 account.password.info.title = পাসওয়ার্ড বদলান
 account.password.info.body = {min}–{max} অক্ষর: বর্ণ, অঙ্ক আর যতিচিহ্ন, অ্যাকসেন্ট-দেওয়া অক্ষর নয়। এটা দিয়েই ব্যাকআপ খোলে, তাই যেকোনো কম্পিউটারে টাইপ করা যায় এমন হওয়া চাই। বদলালে অন্য ব্রাউজার থেকে বেরিয়ে যাবে।
-account.password.current.placeholder = এখনকার পাসওয়ার্ড
-account.password.new.placeholder = নতুন পাসওয়ার্ড ({min}–{max})
-account.password.repeat.placeholder = নতুন পাসওয়ার্ড আবার
+account.password.current.label = এখনকার পাসওয়ার্ড
+account.password.new.label = নতুন পাসওয়ার্ড
+account.password.repeat.label = নতুন পাসওয়ার্ড আবার
+account.password.rule = {min} থেকে {max} অক্ষর
 account.password.done = পাসওয়ার্ড বদলে গেছে।
 account.password.submit = পাসওয়ার্ড বদলান
 
 # Switching accounts is a real re-authentication, not an impersonation.
-account.switch.title = অ্যাকাউন্ট বদলান
-account.switch.info.title = অ্যাকাউন্ট বদলান
-account.switch.info.body = এই সার্ভারের অন্য কোনো ব্যবহারকারী হিসেবে ঢুকুন। প্রতিটা অ্যাকাউন্টের সংগ্রহ আলাদা, আর প্রতিবারই সেই অ্যাকাউন্টের পাসওয়ার্ড লাগে।
+account.switch.title = অন্য অ্যাকাউন্টে লগ ইন
+account.switch.info.title = অন্য অ্যাকাউন্টে লগ ইন
+account.switch.info.body = এই সার্ভারের অন্য কোনো ব্যবহারকারী হিসেবে ঢুকুন। প্রতিটা অ্যাকাউন্টের সংগ্রহ আলাদা, আর প্রতিবারই সেই অ্যাকাউন্টের পাসওয়ার্ড লাগে। এই ব্রাউজার এখনকার অ্যাকাউন্ট থেকে লগ আউট হয়ে যাবে।
 account.switch.action = বদলান
 # WHO YOU ARE LEAVING — the one fact the form is about. {name} is bold.
-account.switch.leaving = {name} ছেড়ে যাচ্ছেন। এই ব্রাউজার ওটা থেকে লগ আউট হয়ে যাবে।
+account.switch.current = এখন {name} হিসেবে আছেন।
 # Real labels, not placeholders: a placeholder is gone the moment you type.
 account.switch.name.label = অ্যাকাউন্টের নাম
-account.switch.password.label = ওই অ্যাকাউন্টের পাসওয়ার্ড
+account.switch.password.label = পাসওয়ার্ড
 account.switch.submit = লগ ইন
 account.switch.busy = বদলানো হচ্ছে…
 
@@ -4516,9 +4518,9 @@ profile.help.title = প্রোফাইল
 profile.help.display-name.term = যে নাম দেখা যাবে
 profile.help.display-name.what = শুভেচ্ছা আর ইউজার-তালিকা আপনাকে যে নামে ডাকবে।
 
-profile.help.switch-account.term = অ্যাকাউন্ট বদলান
+profile.help.switch-account.term = অন্য অ্যাকাউন্টে লগ ইন
 profile.help.switch-account.what = এই সার্ভারের অন্য কোনও ইউজার হয়ে লগ ইন করুন।
-profile.help.switch-account.more = অ্যাডমিন হলেও প্রতিবার ওই অ্যাকাউন্টের পাসওয়ার্ড চায়, আর প্রতিটা অ্যাকাউন্টের গ্রন্থাগার আলাদা। ফর্মে লেখা থাকে কোন অ্যাকাউন্ট ছেড়ে যাচ্ছেন।
+profile.help.switch-account.more = অ্যাডমিন হলেও প্রতিবার ওই অ্যাকাউন্টের পাসওয়ার্ড চায়, আর প্রতিটা অ্যাকাউন্টের গ্রন্থাগার আলাদা। ফর্মে লেখা থাকে এখন কোন অ্যাকাউন্টে আছেন।
 
 profile.help.log-out.term = লগ আউট
 profile.help.log-out.what = শুধু এই ব্রাউজার থেকে লগ আউট হয়। অন্য ব্রাউজারে লগ ইন থেকে যায়।

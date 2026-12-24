@@ -9,6 +9,7 @@
 // Mutation, run before the commit: removing `press('Save')` leaves the dialog open and the note never reaches the list,
 // so the second `see('wandering far')` fails; removing the second `press('Delete')` leaves the word listed,
 // so `gone('flâner')` fails. The delete question given no label of its own (its button back to "Confirm") reddens that press.
+// Heading the groups with the stored tag again reddens `said(/^English$/)` (#168, W-061: the card said "EN").
 //
 // THE WORDS ARE SAVED THROUGH THE API, as the phone saves them: the app is what writes them, the web page only lists them.
 // Setup knows the address /saved-words and its fields language and word.
@@ -22,6 +23,7 @@ const app = openApp()
 it('a reader sees the words saved on their phone by language, adds a note, and deletes one', async () => {
   await app.setup('POST', '/saved-words', { language: 'en', word: 'peregrination' })
   await app.setup('POST', '/saved-words', { language: 'fr', word: 'flâner' })
+  await app.setup('POST', '/saved-words', { language: 'en-US', word: 'gloaming' })
 
   await app.goto('/settings')
   await app.press('Language and font')
@@ -29,6 +31,11 @@ it('a reader sees the words saved on their phone by language, adds a note, and d
   await app.see('peregrination')
   await app.see('flâner')
   expect(await app.onScreen()).not.toContain('You have not saved a word yet.')
+
+  // Each language under its name, and one heading for a language however the dictionary tagged it.
+  await app.said(/^English$/)
+  await app.said(/^French$/)
+  expect((await app.onScreen()).toLowerCase(), 'a tag is printed as a heading').not.toContain('en-us')
 
   await app.press('Edit note for peregrination')
   await app.type('Note', 'wandering far')

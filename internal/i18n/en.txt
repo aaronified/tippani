@@ -50,6 +50,7 @@ settings.language.title = Language
 # point a card reads it and a second copy of those would go stale.
 settings.changed.count = {n} changed
 settings.rail.count.word = changed
+settings.changed.mark.aria = {name}: changed
 settings.section.reset.label = Reset section
 settings.section.reset.tip = Put every preference in {section} back to its default
 settings.section.reset.confirm.title = Reset {section}?
@@ -204,11 +205,11 @@ vocab.swatch.clay.label = Clay
 vocab.swatch.stone.label = Stone
 
 # --- vocab.accent.* — the four app accent colours, named inside a sentence in
-# Settings → Appearance ("Use the terracotta accent"), so lower case.
-vocab.accent.terracotta.label = terracotta
-vocab.accent.ochre.label = ochre
-vocab.accent.olive.label = olive
-vocab.accent.slate.label = slate
+# Settings → Theme, capitalised as the ground names beside them are.
+vocab.accent.terracotta.label = Terracotta
+vocab.accent.ochre.label = Ochre
+vocab.accent.olive.label = Olive
+vocab.accent.slate.label = Slate
 
 # --- vocab.font-role.* — the six jobs type does in this app, in Settings → Type.
 # `.sample` is the specimen line, set in the face being offered, so it must be
@@ -2795,22 +2796,23 @@ account.name.done = Name updated.
 account.password.label = Change password
 account.password.info.title = Change password
 account.password.info.body = {min}–{max} characters: letters, digits and punctuation, no accents. It also unlocks your backups, so it must be typeable on any machine. Changing it signs out other browsers.
-account.password.current.placeholder = current password
-account.password.new.placeholder = new password ({min}–{max})
-account.password.repeat.placeholder = repeat new password
+account.password.current.label = Current password
+account.password.new.label = New password
+account.password.repeat.label = Repeat new password
+account.password.rule = {min} to {max} characters
 account.password.done = Password updated.
 account.password.submit = Update password
 
 # Switching accounts is a real re-authentication, not an impersonation.
-account.switch.title = Switch account
-account.switch.info.title = Switch account
-account.switch.info.body = Sign in as another user on this server. Each account has its own library, and its password is asked every time.
+account.switch.title = Sign in to another account
+account.switch.info.title = Sign in to another account
+account.switch.info.body = Sign in as another user on this server. Each account has its own library, and its password is asked every time. This browser signs out of the account it is in now.
 account.switch.action = Switch
 # WHO YOU ARE LEAVING — the one fact the form is about. {name} is bold.
-account.switch.leaving = Leaving {name}. This browser signs out of it.
+account.switch.current = Signed in now as {name}.
 # Real labels, not placeholders: a placeholder is gone the moment you type.
-account.switch.name.label = account name
-account.switch.password.label = their password
+account.switch.name.label = Account name
+account.switch.password.label = Password
 account.switch.submit = Sign in
 account.switch.busy = Switching…
 
@@ -3445,11 +3447,11 @@ settings.updates.check.busy = Checking…
 # WHICH RELEASE LINE THIS INSTALL FOLLOWS. A mono label and a two-way toggle;
 # the two .implied.* lines appear only when nobody has chosen and the running
 # build decided it.
-settings.updates.channel.title = release line
+settings.updates.channel.title = Release line
 settings.updates.channel.aria = Which release line to follow
 settings.updates.channel.info.body = Stable: finished releases only. Pre-release: also test builds, newer but more likely to break. Nothing installs by itself either way.
-settings.updates.channel.stable.label = stable
-settings.updates.channel.prerelease.label = pre-release
+settings.updates.channel.stable.label = Stable
+settings.updates.channel.prerelease.label = Pre-release
 settings.updates.channel.implied.prerelease.prose = You're running a pre-release, so you get pre-releases by default. Switch to stable for finished releases only.
 settings.updates.channel.implied.stable.prose = the default for a released build — switch to see release candidates too
 # A mono label: one short word or symbol pair, whatever the language.
@@ -4683,9 +4685,9 @@ profile.help.title = Profile
 profile.help.display-name.term = Display name
 profile.help.display-name.what = What the greeting and the user list call you.
 
-profile.help.switch-account.term = Switch account
+profile.help.switch-account.term = Sign in to another account
 profile.help.switch-account.what = Sign in as another user on this server.
-profile.help.switch-account.more = It always asks for that account’s password, even for admins, and each account has its own library. The form names the account you are leaving.
+profile.help.switch-account.more = It always asks for that account’s password, even for admins, and each account has its own library. The form names the account you are in now.
 
 profile.help.log-out.term = Log out
 profile.help.log-out.what = Signs out this browser only. Other browsers stay signed in.

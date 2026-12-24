@@ -127,7 +127,10 @@ export function FontsCard() {
           ))}
         </ul>
 
-        <MonoLabel className="mt-3">{t('settings.fonts.yours.title')}</MonoLabel>
+        {/* THE SAME 8px THE LINE ABOVE "Built in" LEAVES. The margin is on a box, because a label is inline and drops it. */}
+        <div className="mt-2">
+          <MonoLabel>{t('settings.fonts.yours.title')}</MonoLabel>
+        </div>
         {fonts.length === 0 && <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--soft)' }}>{t('settings.fonts.yours.empty')}</p>}
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--row)' }}>
           {fonts.map((f) => (
