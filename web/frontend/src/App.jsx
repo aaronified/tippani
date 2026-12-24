@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Home from './Home.jsx'
 import { applyLanguageMarks } from './languages.jsx'
 import { applyFonts, registerUploads } from './fonts.js'
@@ -1081,6 +1081,57 @@ export function Breadcrumb({ tab, detail, title, crumb, onRoot }) {
 // What a work's page calls itself in the search bar, by media type. A film is the default.
 const THIS_WORK = { show: 'shell.search.scope.thisshow', game: 'shell.search.scope.thisgame' }
 
+// useWordsThatFit — how far the field's words have to be shortened to be read whole.
+// 0 is all of them; 1 cuts the hint to "Search…", with the pill beside it still
+// naming the whole context; 2 shortens the pill too, where it still spills.
+//
+// MEASURED AND NOT GUESSED FROM A WIDTH OR A TYPE SIZE: what fits turns on the
+// reader's face, their size dials, their language and the screen's own name, and
+// at 175% the sentence was cut mid-word beside the pill (W-225). It starts again
+// from the whole words whenever one of those changes. A field that is not drawn
+// (a phone) has no width and is left alone.
+function useWordsThatFit(formRef, words) {
+  const [level, setLevel] = useState(0)
+  const [, look] = useState(0)
+  const seen = useRef('')
+  const ruler = useRef(null)
+  useLayoutEffect(() => {
+    const form = formRef.current
+    const input = form?.querySelector('input')
+    if (!input?.clientWidth) return
+    ruler.current ||= document.createElement('canvas').getContext('2d')
+    const pen = ruler.current
+    if (!pen) return
+    const style = getComputedStyle(input)
+    pen.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    // The words' own width is in here so that a face arriving counts as a change
+    // exactly when it changes what they measure.
+    const now = [words, form.parentElement.clientWidth, pen.font, pen.measureText(words).width, form.previousElementSibling?.textContent].join('\n')
+    if (now !== seen.current) {
+      seen.current = now
+      if (level) return setLevel(0)
+    }
+    if (level >= 2) return
+    const room = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    if (pen.measureText(input.placeholder).width > room || form.scrollWidth > form.clientWidth + 1) setLevel(level + 1)
+  })
+  // What changes a width without rendering this bar: the window, a type dial
+  // applied to the page, a face arriving.
+  useEffect(() => {
+    const again = () => look((n) => n + 1)
+    document.fonts?.addEventListener?.('loadingdone', again)
+    const input = formRef.current?.querySelector('input')
+    const watch = input && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(again) : null
+    watch?.observe(input)
+    watch?.observe(formRef.current.parentElement)
+    return () => {
+      watch?.disconnect()
+      document.fonts?.removeEventListener?.('loadingdone', again)
+    }
+  }, [])
+  return level
+}
+
 // TopBarSearch — a field rather than a key, with the scope worn as a pill you can drop.
 //
 // DROPPING THE PILL IS GLOBAL SEARCH. Same field, no pill, everything in range — so
@@ -1095,6 +1146,7 @@ const THIS_WORK = { show: 'shell.search.scope.thisshow', game: 'shell.search.sco
 function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
   const [q, setQ] = useState('')
   const ref = useRef(null)
+  const formRef = useRef(null)
   // WHAT THIS SCREEN SAYS ITS OWN SEARCH IS. Null on a screen that has not said —
   // Home, where "search" can only sensibly mean the library — and then this bar
   // behaves exactly as it did before, scope pill and all.
@@ -1140,9 +1192,12 @@ function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
   // SHORT, because the field is: with the pill in it, a sentence about what to type
   // was cut off on every scoped screen. A screen whose name is long hands in a
   // shorter one for the hint; the pill beside it still says the whole.
-  const hint = onScreen || scoped
+  // AND WHERE EVEN THAT IS TOO LONG FOR THE FIELD, `useWordsThatFit` says so.
+  const whole = onScreen || scoped
     ? t('shell.search.hint.within', { where: onScreen ? here.short || here.label : scopeLabel })
     : t('shell.search.hint.all')
+  const fit = useWordsThatFit(formRef, `${pill}\n${whole}`)
+  const hint = fit ? t('shell.search.hint.short') : whole
   // THE NAME IS NOT THE HINT, and a first cut of this made it one. A placeholder is
   // an invitation — "Search everything…" — and an accessible name
   // is what the field IS. Announcing the invitation as the name tells a screen
@@ -1165,7 +1220,7 @@ function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
     onDropScope(q)
   }
   return (
-    <form className="topbar-search" onSubmit={submit} role="search">
+    <form ref={formRef} className="topbar-search" onSubmit={submit} role="search">
       <span className="search-icon" aria-hidden="true"><IconSearch /></span>
       {pill && (
         <button
@@ -1176,7 +1231,7 @@ function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
           onClick={leave}
         >
           <span className="scope-key">{t('shell.search.scope.key')}</span>
-          <span className="scope-val">{pill}</span>
+          <span className="scope-val">{fit > 1 && onScreen ? here.short || pill : pill}</span>
           <span className="scope-x" aria-hidden="true"><IconClose size="1em" /></span>
         </button>
       )}
