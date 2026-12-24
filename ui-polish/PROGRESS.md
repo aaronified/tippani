@@ -120,7 +120,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#167 | Home, help, menus, sheets and buttons | medium | closed (tippani#198) |
 | tippani#168 | Settings and Profile | medium | closed (tippani#200) |
 | tippani#169 | Sign-in, first run and Bengali | medium | closed (tippani#203) |
-| tippani#176 | Unselected chip borders on a paper sheet | low | open |
+| tippani#176 | Unselected chip borders on a paper sheet | low | closed (tippani#205) |
 | tippani#177 | Metadata works rows at 175% | medium | closed (tippani#181) |
 | tippani#178 | SHOW/FILM/GAME tags in Bengali | low | open |
 | tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | open |
@@ -137,6 +137,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#201 | Settings leftovers after #168 | medium | open |
 | tippani#202 | Flaky tests seen in CI | low | open |
 | tippani#204 | Sign-in and Bengali leftovers after #169 | medium | open |
+| tippani#206 | Chips and seed leftovers after #176 | medium | open |
 
 ## Log
 
@@ -196,3 +197,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: released server v3.23.3 and app app-v0.27.3 (owner asked). Both runs green, image published, APK attached. tippani#169 PR tippani#203 sent back for picker padding at 320.
 - 2026-12-24: tippani#169 closed (tippani#203, 60ee6b79), filed tippani#204; flaky tests added to tippani#202. Server fixer started on tippani#176.
 - 2026-12-24: tippani-app#336 closed (tippani-app#388, 52b55870), filed tippani-app#389. App fixer started on tippani-app#337.
+- 2026-12-24: tippani#176 closed (tippani#205, eb8daada), filed tippani#206. Server fixer started on tippani#178.
