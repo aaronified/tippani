@@ -1,5 +1,5 @@
 // A reader with the largest type opens their Profile on a phone and starts to
-// switch account: the page stays where they put it, and the face beside "Leaving
+// switch account: the page stays where they put it, and the face beside "Signed in now as
 // <you>" is a circle.
 //
 // WHAT WAS WRONG (#46). The issue's 5px slide came from the factory reset's button,
@@ -13,13 +13,13 @@
 //
 //   (1) Put the chip's 24px inline size back and drop `.switch-from .user-chip` —
 //       red on the face, "a face 12×24".
-//   (2) Delete the press of "Switch" — red: there is no "Leaving" on the screen.
+//   (2) Delete the press of "Switch" — red: there is no "Signed in now as" on the screen.
 //
 // WHAT IT KNOWS BEYOND THE SCREEN: the type size, set through
 // `PUT /auth/me/preferences` with `sizeDisplay`, `sizeUi`, `sizeMono` and
 // `sizeHand`; and, for the face, `page`, the harness's escape hatch. A face has no
 // words — it is the reader's initial in a round box, hidden from a screen reader —
-// so the case finds the words "Leaving", takes the box beside them that holds a
+// so the case finds the words "Signed in now as", takes the box beside them that holds a
 // single letter, and measures it. No class, no component.
 
 import { afterAll, expect, it } from 'vitest'
@@ -58,9 +58,9 @@ it('Profile at the largest type stays on the phone, and the face on the switch f
     await app.goto('/profile')
     await app.see('Log out')
     await app.press('Switch')
-    await app.see('Leaving')
+    await app.see('Signed in now as')
     expect(await app.sideways(), `Profile slides sideways at ${width} wide`).toBe(0)
-    expect(await misshapenFacesBeside('Leaving'), `at ${width} wide`).toEqual([])
+    expect(await misshapenFacesBeside('Signed in now as'), `at ${width} wide`).toEqual([])
   }
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

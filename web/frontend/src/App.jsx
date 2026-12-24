@@ -525,7 +525,7 @@ export function Onboarding({ onDone, backup }) {
           device-local until the account exists; Settings then carries it onto the
           account (design §4). */}
       <div className="hand-card w-full max-w-sm p-8">
-        <LanguagePicker titleKey="onboarding.language.title" width={230} />
+        <LanguagePicker titleKey="onboarding.language.title" />
       </div>
       <CredentialForm
         header={

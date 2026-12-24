@@ -831,6 +831,8 @@
   /* ---- the one Select (§ design): tactile trigger + a panel that dips open,
      carrying Toggle's sliding accent thumb (vertical) for a homogeneous feel ---- */
   .tp-select { position: relative; display: inline-block; }
+  /* As wide as the name it holds, with a floor: a fixed width cut "English · 100%" to "English · 10…" at large type. */
+  .language-select { width: max-content; min-width: 230px; max-width: 100%; }
   .tp-select-trigger {
     display: inline-flex;
     align-items: center;
@@ -5203,10 +5205,10 @@
      the pill's own shape rather than a step in the page's rhythm. */
   .crumb-badge {
     font-family: var(--font-mono); font-size: var(--type-mono-11);
-    color: var(--accent-ui);
-    border: 1px solid color-mix(in oklab, var(--accent-ui), transparent 60%);
+    color: var(--ink);
+    background: color-mix(in oklab, var(--ink) 9%, transparent);
     border-radius: 999px;
-    padding: 0.1em 0.5em;
+    padding: 0.2em 0.6em;
     white-space: nowrap;
   }
   .crumb-here {
@@ -9605,9 +9607,11 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
 /* The count reads as a figure rather than as more of the label: the app's mono
    face, a tier down, and pushed to the far edge on the desktop rail so a column
    of them lines up. */
-/* A ROUND BADGE, which the pack gives the accent fill on the selected tab and
-   leaves plain on the others — so the number belongs to the tab rather than
-   trailing after its label. */
+/* A ROUND BADGE, so the number belongs to the tab rather than trailing after its
+   label. ONE LOOK ON EVERY TAB AND IN THE TOP BAR'S CRUMB: the pack filled the
+   selected one with the accent, the crumb outlined it in the same, and the others
+   were bare — three drawings of one number, two of them red over a count that is
+   no problem. The underline is what says which tab is selected. */
 .meta-rail-count {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: max(22px, 1.5em); height: max(22px, 1.5em); padding: 0 var(--rail-count-pad);
@@ -9615,14 +9619,12 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   font-family: var(--font-mono); font-style: var(--font-mono-style);
   font-variant-caps: var(--font-mono-caps); text-transform: var(--font-mono-case);
   font-variant-numeric: var(--font-mono-figures);
-  font-size: var(--type-mono-11); color: var(--soft);
-}
-.meta-rail-item.is-on .meta-rail-count {
-  background: var(--accent-ui); color: var(--on-accent);
+  font-size: var(--type-mono-11); color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
 }
 /* THE ONLY RED NUMBER ON THE RAIL is the count of gaps, because it is the only
    one that is a count of problems. A library of 900 books is not a warning. */
-.meta-rail-count.is-warn { color: var(--error); }
+.meta-rail-count.is-warn { color: var(--error); background: transparent; }
 /* AND IT STAYS RED ON THE SELECTED TAB. Without this the accent fill wins by
    order and a count of PROBLEMS reads as the ordinary count the moment you open
    the section it belongs to — which is the one moment it matters. */
@@ -11089,13 +11091,12 @@ html[data-theme="dark"] .ground-swatch { border: 1.4px solid var(--ink-border); 
 .section-index-total {
   display: inline-flex; align-items: center; min-height: max(28px, 2em);
   padding: 4px 10px; border-radius: 999px;
-  background: color-mix(in oklab, var(--accent-ui), transparent 88%);
-  border: 1px solid var(--accent-ui);
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
   font-family: var(--font-mono); font-weight: var(--font-mono-weight);
   font-style: var(--font-mono-style); font-variant-caps: var(--font-mono-caps);
   text-transform: uppercase; font-variant-numeric: var(--font-mono-figures);
   font-size: var(--type-mono-11); letter-spacing: .11em;
-  color: var(--accent-ui); white-space: nowrap;
+  color: var(--ink); white-space: nowrap;
 }
 .section-index-row {
   display: flex; width: 100%; align-items: center; gap: 13px;
@@ -11978,6 +11979,9 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
   transition: border-color .12s ease;
 }
 .colour-door:hover { border-color: var(--ink-border); }
+/* ITS DOT TAKES NO WIDTH: in the flow it pushed Accent onto a second line on a phone. */
+.colour-door { position: relative; }
+.colour-door > .pref-row-dot { position: absolute; inset-block-start: 7px; inset-inline-end: 6px; }
 /* THE OPEN ONE SAYS SO. Three doors share one panel, so without this nothing on
    the row answers "which of them am I looking at" — and the pack rings the open
    chooser rather than leaving it to be inferred from the panel's own heading

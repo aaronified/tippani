@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Settings counts what it marks, and Profile says what it asks for.** A section’s “changed”
+  number is the number of settings it dots, so colours you have not touched are no longer
+  counted, and the count is one quiet pill on every tab, in the path and on Metadata. Saved
+  words are headed by language name, colour and release line names start with a capital, “Yours”
+  sits where “Built in” does, and the language box is no longer cut off at large text. The
+  password boxes keep their labels and their rule while you type, the form for another account
+  is called “Sign in to another account”, and a rebuilt search index is said in a pop-up, with a
+  failure scrolled into view (#168).
+
 - **Every sheet is answered in its head, and menus and buttons match.** On a phone each sheet
   has its ✓ and ✕ at the top right and its title in the middle, with Back on the left; New
   board, New anthology and an entry’s note lose their second Cancel and Create at the bottom. A

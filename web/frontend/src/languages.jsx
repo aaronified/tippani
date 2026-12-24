@@ -318,6 +318,10 @@ function canonicalName(raw) {
   return (languageFor(v) || languageFor(primary) || languageFor(FROM_THREE[primary.toLowerCase()]))?.name || v
 }
 
+// languageLabel — what to print for a stored value or tag: the language's name,
+// or the reader's own name for it, and the value as stored where neither is known.
+export const languageLabel = (raw) => nameFor([canonicalName(raw)])
+
 // languageOptions — one choice per LANGUAGE for the search facet, not one per
 // spelling. "bn" and "Bengali" are one language, so they are one option whose
 // `values` carries both, and picking it finds the quotes stored either way.
@@ -326,7 +330,7 @@ export function languageOptions(stored = []) {
   for (const raw of stored) {
     const name = canonicalName(raw)
     const key = fold(name)
-    const option = by.get(key) || { value: name, label: nameFor([name]), values: [] }
+    const option = by.get(key) || { value: name, label: languageLabel(raw), values: [] }
     option.values.push(raw)
     by.set(key, option)
   }

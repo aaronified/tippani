@@ -90,11 +90,11 @@ it('a second account sees an empty notebook, and the first gets its own back', a
   await app.press('Profile — second-reader')
   await app.press('Switch')
   await app.type('account name', 'journey-reader')
-  await app.type('their password', 'not-the-right-password')
+  await app.type('Password', 'not-the-right-password')
   await app.press('Sign in')
   await app.see('invalid credentials')
 
-  await app.type('their password', app.account.password)
+  await app.type('Password', app.account.password)
   await app.press('Sign in')
   // Home, signed in as journey-reader. Home is the start page now: its heading
   // and its Add and Search doors, and the account's name in the page's own text,

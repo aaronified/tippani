@@ -29,7 +29,7 @@
 //   - the source rows' narrow layout taken out: red, "Wikipedia" split;
 //   - `.hand-card.more-menu` taken out: red, "Catalogue" split in the menu;
 //   - the shelf's author line put back to 13px: red, it grew by 1.0;
-//   - `--text-sm` taken out of the theme: red, "Switch account" grew by 1.0;
+//   - `--text-sm` taken out of the theme: red, "Sign in to another account" grew by 1.0;
 //   - `zoom` taken off `.tp-glyph`: red, the Menu drawing grew by 1.0.
 
 import { expect, it } from 'vitest'
@@ -111,8 +111,8 @@ it('the words and drawings grow with the type', async () => {
     const author = await tall('Rhoda Thurlow')
     const drawing = await drawingOn('Menu')
     await app.goto('/profile')
-    await app.see('Switch account')
-    return { author, drawing, account: await tall('Switch account') }
+    await app.see('Sign in to another account')
+    return { author, drawing, account: await tall('Sign in to another account') }
   }
 
   await dials(100)

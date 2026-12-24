@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SECTION_PREFS, SETTINGS_CARDS, changedEverywhere, resetKeysEverywhere, sectionOfCard } from '../../src/Settings.jsx'
+import { SECTION_PREFS, SETTINGS_CARDS, changedEverywhere, changedIn, resetKeysEverywhere, sectionOfCard } from '../../src/Settings.jsx'
 import { fromFile, toFile } from '../../src/savedThemes.js'
 import { PHYS, physFor } from '../../src/theme.js'
 
@@ -50,6 +50,17 @@ describe('reset reaches every section', () => {
         }
       }
     })
+  })
+})
+
+// A SECTION'S NUMBER IS ITS MARKS; THE RESET'S IS WHAT THE PRESS CHANGES. They differ
+// for a preference the web app stores and draws no control for, which no journey can
+// set through a screen. Mutation, run: count every key in `changedIn` and the
+// stored contrast reads as 1.
+describe('a stored preference with no control', () => {
+  it('is left out of the section count and still counted by the reset', () => {
+    expect(changedIn({ contrast: 'more' }, 'theme')).toBe(0)
+    expect(changedEverywhere({ contrast: 'more' })).toBe(1)
   })
 })
 
