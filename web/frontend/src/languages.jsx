@@ -50,7 +50,7 @@
 // somebody was typing them in; it is a ceiling when they come off the autonym, and
 // 中文 has two letters in it. Padding it out would be the app choosing a letter again.
 
-import { t } from './i18n.js'
+import { localeActive, PSEUDO, t } from './i18n.js'
 import { glyphsFor, languageFor, markFor as scriptMark } from './iso639.js'
 import { iso6393For, isISO6393Shape } from './iso6393.js'
 import { ISO6391_TO_6393 } from './iso6393.pairs.js'
@@ -289,8 +289,28 @@ export function markFor(languages = []) {
   return glyphFor(list)
 }
 
+// localName — a known language's name in the interface's own language, or "" where
+// the interface is English (whose names are the stored ones), where this app does
+// not know the language, or where the browser has no names for it. The browser's
+// own list, so no locale file carries ninety names.
+function localName(raw) {
+  const ui = localeActive()
+  if (ui === 'en' || ui === PSEUDO) return ''
+  const code = languageFor(canonicalName(raw))?.code
+  if (!code) return ''
+  try {
+    // Asked first: an unsupported interface language would otherwise be answered
+    // in the browser's, which is nobody's choice here.
+    if (!Intl.DisplayNames.supportedLocalesOf([ui]).length) return ''
+    return new Intl.DisplayNames([ui], { type: 'language', fallback: 'none' }).of(code) || ''
+  } catch {
+    return ''
+  }
+}
+
 // nameFor — what to CALL a language: the reader's own name for it if they gave
-// one, else the name the quote was stored with.
+// one, else its name in the interface's language, else the name the quote was
+// stored with.
 //
 // The rename is a display name and nothing else. The stored language on a quote
 // is never rewritten, so calling Bengali "বাংলা" cannot orphan a single quote,
@@ -303,7 +323,7 @@ export function nameFor(languages = []) {
     const key = fold(l)
     if (!key) continue
     if (entries[key]?.name) return entries[key].name
-    return String(l).trim()
+    return localName(l) || String(l).trim()
   }
   return ''
 }
@@ -330,7 +350,9 @@ export function languageOptions(stored = []) {
   for (const raw of stored) {
     const name = canonicalName(raw)
     const key = fold(name)
-    const option = by.get(key) || { value: name, label: languageLabel(raw), values: [] }
+    // `aka` is a name to find it by and not one to search for: the English name
+    // still finds বাংলা when the box is in Bengali.
+    const option = by.get(key) || { value: name, label: languageLabel(raw), aka: [name], values: [] }
     option.values.push(raw)
     by.set(key, option)
   }
@@ -373,6 +395,8 @@ export function LanguageMark({ languages, size = 20, ring = 'var(--card)', class
         // it: German's ß upper-cases to "SS", so a reader who picked ß got a
         // small "ss" on every German quote. Weight and style change how a glyph
         // looks; case changes WHICH glyph it is.
+        // Nor a label's tracking, which shoves one glyph off the disc's middle.
+        letterSpacing: 'normal',
         fontFamily: 'var(--font-ui)', fontWeight: 'var(--font-ui-weight)', fontStyle: 'var(--font-ui-style)', fontVariantCaps: 'normal', textTransform: 'none', fontVariantNumeric: 'var(--font-ui-figures)',
       }}
     >

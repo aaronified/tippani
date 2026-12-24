@@ -42,6 +42,7 @@ import { DEMO, apiURL, errText, json, upload } from './api.js'
 import { t, tNodes } from './i18n.js'
 import { quoteKindLabel } from './quoteKind.js'
 import { languageClass } from './fonts.js'
+import { languageLabel } from './languages.jsx'
 import { ProseArea } from './proseField.jsx'
 import { categoryVar } from './theme.js'
 import { SignatureInk } from './signature.jsx'
@@ -1490,7 +1491,7 @@ function QuoteParts({ entry, fields = {}, reading = false }) {
     <>
       {note ? <p className={cls} dir="auto">{entry.quote_note}</p> : null}
       {translation ? <p className={`anthology-translation ${cls}`} dir="auto">{entry.translation}</p> : null}
-      {language ? <p className={cls}>{entry.language}</p> : null}
+      {language ? <p className={cls}>{languageLabel(entry.language)}</p> : null}
       {tags ? <p className={cls}>{tags}</p> : null}
     </>
   )

@@ -8589,7 +8589,9 @@ export function Sprockets({ count = 9 }) {
 
 export function EdgeRow({ left, code }) {
   return (
-    <div className="edge-row" aria-hidden="true">
+    // Film-stock print, in English in every language (en.txt: do not translate),
+    // so it says so and keeps its tracking where Bengali text loses it.
+    <div className="edge-row" aria-hidden="true" lang="en">
       <span>{left || t("common.filmstrip.edge.label")}</span>
       {code != null && (
         <span className="inline-flex items-center gap-1">
@@ -8603,7 +8605,7 @@ export function EdgeRow({ left, code }) {
 
 export function FrameCode({ children }) {
   return (
-    <span className="frame-code" aria-hidden="true">
+    <span className="frame-code" aria-hidden="true" lang="en">
       {children}
     </span>
   );

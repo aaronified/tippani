@@ -83,7 +83,7 @@ settings.language.info.body = ইংরেজি আর বাংলা অ্�
 # Shown under the picker when the stored language names a file that is no longer
 # on disk. {code} is what was stored, {name} is the language showing instead.
 settings.language.missing = {code} ভাষার ফাইলটা আর নেই — তাই {name} দেখানো হচ্ছে।
-# The language chooser on the first-run screen, above the account form.
+# The language chooser above the account form on the first-run screen, and under it on the sign-in screen.
 onboarding.language.title = ভাষা
 # One row of the picker: the language's own name, then how complete it is.
 # {name} is the language's _name, {percent} is a whole number.
@@ -911,7 +911,14 @@ common.field.passphrase.label = পাসফ্রেজ
 # shortest allowed and {b} the longest.
 shell.login.password.range.placeholder = পাসওয়ার্ড ({a}–{b} অক্ষর)
 shell.login.cta.label = লগ ইন
-shell.login.microcopy.prose = ঢুকতে পারছেন না? অ্যাডমিন পাসওয়ার্ড বদলে দিতে পারেন
+shell.login.microcopy.prose = ঢুকতে পারছেন না? অ্যাডমিন পাসওয়ার্ড বদলে দিতে পারেন।
+# Why a sign-in, or making the first account, was refused. The server answers in its own English for programs; the page
+# prints these.
+error.signin.wrong = ইউজারনেম বা পাসওয়ার্ড ভুল।
+error.signin.too-many = অনেকবার চেষ্টা হয়ে গেছে। এক মিনিট পরে আবার চেষ্টা করুন।
+error.signin.closed = একটা অ্যাকাউন্ট আগেই তৈরি হয়ে গেছে। অ্যাডমিনকে আপনার অ্যাকাউন্ট যোগ করতে বলুন।
+error.signin.restoring = একটা ব্যাকআপ ফিরিয়ে আনা হচ্ছে। একটু পরে আবার চেষ্টা করুন।
+error.signin.username = ইউজারনেমে ফাঁকা জায়গা থাকতে পারে না, আর সেটা বড়জোর 64 অক্ষরের হতে পারে।
 shell.password.temporary.title = নিজের পাসওয়ার্ড বেছে নিন
 shell.password.temporary.prose = যে পাসওয়ার্ডে ঢুকলেন সেটা অ্যাডমিনের দেওয়া। লাইব্রেরি খুলতে এমন একটা পাসওয়ার্ড দিন যা শুধু আপনি জানেন।
 # The toast on a successful login. {name} is the account's username.
@@ -933,7 +940,7 @@ common.form.reason.sentence = {reason}।
 shell.onboarding.title = টিপ্পনীতে স্বাগত
 shell.onboarding.subtitle.prose = এই প্রথম অ্যাকাউন্টটাই হবে অ্যাডমিন।
 shell.onboarding.cta.label = অ্যাডমিন অ্যাকাউন্ট তৈরি করুন
-shell.onboarding.microcopy.prose = একজন ইউজার তৈরি হলে এই পাতা আর দেখা যাবে না
+shell.onboarding.microcopy.prose = প্রথম অ্যাকাউন্টটা তৈরি হয়ে গেলে এই পাতা আর দেখা যাবে না।
 
 # --- restoring a backup INSTEAD of creating an account: the moving-to-a-new-box
 # path, offered on the first-run screen.
@@ -943,8 +950,8 @@ shell.restore.source.aria = কোথা থেকে ফেরাবেন
 shell.restore.source.server.label = এই সার্ভার
 shell.restore.source.file.label = একটা ফাইল
 # {date} is when the archive this server keeps was made, in bold.
-shell.restore.server.dated.prose = {date} তারিখের আর্কাইভ
-shell.restore.server.empty.prose = এই সার্ভারের ব্যাকআপ ফোল্ডারে কিছু নেই
+shell.restore.server.dated.prose = {date} তারিখের আর্কাইভ।
+shell.restore.server.empty.prose = এই সার্ভারের ব্যাকআপ ফোল্ডারে কিছু নেই।
 shell.restore.file.aria = ফেরানোর জন্য ব্যাকআপ ফাইল বাছুন
 shell.restore.file.choose.label = ব্যাকআপ ফাইল বাছুন…
 shell.restore.passphrase.placeholder = আর্কাইভের পাসফ্রেজ
@@ -954,7 +961,7 @@ shell.restore.password.named.label = ‘{name}’ অ্যাকাউন্ট
 shell.restore.password.placeholder = যে পাসওয়ার্ডে এনক্রিপ্ট করা হয়েছিল
 shell.restore.password.recoverable.prose = আর্কাইভটা এই সার্ভারেই তৈরি হয়ে থাকলে সার্ভারের নিজের রিকভারি চাবিতেই খুলবে — তখন ওই অ্যাকাউন্টের যে কোনও পাসওয়ার্ড দিলেই চলে।
 shell.restore.password.era.prose = আর্কাইভ যখন তৈরি হয়, তখন ওই অ্যাকাউন্টের যে পাসওয়ার্ড ছিল, সেটা।
-shell.restore.unkeyed.prose = এই আর্কাইভ 1.4.1-এর আগের, এতে কোনও চাবি নেই
+shell.restore.unkeyed.prose = এই আর্কাইভ 1.4.1-এর আগের, এতে কোনও চাবি নেই।
 shell.restore.uploading.busy = আপলোড হচ্ছে… {percent}%
 shell.restore.toast.done = ফিরিয়ে আনা হয়েছে · আবার লগ ইন করুন
 
@@ -1041,7 +1048,7 @@ error.validate.backup-file-required = একটা ব্যাকআপ ফা�
 error.validate.backup-absent = এই সার্ভারে কোনও ব্যাকআপ নেই
 error.validate.archive-passphrase-required = আর্কাইভের পাসফ্রেজ লিখুন
 error.validate.archive-password-required = যে পাসওয়ার্ডে এনক্রিপ্ট করা হয়েছিল, সেটা লিখুন
-error.restore.failed = ফিরিয়ে আনা গেল না
+error.restore.failed = ফিরিয়ে আনা গেল না।
 
 # ---------------------------------------------------------------------------
 # settings.* — Settings.jsx. The cards migrated in this pass: multi-author
@@ -1499,8 +1506,8 @@ anthologies.fill.dates.to = {date} পর্যন্ত রাখা
 
 anthologies.eg.hide-credit = সেনেকা · লেখক
 anthologies.eg.hide-source = অন দ্য শর্টনেস অফ লাইফ
-anthologies.eg.show-locator = অধ্যায় ৪ · পৃ. ১১২
-anthologies.eg.show-date = ৩ মার্চ ২০২৬-এ রাখা
+anthologies.eg.show-locator = অধ্যায় 4 · পৃ. 112
+anthologies.eg.show-date = 3 মার্চ 2026-এ রাখা
 anthologies.eg.hide-commentary = “এই লাইনটা যেখানে ঘোরে” — আপনার নোট
 anthologies.eg.hide-colour = বাঁ দিকের হলুদ দাগ
 anthologies.eg.author = সেনেকা
@@ -1508,15 +1515,15 @@ anthologies.eg.director = হৃষীকেশ মুখোপাধ্যা�
 anthologies.eg.translator = সি. ডি. এন. কস্টা
 anthologies.eg.editor = বেটি র‍্যাডিস
 anthologies.eg.publisher = পেঙ্গুইন
-anthologies.eg.year = ১৯৬৯
+anthologies.eg.year = 1969
 anthologies.eg.series = গ্রেট আইডিয়াজ
 anthologies.eg.subtitle = ও অন্যান্য রচনা
 anthologies.eg.isbn = 978-0-14-303795-9
-anthologies.eg.pages = ১১২ পৃষ্ঠা
+anthologies.eg.pages = 112 পৃষ্ঠা
 anthologies.eg.media-type = পেপারব্যাক
 anthologies.eg.bio = রোমান স্টোয়িক, নিরোর শিক্ষক
-anthologies.eg.born = জন্ম খ্রি.পূ. ৪
-anthologies.eg.died = মৃত্যু ৬৫ খ্রি.
+anthologies.eg.born = জন্ম খ্রি.পূ. 4
+anthologies.eg.died = মৃত্যু 65 খ্রি.
 anthologies.eg.links = উইকিপিডিয়া
 anthologies.eg.portrait = লাইনের পাশে তাঁর ছবি
 anthologies.eg.signature = লাইনের নিচে তাঁর সই
@@ -1608,7 +1615,7 @@ anthologies.front.description.label = বিবরণ
 anthologies.drag.aria = টেনে সরান। তীরচিহ্নের কী দিয়ে এক ঘর করে সরানো যায়।
 anthologies.move-to.label = অন্য জায়গায় নিন…
 anthologies.move-to.title = অন্য জায়গায় নিন
-anthologies.move-to.field = অংশের নম্বর (১ থেকে {max})
+anthologies.move-to.field = অংশের নম্বর (1 থেকে {max})
 anthologies.move-to.body = এটা সেই নম্বরের অংশ হবে; শিরোনাম গোনা হয় না।
 anthologies.group.none = কিছুই না
 anthologies.group.work = রচনা
@@ -1996,7 +2003,7 @@ book.field.author.info = এক লাইনে একাধিক লেখক 
 book.field.translator.info = কে অনুবাদ করেছেন। লেখকের মতোই তাঁর নিজের পাতা হয়, এই বইয়ের পাতায় নাম থাকে — কিন্তু গ্রন্থাগারে বা উদ্ধৃতিতে নয়।
 book.field.editor.info = কে সংকলন বা সম্পাদনা করেছেন — সংকলনে প্রায়ই এটাই আসল নাম। লেখকের লাইনের মতোই বিভাজক চিহ্ন খাটে।
 book.field.series.info = বইটা কোন সিরিজের। গ্রন্থাগারে এই ধরে সাজানো যায়, আর পাশের নম্বর ধরে ক্রম ঠিক হয়।
-book.field.isbn.info = ১০ বা ১৩ অঙ্ক, হাইফেন থাকলেও চলে; ১০ অঙ্কের ISBN ১৩ অঙ্কে রাখা হয়। বই খুঁজতে আর ভালো কভার বা বিবরণ পেতে লাগে।
+book.field.isbn.info = 10 বা 13 অঙ্ক, হাইফেন থাকলেও চলে; 10 অঙ্কের ISBN 13 অঙ্কে রাখা হয়। বই খুঁজতে আর ভালো কভার বা বিবরণ পেতে লাগে।
 book.field.subtitle.info = মলাটে শিরোনামের নিচের লাইন, যেমন "একটি উপন্যাস"। এটা এই সংস্করণের, তাই শিরোনাম থেকে আলাদা রাখা হয়।
 book.field.publisher.info = আপনার কপি কারা ছেপেছে। Google Books আপনার সংস্করণ ধরে উত্তর দেয়, তাই সেটাই আগে; Open Library বইটার সব প্রকাশকের নাম দেয়।
 book.field.pages.info = প্রকাশকের হিসেবে বইয়ের পাতার সংখ্যা। আপনি এখন কোন পাতায়, সেটা আলাদা — পড়ার অগ্রগতির সঙ্গে রাখা থাকে।
@@ -3388,9 +3395,9 @@ settings.abs.sync.action = এখনই সিঙ্ক করুন
 settings.abs.sync.started = সিঙ্ক শুরু হয়েছে
 settings.abs.disconnect.action = সংযোগ বিচ্ছিন্ন করুন
 settings.abs.disconnected = সংযোগ বিচ্ছিন্ন হল। আপনার বই থেকে যাবে।
-settings.abs.last = শেষ সিঙ্ক {when}: {linked}, {missing}টি পাওয়া যাচ্ছে না। প্রতি ১৫ মিনিটে চলে।
-settings.abs.never = এখনও সিঙ্ক হয়নি। প্রতি ১৫ মিনিটে চলে।
-settings.abs.linked.one = ১টি বই যুক্ত
+settings.abs.last = শেষ সিঙ্ক {when}: {linked}, {missing}টি পাওয়া যাচ্ছে না। প্রতি 15 মিনিটে চলে।
+settings.abs.never = এখনও সিঙ্ক হয়নি। প্রতি 15 মিনিটে চলে।
+settings.abs.linked.one = 1টি বই যুক্ত
 settings.abs.linked.other = {n}টি বই যুক্ত
 settings.abs.syncing = এখন সিঙ্ক হচ্ছে।
 settings.abs.job.link = কাজের তালিকায় দেখুন
@@ -3426,7 +3433,7 @@ settings.grimmory.disconnect.action = বিচ্ছিন্ন করুন
 settings.grimmory.disconnected = বিচ্ছিন্ন করা হয়েছে। আপনার বই, উদ্ধৃতি ও রেটিং থেকে যাবে।
 settings.grimmory.last = শেষ সিঙ্ক {when}: {linked}, {missing}টি পাওয়া যাচ্ছে না।
 settings.grimmory.never = এখনও সিঙ্ক হয়নি। এখনই সিঙ্ক চাপুন।
-settings.grimmory.linked.one = ১টি বই যুক্ত
+settings.grimmory.linked.one = 1টি বই যুক্ত
 settings.grimmory.linked.other = {n}টি বই যুক্ত
 settings.grimmory.syncing = এখন সিঙ্ক হচ্ছে।
 settings.grimmory.last.failed = শেষ সিঙ্ক শেষ হয়নি: {message}
@@ -3453,7 +3460,7 @@ settings.koreader.address.note = কোরিডার সার্ভার চ
 settings.koreader.copy.label = কপি
 settings.koreader.code.make = যুক্ত করার কোড বানান
 settings.koreader.code.label = যুক্ত করার কোড
-settings.koreader.code.note.one = একবারই চলে। আর ১ মিনিট আছে।
+settings.koreader.code.note.one = একবারই চলে। আর 1 মিনিট আছে।
 settings.koreader.code.note.other = একবারই চলে। আর {count} মিনিট আছে।
 settings.koreader.code.failed = যুক্ত করার কোড বানানো গেল না।
 settings.koreader.steps.label = ধাপ
@@ -3583,7 +3590,7 @@ settings.keys.noun.domain = ডোমেন
 # a PIN, so it appears as itself.
 settings.keys.noun.pin = PIN
 
-settings.keys.google.hint = ঐচ্ছিক; দিনে মোটামুটি ১,০০০-এর বেশি খোঁজ হলে তবেই লাগে। console.cloud.google.com → Books API চালু করুন → একটা চাবি তৈরি করুন।
+settings.keys.google.hint = ঐচ্ছিক; দিনে মোটামুটি 1,000-এর বেশি খোঁজ হলে তবেই লাগে। console.cloud.google.com → Books API চালু করুন → একটা চাবি তৈরি করুন।
 settings.keys.google.placeholder = Google Books API চাবি — ঐচ্ছিক
 settings.keys.tmdb.hint = সিনেমা আর শো-এর জন্য, TheTVDB-র পরে চেষ্টা হয়। themoviedb.org → Settings → API → বিনামূল্যের v3 চাবি (v4 টোকেনেও চলে)। অ্যাপের ভেতরের ভাগ করা চাবির বদলে এটা খাটে।
 settings.keys.tmdb.placeholder = TMDB v3 চাবি বা v4 টোকেন — সঙ্গে আসাটাকে সরিয়ে দেয়

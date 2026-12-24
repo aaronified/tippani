@@ -336,7 +336,7 @@ export function narrowFacetOptions(options, typed, limit = 8) {
   const ranked = []
   for (const o of options) {
     // The other spellings count as names too: `language:bn` still finds Bengali.
-    const names = [o.label, ...(o.values || [])].map(foldText)
+    const names = [o.label, ...(o.values || []), ...(o.aka || [])].map(foldText)
     let rank = -1
     let dist = 0
     if (names.some((f) => f.startsWith(q) || f.split(/\s+/).some((w) => w.startsWith(q)))) rank = 0

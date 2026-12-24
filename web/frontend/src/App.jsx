@@ -39,7 +39,7 @@ const Settings = lazy(() => import('./Settings.jsx'))
 const CleanupPage = lazy(() => import('./CleanupPage.jsx'))
 const ChecksPage = lazy(() => import('./ChecksPage.jsx'))
 import { applyColors, applyContrast, applyTheme } from './theme.js'
-import { applyLocale, localeActive, useLocale } from './i18n.js'
+import { applyLocale, forgetPick, localeActive, pickedLocale, rememberPick, useLocale } from './i18n.js'
 import { LanguagePicker } from './locale.jsx'
 import {
   CONTENT_TABS,
@@ -123,7 +123,7 @@ import { PageHelp, ScreenHelpSheet } from './help.jsx'
 import { t, tNodes } from './i18n.js'
 import ProxyNotice from './proxyNotice.jsx'
 import { UserAvatar } from './avatar.jsx'
-import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, sniffArchiveKey } from './secret.js'
+import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey, sniffArchiveKey } from './secret.js'
 import { bookPasses, moviePasses } from './libraryGaps.js'
 
 // DEMO: the read-only GitHub Pages build (VITE_DEMO=1). A fetch shim (demo/
@@ -230,7 +230,20 @@ export default function App() {
       // this is what carries the choice to the reader's other devices. applyLocale
       // writes the device-local mirror as a side effect, so the next boot's
       // pre-session screens open in the same language rather than in the default.
-      applyLocale(user.preferences?.locale || '')
+      // An account that has never chosen takes the one picked on the screen the
+      // reader has just come from (W-138), and keeps it.
+      const own = user.preferences?.locale || ''
+      const picked = pickedLocale()
+      applyLocale(own || picked)
+      // Not before the reader has a password of their own: the server refuses the
+      // write until then, so the pick is held and written on the next pass.
+      if (picked && !user.must_change_password) {
+        forgetPick()
+        if (!own) {
+          onPreferences({ locale: picked })
+          json('PUT', '/auth/me/preferences', { locale: picked })
+        }
+      }
       applyLanguageMarks(user.preferences || {})
       // AFTER applyLocale, and the order is load-bearing: the faces are per UI
       // LANGUAGE now, so applyFonts has to be told which language is rendering —
@@ -342,18 +355,19 @@ async function refreshMe() {
 
 // CredentialForm is the shared username/password form for login and
 // onboarding; `film` picks the film-dark primary button (§6).
-function CredentialForm({ header, action, cta, microcopy, film = false, onSuccess, footer = null }) {
+function CredentialForm({ header, action, cta, microcopy, film = false, onSuccess, footer = null, language = null }) {
   // Signing up sets a password; logging in only proves one. The rules apply to
   // the former (see `missing` below).
   const signup = action !== '/auth/login'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  // The refusal, not its sentence: the language can be changed while it is up.
+  const [failure, setFailure] = useState(null)
   const [busy, setBusy] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
-    setError('')
+    setFailure(null)
     setBusy(true)
     try {
       const r = await globalThis.fetch(apiURL(action), {
@@ -370,7 +384,8 @@ function CredentialForm({ header, action, cta, microcopy, film = false, onSucces
           return onSuccess(me)
         }
       }
-      setError((await r.json().catch(() => ({}))).error || t('error.generic'))
+      const words = (await r.json().catch(() => ({}))).error
+      setFailure({ key: signInProblemKey(r.status, words), words })
     } finally {
       setBusy(false)
     }
@@ -404,7 +419,7 @@ function CredentialForm({ header, action, cta, microcopy, film = false, onSucces
         onChange={(e) => setPassword(e.target.value)}
       />
       <div className="mt-3">
-        <ErrorText>{error}</ErrorText>
+        <ErrorText>{failure && (failure.key ? t(failure.key) : failure.words || t('error.generic'))}</ErrorText>
       </div>
       {/* Greyed with the reason on it until both fields can be accepted. Logging
           IN only needs something typed — an old password that predates the
@@ -416,6 +431,7 @@ function CredentialForm({ header, action, cta, microcopy, film = false, onSucces
       {missing && password.length > 0 && <p className="microcopy mt-2 text-center">{t('common.form.reason.sentence', { reason: missing })}</p>}
       {footer}
       {microcopy && <p className="microcopy mt-5 text-center">{microcopy}</p>}
+      {language}
     </form>
   )
 }
@@ -524,8 +540,8 @@ export function Onboarding({ onDone, backup }) {
           creating an admin account in a language they may not read. The choice is
           device-local until the account exists; Settings then carries it onto the
           account (design §4). */}
-      <div className="hand-card w-full max-w-sm p-8">
-        <LanguagePicker titleKey="onboarding.language.title" />
+      <div className="hand-card language-row w-full max-w-sm p-8">
+        <LanguagePicker titleKey="onboarding.language.title" onPick={rememberPick} />
       </div>
       <CredentialForm
         header={
@@ -629,9 +645,11 @@ export function Login({ onLogin, oidc = null, fwd = null }) {
   useEffect(() => {
     applyTheme({ materialSet: 'film-assembly', theme: 'dark' })
   }, [])
-  // Picked once per mount rather than per render: re-rolling on every keystroke
-  // would make the line flicker while somebody types their password.
-  const [epigraph] = useState(pickEpigraph)
+  // Rolled once per mount rather than per render: re-rolling on every keystroke
+  // would make the line flicker while somebody types their password. The roll and
+  // not the line is kept, so the line follows a change of language.
+  const [roll] = useState(Math.random)
+  const epigraph = pickEpigraph(() => roll)
   const base = useFrameBase()
   return (
     <main
@@ -660,6 +678,13 @@ export function Login({ onLogin, oidc = null, fwd = null }) {
               </>
             }
             action="/auth/login"
+            // Last in the card: a reader picks a language once and signs in often,
+            // and a list of languages is read by its own names.
+            language={(
+              <div className="language-row language-row-mid mt-4 flex justify-center">
+                <LanguagePicker bare onPick={rememberPick} />
+              </div>
+            )}
             footer={(<>
               <ProxyNotice fwd={fwd} />
               {oidc && <SingleSignOnButton name={oidc.name} />}

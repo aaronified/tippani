@@ -833,6 +833,15 @@
   .tp-select { position: relative; display: inline-block; }
   /* As wide as the name it holds, with a floor: a fixed width cut "English · 100%" to "English · 10…" at large type. */
   .language-select { width: max-content; min-width: 230px; max-width: 100%; }
+  /* On a phone narrower than 390 the sign-in and first-run cards are narrower
+     than that floor, and there it gives way. Not in Settings, whose row is as
+     wide as its contents, so a share of it would be no floor at all. */
+  @media (max-width: 389px) {
+    /* The picker's box takes the card's width, so that 100% means the card. */
+    .language-row > div { flex: 1; min-width: 0; }
+    .language-row .language-select { min-width: min(230px, 100%); }
+    .language-row-mid .language-select { display: block; margin-inline: auto; }
+  }
   .tp-select-trigger {
     display: inline-flex;
     align-items: center;
@@ -2546,11 +2555,15 @@
     border: 1px solid var(--holes-border);
     box-shadow: var(--holes-glow);
   }
+  /* The frame code takes a line of its own before the caption is broken in two. */
   .edge-row {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    column-gap: .6em;
     padding: 2px 20px 6px;
   }
+  .edge-row > span + span { margin-inline-start: auto; }
   .frame-code, .edge-row > span {
     font-family: var(--font-mono);
     font-style: var(--font-mono-style);
@@ -2562,6 +2575,17 @@
     text-transform: uppercase;
     color: color-mix(in srgb, var(--amber) 55%, transparent);
   }
+  /* The sign-in screen is drawn before there is an account, so no type size has
+     been set and this print is at the inherited size: at .3em the caption and its
+     frame code are wider than a phone's strip (W-059). The air comes in and the
+     size does not. Screens inside a session keep the tracking: they fit. */
+  @media (max-width: 768px) { [data-screen-label="login"] .edge-row > span { letter-spacing: .12em; } }
+
+  /* Tracking is drawn for Latin capitals. Bengali is written joined along its
+     headstroke, and letter-spacing pulls each cluster away from the next, so a
+     word reads as loose pieces (W-139). !important because a few sites set it in
+     a style attribute, and they are Bengali sites too in this language. */
+  :lang(bn), :lang(bn)::before, :lang(bn)::after { letter-spacing: normal !important; }
 
   /* ---- v3 sticker layer (flow.jsx): an uploaded transparent image pinned to a
      quote's corner, the quote flowing around it (pretext computes per-line

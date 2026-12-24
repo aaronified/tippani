@@ -1,5 +1,6 @@
 // THE WHOLE VOCABULARY A JOURNEY GETS: see, gone, press, hold, type, valueOf,
-// chosen, onScreen.
+// chosen, onScreen, and the measurements a person makes by looking (sideways,
+// splitWords, linesOf, letterGap, edgesOf, offTheLine).
 //
 // IT IS DELIBERATELY SMALL, and what it leaves out is the point. There is no
 // `click('.tp-filter-chip')`, no `$('[data-testid=…]')`, no `evaluate(() =>
@@ -576,6 +577,67 @@ export function screenVerbs(getPage) {
     return [...found]
   })
 
+  // linesOf — ON HOW MANY LINES THESE WORDS ARE DRAWN. A number of sorts, like
+  // `sideways` and `splitWords`: a caption folded between two of its words reads
+  // exactly the same as one on a single line, and only where the words are drawn
+  // says which it is. The words name the smallest element on the screen whose
+  // text holds them, and a line is counted where the text sits more than half a
+  // line below the one before.
+  const linesOf = (words) => page().evaluate((want) => {
+    const fold = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase()
+    const w = fold(want)
+    const holding = [...document.querySelectorAll('body *')].filter((el) => {
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 && fold(el.innerText || '').includes(w)
+    })
+    const smallest = holding.filter((el) => !holding.some((o) => o !== el && el.contains(o)))
+    if (smallest.length === 0) throw new Error(`nothing on this screen says ${JSON.stringify(want)}`)
+    return Math.max(...smallest.map((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const rects = [...range.getClientRects()].filter((x) => x.width > 0 && x.height > 0).sort((a, b) => a.top - b.top)
+      let lines = 0
+      let last = null
+      for (const x of rects) {
+        if (!last || x.top - last.top > last.height / 2) { lines += 1; last = x }
+      }
+      return lines
+    }))
+  }, words)
+
+  // letterGap — HOW FAR APART THE LETTERS OF THESE WORDS ARE PUSHED, in pixels, 0
+  // where they sit as the face draws them. Bengali is joined along its headstroke,
+  // so any push at all shows as a word in loose pieces, and `innerText` reports it
+  // whole either way. The words are found as `linesOf` finds them; where several
+  // places say them, the widest push answers.
+  const letterGap = (words) => page().evaluate((want) => {
+    const fold = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase()
+    const w = fold(want)
+    const holding = [...document.querySelectorAll('body *')].filter((el) => {
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 && fold(el.innerText || '').includes(w)
+    })
+    const smallest = holding.filter((el) => !holding.some((o) => o !== el && el.contains(o)))
+    if (smallest.length === 0) throw new Error(`nothing on this screen says ${JSON.stringify(want)}`)
+    return Math.max(...smallest.map((el) => parseFloat(getComputedStyle(el).letterSpacing) || 0))
+  }, words)
+
+  // edgesOf — WHERE A CONTROL BEGINS AND ENDS ACROSS THE SCREEN, in pixels from
+  // the left. A control wider than the card it sits in still answers to its name
+  // and can still be pressed, so only its sides against its neighbours' say that
+  // it has spilled.
+  async function edgesOf(name, opts) {
+    const el = await find('press', name, opts)
+    try {
+      return await el.evaluate((node) => {
+        const r = node.getBoundingClientRect()
+        return { left: Math.round(r.left), right: Math.round(r.right) }
+      })
+    } finally {
+      await el.dispose()
+    }
+  }
+
   // offTheLine — THE GLYPHS BESIDE THESE WORDS THAT ARE NOT ON A LINE OF THEM, one
   // short description each, and none where every drawing sits on a line of its
   // words. A number of sorts, like `sideways` and `splitWords`, and for the same
@@ -738,5 +800,5 @@ export function screenVerbs(getPage) {
     }
   }
 
-  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, offTheLine, inReach, said }
+  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, linesOf, letterGap, edgesOf, offTheLine, inReach, said }
 }

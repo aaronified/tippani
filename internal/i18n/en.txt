@@ -78,7 +78,7 @@ settings.language.info.body = English and Bengali are built in. To add another, 
 # Shown under the picker when the stored language names a file that is no longer
 # on disk. {code} is what was stored, {name} is the language showing instead.
 settings.language.missing = {code} is not installed — showing {name}.
-# The language chooser on the first-run screen, above the account form.
+# The language chooser above the account form on the first-run screen, and under it on the sign-in screen.
 onboarding.language.title = Language
 # One row of the picker: the language's own name, then how complete it is.
 # {name} is the language's _name, {percent} is a whole number.
@@ -918,7 +918,14 @@ common.field.passphrase.label = Passphrase
 # shortest allowed and {b} the longest.
 shell.login.password.range.placeholder = password ({a}–{b})
 shell.login.cta.label = Sign in
-shell.login.microcopy.prose = locked out? an admin can reset your password
+shell.login.microcopy.prose = Locked out? An admin can reset your password.
+# Why a sign-in, or making the first account, was refused. The server answers in its own English for programs; the page
+# prints these.
+error.signin.wrong = Wrong username or password.
+error.signin.too-many = Too many tries. Wait a minute, then try again.
+error.signin.closed = An account already exists. Ask an admin to add you.
+error.signin.restoring = A backup is being restored. Try again shortly.
+error.signin.username = A username can’t have spaces, and is at most 64 characters.
 shell.password.temporary.title = Choose your own password
 shell.password.temporary.prose = An admin set the password you signed in with. Pick one only you know to open your library.
 # The toast on a successful login. {name} is the account's username.
@@ -942,7 +949,7 @@ common.form.reason.sentence = {reason}.
 shell.onboarding.title = Welcome to tippani
 shell.onboarding.subtitle.prose = This first account becomes the admin.
 shell.onboarding.cta.label = Create admin account
-shell.onboarding.microcopy.prose = onboarding closes once a user exists
+shell.onboarding.microcopy.prose = This page closes once the first account exists.
 
 # --- restoring a backup INSTEAD of creating an account: the moving-to-a-new-box
 # path, offered on the first-run screen.
@@ -952,8 +959,8 @@ shell.restore.source.aria = Restore from
 shell.restore.source.server.label = This server
 shell.restore.source.file.label = A file
 # {date} is when the archive this server keeps was made, in bold.
-shell.restore.server.dated.prose = archive from {date}
-shell.restore.server.empty.prose = nothing in this server’s backups folder
+shell.restore.server.dated.prose = Archive from {date}.
+shell.restore.server.empty.prose = Nothing in this server’s backups folder.
 shell.restore.file.aria = Choose a backup file to restore
 shell.restore.file.choose.label = Choose backup file…
 shell.restore.passphrase.placeholder = the archive’s passphrase
@@ -962,7 +969,7 @@ shell.restore.password.named.label = Password for ‘{name}’
 shell.restore.password.placeholder = the password it was sealed with
 shell.restore.password.recoverable.prose = If this server made the archive, its recovery key opens it and any password of that account will do.
 shell.restore.password.era.prose = The password that account had when the archive was made.
-shell.restore.unkeyed.prose = this archive predates 1.4.1 and carries no key
+shell.restore.unkeyed.prose = This archive predates 1.4.1 and carries no key.
 shell.restore.uploading.busy = Uploading… {percent}%
 shell.restore.toast.done = restored · log in again
 
@@ -1048,7 +1055,7 @@ error.validate.backup-file-required = Choose a backup file
 error.validate.backup-absent = No backup on this server
 error.validate.archive-passphrase-required = Enter the archive’s passphrase
 error.validate.archive-password-required = Enter the password it was sealed with
-error.restore.failed = restore failed
+error.restore.failed = The restore failed.
 
 # ---------------------------------------------------------------------------
 # settings.* — Settings.jsx. The cards migrated in this pass: multi-author

@@ -171,3 +171,41 @@ it('refuses an option a list does not offer, and says what it does offer', async
 
   nothingThrew()
 })
+
+// THE TWO MEASUREMENTS OF HOW WORDS ARE DRAWN. The words are laid on the page
+// from setup, as the cover above is: the guarantee needs a fold and a push that
+// are certain, whatever the app's screens do today.
+it('counts the lines words are folded onto, and the push between their letters', async () => {
+  await app.goto('/')
+  await app.page.evaluate(() => {
+    const narrow = document.createElement('p')
+    narrow.style.cssText = 'width:6ch;letter-spacing:4px;position:fixed;top:0;left:0;z-index:9999'
+    narrow.textContent = 'kettle drum'
+    const wide = document.createElement('p')
+    wide.style.cssText = 'white-space:nowrap;letter-spacing:normal;position:fixed;bottom:0;left:0;z-index:9999'
+    wide.textContent = 'lantern glass'
+    document.body.append(narrow, wide)
+  })
+
+  expect(await app.linesOf('kettle drum')).toBe(2)
+  expect(await app.linesOf('lantern glass')).toBe(1)
+  expect(await app.letterGap('kettle drum')).toBe(4)
+  expect(await app.letterGap('lantern glass')).toBe(0)
+  await expect(app.linesOf('nowhere on any screen')).rejects.toThrow(/nothing on this screen says/)
+
+  nothingThrew()
+})
+
+it('says where a control begins and ends across the screen', async () => {
+  await app.goto('/')
+  await app.page.evaluate(() => {
+    const b = document.createElement('button')
+    b.textContent = 'thimble'
+    b.style.cssText = 'position:fixed;left:30px;top:0;width:120px;z-index:9999'
+    document.body.append(b)
+  })
+
+  expect(await app.edgesOf('thimble')).toEqual({ left: 30, right: 150 })
+
+  nothingThrew()
+})

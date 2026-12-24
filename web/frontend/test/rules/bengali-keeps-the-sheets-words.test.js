@@ -30,6 +30,9 @@ const RETIRED = [
   // কুইজ as a loan while v3.7 said অনুশীলনী, and the owner settled it on 29
   // September: "অনুশীলনী it is".
   { was: /কুইজ/u, now: 'অনুশীলনী' },
+  // Numbers, not a word: the sheet's "Digits are Western", so that a line does not
+  // mix the two with the dates and counts the app formats itself (W-142).
+  { was: /[০-৯]+/u, now: 'Western digits' },
 ]
 
 function values() {
