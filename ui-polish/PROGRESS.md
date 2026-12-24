@@ -207,3 +207,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#337 closed (tippani-app#390, 7853d992), filed tippani-app#391. App fixer started on tippani-app#338.
 - 2026-12-24: tippani#180 closed (tippani#209, 68d14a0a), filed tippani#210 and tippani-app#393. Server fixer started on tippani#182.
 - 2026-12-24: tippani-app#338 closed (tippani-app#392, fd3f01c9), filed tippani-app#394. App fixer started on tippani-app#339.
+- 2026-12-24: owner decided W-202 (tippani#182): keep the glyph-only prune button. Not to be changed; close #182 with W-202 as declined.
