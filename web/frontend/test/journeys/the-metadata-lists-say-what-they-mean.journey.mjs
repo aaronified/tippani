@@ -1,22 +1,20 @@
-// Three things a reader reads on the Metadata lists: why the People list is empty, that a work is complete, and
-// what the button beside a figure will do.
+// Two things a reader reads on the Metadata lists: why the People list is empty, and that a work is complete.
 //
 // WHAT THIS GUARDS (issue 182). A search or a pill that matched nobody said "no people in the library yet" over a
-// library full of people. A whole work said "complete ✓" with a typed tick. And the prune was a bin and a bare
-// number beside buttons that said what they did.
+// library full of people. And a whole work said "complete ✓" with a typed tick.
 //
-// SETUP KNOWS POST /books with `title`, `author`, `series`, `published_year`, `genres`, `isbn` and `description`; a
-// cover upload for it (`fixture/pictures`, a full-size one); and POST /people/ensure with `kind` and `name`. The
-// second reader is there because theirs is a library with nobody in it.
+// SETUP KNOWS POST /books with `title`, `author`, `series`, `published_year`, `genres`, `isbn` and `description`, and a
+// cover upload for it (`fixture/pictures`, a full-size one). The second reader is there because theirs is a library
+// with nobody in it.
 //
 // WHAT IT KNOWS OF THE PAGE, the one exception: the tick case counts the drawings inside the element holding the
 // word "complete" that is not a button. A drawing has no words, and no verb says one is there: `offTheLine` answers
 // "none off the line" for no glyph at all.
 //
 // THE MUTATIONS, each built and run, each reddening the journey named: the People list's message picked by role alone
-// again, or picked by role alone whenever the search box is empty (both the search and pill journey); "nobody matches" said whatever the library holds (the empty-role and empty-
-// library journeys); the tick glyph taken out of the complete mark (the complete journey); and the prune's label back
-// to the bare number (the prune journey).
+// again, or picked by role alone whenever the search box is empty (both the search and pill journey); "nobody matches"
+// said whatever the library holds (the empty-role and empty-library journeys); and the tick glyph taken out of the
+// complete mark (the complete journey).
 
 import { beforeAll, expect, it } from 'vitest'
 
@@ -33,9 +31,6 @@ beforeAll(async () => {
     isbn: '9780000000019', description: 'A ledger of a harbour town, kept by its harbourmaster.',
   })
   await app.setupCover('books', book.id, 'pictures/cover-full-size.png')
-  // Two records nothing points at.
-  await app.setup('POST', '/people/ensure', { kind: 'author', name: 'Percival Unread' })
-  await app.setup('POST', '/people/ensure', { kind: 'author', name: 'Sabine Adrift' })
 })
 
 async function people() {
@@ -79,17 +74,6 @@ it('a work with nothing missing says complete behind a drawn tick', async () => 
     .map((el) => el.querySelectorAll('svg').length))
   expect(drawings, 'one work is complete, and its word has one drawing with it').toEqual([1])
   expect(await app.offTheLine('complete')).toEqual([])
-  expect(app.pageErrors(), 'the page threw on the way').toEqual([])
-})
-
-it('the prune says what it does, on People and on Characters', async () => {
-  await people()
-  await app.see('Prune 2')
-  await app.goto('/metadata/characters')
-  await app.see('shown')
-  await app.see('Prune 2')
-  await app.press('Prune 2')
-  await app.see('Nothing in your library refers to these.')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })
 

@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Metadata lists say what they mean.** A search or a pill that matched nobody on People
   said “no people in the library yet” over a library full of them; it now says nobody matches
   these filters. A work with nothing missing is marked with the app’s own tick where a typed one
-  was. And the button that prunes says “Prune 6” where it showed a bin and a bare number (#182).
+  was (#182).
 
 - **A portrait you give someone shows on their roles.** A role with no picture of its own showed
   a blank figure instead of the person’s portrait, and so did the row leading from a character

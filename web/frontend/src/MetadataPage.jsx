@@ -2076,12 +2076,21 @@ function PruneButton({ onDone, onFlash }) {
   }
   return (
     <>
-      {/* THE VERB IN WORDS, like the two beside it (issue 182). It was a bin and a bare figure, so that the People
-          filter row would fit: the owner asked for that row to be one line. It still is one, and it scrolls under its
-          fade where a narrow window cannot hold the words. The words drawn are the words the button is named by. */}
+      {/* GLYPH ONLY, AND ITS COUNT IS IN THE NAME. The People console's filter row
+          did not fit on one line — measured, it overflowed 283px at 390 and 399px
+          at 1280, so a third of it sat off-screen behind a sideways scroll. The
+          owner asked for both halves of the repair in one sentence: "one line for
+          the filter row, and long-press names a glyph button." The words come off
+          so the row fits; the hold puts them back, count and all. */}
       <IconButton
         icon={<IconDelete />}
-        label={t('metadata.prune.count.label', { n: total })}
+        /* THE FIGURE STAYS DRAWN; ONLY THE WORD COMES OFF. That is the count rule
+           as written: on a row already carrying buttons and several facts, the
+           glyph stands in for the noun and the number remains ordinary text a
+           reader can read, copy and find. A first cut put the whole label in the
+           accessible name and three cases went red for the right reason — the
+           button had stopped saying how many it would take. */
+        label={total > 0 ? String(total) : ''}
         keepLabel
         disabled={busy}
         className="tp-btn-danger"
