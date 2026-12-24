@@ -218,3 +218,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#14 and tippani#58 closed as not planned on the owner's word.
 - 2026-12-24: TODO for the next server fixer (tippani#197): in docs/wiki/Roadmap.md drop the Known bugs lines for #14 and #46 and open question 5 (#58-#60 are all closed); make Known bugs match the open bug issues it already lists.
 - 2026-12-24: tippani-app#265 and tippani-app#281 closed as not planned on the owner's word.
+- 2026-12-24: owner: "Complete the rest. Then we will start a beautification pass." The pass is not started and its scope is not yet given. #49 and tippani-app#296 stay parked.
