@@ -10809,6 +10809,22 @@ const SOURCE_KEYS = {
 export const sourceName = (slug) =>
   SOURCE_KEYS[slug] ? t(SOURCE_KEYS[slug]) : String(slug || "");
 
+// WHAT A SUPPLIER THAT DID NOT ANSWER IS SAID TO HAVE DONE, in one place: its row on
+// Metadata Sources and the line it gets under a picture search. `reason` is the
+// server's ("offline", "timeout", "unreachable"); anything else is an error it returned.
+export const sourceFailText = (reason, name) =>
+  t(`settings.sources.fail.${["offline", "timeout", "unreachable"].includes(reason) ? reason : "other"}.prose`, { source: name });
+
+// unansweredText is the line over a picture strip that came back empty while a
+// supplier did not answer, or "" when every one did. `tried` is the search's own
+// account of each rung; two rungs of one supplier are counted once.
+export function unansweredText(tried) {
+  const down = new Map((tried || []).filter((a) => a.failed).map((a) => [a.supplier, a.failed]));
+  if (!down.size) return "";
+  const offline = [...down.values()].every((why) => why === "offline");
+  return t(offline ? "settings.sources.offline-count.prose" : "settings.sources.failed-count.prose", { count: down.size });
+}
+
 // ProviderMark — a supplier's own mark, drawn as a mask so it wears the row's ink.
 //
 // IT REPLACES A CATEGORY GLYPH, AND THAT REVERSES A DECISION written a few lines above:

@@ -68,7 +68,8 @@ const imageSearchMax = 18
 // handleImageSearch: POST /images/search
 //
 //	{kind, title, author, year, isbn, asin, media_type, name}
-//	-> {images: [{url, thumb, source}], sources: {google: bool, amazon: bool}}
+//	-> {images: [{url, thumb, source}], sources: {google: bool, amazon: bool},
+//	    tried: [{source, supplier, hits, note, failed}]}
 //
 // `sources` is what the client needs to say something useful when the strip
 // comes back empty: "nothing found" and "nothing is configured" are different
@@ -225,20 +226,36 @@ func (s *Server) handleImageSearch(w http.ResponseWriter, r *http.Request) {
 	// was reached, which wiki it decided the work lives on, and whether the miss
 	// was the wiki or the page. Those are three different problems and only one of
 	// them is theirs to fix.
+	//
+	// `failed` is set where the supplier did not answer (failureReason, or "other"):
+	// a rung that could not ask is not a rung that found nothing. `supplier` is the
+	// name the reader knows, as `source` is the rung's.
 	type attempt struct {
-		Source string `json:"source"`
-		Hits   int    `json:"hits"`
-		Note   string `json:"note,omitempty"`
+		Source   string `json:"source"`
+		Supplier string `json:"supplier"`
+		Hits     int    `json:"hits"`
+		Note     string `json:"note,omitempty"`
+		Failed   string `json:"failed,omitempty"`
 	}
 	names := make([]string, 0, len(tiers))
 	tried := make([]attempt, 0, len(tiers))
 	for _, t := range tiers {
 		names = append(names, t.name)
-		hits := t.run(r.Context())
+		ctx, heard := metadata.Listen(r.Context())
+		hits := t.run(ctx)
 		add(hits...)
-		a := attempt{Source: t.name, Hits: len(hits)}
+		var failed error
+		if len(hits) == 0 {
+			failed = heard.Err()
+		}
+		who := faultSourceOf(t.name)
+		// The keyless cover address has no fault row of its own and is Amazon to a reader.
+		a := attempt{Source: t.name, Supplier: cmp.Or(who, "amazon"), Hits: len(hits)}
 		if t.note != nil {
 			a.Note = *t.note
+		}
+		if failed != nil {
+			a.Failed = cmp.Or(failureReason(failed), "other")
 		}
 		tried = append(tried, a)
 		// AND THE SERVER REMEMBERS, which is the half `tried` could never be.
@@ -250,14 +267,12 @@ func (s *Server) handleImageSearch(w http.ResponseWriter, r *http.Request) {
 		// state the owner reported ("google photo search is yielding zero results,
 		// zilch") and exactly what no screen in the app could say.
 		//
-		// A RUNG THAT RUNS IS A RUNG THAT WORKED, as far as this loop can tell: an
-		// imageTier's run() swallows its own errors and returns nil, so the third
-		// argument is always nil here and every rung is recorded as a successful
-		// call with a count. That is not a gap being papered over — it is why the
-		// EMPTY RUN exists rather than an error count. The note carries whatever
-		// the rung itself understood about the miss.
-		if who := faultSourceOf(t.name); who != "" {
-			s.recordLookup(faultAreaPictures, who, len(hits), a.Note, nil)
+		// A SUPPLIER THAT DID NOT ANSWER is recorded as a failed call, and one that
+		// answered with nothing as a call that found none, which is what the empty
+		// run counts. A reader who closed the page mid-search records neither
+		// (recordAsk).
+		if who != "" {
+			s.recordAsk(r.Context(), faultAreaPictures, who, len(hits), a.Note, failed)
 		}
 		if len(images) >= imageSearchMax {
 			break // the cap is spent, and it was spent from the top

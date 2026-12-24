@@ -163,8 +163,6 @@ The latest release is **3.21.0** and `[Unreleased]` is empty. Work is taken one 
 3. Scanned PDFs have no text layer and are refused. Add OCR, or leave them refused?
 4. Should the top bar take a typed token to search somewhere other than the page you are on? Searching the page is now the default
    on Settings, the metadata console and Stray marks, and the pill's ✕ leaves it for the library. Nothing typed does the same.
-5. Issues #58, #59 and #60 were shipped in 3.5.0 and are still open on GitHub. Close them? Closing the issue is what takes an item
-   off the roadmap ([ADR-0620](ADR-0620-Closing-The-Issue-Is-What-Takes-An-Item-Off-The-Roadmap-And.md)).
 
 **Leftover housekeeping.** Two agent worktrees remain under `.claude/worktrees` (`agent-a5e3796460a78da5c`,
 `agent-a69f8257601ac30aa`) with their branches, and the branch `claude/claude-kit-setup-8vfokb` holds five commits that were
@@ -196,21 +194,8 @@ of §7, is filed here as it is taken on.
 
 These are the open [bug issues](https://github.com/aaronified/tippani/issues?q=is%3Aopen+label%3Abug).
 
-- [#14](https://github.com/aaronified/tippani/issues/14): a catalogue export written by 1.1.0 or earlier can re-import as a book
-  into a library that does not hold that film. 1.1.1 made the export always write `type: movie` or `type: show`; older files carry
-  nothing identifying them. Imported back into the library they came from, they now come home: a file that names no kind, whose
-  every title is a film or show of yours and none a book, is read as the catalogue. Into any other library, re-export it or add a
-  `type:` line by hand. That half stays listed, because a detector cannot infer what the file never recorded.
-- [#46](https://github.com/aaronified/tippani/issues/46): Profile at 175% text scrolls 5 px sideways on a phone. (Its
-  avatars are circles now.)
 - [#49](https://github.com/aaronified/tippani/issues/49): under CPU throttling the film-line journey's second case lands on
   Sign in, as if the session cookie were dropped.
-- [#53](https://github.com/aaronified/tippani/issues/53): CI on main goes red on time budgets: httpapi near its 20-minute
-  `go test` timeout, and a journey case at 60 seconds.
-- [#54](https://github.com/aaronified/tippani/issues/54): the works filter journey's "complete" guard cannot fail for a
-  predicate that forgets a gap.
-- [#62](https://github.com/aaronified/tippani/issues/62): some works get no file from the scan: a leading "The" in a title,
-  AZW3-only books, and works with no subtitle file.
 
 ## Still to build from the source-file work
 

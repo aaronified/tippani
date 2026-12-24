@@ -22,7 +22,7 @@
 import { useEffect, useState } from 'react'
 import { json, errText } from './api.js'
 import { placeholderFor, t } from './i18n.js'
-import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconCheck, IconClose, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, Tally, toast, Toggle, Tooltip } from './ui.jsx'
+import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconCheck, IconClose, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip } from './ui.jsx'
 import { useMasonry } from './masonry.js'
 import { CardHead } from './prefRow.jsx'
 
@@ -98,11 +98,16 @@ function KeyField({ label, hint, set, placeholder, secret = true, value = '', on
 
   return (
     <div className="inline-field">
-      <div className={'inline-field-head' + (editing ? '' : ' is-flush')}>
-        <MonoLabel>{label}</MonoLabel>
-        {hint && <InfoDot text={hint} title={label} />}
-        {state && <span className={'inline-field-inline' + (saved ? '' : ' is-empty')}>{state}</span>}
-        {/* One item, so a head that wraps takes the tick and the cross together. */}
+      <div className={'inline-field-head key-head' + (editing ? '' : ' is-flush')}>
+        {/* THE WORDS WRAP AMONG THEMSELVES, and the tick and cross stay on the first
+            line's end. As three loose items beside the pair, a longer supplier's
+            name ("Google Books key") sent the pair to a line of its own while a
+            shorter one's stayed put. */}
+        <span className="key-said">
+          <MonoLabel>{label}</MonoLabel>
+          {hint && <InfoDot text={hint} title={label} />}
+          {state && <span className={'inline-field-inline' + (saved ? '' : ' is-empty')}>{state}</span>}
+        </span>
         <span className="key-verbs">
         {!editing ? (
           <FieldIconButton
@@ -280,7 +285,7 @@ function SourceRows({ admin, sources, faults = [], scrapeOn = false, info = null
         const dry = faults.filter((f) => f.source === row.source && f.kind === 'empty')
         const said = []
         if (failures.length > 0) {
-          said.push(['failed', t(`settings.sources.fail.${['offline', 'timeout', 'unreachable'].includes(why) ? why : 'other'}.prose`, { source: name })])
+          said.push(['failed', sourceFailText(why, name)])
         }
         if (dry.length > 0) {
           said.push(['failed', t('settings.sources.dry.label', { n: Math.max(...dry.map((f) => f.run || 0)) })])

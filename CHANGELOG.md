@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The supplier keys fit a phone.** The tick and cross stay beside each field’s name, and a
+  hint too long for its box ends in an ellipsis instead of stopping mid-word.
+
+- **A picture search that reached nobody says so.** With the server offline, or a supplier
+  refusing, the picker said “0 pictures” and Metadata › Sources said the supplier had answered
+  and found nothing. Both now say which supplier did not answer and why, and the candidates
+  under the picture’s address box take a line of their own.
+
 - **The Metadata lists say what they mean.** A search or a pill that matched nobody on People
   said “no people in the library yet” over a library full of them; it now says nobody matches
   these filters. A work with nothing missing is marked with the app’s own tick where a typed one

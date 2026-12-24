@@ -57,6 +57,8 @@ import {
   PanelHost,
   usePanelStack,
   sourceName,
+  sourceFailText,
+  unansweredText,
 } from './ui.jsx'
 
 // The second column's name, from the machine value the server sends. `actor_role`
@@ -639,7 +641,8 @@ export function usePicturePicker({
       {pics && (
         <span className="cast-row-pics">
           <span className="microcopy">
-            {pics.length ? t('cast.picture.pick.prose') : t('cast.picture.pick.none')}
+            {/* "Try another name" is the wrong advice where nobody was reached. */}
+            {pics.length ? t('cast.picture.pick.prose') : unansweredText(tried) || t('cast.picture.pick.none')}
           </span>
           {/* THE ATTEMPTS, SHOWN WHERE THE PICTURES ARE NOT. Drawn whenever the
               strip came back empty — that is the moment a reader needs to know
@@ -654,10 +657,15 @@ export function usePicturePicker({
               nothing, which is the sentence that tells them to paste the address. */}
           {tried && tried.length ? (
             <span className="cast-row-tried">
-              {tried.map((a) => (
+              {tried.map((a) => a.failed ? (
+                // NOT "0 pictures": this one was never able to say how many it has.
+                <span key={a.source} className="microcopy" style={{ display: 'block', color: 'var(--error)' }}>
+                  {sourceFailText(a.failed, sourceName(a.supplier))}
+                </span>
+              ) : (
                 <span key={a.source} className="microcopy" style={{ display: 'block', color: 'var(--faint)' }}>
                   {t('cast.picture.tried.row', {
-                    source: sourceName(a.source), n: a.hits, count: a.hits,
+                    source: sourceName(a.supplier), n: a.hits, count: a.hits,
                   })}
                   {/* THE NOTE IS THE SERVER'S OWN SENTENCE, rendered raw — the same
                       treatment an error message gets, and for the same reason: it

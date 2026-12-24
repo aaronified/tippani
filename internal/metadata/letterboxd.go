@@ -120,7 +120,7 @@ func LetterboxdDetails(ctx context.Context, title string) (*MovieDetails, error)
 	// wall to obvious non-browser agents cannot be read by one.
 	req.Header.Set("User-Agent", browserUA)
 	req.Header.Set("Accept-Language", "en-US,en;q=0.9")
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		// NOT REACHED IS AN ERROR, apart from a page that is not there: the
 		// Sources row says "did not answer" for the one and "found nothing" for the
