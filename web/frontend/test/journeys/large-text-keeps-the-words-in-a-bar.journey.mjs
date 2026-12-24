@@ -96,17 +96,19 @@ it('the hint beside the search chip is read whole at large text', async () => {
 })
 
 it('the hint gets its words back when the window makes room for them', async () => {
-  await size(175)
+  // 150% and not 175%: at 175% the field at its widest takes the whole sentence in one face and not in a
+  // wider one, so what came back depended on the machine's fonts.
+  await size(150)
   // A long title, so the crumb takes its share of the bar and the field is narrow.
   const book = await app.setup('POST', '/books', {
     title: 'A Second and Just as Unreasonably Detailed Chronicle of a Household', author: 'Orla Vance' })
-  await app.page.setViewport(DESKTOP)
+  const narrow = { width: 900, height: 900 }
+  await app.page.setViewport(narrow)
   await app.goto(`/books/${book.id}`)
   await app.see('Chronicle of a Household')
-  await expect.poll(async () => (await bar()).hint).toBe('Search…')
   // Twice, because a face that loads on the first widening would bring the words back by itself.
   for (let i = 0; i < 2; i++) {
-    await app.page.setViewport(DESKTOP)
+    await app.page.setViewport(narrow)
     await expect.poll(async () => (await bar()).hint).toBe('Search…')
     await app.page.setViewport({ width: 1600, height: 900 })
     await expect.poll(async () => (await bar()).hint, { message: 'the whole hint did not come back' }).toBe('Search this book…')
