@@ -93,7 +93,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#376 | Wording and insets on person pages after #328 | low | open |
 | tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | open |
 | tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | open |
-| tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | open |
+| tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | closed (tippani-app#401) |
 | tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open |
 | tippani-app#387 | Settings leftovers after #335 | low | open |
 | tippani-app#389 | Statistics and People wording left over after #336 | low | open |
@@ -103,6 +103,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | open |
 | tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open |
 | tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | open |
+| tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | open |
+| tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
@@ -227,3 +229,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#189 is in tippani#213 (c1eb7e5c). CI red only on `test/rules/help-budget.test.js:111` (more than 300 help strings; now 293 after removing help for things the web lacks). Asked the owner before changing it. Removals checked against the web code.
 - 2026-12-24: tippani#197's high item (T-003) is already ticked; only low items are left, so it is back in order. Server fixer started on tippani#191, which also takes the Roadmap TODO.
 - 2026-12-24: tippani-app#342 closed (tippani-app#399, 382a3999), filed tippani-app#400; A-191 in #374 ticked. App fixer started on tippani-app#382, building on the outside commit.
+- 2026-12-24: tippani-app#382 closed (tippani-app#401, 2fd58abf, builds on the outside commit of tippani-app#383, which is still open: closing it needs the owner). Filed tippani-app#402 (high, also in app-v0.27.3) and tippani-app#403. App fixer started on tippani-app#402. Next free: W-264, A-238.
