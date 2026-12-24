@@ -67,7 +67,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#331 | Player and mini player | high | closed (tippani-app#351) |
 | tippani-app#332 | Downloads and audiobook pages | medium | closed (tippani-app#379) |
 | tippani-app#333 | Bookmark tuner and speech check | medium | closed (tippani-app#381) |
-| tippani-app#334 | Scan, crop, dictionary and saved words | low | open |
+| tippani-app#334 | Scan, crop, dictionary and saved words | low | closed (tippani-app#384) |
 | tippani-app#335 | Settings hub and settings pages | medium | open |
 | tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | open |
 | tippani-app#337 | Pairing, offline and old-server states | medium | open |
@@ -94,6 +94,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | open |
 | tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | open |
 | tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | open |
+| tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -183,3 +184,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#332 closed (tippani-app#379, ff69bba); filed tippani-app#380. App fixer started on tippani-app#333.
 - 2026-12-24: tippani-app#333 closed (tippani-app#381, ff40d80b); filed tippani-app#382. App fixer started on tippani-app#334. tippani#167 fixer still running.
 - 2026-12-24: tippani#167 closed (tippani#198, 7267959f), tippani#197 T-003 fixed in it; filed tippani#199. Server fixer started on tippani#168.
+- 2026-12-24: tippani-app#334 closed (tippani-app#384, d895e7b9); filed tippani-app#385. App fixer started on tippani-app#335.
