@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.3] - 2026-12-24
+
 ### Fixed
 
 - **Settings counts what it marks, and Profile says what it asks for.** A section’s “changed”
