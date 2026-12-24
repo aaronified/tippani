@@ -142,7 +142,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#189 | Stale web help and messages | medium | open (tippani#213 waits on the owner: help-budget floor 300) |
 | tippani#191 | Picture-search errors and Sources phone layout | low | closed (tippani#214) |
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open (tippani#216 waits on the owner: one journey line) |
-| tippani#195 | Search and test leftovers after #164 | medium | open |
+| tippani#195 | Search and test leftovers after #164 | medium | open (tippani#217, CI re-run after a flaky frontend job) |
 | tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | open |
 | tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | open |
 | tippani#201 | Settings leftovers after #168 | medium | open |
@@ -236,3 +236,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#402 closed (tippani-app#404, 8a361cc3); added A-238..A-240 to tippani-app#403. App fixer started on tippani-app#344. Next free: W-267, A-241. tippani-app#402 is in app-v0.27.3, so the next app release should carry the fix.
 - 2026-12-24: tippani#193 is in tippani#216 (6286b439), verified (diff, pictures). CI red only on journeys (2): `stray-marks-can-be-read-and-answered.journey.mjs:114` `app.chosen('Checks')` now matches the new breadcrumb. Asked the owner to allow `app.chosen('Checks 7')`. File after merge (verify first): capture's last colour/tags/work never stored (AddSurface.jsx:1272-1278), no caller passes openAdd's draft so Duplicate is unreachable (App.jsx:1795-1799), stray-marks count labelled as quotes (cleanup_handlers.go:218, App.jsx:859), stale text (App.jsx:2281, glossary catalogue.js:600, Makefile:28), maybe dead .cleanup-list/.cleanup-kind CSS. Server fixer started on tippani#195.
 - 2026-12-24: tippani-app#344 closed (tippani-app#405, 34b89643), filed tippani-app#406. Tell the owner: ADR-0141 makes the page move for a message, reversing one point of ADR-0128. App fixer started on tippani-app#346. Next free: W-267, A-243.
+- 2026-12-24: tippani#195 is in tippani#217 (63c73058), verified (diff, pictures); added W-267 (card test race) to tippani#202. Merge when CI is green. Server fixer started on tippani#197. Next free: W-268, A-243.
