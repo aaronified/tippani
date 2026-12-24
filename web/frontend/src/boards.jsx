@@ -10,7 +10,7 @@
 // did not rescue you. A filter narrows what you see within a container; the board
 // decides which container you are in. This is that correction.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { coverImgURL, errText, json, uploadWithProgress } from './api.js'
 import { t, tNodes } from './i18n.js'
 import { TextOrderField } from './textOrderField.jsx'
@@ -46,6 +46,7 @@ import {
   Tooltip,
   Select,
   Toggle,
+  useFormHost,
   toast,
 } from './ui.jsx'
 
@@ -212,7 +213,9 @@ export function BoardCover({ board }) {
 // The picture is uploaded rather than fetched: no supplier has a photograph of a
 // shelf somebody invented, so an empty one is an honest blank rather than a
 // failed lookup.
-export function BoardForm({ initial, onSubmit, onCancel, submitLabel = t('common.action.save.label'), existingNames = [] }) {
+// ITS SAVE IS THE HEADER'S ✓ (#167), in a dialog through FormModal's host and in the
+// add surface through `onSaveState`; the form draws no buttons of its own.
+export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }) {
   const [name, setName] = useState(initial?.name || '')
   const [description, setDescription] = useState(initial?.description || '')
   const [color, setColor] = useState(initial?.color || 'yellow')
@@ -247,6 +250,29 @@ export function BoardForm({ initial, onSubmit, onCancel, submitLabel = t('common
   )
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const blocked = busy ? t('common.action.save.busy') : !name.trim() ? t('error.validate.board-name-required') : ''
+  const host = useFormHost(blocked)
+  // What ✓ would change. A picture just uploaded is already kept, so only taking one
+  // away counts.
+  const changed = [
+    name !== (initial?.name || ''),
+    description !== (initial?.description || ''),
+    color !== (initial?.color || 'yellow'),
+    kind !== (initial?.kind || 'plain'),
+    textOrder !== (initial?.text_order || ''),
+    !imagePath && !!initial?.image_path,
+    languages.join('\n') !== (initial?.languages || []).join('\n'),
+  ].filter(Boolean).length
+  useEffect(() => {
+    host?.setDirty?.(changed)
+    return () => host?.setDirty?.(0)
+  }, [host, changed])
+  const formRef = useRef(null)
+  const publishedSave = useCallback(() => formRef.current?.requestSubmit(), [])
+  useEffect(() => {
+    onSaveState?.({ canSave: !blocked, busy, why: blocked, save: publishedSave })
+  }, [onSaveState, publishedSave, blocked, busy])
 
   // Checked here as well as by the server's 409, because the two answer different
   // questions. The server's is the one that is CORRECT — it sees every board,
@@ -326,7 +352,7 @@ export function BoardForm({ initial, onSubmit, onCancel, submitLabel = t('common
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form ref={formRef} id={host?.formId} onSubmit={submit} className="space-y-4">
       <Field
         label={t('common.field.name.label')}
         nameCase
@@ -566,14 +592,6 @@ export function BoardForm({ initial, onSubmit, onCancel, submitLabel = t('common
       ) : null}
       <ErrorText>{error}</ErrorText>
       {framer.dialog}
-      <div className="flex items-center justify-end gap-2">
-        <GhostButton type="button" onClick={onCancel}>
-          {t('common.action.cancel.label')}
-        </GhostButton>
-        <button type="submit" className="tp-btn tp-btn-primary tactile" disabled={busy}>
-          {busy ? t('common.action.save.busy') : submitLabel}
-        </button>
-      </div>
     </form>
   )
 }
@@ -815,12 +833,12 @@ export function BoardList({ boards, total, loadError = '', reload, onOpen }) {
           open
           title={t(editing === 'new' ? 'quotes.board.form.new.title' : 'quotes.board.form.edit.title')}
           onClose={() => setEditing(null)}
+          saveLabel={t(editing === 'new' ? 'common.action.create.label' : 'common.action.save.label')}
+          closeDanger
         >
           <BoardForm
             initial={editing === 'new' ? null : editing}
             onSubmit={save}
-            onCancel={() => setEditing(null)}
-            submitLabel={t(editing === 'new' ? 'common.action.create.label' : 'common.action.save.label')}
             existingNames={(boards || []).map((b) => b.name)}
           />
         </FormModal>

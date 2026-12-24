@@ -311,6 +311,29 @@ describe('the page behind an overlay', () => {
       .toBe('hidden')
   })
 })
+
+// THE KEY LIES OVER WHAT IT FLOATS ABOVE, so it is offered on the way back up and not while the reader goes down
+// (issue 167, W-057).
+describe('the back-to-top key', () => {
+  it('stays away while a long page is read downwards, and comes on the way back up', async () => {
+    render(<Key />)
+    window.scrollY = 0
+    await scrollFarDown()
+    expect(showing(), 'the key is over the cards while the reader goes down').toBe('off')
+    window.scrollY = 1800
+    await act(async () => { fireEvent.scroll(window) })
+    await act(async () => { await new Promise((r) => setTimeout(r, 40)) })
+    expect(showing()).toBe('on')
+  })
+
+  it('does the same in a surface that scrolls by itself', async () => {
+    render(<BoxKey />)
+    await scrollBoxFarDown(2000)
+    expect(boxShowing()).toBe('off')
+    await scrollBoxFarDown(1800)
+    expect(boxShowing()).toBe('on')
+  })
+})
 })
 
 // A TABLIST HAS TO ANSWER THE ARROW KEYS, AND THIS ONE DID NOT.

@@ -1656,27 +1656,17 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
 // and the kind, with the language list appearing for a proverb board — and it
 // already knows the names in use, which is what stops two boards called the same
 // thing. A copy here would be a second opinion about what a board is.
-function BoardDoor({ onSaved, onSaveState, onCancel }) {
+function BoardDoor({ onSaved, onSaveState }) {
   const { boards, reload } = useBoards()
   const [err, setErr] = useState('')
-  // The header ✓ needs a verb to call, and BoardForm publishes none — it owns its
-  // own submit button. So this door reports no save state and lets the form's own
-  // footer draw the pair, which is the same arrangement the form uses everywhere
-  // else it is hosted inline.
-  //
-  // AND THAT SENTENCE WAS HALF TRUE UNTIL NOW: the footer drew the pair and its
-  // discarding half was WIRED TO NOTHING, because `onCancel` was never passed
-  // down. A rater pressed it — nothing happened, on the one surface the owner had
-  // just asked to be polished and made consistent. It steps back to the board
-  // list now, which is where the header's own arrow goes, so the two ways out of
-  // this panel agree.
-  useEffect(() => { onSaveState?.(null) }, [onSaveState])
+  // The header's ✓ is this form's save, as on every other door, and the header's own
+  // arrow is the way back to the board list.
+  useEffect(() => () => onSaveState?.(null), [onSaveState])
   return (
     <>
       <BoardForm
         existingNames={(boards || []).map((b) => b.name)}
-        submitLabel={t('add.door.board.save.label')}
-        onCancel={onCancel}
+        onSaveState={onSaveState}
         onSubmit={async (fields) => {
           const r = await json('POST', '/boards', fields)
           if (!r.ok) { setErr(errText(r)); return errText(r) }
@@ -1982,7 +1972,6 @@ export default function AddSurface({
     <BoardDoor
       onSaved={(what) => { onAdded?.(what); onClose?.() }}
       onSaveState={setSaveState}
-      onCancel={() => setNewBoard(false)}
     />
   ) : lookup ? (
     workLookup
@@ -2023,6 +2012,8 @@ export default function AddSurface({
         // and wears the arrow, with none it closes and wears the ✕.
         onBack={back || undefined}
         title={title}
+        // A CONTAINER'S NAME STAYS ON ONE LINE (ADR-0798); a sentence may take two.
+        titleOneLine={!initialFields && !!target && (mode === 'work' || mode === 'board')}
         sub={subLine || undefined}
         // WHICH KIND OF SUB-LINE IT IS, because the slot holds two different things
         // and one of them is a person. See .mobile-sheet-sub.is-name.

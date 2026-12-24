@@ -167,24 +167,20 @@ export function actionsFor(kind, item, ctx = {}) {
   return all.filter((a) => a.available)
 }
 
-// atRow / atOverflow split a list by placement, so a card does not have to know
-// the rule — and so changing where an action lives is a change in this file.
+// atRow picks the verbs that also stand in a card's row, so a card does not have to
+// know the rule — and so changing where an action lives is a change in this file.
 export const atRow = (actions) => actions.filter((a) => a.where === ROW)
-export const atOverflow = (actions) => actions.filter((a) => a.where === OVERFLOW)
 
 // useRowSplit — what stands in a card's action row and what sits behind the ⋯.
 //
-// ON A PHONE THE ROW IS ONE LINE (#60). Copy, share and in-context stood beside the
-// heart, the colour pick and the ⋯, and at 390px that is more than one line holds, so
-// the ⋯ dropped to a second row. Nothing is lost by it: the whole list is in the menu,
-// in the registry's order, so a thumb reaches the same actions one press later. On a
-// wider screen the row keeps its glyphs and the menu keeps the occasional ones.
-// Every quote row calls this one function, so two cards cannot split the list two ways.
+// THE ⋯ HOLDS THE WHOLE LIST, AT EVERY WIDTH (#167). A desk's ⋯ used to hold what the
+// row did not, so it offered three verbs where a right-click on the same card offered
+// four. On a phone the row also gives its glyphs up to stay one line (#60); on a wider
+// screen they stay beside the ⋯ as well. Every quote row calls this one function, so two
+// cards cannot split the list two ways.
 export function useRowSplit(acts) {
   const phone = useIsMobileScreen()
-  return phone
-    ? { phone, tools: [], menu: acts }
-    : { phone, tools: atRow(acts), menu: atOverflow(acts) }
+  return { phone, tools: phone ? [] : atRow(acts), menu: acts }
 }
 
 // ---------------------------------------------------------------------------
@@ -208,7 +204,7 @@ export function useRowSplit(acts) {
 // screens call rather than in a line each.
 //
 // IT LIVES HERE AND NOT IN ui.jsx, which is where every control it draws lives:
-// the row needs `atRow`/`atOverflow`, this file imports ui.jsx for its icons, and
+// the row needs `atRow`, this file imports ui.jsx for its icons, and
 // ui.jsx importing back would close a cycle. Beside the registry is the better
 // home anyway — one file answers "what can you do to a quote" and "where do those
 // go".
@@ -230,8 +226,8 @@ export function useRowSplit(acts) {
 // resting mark, and beside it sit the two things you do WITH a quote — copy it,
 // send it — then the colour quick-pick. Those three hide until the card is
 // hovered on desktop and stand on a phone, where there is no hover to wait for.
-// Only edit and delete are behind the ⋯, at every width (see QuoteActions), so
-// what a resting card shows is its ♥ and one quiet overflow glyph.
+// The ⋯ holds every verb (useRowSplit), so what a resting card shows is its ♥ and
+// one quiet overflow glyph.
 export function ActionRow({ acts, item, kind = 'quote', color, onColor, onFavourite, actionsAlwaysVisible = false, className = '' }) {
   const { phone, tools, menu } = useRowSplit(acts)
   return (

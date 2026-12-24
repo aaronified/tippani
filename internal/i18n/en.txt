@@ -2160,7 +2160,6 @@ add.door.board.label = Board
 add.door.annotation.label = From a book
 add.door.dialogue.label = From a screen
 add.door.import.label = Drop files in
-add.door.board.save.label = Make the board
 # The disclosure that holds the fields this kind rarely needs. The words say what
 # is behind it rather than naming a direction, because "More" over a form tells
 # you nothing about what you would get.
@@ -4169,23 +4168,8 @@ common.favourite.filter.tip = Only favourites
 
 # Heading: aliases nav.tab.home.label, so the screen has ONE name. Nothing to add here.
 
-
-# The edit link on an already-answered quiz card.
-home.help.fix-or-tag.term = Fix or tag this
-home.help.fix-or-tag.what = After answering a card: fix a typo, change its tags or ♥ it, without leaving the round.
-
-# The letter or flag a proverb card leads with instead of a face.
-home.help.language-mark.term = Language mark
-home.help.language-mark.what = A proverb has nobody to credit, so its card shows its language instead of a face.
-home.help.language-mark.more = The default is a letter from the language's script; you can change it in Metadata › Languages. Flags are never assumed, since a language is not a country.
-
-# The memory dot every quote card wears.
-home.help.status-dot.term = Recall mark
-home.help.status-dot.what = A ring showing how much is left: remembered, forgetting, probably forgotten, or not yet reviewed. Tap it for the half-life.
-
-home.help.favourites.term = Favourites
-home.help.favourites.what = The lines you marked with ♥ — highlights, dialogue and quotes together, shuffled on every visit.
-home.help.favourites.more = Open one for the usual actions — ♥, copy, share, colour and ⋯ — plus a button that takes you to where the quote lives.
+home.help.start.term = Add and Search
+home.help.start.what = What you come here to do: ＋ Add keeps a new book, film or quote, and Search finds anything you have saved.
 
 # ---------------------------------------------------------------------------
 # library.help.* — the "?" panel’s section for Library.
@@ -4193,37 +4177,17 @@ home.help.favourites.more = Open one for the usual actions — ♥, copy, share,
 
 # Heading: aliases nav.tab.library.label, so the screen has ONE name. Nothing to add here.
 
-library.help.filters.term = Filters
-library.help.filters.what = Genre, wishlist scope, favourites, tagged, has-notes, shelf state, series and sort. On a phone they open as a full-screen sheet with a live result count.
-
-library.help.translator-editor.term = Translator · Editor
-library.help.translator-editor.what = The other two people a book is by.
-library.help.translator-editor.more = They are people with their own page, like authors, and one person can write one book and translate another. They appear only on the book’s page, marked tr. and ed.
-
-# The chip that scopes the board to books with nothing quoted from them.
-library.help.wishlist.term = Wishlist / annotated
-library.help.wishlist.what = A book with nothing quoted yet counts as wishlist. Show everything, only those, or hide them to see what you have actually quoted.
-
-library.help.fold-wishlist.term = Fold wishlist
-library.help.fold-wishlist.what = Gathers every book you have not quoted yet into one tile at the front of the Library, showing the first four covers.
-library.help.fold-wishlist.more = Opening it shows the wishlist; a book leaves it once you save a quote from it. Off by default. Works only when the Library is not grouped.
+library.help.favourites.term = Favourites
+library.help.favourites.what = Shows only the books you marked with ♥. On a phone it is behind Filters.
 
 library.help.shelf-state.term = Shelf state
 library.help.shelf-state.what = Reading, paused, abandoned, completed — the coloured bar under each cover. Set it from the state chip on a book’s page.
 
 library.help.sort.term = Sort
-library.help.sort.what = Recent, Title, Author, Year, Series, or Last read — the last date you read it, finished or not.
-library.help.sort.more = Books with no logged read go last, alphabetically. Year does the same for undated books, and puts 380 BCE before 1890.
-
-library.help.group-by.term = Group by
-library.help.group-by.what = Break the grid into sections by series, author, decade or genre.
-
-# The masonry / list / table switch.
-library.help.view.term = View
-library.help.view.what = Packed masonry, a plain list, or a sortable table.
+library.help.sort.what = Recent or Title. On a phone it is behind Filters.
 
 library.help.export.term = Export
-library.help.export.what = Exports what is in view as Markdown that imports back cleanly. Filter first to export one shelf.
+library.help.export.what = Exports what is in view as Markdown that imports back cleanly. Turn on Favourites first to export only those.
 library.help.export.more = It asks before it writes, and the count it quotes is the count you will get.
 
 # ---------------------------------------------------------------------------
@@ -4232,32 +4196,18 @@ library.help.export.more = It asks before it writes, and the count it quotes is 
 
 # Heading: aliases nav.tab.movies.label, so the screen has ONE name. Nothing to add here.
 
-# The chips that narrow the catalogue to one of the three media.
 movies.help.media-types.term = Films / shows / games
-movies.help.media-types.what = Films, shows and games live here; the chips narrow to one. Show dialogue carries season and episode; a game is credited to its studio.
-movies.help.media-types.more = A chip only appears once the catalogue holds that type.
+movies.help.media-types.what = Films, shows and games all live here. Show dialogue carries season and episode; a game is credited to its studio.
 
-movies.help.filters.term = Filters
-movies.help.filters.what = Genre, wishlist scope, favourites, tagged, has-notes, shelf state, actor, collection and sort — as a full-screen sheet on a phone.
-
-# The filter that narrows the board to one person’s quoted lines.
-movies.help.actor.term = Actor
-movies.help.actor.what = Shows only the titles where you have saved a line spoken by this person.
-movies.help.actor.more = It lists people you have quoted, not the whole cast. Press Search while filtered and search shows that actor’s lines, grouped by title.
+movies.help.favourites.term = Favourites
+movies.help.favourites.what = Shows only the titles you marked with ♥. On a phone it is behind Filters.
 
 movies.help.shelf-state.term = Shelf state
 movies.help.shelf-state.what = Watching, paused, abandoned, watched — the coloured bar under each poster.
 movies.help.shelf-state.more = Games use playing and played instead; both appear once you add a game.
 
-movies.help.collection.term = Collection
-movies.help.collection.what = A franchise or series grouping, the film side of the Library’s "series".
-
 movies.help.sort.term = Sort
-movies.help.sort.what = Recent, Title, Year, Collection, or Last watched — the last date you watched it, finished or not.
-movies.help.sort.more = Anything you have never logged a watch for sits at the end, alphabetically.
-
-movies.help.group-by.term = Group by
-movies.help.group-by.what = Break the grid into sections by collection, director, decade or genre.
+movies.help.sort.what = Recent or Title. On a phone it is behind Filters.
 
 movies.help.export.term = Export
 movies.help.export.what = Exports the titles in view and their quotes as Markdown, after confirming the count.

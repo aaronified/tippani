@@ -105,9 +105,9 @@ A page header, or the same words one level down. **Checks** is one screen made o
 
 ### MobileSheet
 
-*Defined in:* MobileSheet — ui.jsx · .mobile-sheet / -card / -header / -close / -title / -spacer / -body / -footer — index.css
+*Defined in:* MobileSheet — ui.jsx · .mobile-sheet / -card / -header / -slot / -close / -title / -body / -footer — index.css
 
-The full-screen mobile sheet: sticky header (back arrow + title + an optional **actions** slot), a scrollable **mobile-sheet-body** where callers compose the controls (selects are forced full-width so the sheet reads as a form), and an optional pinned **mobile-sheet-footer**. Opened from the filter IconButton on Library / Catalogue / detail pages, and — since 1.4.1 — by the ＋ Add surface and the backup prompts, which is what the **actions** slot is for: a form's Save belongs in the title bar, where a thumb can reach it without scrolling past six fields, not at the foot of the scroll. It replaces the spacer that balances the close button, so a sheet with no actions still centres its title. A form also passes `dismissOnScrim={false}`: a filter sheet loses nothing to a stray tap beside the card and a half-written quote loses everything. Never rendered on desktop. (Shown static at a fixed height — the real sheet covers the viewport.)
+The full-screen mobile sheet: a header laid out as a panel’s is (a back arrow on the left when there is somewhere to go back to, the title in the middle, an optional **actions** slot and the ✕ together on the right), a scrollable **mobile-sheet-body** where callers compose the controls (selects are forced full-width so the sheet reads as a form), and an optional pinned **mobile-sheet-footer**. Opened from the filter IconButton on Library / Catalogue / detail pages, and — since 1.4.1 — by the ＋ Add surface and the backup prompts, which is what the **actions** slot is for: a form's Save belongs in the title bar, where a thumb can reach it without scrolling past six fields, not at the foot of the scroll. A title that is a sentence takes a second line before it is cut; one that names what is being added to stays on one. A form also passes `dismissOnScrim={false}`: a filter sheet loses nothing to a stray tap beside the card and a half-written quote loses everything. Never rendered on desktop. (Shown static at a fixed height — the real sheet covers the viewport.)
 
 ### SheetFooter
 
@@ -354,9 +354,9 @@ The credited person's signature, in the picture's bottom right corner, in the fo
 
 ### ShareDialog (prose behind dots 1.7.2)
 
-*Defined in:* ShareDialog + SHARE_FORMATS — share.jsx · .share-source / .share-preview / .share-hint / .share-code / .share-link / .share-format-scroll — index.css
+*Defined in:* ShareDialog + SHARE_FORMATS — share.jsx · .share-source / .share-preview / .share-hint / .share-code / .share-link — index.css
 
-Per-annotation share/export dialog: a format Toggle (WhatsApp · Plain · Markdown · Reddit · Image — a native select on mobile), include-field checkboxes, an editable mono **share-source** pane, and a simulated **share-preview** pane that renders the source the way the target app would. Copy goes through the clipboard API. 
+Per-annotation share/export dialog: a format Toggle (WhatsApp · Plain · Markdown · Reddit · Image — the app’s dropdown on a phone, a row of tabs that scrolls under a fade elsewhere), include-field checkboxes, an editable mono **share-source** pane, and a simulated **share-preview** pane that renders the source the way the target app would. Copy goes through the clipboard API. 
  
 **The explanations live behind info dots.** Each format's syntax **logic** line and its mono **share-hint** sample used to stand permanently above the quote; they are reference material — read once, while you are deciding, and then known — and four lines of it pushed the thing being shared below the fold on a phone. The dot is *titled with the chosen format*, so it announces as “More information: WhatsApp” and re-reads as the selection changes: an anonymous `i` beside a control whose meaning it depends on is a dot you must open to learn whether it was worth opening. Image has no syntax to describe, so its dot answers the other question — what this thing is — and the skin picker's “doesn't change the app” caveat became a dot rather than a grey aside.
 

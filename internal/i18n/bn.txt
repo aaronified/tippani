@@ -2098,7 +2098,6 @@ add.door.board.label = বোর্ড
 add.door.annotation.label = বই থেকে
 add.door.dialogue.label = পর্দা থেকে
 add.door.import.label = ফাইল ফেলে দিন
-add.door.board.save.label = বোর্ডটা বানান
 add.form.show-all.label = সব ঘর দেখান
 add.form.show-all.hide.label = কম দরকারি ঘরগুলো লুকান
 add.field.speaker.said.label = যিনি বলেছেন
@@ -4001,23 +4000,8 @@ common.favourite.filter.tip = শুধু প্রিয়
 
 # Heading: aliases nav.tab.home.label, so the screen has ONE name. Nothing to add here.
 
-
-# The edit link on an already-answered quiz card.
-home.help.fix-or-tag.term = ঠিক করুন বা ট্যাগ দিন
-home.help.fix-or-tag.what = উত্তর দেওয়ার পর: অনুশীলনী না ছেড়েই বানান ঠিক করুন, ট্যাগ বদলান বা ♥ দিন।
-
-# The letter or flag a proverb card leads with instead of a face.
-home.help.language-mark.term = ভাষার চিহ্ন
-home.help.language-mark.what = প্রবাদে কারও নাম থাকে না, তাই তার কার্ডে মুখের বদলে ভাষাটা দেখায়।
-home.help.language-mark.more = শুরুতে থাকে ভাষাটার লিপির একটা অক্ষর; মেটাডেটা › ভাষা-য় গিয়ে বদলানো যায়। পতাকা নিজে থেকে বসে না, কারণ ভাষা আর দেশ এক নয়।
-
-# The memory dot every quote card wears.
-home.help.status-dot.term = স্মৃতির চিহ্ন
-home.help.status-dot.what = একটা বলয়, কতটা বাকি আছে দেখায়: মনে আছে, ভুলছেন, সম্ভবত ভুলে গেছেন, না এখনও অনুশীলনে ওঠেনি। অর্ধায়ু দেখতে ছুঁয়ে দিন।
-
-home.help.favourites.term = প্রিয়
-home.help.favourites.what = যে লাইনগুলোয় ♥ দিয়েছেন — হাইলাইট, সংলাপ আর উক্তি একসঙ্গে, প্রতিবার এলোমেলো করে সাজানো।
-home.help.favourites.more = একটা খুললে সব সাধারণ কাজ পাবেন — ♥, কপি, শেয়ার, রং আর ⋯ — সঙ্গে একটা বোতাম, যা উদ্ধৃতিটার নিজের জায়গায় নিয়ে যায়।
+home.help.start.term = যোগ করুন আর খোঁজ
+home.help.start.what = যে দুটো কাজে এখানে আসা: ＋ যোগ করুন দিয়ে নতুন বই, সিনেমা বা উদ্ধৃতি রাখুন, আর খোঁজ দিয়ে রাখা সবকিছু খুঁজে পান।
 
 # ---------------------------------------------------------------------------
 # library.help.* — the "?" panel’s section for Library.
@@ -4025,37 +4009,17 @@ home.help.favourites.more = একটা খুললে সব সাধার�
 
 # Heading: aliases nav.tab.library.label, so the screen has ONE name. Nothing to add here.
 
-library.help.filters.term = ফিল্টার
-library.help.filters.what = ঘরানা, উইশলিস্ট, প্রিয়, ট্যাগ আছে, নোট আছে, তাকের অবস্থা, সিরিজ আর সাজানো। ফোনে গোটা স্ক্রিন জোড়া প্যানেলে খোলে, সঙ্গে চলতি ফলের সংখ্যা।
-
-library.help.translator-editor.term = অনুবাদক · সম্পাদক
-library.help.translator-editor.what = বই যাঁদের হাতে তৈরি, বাকি দুজন।
-library.help.translator-editor.more = লেখকের মতোই এঁদেরও নিজের পাতা আছে, আর একই মানুষ এক বইয়ের লেখক, আরেকটার অনুবাদক হতে পারেন। নাম ওঠে শুধু বইয়ের পাতায়, অনু. আর সম্পা. চিহ্ন দিয়ে।
-
-# The chip that scopes the board to books with nothing quoted from them.
-library.help.wishlist.term = উইশলিস্ট / তোলা আছে
-library.help.wishlist.what = যে বই থেকে এখনও কিছু তোলা হয়নি, সেটাই উইশলিস্ট। সব দেখুন, শুধু সেগুলো দেখুন, বা সেগুলো লুকিয়ে দেখুন আসলে কোনগুলো থেকে তুলেছেন।
-
-library.help.fold-wishlist.term = উইশলিস্ট গুটিয়ে নিন
-library.help.fold-wishlist.what = যে বইগুলো থেকে এখনও কিছু তোলেননি, সেগুলো গ্রন্থাগারের সামনে একটা টাইলে জড়ো করে — গায়ে প্রথম চারটে কভার।
-library.help.fold-wishlist.more = খুললে উইশলিস্টই দেখায়; কোনও বই থেকে উদ্ধৃতি রাখলে সেটা নিজেই বেরিয়ে যায়। শুরুতে বন্ধ থাকে। গ্রন্থাগার ভাগ করা না থাকলে তবেই খাটে।
+library.help.favourites.term = প্রিয়
+library.help.favourites.what = শুধু ♥ দেওয়া বইগুলো দেখায়। ফোনে এটা ফিল্টারের ভেতরে থাকে।
 
 library.help.shelf-state.term = তাকের অবস্থা
 library.help.shelf-state.what = পড়া চলছে, থেমে আছে, ছেড়ে দেওয়া, শেষ — প্রতিটা কভারের নিচের রঙিন পটিটাই। বইয়ের পাতার চিপ থেকে বসান।
 
 library.help.sort.term = সাজান
-library.help.sort.what = নতুন আগে, নাম, লেখক, সাল, সিরিজ, বা শেষ কবে পড়া — শেষ করুন বা না করুন, শেষবার পড়ার তারিখ।
-library.help.sort.more = যে বইয়ের পড়ার হিসেব নেই, সেগুলো শেষে, বর্ণানুক্রমে। সাল ধরে সাজালে সাল-না-জানা বইও তাই হয়, আর খ্রিস্টপূর্ব ৩৮০ আসে ১৮৯০-এর আগে।
-
-library.help.group-by.term = ভাগ
-library.help.group-by.what = সিরিজ, লেখক, দশক বা ঘরানা ধরে বোর্ডটাকে ভাগে ভাগে দেখুন।
-
-# The masonry / list / table switch.
-library.help.view.term = ভিউ
-library.help.view.what = ঠাসা টাইল, সাদামাটা তালিকা, বা সাজানো যায় এমন টেবিল।
+library.help.sort.what = নতুন আগে বা নাম ধরে। ফোনে এটা ফিল্টারের ভেতরে থাকে।
 
 library.help.export.term = এক্সপোর্ট
-library.help.export.what = চোখের সামনে যা আছে, Markdown হয়ে এক্সপোর্ট হয় — আবার ইমপোর্ট করলে ঠিকঠাক ফেরে। একটা তাক চাইলে আগে ফিল্টার করে নিন।
+library.help.export.what = চোখের সামনে যা আছে, Markdown হয়ে এক্সপোর্ট হয় — আবার ইমপোর্ট করলে ঠিকঠাক ফেরে। শুধু প্রিয়গুলো চাইলে আগে প্রিয় চালু করে নিন।
 library.help.export.more = লেখার আগে জিজ্ঞেস করে, আর যে সংখ্যাটা বলে, ঠিক ততগুলোই পাবেন।
 
 # ---------------------------------------------------------------------------
@@ -4064,32 +4028,18 @@ library.help.export.more = লেখার আগে জিজ্ঞেস ক�
 
 # Heading: aliases nav.tab.movies.label, so the screen has ONE name. Nothing to add here.
 
-# The chips that narrow the catalogue to one of the three media.
 movies.help.media-types.term = সিনেমা / শো / গেম
-movies.help.media-types.what = সিনেমা, শো আর গেম সবই এখানে; চিপ দিয়ে একটায় নামুন। শো-র সংলাপে সিজন আর এপিসোড থাকে; গেমের নামের পাশে থাকে স্টুডিও।
-movies.help.media-types.more = ক্যাটালগে সেই ধরনের কিছু ঢুকলে তবেই চিপটা দেখা যায়।
+movies.help.media-types.what = সিনেমা, শো আর গেম সবই এখানে। শো-র সংলাপে সিজন আর এপিসোড থাকে; গেমের নামের পাশে থাকে স্টুডিও।
 
-movies.help.filters.term = ফিল্টার
-movies.help.filters.what = ঘরানা, উইশলিস্ট, প্রিয়, ট্যাগ আছে, নোট আছে, তাকের অবস্থা, অভিনেতা, সিরিজ আর সাজানো — ফোনে গোটা স্ক্রিন জোড়া প্যানেলে।
-
-# The filter that narrows the board to one person’s quoted lines.
-movies.help.actor.term = অভিনেতা
-movies.help.actor.what = শুধু সেই টাইটেলগুলো দেখায়, যেখান থেকে এই মানুষটির বলা কোনও সংলাপ রেখেছেন।
-movies.help.actor.more = গোটা কাস্ট নয়, শুধু যাঁদের সংলাপ রেখেছেন তাঁদের নাম আসে। ফিল্টার চালু রেখে খোঁজ টিপলে ওই অভিনেতার সংলাপগুলো টাইটেল ধরে সাজানো দেখায়।
+movies.help.favourites.term = প্রিয়
+movies.help.favourites.what = শুধু ♥ দেওয়া টাইটেলগুলো দেখায়। ফোনে এটা ফিল্টারের ভেতরে থাকে।
 
 movies.help.shelf-state.term = তাকের অবস্থা
 movies.help.shelf-state.what = দেখা চলছে, থেমে আছে, ছেড়ে দেওয়া, দেখা শেষ — প্রতিটা পোস্টারের নিচের রঙিন পটিটাই।
 movies.help.shelf-state.more = গেমের বেলায় লেখা থাকে খেলা চলছে আর খেলা শেষ; একটা গেম যোগ করলেই দুটো দেখা যায়।
 
-movies.help.collection.term = সিরিজ
-movies.help.collection.what = এক সুতোয় বাঁধা টাইটেলের দল — গ্রন্থাগারের সিরিজেরই সিনেমার দিক।
-
 movies.help.sort.term = সাজান
-movies.help.sort.what = নতুন আগে, নাম, সাল, সিরিজ, বা শেষ কবে দেখা — শেষ করুন বা না করুন, শেষবার দেখার তারিখ।
-movies.help.sort.more = দেখার খাতায় যেগুলোর কিছু লেখা নেই, সেগুলো শেষে বসে, বর্ণানুক্রমে।
-
-movies.help.group-by.term = ভাগ
-movies.help.group-by.what = সিরিজ, পরিচালক, দশক বা ঘরানা ধরে বোর্ডটাকে ভাগে ভাগে দেখুন।
+movies.help.sort.what = নতুন আগে বা নাম ধরে। ফোনে এটা ফিল্টারের ভেতরে থাকে।
 
 movies.help.export.term = এক্সপোর্ট
 movies.help.export.what = চোখের সামনের টাইটেল আর তাদের সংলাপ Markdown হয়ে এক্সপোর্ট হয় — আগে সংখ্যাটা জানিয়ে জিজ্ঞেস করে।

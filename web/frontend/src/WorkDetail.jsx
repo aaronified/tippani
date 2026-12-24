@@ -53,6 +53,7 @@ import {
   IconExport,
   IconReadAgain,
   IconWatching,
+  IconPlaying,
   IconButton,
   MonoLabel,
   PanelHost,
@@ -455,7 +456,8 @@ export default function WorkDetail({
   // two. The title and the sub-line go up to the header; the verbs go down to the
   // dock, where a thumb is. Back is the dock's own leftmost key and Search is
   // beside it on every screen, so neither is declared here.
-  const ShelfIcon = SHELF_ICONS[spec.shelfIcon] || IconReadAgain
+  // A game is on the movie side of the app and is not watched: it takes the gamepad (#167).
+  const ShelfIcon = capKey === 'game' ? IconPlaying : SHELF_ICONS[spec.shelfIcon] || IconReadAgain
   useScreenBar({
     sub: detailSub || null,
     // THE WHOLE SET, for the top bar's ⋯ . These were the dock's second seat and

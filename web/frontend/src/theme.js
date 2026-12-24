@@ -821,7 +821,9 @@ function apply() {
   // dark-surface accent variant is derived (§4)
   root.style.setProperty('--accent-dark', `color-mix(in oklab, ${accent}, white 20%)`)
   root.style.setProperty('--accent-ui', accentUI)
-  root.style.setProperty('--on-accent', light ? '#221C16' : '#FBF6EA')
+  // One writing colour on every accent fill: a dark surface takes the lighter accent, where
+  // cream falls below 4.5:1 on all four and the near-black clears it (#167).
+  root.style.setProperty('--on-accent', dark ? '#15100C' : light ? '#221C16' : '#FBF6EA')
   // The set proposes and an override disposes, slot by slot.
   const names = MAT_SETS[matSet].map((n, i) => (current.tiles || [])[i] || n)
   for (const [i, slot] of SLOTS.entries()) {
