@@ -108,7 +108,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#161 | Re-verify and delete dialogs | medium | closed (tippani#183) |
 | tippani#162 | Metadata sources page | medium | closed (tippani#190) |
 | tippani#163 | Checks: stray marks and the quote editor | medium | closed (tippani#192) |
-| tippani#164 | Search | medium | open |
+| tippani#164 | Search | medium | closed (tippani#194) |
 | tippani#165 | Shelves, boards and quote lists | high | closed (tippani#175; W-067, W-172 left) |
 | tippani#166 | Anthologies | medium | open |
 | tippani#167 | Home, help, menus, sheets and buttons | medium | open |
@@ -125,6 +125,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#189 | Stale web help and messages | medium | open |
 | tippani#191 | Picture-search errors and Sources phone layout | low | open |
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open |
+| tippani#195 | Search and test leftovers after #164 | medium | open |
 
 ## Log
 
@@ -171,3 +172,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#326 closed (tippani-app#371, 3090adc); filed tippani-app#372. App fixer started on tippani-app#327.
 - 2026-12-24: tippani-app#327 closed (tippani-app#373, e00ec42); filed tippani-app#374. App fixer started on tippani-app#328.
 - 2026-12-24: tippani-app#328 closed (tippani-app#375, 0f6f2d0); filed tippani-app#376. App fixer started on tippani-app#329.
+- 2026-12-24: tippani#164 closed (tippani#194, 10d93c4); filed tippani#195. Server fixer started on tippani#166.
