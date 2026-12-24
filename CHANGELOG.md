@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An unchosen chip shows its outline on paper.** At a desk, the choices on New board and other
   sheets read as plain bold words, while the ones you already had were the only ones that looked
   pressable. Every chip you have not chosen now wears the same edge as a text field, on sheets
-  and in filter rows, at any width (#176).
+  and in filter rows, at any width. So do the values on search’s “Narrow the search” sheet, a
+  character’s “Played by” and “Voiced by”, and the languages offered for a dubbing credit
+  (#176).
 
 - **The sign-in page can be read in Bengali, and says what went wrong in a sentence.** It has
   the language list the first-run screen has, and a language picked before signing in or making
