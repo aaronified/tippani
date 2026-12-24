@@ -1015,7 +1015,9 @@ shell.search.where.settings = সেটিংস
 shell.search.where.works = বই আর ছবি
 shell.search.where.marks = বাড়তি চিহ্ন
 shell.search.where.characters = এই লাইব্রেরির চরিত্র
+shell.search.where.characters.short = চরিত্র
 shell.search.where.people = এই লাইব্রেরির মানুষ
+shell.search.where.people.short = মানুষ
 # The system logs card in Settings › Jobs takes the bar while that section is open.
 # bn: "log" → লগ, the word a programmer says; খাতা stays the read log's ledger
 shell.search.where.logs = সিস্টেম লগ

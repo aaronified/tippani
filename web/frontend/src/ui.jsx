@@ -702,7 +702,7 @@ function publishSearch(v) {
 // useScreenSearch — the screen declares what its own search is.
 //
 // `key` names the context and is what the shell draws around; `label` is the words
-// it draws; `onQuery` is called as the reader types, so the screen narrows under
+// it draws, and `short`, where given, the ones its placeholder uses; `onQuery` is called as the reader types, so the screen narrows under
 // them rather than after a press. A screen that passes nothing publishes nothing and
 // the bar falls back to the library, which is the right answer for Home.
 //

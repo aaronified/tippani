@@ -5189,9 +5189,7 @@
 
   .topbar-search {
     display: flex; align-items: center; gap: 7px;
-    /* Room for the pill and the hint together, in the field's own type: a long
-       scope name left a fixed width too short for both. */
-    flex: 1; max-width: calc(var(--type-display-15) * 44); min-width: 0;
+    flex: 1; max-width: 520px; min-width: 0;
     min-height: 40px; padding: 0 10px;
     border-radius: 12px;
     background: var(--sunk, color-mix(in oklab, var(--ink) 4%, var(--card)));

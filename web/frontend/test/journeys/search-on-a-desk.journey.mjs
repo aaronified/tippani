@@ -9,13 +9,15 @@
 // width against its field's.
 //
 // SETUP: POST /books (title, author, genres), POST /annotations (book_id, quote,
-// note), PUT /auth/me/preferences (the four size dials).
+// note), PUT /auth/me/preferences (the four size dials). The interface face is
+// the machine's own, so the hint is asked for 30px to spare, not just to fit.
 //
 // THE MUTATIONS, each run and put back:
 //   - the shell's field drawn on Search again: red, it is found there;
 //   - the Works console's own box drawn on a desk again: red, "search…" is found;
 //   - the long hint put back: red, it is wider than the field;
-//   - the field's width put back to 520px: red, the characters hint is cut;
+//   - the consoles' short names taken out of the hint: red, the characters one is
+//     cut;
 //   - the columns of masonry put back: red, two quotes of one book are stacked;
 //   - `h-full` off the card: red, cards of one row end at different heights;
 //   - the windowed quote's arrows back in a plain block: red, one sits at the left;
@@ -139,7 +141,7 @@ it('a screen that is a search has one search box', async () => {
 })
 
 it('the hint in the top bar fits the field it is in', async () => {
-  for (const path of ['/library', '/metadata/characters', '/metadata/people']) {
+  for (const path of ['/library', '/metadata/works', '/metadata/characters', '/metadata/people']) {
     await app.goto(path)
     await app.see('Add')
     const spare = await app.page.waitForFunction(() => {
@@ -151,6 +153,6 @@ it('the hint in the top bar fits the field it is in', async () => {
       const room = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
       return { hint: input.placeholder, spare: room - pen.measureText(input.placeholder).width }
     }).then((h) => h.jsonValue())
-    expect(spare.spare, `"${spare.hint}" is cut on ${path}`).toBeGreaterThanOrEqual(0)
+    expect(spare.spare, `"${spare.hint}" is cut on ${path}`).toBeGreaterThanOrEqual(30)
   }
 })

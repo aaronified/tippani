@@ -1024,7 +1024,9 @@ shell.search.where.settings = settings
 shell.search.where.works = works and films
 shell.search.where.marks = stray marks
 shell.search.where.characters = characters in this library
+shell.search.where.characters.short = characters
 shell.search.where.people = people in this library
+shell.search.where.people.short = people
 # The system logs card in Settings › Jobs takes the bar while that section is open.
 shell.search.where.logs = system logs
 shell.search.aria.screen = Search {where}

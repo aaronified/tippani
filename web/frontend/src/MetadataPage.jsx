@@ -2337,7 +2337,7 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
   // The section a reader is IN is what the shell's field asks about — see
   // CatalogueConsole for the argument. Three consoles, one context each, and only
   // the one on screen is published.
-  useScreenSearch({ key: 'metadata-characters', label: t('shell.search.where.characters'), onQuery: setQ })
+  useScreenSearch({ key: 'metadata-characters', label: t('shell.search.where.characters'), short: t('shell.search.where.characters.short'), onQuery: setQ })
   // WHICH WORK, and it is the question this list could not answer.
   //
   // The backfill makes a character record PER WORK — eight films of one series
@@ -2829,7 +2829,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   useEffect(() => { if (arriveIssue?.at) setIssue(arriveIssue.issue || '') }, [arriveIssue?.at])
   const [own, setOwn] = useState(null)
   const [q, setQ] = useState('')
-  useScreenSearch({ key: 'metadata-people', label: t('shell.search.where.people'), onQuery: setQ })
+  useScreenSearch({ key: 'metadata-people', label: t('shell.search.where.people'), short: t('shell.search.where.people.short'), onQuery: setQ })
   const [busyID, setBusyID] = useState(0)
   const [rowErr, setRowErr] = useState(null)
   const [err, setErr] = useState('')

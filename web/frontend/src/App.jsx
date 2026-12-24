@@ -1113,9 +1113,10 @@ function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
   // asked for twice — "the helper text in the search bar will spell out what context
   // there is, along with the pills".
   // SHORT, because the field is: with the pill in it, a sentence about what to type
-  // was cut off on every scoped screen.
+  // was cut off on every scoped screen. A screen whose name is long hands in a
+  // shorter one for the hint; the pill beside it still says the whole.
   const hint = onScreen || scoped
-    ? t('shell.search.hint.within', { where: onScreen ? here.label : scopeLabel })
+    ? t('shell.search.hint.within', { where: onScreen ? here.short || here.label : scopeLabel })
     : t('shell.search.hint.all')
   // THE NAME IS NOT THE HINT, and a first cut of this made it one. A placeholder is
   // an invitation — "Search everything…" — and an accessible name
