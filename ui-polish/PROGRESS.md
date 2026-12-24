@@ -215,3 +215,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#182 closed (tippani#211, b8ec88a9); W-202 declined by the owner. Server fixer started on tippani#189.
 - 2026-12-24: tippani-app#340 closed (tippani-app#397, 7bb62258), filed tippani-app#398 and tippani#212. App fixer started on tippani-app#342.
 - 2026-12-24: tippani-app#382 has an outside draft PR (tippani-app#383, jay23606). Skip #382 until the owner says how to handle it; do not merge, comment on or push to that PR.
+- 2026-12-24: tippani#14 and tippani#58 closed as not planned on the owner's word.
