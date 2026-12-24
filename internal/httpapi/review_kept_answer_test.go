@@ -68,8 +68,12 @@ func TestAKeptAnswerCountsOnTheDayItWasGiven(t *testing.T) {
 	seedDistractorBook(t, srv, c, "Emma")
 	ageSeededItems(t, srv)
 
-	ago := 26 * time.Hour
-	given := time.Now().UTC().Add(-ago)
+	// NOON YESTERDAY, AND NOT A FIXED NUMBER OF HOURS AGO. It was 26 hours back,
+	// which between 00:00 and 02:00 UTC is the day before yesterday: the tally
+	// was right and the streak of 1 asked for below was 0.
+	now := time.Now().UTC()
+	given := now.Truncate(24 * time.Hour).Add(-12 * time.Hour)
+	ago := now.Sub(given)
 	yesterday := given.Format("2006-01-02")
 	keptAnswer(t, c, map[string]any{
 		"kind": kindBook, "id": ids[0], "result": "got", "mode": "daily", "offset": 0,
