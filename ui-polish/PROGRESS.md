@@ -73,7 +73,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#337 | Pairing, offline and old-server states | medium | closed (tippani-app#390) |
 | tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | closed (tippani-app#392) |
 | tippani-app#339 | Tour, cover search, source search and web review | medium | closed (tippani-app#395) |
-| tippani-app#340 | Bengali interface has English strings | medium | open |
+| tippani-app#340 | Bengali interface has English strings | medium | closed (tippani-app#397) |
 | tippani-app#342 | The share picture changes with the phone's text size | medium | open (found while fixing #318) |
 | tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | open |
 | tippani-app#346 | Shelf cards and filters at very large text | low | open |
@@ -101,6 +101,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#393 | Search calls a game studio a director | low | open |
 | tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | open |
 | tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | open |
+| tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open |
+| tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -211,3 +213,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: owner decided W-202 (tippani#182): keep the glyph-only prune button. Not to be changed; close #182 with W-202 as declined.
 - 2026-12-24: tippani-app#339 closed (tippani-app#395, fcde567b), filed tippani-app#396. App fixer started on tippani-app#340.
 - 2026-12-24: tippani#182 closed (tippani#211, b8ec88a9); W-202 declined by the owner. Server fixer started on tippani#189.
+- 2026-12-24: tippani-app#340 closed (tippani-app#397, 7bb62258), filed tippani-app#398 and tippani#212. App fixer started on tippani-app#342.
