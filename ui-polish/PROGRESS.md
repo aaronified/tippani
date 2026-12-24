@@ -71,7 +71,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#335 | Settings hub and settings pages | medium | closed (tippani-app#386) |
 | tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | closed (tippani-app#388) |
 | tippani-app#337 | Pairing, offline and old-server states | medium | closed (tippani-app#390) |
-| tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | open |
+| tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | closed (tippani-app#392) |
 | tippani-app#339 | Tour, cover search, source search and web review | medium | open |
 | tippani-app#340 | Bengali interface has English strings | medium | open |
 | tippani-app#342 | The share picture changes with the phone's text size | medium | open (found while fixing #318) |
@@ -99,6 +99,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#389 | Statistics and People wording left over after #336 | low | open |
 | tippani-app#391 | Version on failed download and test-server path bug, left after #337 | low | open |
 | tippani-app#393 | Search calls a game studio a director | low | open |
+| tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -205,3 +206,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#178 closed (tippani#207, e81029cb), filed tippani#208. Server fixer started on tippani#180.
 - 2026-12-24: tippani-app#337 closed (tippani-app#390, 7853d992), filed tippani-app#391. App fixer started on tippani-app#338.
 - 2026-12-24: tippani#180 closed (tippani#209, 68d14a0a), filed tippani#210 and tippani-app#393. Server fixer started on tippani#182.
+- 2026-12-24: tippani-app#338 closed (tippani-app#392, fd3f01c9), filed tippani-app#394. App fixer started on tippani-app#339.
