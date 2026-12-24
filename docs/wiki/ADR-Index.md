@@ -1181,5 +1181,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0980](ADR-0980-A-Circa-Year-Is-Exported-As-Its-Own-Key-And-A-Book-Files-Year-Is-Read-Back.md): A circa year is exported as its own key, and a book file's year is read back
 - [ADR-0981](ADR-0981-Metadata-Sources-Says-A-Thing-Once-And-A-Failure-Is-Told-In-Words.md): Metadata Sources says a thing once, and a failure is told in words
 - [ADR-0982](ADR-0982-A-Stray-Mark-Is-Highlighted-From-Parts-The-Server-Sends-And-A-Folded-Work-Still-Counts.md): A stray mark is highlighted from parts the server sends, and a folded work still counts
+- [ADR-0983](ADR-0983-Search-Waits-To-Be-Asked-Offers-Only-What-Would-Find-Something-And-Lays-Results-In-A-Grid.md): Search waits to be asked, offers only what would find something, and lays results in a grid
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

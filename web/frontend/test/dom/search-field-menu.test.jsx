@@ -13,7 +13,7 @@
 //
 // WHAT THESE HOLD, and the interesting half is the handover:
 //
-//   PRESSING THE BOX OFFERS EVERYTHING, so the list is a list and not a
+//   PRESSING THE BOX OFFERS THE FIELDS, so the list is a list and not a
 //   confirmation of something you already typed.
 //
 //   TYPING NARROWS IT, because a reader who knows the first letters should not
@@ -73,10 +73,10 @@ beforeEach(() => {
 describe('typing in the search box', () => {
 
   it('picking a field writes it into the box and asks for its value', async () => {
-    fireEvent.focus(box())
+    fireEvent.click(box())
     fireEvent.change(box(), { target: { value: 'ta' } })
     await waitFor(() => expect(rows().join(' ')).toContain('tag:'))
-    const tagRow = [...document.querySelectorAll('.token-opt')].find((b) => b.textContent.startsWith('tag:'))
+    const tagRow = [...document.querySelectorAll('.token-opt')].find((b) => b.textContent.includes('tag:'))
     fireEvent.click(tagRow)
 
     // The half-typed word became the field, and the menu went straight on to the
@@ -95,7 +95,7 @@ describe('dismissing the menu on a phone', () => {
 
   it('has a Close row that shuts the menu', async () => {
     render(<Harness mobile />)
-    fireEvent.focus(box())
+    fireEvent.click(box())
     await waitFor(() => expect(menu()).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(menu()).toBeNull())
@@ -103,7 +103,7 @@ describe('dismissing the menu on a phone', () => {
 
   it('has no Close row off the phone, where the page around it is the way out', async () => {
     render(<Harness />)
-    fireEvent.focus(box())
+    fireEvent.click(box())
     await waitFor(() => expect(menu()).toBeTruthy())
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
   })
@@ -112,7 +112,7 @@ describe('dismissing the menu on a phone', () => {
     window.history.pushState({ page: 'search' }, '', '/search')
     const here = window.history.length
     render(<Harness mobile />)
-    fireEvent.focus(box())
+    fireEvent.click(box())
     await waitFor(() => expect(menu()).toBeTruthy())
     // The menu took an entry of its own.
     expect(window.history.length).toBe(here + 1)

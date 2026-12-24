@@ -162,6 +162,8 @@ func (f searchFacets) without(field string) searchFacets {
 		f.colours = nil
 	case "shelf":
 		f.shelves = nil
+	case "language":
+		f.languages = nil
 	case "series":
 		f.series = nil
 	case "year":

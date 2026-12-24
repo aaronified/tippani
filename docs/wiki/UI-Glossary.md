@@ -1317,6 +1317,8 @@ A colon in the search box turns the words before it into a *field*. The syntax l
 
 **It is the dropdown you already know.** Same anchored portal, same `.token-menu` skin, same arrows-and-Enter as the tag fields on every edit form — and choosing a value **lifts the token out of the box into a chip**, exactly as TokenInput lifts a typed tag into a pill. The only new idea on the screen is the colon. 
  
+**It opens when it is asked for** — a tap on the box, a keystroke or the down arrow, never focus alone, which covered the results a pressed year or genre had just brought. A field is listed by its plain word with the thing to type beside it (`tag:love`); it opens on the fields people reach for, and **More** shows the rest. **The Filters panel offers only values that would find something**, and one entry per language however the rows spell it. 
+ 
 **The vocabulary is one request, on first focus, held for the session.** A personal library's is a few hundred names: too small to be worth a round trip per keystroke, and filtering it in the browser never flickers behind the typing. A vocabulary that will not load is an empty dropdown rather than a broken box — the grammar still parses and the chips still work, you are just not offered the values. 
  
 **The draft runs to the end of the string**, not to the next space, and that is the one parsing decision worth arguing with. Splitting on whitespace is the obvious way to find &ldquo;the token being typed&rdquo; and it makes `author:Le Guin` unreachable: the space after *Le* ends the token and the draft stays `author:Le` forever. Since choosing a value lifts the whole thing out immediately, a draft that runs to the end costs nothing. 

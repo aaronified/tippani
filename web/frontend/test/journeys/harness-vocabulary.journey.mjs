@@ -110,9 +110,9 @@ it('types the way a person types, so the app notices', async () => {
   await app.pressKey('Enter')
   await app.see('The Idiot')
 
-  // And the box can be emptied again.
-  await app.type('Search everything', '')
-  expect(await app.valueOf('Search everything')).toBe('')
+  // And the box can be emptied again: the search screen's own, the only one there.
+  await app.type('Search', '')
+  expect(await app.valueOf('Search')).toBe('')
 
   nothingThrew()
 })
@@ -166,7 +166,7 @@ it('refuses an option a list does not offer, and says what it does offer', async
   // AND IT IS A LIST OF OPTIONS OR IT IS NOTHING. A text box is fillable too, and
   // choosing from one is a request the harness cannot honour — so it says which
   // kind of control it found rather than quietly doing nothing to it.
-  await expect(app.choose('search…', 'anything', shortWait))
+  await expect(app.choose('Search works and films', 'anything', shortWait))
     .rejects.toThrow(/is not a list of options/)
 
   nothingThrew()
