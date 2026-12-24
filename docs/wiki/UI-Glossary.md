@@ -354,7 +354,7 @@ The credited person's signature, in the picture's bottom right corner, in the fo
 
 ### ShareDialog (prose behind dots 1.7.2)
 
-*Defined in:* ShareDialog + SHARE_FORMATS — share.jsx · .share-source / .share-preview / .share-hint / .share-code / .share-link / .share-format-toggle — index.css
+*Defined in:* ShareDialog + SHARE_FORMATS — share.jsx · .share-source / .share-preview / .share-hint / .share-code / .share-link — index.css
 
 Per-annotation share/export dialog: a format Toggle (WhatsApp · Plain · Markdown · Reddit · Image — the app’s dropdown on a phone, a row of tabs that scrolls under a fade elsewhere), include-field checkboxes, an editable mono **share-source** pane, and a simulated **share-preview** pane that renders the source the way the target app would. Copy goes through the clipboard API. 
  
