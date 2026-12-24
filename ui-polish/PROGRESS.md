@@ -68,7 +68,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#332 | Downloads and audiobook pages | medium | closed (tippani-app#379) |
 | tippani-app#333 | Bookmark tuner and speech check | medium | closed (tippani-app#381) |
 | tippani-app#334 | Scan, crop, dictionary and saved words | low | closed (tippani-app#384) |
-| tippani-app#335 | Settings hub and settings pages | medium | PR tippani-app#386, awaiting owner |
+| tippani-app#335 | Settings hub and settings pages | medium | closed (tippani-app#386) |
 | tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | open |
 | tippani-app#337 | Pairing, offline and old-server states | medium | open |
 | tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | open |
@@ -95,6 +95,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | open |
 | tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | open |
 | tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open |
+| tippani-app#387 | Settings leftovers after #335 | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -133,6 +134,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | high | open |
 | tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | open |
 | tippani#201 | Settings leftovers after #168 | medium | open |
+| tippani#202 | Flaky test: Metadata Type filter | low | open |
 
 ## Log
 
@@ -188,3 +190,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#334 closed (tippani-app#384, d895e7b9); filed tippani-app#385. App fixer started on tippani-app#335.
 - 2026-12-24: tippani#168 closed (tippani#200, adc1ac41); filed tippani#201. Server fixer started on tippani#169.
 - 2026-12-24: tippani-app#335 fixed in tippani-app#386 (CI green, diff and pictures checked); merge waits on the owner: it replaces the left_edges_test assertion that the Settings title starts on the cards edge (title now in the shared bar, 28 vs 16). App fixer started on tippani-app#336.
+- 2026-12-24: owner approved; tippani-app#386 merged (1c534428), tippani-app#335 closed, filed tippani-app#387. Filed tippani#202 (flaky dom test seen on main). Owner asked for a release.
