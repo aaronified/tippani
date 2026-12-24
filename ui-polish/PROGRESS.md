@@ -69,7 +69,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#333 | Bookmark tuner and speech check | medium | closed (tippani-app#381) |
 | tippani-app#334 | Scan, crop, dictionary and saved words | low | closed (tippani-app#384) |
 | tippani-app#335 | Settings hub and settings pages | medium | closed (tippani-app#386) |
-| tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | open |
+| tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | closed (tippani-app#388) |
 | tippani-app#337 | Pairing, offline and old-server states | medium | open |
 | tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | open |
 | tippani-app#339 | Tour, cover search, source search and web review | medium | open |
@@ -96,6 +96,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | open |
 | tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open |
 | tippani-app#387 | Settings leftovers after #335 | low | open |
+| tippani-app#389 | Statistics and People wording left over after #336 | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -194,3 +195,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: owner approved; tippani-app#386 merged (1c534428), tippani-app#335 closed, filed tippani-app#387. Filed tippani#202 (flaky dom test seen on main). Owner asked for a release.
 - 2026-12-24: released server v3.23.3 and app app-v0.27.3 (owner asked). Both runs green, image published, APK attached. tippani#169 PR tippani#203 sent back for picker padding at 320.
 - 2026-12-24: tippani#169 closed (tippani#203, 60ee6b79), filed tippani#204; flaky tests added to tippani#202. Server fixer started on tippani#176.
+- 2026-12-24: tippani-app#336 closed (tippani-app#388, 52b55870), filed tippani-app#389. App fixer started on tippani-app#337.
