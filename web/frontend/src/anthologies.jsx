@@ -19,16 +19,12 @@
 // THE DOORS IN ARE ELSEWHERE, AND THERE ARE FOUR OF THEM NOW. Nothing on this
 // screen adds an entry, because the server has no route that would: POST
 // /anthologies/{id}/entries takes (kind, item_id) pairs the reader has to have
-// picked somewhere the passages are. So composing happens where they are — the
-// selection bar, a work's menu, an annotation's menu, and the search screen — all
-// four through `gatherInto` in anthologyGather.jsx, which is one function for the
-// reason the repo's own directive gives. This screen is where the gathering is
-// read, ordered and written about.
-//
-// THE SELECTION BAR WAS THE ONLY ONE FOR A LONG TIME and this header said so. It
-// meant that gathering was something you could only do having first made a
-// selection — so a reader looking at one passage they wanted to keep had to select
-// it, find the ⋯, and pick from a list of anthologies that had to already exist.
+// picked somewhere the passages are. So composing happens where they are — a work's
+// menu and the search screen, both through `gatherInto` in anthologyGather.jsx,
+// which is one function for the reason the repo's own directive gives. This screen
+// is where the gathering is read, ordered and written about. A quote card's menu
+// and the selection bar are not doors on the web (ADR-0945 cut both), so no copy
+// here may name them.
 //
 // WHAT THE SERVER OWNS, and this file must not second-guess:
 //   - the ORDER. Entries arrive sorted by position and are rendered in the order
@@ -65,6 +61,7 @@ import {
   FormModal,
   GhostButton,
   IconBack,
+  IconBooks,
   IconChevron,
   IconDelete,
   IconEdit,
@@ -75,7 +72,7 @@ import {
   IconGrip,
   IconLayers,
   useScreenBar,
-  IconPrint, IconReading, IconSearch,
+  IconPicture, IconPrint, IconReading, IconSearch, IconSourceFile,
   MonoLabel,
   MoreMenu,
   Select,
@@ -89,6 +86,7 @@ import {
   Toggle,
   useCrumb,
   useFormHost,
+  useIsMobileScreen,
 } from './ui.jsx'
 
 // The server's limits, mirrored so a field can stop you at the boundary instead of
@@ -1807,6 +1805,7 @@ function AnthologyReader({ anthology, slots, groupBy, onClose }) {
     }
   }, [onClose])
   const paragraphs = (text) => String(text || '').split('\n\n').filter((p) => p.trim())
+  const hasPassages = slots.some((slot) => slot.type === 'entry')
   return (
     <div className="anthology-reader" role="dialog" aria-modal="true" aria-label={t('anthologies.reader.aria', { title: anthology?.title || '' })}>
       <button type="button" className="anthology-reader-close" autoFocus aria-label={t('common.action.close.label')} onClick={onClose}>
@@ -1855,6 +1854,7 @@ function AnthologyReader({ anthology, slots, groupBy, onClose }) {
       </div>
     )
         })}
+        {!hasPassages && <p className="anthology-reader-intro">{t('anthologies.reader.empty')}</p>}
       </article>
     </div>
   )
@@ -2314,88 +2314,73 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
   // from 3.0.0 an open anthology said "Anthologies" on a phone and drew no
   // breadcrumb at all on a desk. Its name was nowhere on the screen.
   useCrumb(anthology ? anthology.title || t('anthologies.read.title.fallback') : null)
-  // THE SAME ROWS THE HEADER DRAWS, and deliberately the same rather than a
-  // different set: the ⋯ is a menu bar, so it lists what the screen can do whether
-  // or not the control is also on the page.
+  const mobile = useIsMobileScreen()
+  // SAVE PDF IS THE BROWSER'S OWN PRINT, so the text stays text and selectable, with the
+  // anthology's title as the page's title for the moment it is open: that is the name the
+  // browser offers for the file.
+  function savePdf() {
+    const prev = document.title
+    document.title = anthology.title
+    window.print()
+    document.title = prev
+  }
+  // THE ANTHOLOGY'S ONE MENU. The page drew a second ⋯ of its own with nearly these
+  // rows, and only that one had Save PDF (#166). The shell's ⋯ is the menu bar on
+  // every screen (ADR-0695), so it is the one that stays; Edit is here as well as on
+  // the page, which is what a menu bar does. Read and Edit stay as buttons because a
+  // reader uses them every time, and Delete is last and red.
   useScreenBar({
     actions: () => [
       { id: 'h-do', heading: t('common.mono.actions.label') },
       ...(anthology ? [{ id: 'edit', icon: <IconEdit />, label: t('common.action.edit.label'), onClick: () => setEditing(true) }] : []),
       ...(DEMO ? [] : [{ id: 'export', icon: <IconExport />, label: t('common.action.export.label'), onClick: () => { window.location.href = exportHref(id) } }]),
-      ...(DEMO ? [] : [{ id: 'epub', icon: <IconReading />, label: t('anthologies.action.epub.label'), onClick: () => { window.location.href = epubHref(id) } }]),
+      ...(DEMO ? [] : [{ id: 'epub', icon: <IconBooks />, label: t('anthologies.action.epub.label'), onClick: () => { window.location.href = epubHref(id) } }]),
       // PRINT IS NOT IN THE SHARE FAMILY and is next to Export rather than in it.
       // Export hands over a file the server wrote; this opens the browser's own
       // print dialog, from which the reader chooses paper or a PDF. There is no
       // PDF endpoint by construction — see the print stylesheet's note — and
       // putting it in a menu of file formats without a word would imply one.
       ...(anthology ? [{ id: 'print', icon: <IconPrint />, label: t('common.action.print.label'), onClick: () => window.print() }] : []),
-      // THE RULE LIVES IN THE MENU AND NOT IN THE HEADER ROW, which already has
-      // five controls. It is also the one of them a reader touches once and then
-      // rarely — a rule is set, not used — so it does not earn a permanent button
-      // beside the four verbs that are used every time this screen is open.
+      ...(anthology ? [{ id: 'save-pdf', icon: <IconSourceFile />, label: t('anthologies.action.save-pdf.label'), onClick: savePdf }] : []),
+      // THE RULE LIVES IN THE MENU AND NOT IN THE HEADER ROW. It is the one a
+      // reader touches once and then rarely — a rule is set, not used — so it does
+      // not earn a permanent button beside the verbs used every time.
       ...(anthology ? [{ id: 'rule', icon: <IconSearch />, label: t('anthologies.fill.title'), onClick: () => setRuling(true) }] : []),
       ...(anthology ? [{ id: 'delete', icon: <IconDelete />, label: t('common.action.delete.label'), onClick: () => setDeleting(true), danger: true }] : []),
     ],
   })
   return (
     <section className="anthology-read">
-      {/* The way back, drawn unconditionally. A detail view takes the phone's top
-    bar away, so this is the only way back on a phone and it cannot be a
-    desktop-only nicety. */}
+      {/* The way back on a desk. A phone has Back in the dock on every screen, and
+    this drew a second one under the top bar (#166), so it is not drawn there —
+    the same as a board's and a work's. */}
       {/* `.no-print` HERE AND ON THE HEADER'S BUTTONS, not on the header: the
     title and the count are the document's, and only the controls beside
     them are furniture. The shell cannot make that distinction — it does not
     know a Back button from a heading — which is why the class is applied by
     the screen that does. */}
-      <div className="mb-3 no-print">
-        <GhostButton icon={<IconBack />} onClick={onClose}>
-    {t('anthologies.read.back.label')}
-        </GhostButton>
-      </div>
+      {!mobile && (
+        <div className="mb-3 no-print">
+          <GhostButton icon={<IconBack />} onClick={onClose}>
+            {t('anthologies.read.back.label')}
+          </GhostButton>
+        </div>
+      )}
       <PageHeader
         title={anthology?.title || t('anthologies.read.title.fallback')}
         counts={entries ? <CountLine parts={[{ n: rows.length, unit: 'unit.entry', icon: <IconNavQuotes /> }]} /> : ''}
         right={
-    <span className="flex items-center gap-2 no-print">
-      <GhostButton icon={<IconEdit />} onClick={() => setEditing(true)} disabled={!anthology}>
+    <span className="flex flex-wrap items-center gap-2 no-print">
+      {/* `keepLabel`: a phone clips a button's words to its glyph, and here that left
+          a pencil beside a second pencil and a bare + (#166). */}
+      <GhostButton icon={<IconEdit />} keepLabel onClick={() => setEditing(true)} disabled={!anthology}>
         {t('common.action.edit.label')}
       </GhostButton>
-      <GhostButton icon={<IconReading />} onClick={() => setReading(true)} disabled={!anthology}>
+      <GhostButton icon={<IconReading />} keepLabel onClick={() => setReading(true)} disabled={!anthology}>
         {t('anthologies.reader.label')}
       </GhostButton>
       {/* READ ALOUD: the whole anthology in the order the page draws it. Not drawn without voices. */}
-      <RunButton id={`run:anthology:${id}`} segments={() => anthologyRun(anthology, slots)} disabled={!anthology || rows.length === 0} />
-      {/* THE REST ARE ONE MENU, NOT SEVEN BUTTONS. Read and Edit are what a reader does
-          every time this page is open; Export, EPUB, Print, Save PDF, the rule and Delete are
-          once-in-a-while verbs, and a row of nine ghost buttons wrapped to three lines on a desk
-          and ran off a phone. The rule stays findable: it is the first thing in the menu after
-          the files, and the fed banner opens it when a rule exists. Delete is last and red. */}
-      {anthology && (
-        <MoreMenu
-          ariaLabel={t('anthologies.page.more.aria')}
-          items={[
-            ...(DEMO ? [] : [{ id: 'export', icon: <IconExport />, label: t('common.action.export.label'), onClick: () => { window.location.href = exportHref(id) } }]),
-            ...(DEMO ? [] : [{ id: 'epub', icon: <IconReading />, label: t('anthologies.action.epub.label'), onClick: () => { window.location.href = epubHref(id) } }]),
-            { id: 'print', icon: <IconPrint />, label: t('common.action.print.label'), onClick: () => window.print() },
-            // SAVE PDF IS THE BROWSER'S OWN PRINT, so the text stays text and selectable, with the
-            // anthology's title as the page's title for the moment it is open: that is the name the
-            // browser offers for the file.
-            {
-              id: 'save-pdf',
-              icon: <IconPrint />,
-              label: t('anthologies.action.save-pdf.label'),
-              onClick: () => {
-                const prev = document.title
-                document.title = anthology.title
-                window.print()
-                document.title = prev
-              },
-            },
-            { id: 'rule', icon: <IconSearch />, label: t('anthologies.fill.title'), onClick: () => setRuling(true) },
-            { id: 'delete', icon: <IconDelete />, label: t('common.action.delete.label'), danger: true, onClick: () => setDeleting(true) },
-          ]}
-        />
-      )}
+      <RunButton id={`run:anthology:${id}`} keepLabel segments={() => anthologyRun(anthology, slots)} disabled={!anthology || rows.length === 0} />
     </span>
         }
       />
@@ -2409,7 +2394,7 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
       {waiting && (
         <div className="anthology-fed no-print" data-testid="anthology-fed">
           <span>{fedLabel}</span>
-          <GhostButton icon={<IconPlus />} onClick={takeWaiting} disabled={taking}>
+          <GhostButton icon={<IconPlus />} keepLabel onClick={takeWaiting} disabled={taking}>
             {t('anthologies.rule.waiting', { n: waiting.added })}
           </GhostButton>
         </div>
@@ -2464,10 +2449,10 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
         </button>
       ))}
     </span>
-    <GhostButton icon={<IconPlus />} onClick={() => setSectioning({ section: null })}>
+    <GhostButton icon={<IconPlus />} keepLabel onClick={() => setSectioning({ section: null })}>
       {t('anthologies.section.add.label')}
     </GhostButton>
-    <GhostButton icon={<IconEdit />} onClick={() => setFronting(true)}>
+    <GhostButton icon={<IconPicture />} keepLabel onClick={() => setFronting(true)}>
       {t('anthologies.front.label')}
     </GhostButton>
     <label className="flex items-center gap-2">

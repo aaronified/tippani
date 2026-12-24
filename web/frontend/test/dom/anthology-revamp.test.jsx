@@ -20,6 +20,7 @@ vi.mock('../../src/api.js', async (orig) => ({
 }))
 
 const { default: AnthologiesPage } = await import('../../src/anthologies.jsx')
+const { buildScreenActions } = await import('../../src/ui.jsx')
 const noop = () => {}
 const open = () => render(<AnthologiesPage openId={1} onOpen={noop} onClose={noop} onOpenBook={noop} onOpenMovie={noop} />)
 
@@ -56,14 +57,13 @@ describe('the hero', () => {
 })
 
 describe('the header', () => {
-  it('keeps Practise, Read and Edit as buttons and puts the once-in-a-while verbs in one menu', async () => {
+  it('keeps Read and Edit as buttons and puts the once-in-a-while verbs in the screen menu, with none of its own', async () => {
     open()
-    await screen.findByRole('button', { name: 'More for this anthology' })
+    await screen.findByText('Two passages.')
     for (const name of ['Read', 'Edit']) expect(screen.getByRole('button', { name })).toBeTruthy()
-    for (const name of ['Print', 'Save PDF', 'Delete']) expect(screen.queryByRole('button', { name })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'More for this anthology' }))
-    const menu = await screen.findByRole('menu')
-    for (const name of ['Print', 'Save PDF', 'Delete']) expect(within(menu).getByText(name)).toBeTruthy()
+    for (const name of ['Print', 'Save PDF', 'Delete', 'More for this anthology']) expect(screen.queryByRole('button', { name })).toBeNull()
+    // `buildScreenActions` is what the shell calls when the top bar's ⋯ opens.
+    for (const name of ['Print', 'Save PDF', 'Delete']) await waitFor(() => expect(buildScreenActions().map((a) => a.label)).toContain(name))
   })
 })
 
