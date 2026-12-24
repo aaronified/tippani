@@ -92,7 +92,7 @@ it('a second account sees an empty notebook, and the first gets its own back', a
   await app.type('account name', 'journey-reader')
   await app.type('Password', 'not-the-right-password')
   await app.press('Sign in')
-  await app.see('invalid credentials')
+  await app.see('Wrong username or password.')
 
   await app.type('Password', app.account.password)
   await app.press('Sign in')

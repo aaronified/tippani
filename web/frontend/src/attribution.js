@@ -27,11 +27,13 @@
 // A PURE FUNCTION IN ITS OWN MODULE, because the shape has to be identical on the
 // Quotes board, the Library list, a work page, a search hit, the recall popup and
 // the share image — six surfaces, and a rule spread across six of them is six
-// places for one to disagree. It imports i18n and nothing else, so it cannot be
-// the far end of a cycle. Same reasoning `quoteKind.js` states for itself.
+// places for one to disagree. Nothing it imports (i18n, the kind, the chapter
+// label, the language names) imports it back, so it cannot be the far end of a
+// cycle. `quoteKind.js` keeps to the same rule.
 
 import { t } from './i18n.js'
 import { quoteKindMeta } from './quoteKind.js'
+import { languageLabel } from './languages.jsx'
 import { chapterLabel } from './text.js'
 
 const s = (v) => String(v ?? '').trim()
@@ -67,8 +69,8 @@ export function attribution(u, opts) {
 // drifts is the half nobody looks at.
 //
 // `date` arrives already formatted, because a partial date is a string and only
-// `formatPartialDate` knows how to print one — and this module deliberately
-// imports i18n and nothing else, the rule quoteKind.js states for itself.
+// `formatPartialDate` knows how to print one — and that lives in the UI kit,
+// which this module does not import.
 //
 // REGION IS THE ONE CAPTURED FIELD DELIBERATELY LEFT OFF, on the owner's ruling
 // that replaced it with the language: "a Sylheti proverb is a Bengali proverb from
@@ -158,7 +160,8 @@ function phrase(u, kind, piece) {
     // proverb from somewhere in particular, and the card has room for the general
     // fact only. Region survives as a field and stops being the attribution.
     case 'proverb': {
-      const lang = s(u.language)
+      // By name, in the interface's language: "BENGALI প্রবাদ" mixed two (W-142).
+      const lang = languageLabel(s(u.language))
       return lang ? t('quote.attribution.language-proverb', { language: lang }) : word()
     }
     // 'other', and the unset answer. Nothing about them can be predicted, so the
@@ -243,8 +246,8 @@ export function placeWords(location, key) {
 //
 // IT LIVES HERE AND NOT IN text.js, which takes strings and returns values and
 // has no imports at all, deliberately. A caption is vocabulary, so it belongs
-// beside the other vocabulary this module already owns — i18n and nothing else,
-// the same reason `attribution` gives for itself.
+// beside the other vocabulary this module already owns, for the same reason
+// `attribution` gives for itself.
 export function locatorMeta(a) {
   const name = chapterLabel(a)
   // THE PREFIX GOES ON A NUMBER ONLY, which is `chapterMeta`'s rule kept: "CH. 7"

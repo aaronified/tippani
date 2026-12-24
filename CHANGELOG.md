@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The sign-in page can be read in Bengali, and says what went wrong in a sentence.** It has
+  the language list the first-run screen has, and a language picked before signing in or making
+  the first account is still the one on the other side, unless the account had already chosen
+  another. A wrong password reads “Wrong username or password.” instead of “invalid
+  credentials”. On a phone the film strip’s caption stays on one line, Bengali text is no longer
+  spread into separate letters, quote cards name a language in Bengali, and the few Bengali
+  lines that had Bengali numerals use the same digits as the rest (#169).
+
 - **Settings counts what it marks, and Profile says what it asks for.** A section’s “changed”
   number is the number of settings it dots, so colours you have not touched are no longer
   counted, and the count is one quiet pill on every tab, in the path and on Metadata. Saved

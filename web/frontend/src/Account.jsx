@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { json, errText } from './api.js'
 import { Card, ErrorText, Field, GhostButton, IconKey, IconLogout, IconSwitchUser, InfoDot, MonoLabel, NameInput, StickerButton, toast } from './ui.jsx'
-import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem } from './secret.js'
+import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey } from './secret.js'
 import { t, tNodes } from './i18n.js'
 import { UserAvatar } from './avatar.jsx'
 
@@ -171,7 +171,9 @@ function SwitchAccount({ me }) {
       return
     }
     setBusy(false)
-    setErr(errText(r, t('error.switch.account')))
+    // The same words as the front door: it is the same refusal.
+    const key = signInProblemKey(r.status, r.data?.error)
+    setErr(key ? t(key) : errText(r, t('error.switch.account')))
   }
 
   const close = () => { setOpen(false); setUsername(''); setPassword(''); setErr('') }

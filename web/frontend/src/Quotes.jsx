@@ -15,7 +15,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { LanguageCombo, SuggestCombo, useVocabulary } from './suggest.jsx'
-import { LanguageMark } from './languages.jsx'
+import { LanguageMark, languageLabel } from './languages.jsx'
 import { json, errText, downloadPost } from './api.js'
 import { t } from './i18n.js'
 import { QuoteContext } from './sources.jsx'
@@ -125,7 +125,7 @@ function StarterProverbs({ onDone, boardID }) {
           >
             {busy === o.language
               ? t('quotes.starter.take.busy')
-              : t('quotes.starter.take.label', { n: o.count, count: o.count, name: o.language })}
+              : t('quotes.starter.take.label', { n: o.count, count: o.count, name: languageLabel(o.language) })}
           </GhostButton>
         ))}
         {msg && <MonoLabel style={{ color: 'var(--soft)' }}>{msg}</MonoLabel>}

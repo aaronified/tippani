@@ -719,6 +719,42 @@ export function applyLocale(code) {
   reresolve()
 }
 
+// ---- a language picked before anybody is signed in --------------------------
+//
+// The sign-in and first-run screens have a picker and no account to write to. The
+// pick is kept until a session can hold it, because an account that has never
+// chosen answers '' and would put the screen back into English the moment the
+// reader got in (W-138). sessionStorage, so a single sign-on's round trip to the
+// provider does not lose it; the variable is for a browser with no storage.
+const PICK_KEY = 'tippani:locale-pick'
+let memoryPick = ''
+
+export function rememberPick(code) {
+  memoryPick = normCode(code)
+  try {
+    globalThis.sessionStorage.setItem(PICK_KEY, memoryPick)
+  } catch {
+    // the variable holds it for as long as the page is open
+  }
+}
+
+export function pickedLocale() {
+  try {
+    return normCode(globalThis.sessionStorage.getItem(PICK_KEY)) || memoryPick
+  } catch {
+    return memoryPick
+  }
+}
+
+export function forgetPick() {
+  memoryPick = ''
+  try {
+    globalThis.sessionStorage.removeItem(PICK_KEY)
+  } catch {
+    // nothing was stored
+  }
+}
+
 // setLocaleFiles applies what GET /locales answered.
 //
 // A PAYLOAD THAT CHANGED NOTHING COSTS NOTHING. On the ordinary instance — nobody
@@ -780,6 +816,7 @@ export function useLocale() {
 // suite only: module state is shared across tests in one file, and a test that
 // dropped a French file in would otherwise decide the next one's chain.
 export function resetLocaleForTests() {
+  forgetPick()
   files = {}
   filesSig = '{}'
   pref = ''

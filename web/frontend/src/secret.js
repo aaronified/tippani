@@ -45,6 +45,24 @@ export function passwordProblem(v) {
   return secretProblem(v, { min: PASSWORD_MIN, max: PASSWORD_MAX, stem: 'error.validate.password' })
 }
 
+// signInProblemKey — the locale key for why a sign-in or a first account was
+// refused, or '' where the server's own words are all there is. The server's
+// words stay as they are, for the clients that are programs (the Android app, the
+// KOReader plugin); the page prints its own, in the reader's language. A refusal
+// the status alone names is read from the status; the rest share a status with
+// other refusals and are told apart by their words.
+const SIGN_IN_PROBLEMS = {
+  'onboarding is closed; ask an admin to add you': 'error.signin.closed',
+  'a restore is running; try again shortly': 'error.signin.restoring',
+  'username required': 'error.signin.username',
+}
+
+export function signInProblemKey(status, words) {
+  if (status === 401) return 'error.signin.wrong'
+  if (status === 429) return 'error.signin.too-many'
+  return SIGN_IN_PROBLEMS[words] || ''
+}
+
 export function passphraseProblem(v) {
   return secretProblem(v, { min: PASSPHRASE_MIN, max: PASSPHRASE_MAX, stem: 'error.validate.passphrase' })
 }
