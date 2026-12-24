@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   spread into separate letters, quote cards name a language in Bengali, and the few Bengali
   lines that had Bengali numerals use the same digits as the rest (#169).
 
+## [3.23.3] - 2026-12-24
+
+### Fixed
+
 - **Settings counts what it marks, and Profile says what it asks for.** A section’s “changed”
   number is the number of settings it dots, so colours you have not touched are no longer
   counted, and the count is one quiet pill on every tab, in the path and on Metadata. Saved
