@@ -98,6 +98,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#387 | Settings leftovers after #335 | low | open |
 | tippani-app#389 | Statistics and People wording left over after #336 | low | open |
 | tippani-app#391 | Version on failed download and test-server path bug, left after #337 | low | open |
+| tippani-app#393 | Search calls a game studio a director | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -124,7 +125,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#176 | Unselected chip borders on a paper sheet | low | closed (tippani#205) |
 | tippani#177 | Metadata works rows at 175% | medium | closed (tippani#181) |
 | tippani#178 | SHOW/FILM/GAME tags in Bengali | low | closed (tippani#207) |
-| tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | open |
+| tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | closed (tippani#209) |
 | tippani#182 | Metadata list leftovers | low | open |
 | tippani#184 | Delete, merge and re-verify leftovers | medium | closed (tippani#186) |
 | tippani#185 | Shared text doubles the page prefix | medium | closed (tippani#188) |
@@ -140,6 +141,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#204 | Sign-in and Bengali leftovers after #169 | medium | open |
 | tippani#206 | Chips and seed leftovers after #176 | medium | open |
 | tippani#208 | English literals and picker wording left after #178 | medium | open |
+| tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | open |
 
 ## Log
 
@@ -202,3 +204,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#176 closed (tippani#205, eb8daada), filed tippani#206. Server fixer started on tippani#178.
 - 2026-12-24: tippani#178 closed (tippani#207, e81029cb), filed tippani#208. Server fixer started on tippani#180.
 - 2026-12-24: tippani-app#337 closed (tippani-app#390, 7853d992), filed tippani-app#391. App fixer started on tippani-app#338.
+- 2026-12-24: tippani#180 closed (tippani#209, 68d14a0a), filed tippani#210 and tippani-app#393. Server fixer started on tippani#182.
