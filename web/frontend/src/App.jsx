@@ -540,7 +540,7 @@ export function Onboarding({ onDone, backup }) {
           creating an admin account in a language they may not read. The choice is
           device-local until the account exists; Settings then carries it onto the
           account (design §4). */}
-      <div className="hand-card w-full max-w-sm p-8">
+      <div className="hand-card language-row w-full max-w-sm p-8">
         <LanguagePicker titleKey="onboarding.language.title" onPick={rememberPick} />
       </div>
       <CredentialForm
@@ -681,7 +681,7 @@ export function Login({ onLogin, oidc = null, fwd = null }) {
             // Last in the card: a reader picks a language once and signs in often,
             // and a list of languages is read by its own names.
             language={(
-              <div className="mt-4 flex justify-center">
+              <div className="language-row language-row-mid mt-4 flex justify-center">
                 <LanguagePicker bare onPick={rememberPick} />
               </div>
             )}

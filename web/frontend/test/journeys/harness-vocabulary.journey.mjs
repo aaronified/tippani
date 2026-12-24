@@ -195,3 +195,17 @@ it('counts the lines words are folded onto, and the push between their letters',
 
   nothingThrew()
 })
+
+it('says where a control begins and ends across the screen', async () => {
+  await app.goto('/')
+  await app.page.evaluate(() => {
+    const b = document.createElement('button')
+    b.textContent = 'thimble'
+    b.style.cssText = 'position:fixed;left:30px;top:0;width:120px;z-index:9999'
+    document.body.append(b)
+  })
+
+  expect(await app.edgesOf('thimble')).toEqual({ left: 30, right: 150 })
+
+  nothingThrew()
+})

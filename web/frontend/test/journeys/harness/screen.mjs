@@ -1,6 +1,6 @@
 // THE WHOLE VOCABULARY A JOURNEY GETS: see, gone, press, hold, type, valueOf,
 // chosen, onScreen, and the measurements a person makes by looking (sideways,
-// splitWords, linesOf, letterGap, offTheLine).
+// splitWords, linesOf, letterGap, edgesOf, offTheLine).
 //
 // IT IS DELIBERATELY SMALL, and what it leaves out is the point. There is no
 // `click('.tp-filter-chip')`, no `$('[data-testid=…]')`, no `evaluate(() =>
@@ -622,6 +622,22 @@ export function screenVerbs(getPage) {
     return Math.max(...smallest.map((el) => parseFloat(getComputedStyle(el).letterSpacing) || 0))
   }, words)
 
+  // edgesOf — WHERE A CONTROL BEGINS AND ENDS ACROSS THE SCREEN, in pixels from
+  // the left. A control wider than the card it sits in still answers to its name
+  // and can still be pressed, so only its sides against its neighbours' say that
+  // it has spilled.
+  async function edgesOf(name, opts) {
+    const el = await find('press', name, opts)
+    try {
+      return await el.evaluate((node) => {
+        const r = node.getBoundingClientRect()
+        return { left: Math.round(r.left), right: Math.round(r.right) }
+      })
+    } finally {
+      await el.dispose()
+    }
+  }
+
   // offTheLine — THE GLYPHS BESIDE THESE WORDS THAT ARE NOT ON A LINE OF THEM, one
   // short description each, and none where every drawing sits on a line of its
   // words. A number of sorts, like `sideways` and `splitWords`, and for the same
@@ -784,5 +800,5 @@ export function screenVerbs(getPage) {
     }
   }
 
-  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, linesOf, letterGap, offTheLine, inReach, said }
+  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, linesOf, letterGap, edgesOf, offTheLine, inReach, said }
 }

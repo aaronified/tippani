@@ -833,6 +833,15 @@
   .tp-select { position: relative; display: inline-block; }
   /* As wide as the name it holds, with a floor: a fixed width cut "English · 100%" to "English · 10…" at large type. */
   .language-select { width: max-content; min-width: 230px; max-width: 100%; }
+  /* On a phone narrower than 390 the sign-in and first-run cards are narrower
+     than that floor, and there it gives way. Not in Settings, whose row is as
+     wide as its contents, so a share of it would be no floor at all. */
+  @media (max-width: 389px) {
+    /* The picker's box takes the card's width, so that 100% means the card. */
+    .language-row > div { flex: 1; min-width: 0; }
+    .language-row .language-select { min-width: min(230px, 100%); }
+    .language-row-mid .language-select { display: block; margin-inline: auto; }
+  }
   .tp-select-trigger {
     display: inline-flex;
     align-items: center;
