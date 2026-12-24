@@ -1430,7 +1430,7 @@ anthologies.list.new.label = নতুন সংকলন
 # nothing on this screen can add an entry, by design. {em1} is the New anthology
 # button, {em2} the selection bar's Add to anthology.
 # bn: selection bar → বাছাই-বার, the strip that appears under a ticked selection.
-anthologies.list.empty = এখনো কোনো সংকলন নেই। {em1} চাপলে একটা তৈরি হয় — কিংবা যেকোনো অংশের মেনু থেকে {em2} বাছুন, সংকলনটা নিজেই তৈরি হয়ে যাবে।
+anthologies.list.empty = এখনো কোনো সংকলন নেই। {em1} চাপলে একটা তৈরি হয়, কিংবা খোঁজার ফলে বা কোনো বই বা সিনেমার নিজের মেনুতে {em2} বাছুন, সংকলনটা নিজেই তৈরি হয়ে যাবে।
 
 # The form. A duplicate title is fine here, unlike a board, so there is no clash
 # warning to write.
@@ -1448,7 +1448,6 @@ anthologies.read.empty = এখানে এখনো কিছু নেই। 
 # One entry. The reader's note reads ABOVE the quote, which is the shape of every
 # anthology ever printed: the editor introduces the piece, then the piece speaks.
 anthologies.entry.more.aria = এই এন্ট্রির জন্য আরও
-anthologies.page.more.aria = এই সংকলনের জন্য আরও
 anthologies.entry.note.title = আপনার নোট
 anthologies.entry.note.body = এই অংশটা এখানে কেন — সেটা। উদ্ধৃতির উপরে ছাপা হয়।
 anthologies.entry.note.placeholder = এই বাক্যটা যে মোড় নেয়।
@@ -1476,7 +1475,7 @@ anthologies.form.fields.count = {total}-এর মধ্যে {shown}টি দ
 
 anthologies.fill.title = এতে কী কী থাকবে
 anthologies.fill.body = অংশগুলো কোথা থেকে আসবে বেছে নিন। এখনই যোগ হবে, আর পরে নতুন কিছু এলে সেটাও যোগ হতে পারে।
-anthologies.fill.none = এখনও কিছু নয় — যেকোনো উদ্ধৃতির মেনু থেকে নিজে হাতে যোগ করতে পারেন।
+anthologies.fill.none = এখনও কিছু নয়। পরে খোঁজার ফল থেকে, বা কোনো বই বা সিনেমার নিজের মেনু থেকে যোগ করুন।
 anthologies.fill.set = {what}। তৈরি করার সময়েই যোগ হবে।
 anthologies.fill.set.auto = {what}। তৈরি করার সময়ে যোগ হবে, আর পরেও আসতে থাকবে।
 anthologies.fill.of = {what}: {value}
@@ -1588,6 +1587,7 @@ anthologies.waiting.add.label = {n}টা যোগ করুন
 anthologies.waiting.pick.aria = এই অংশটি যোগ করুন
 anthologies.reader.label = পড়ুন
 anthologies.reader.aria = {title} পড়া হচ্ছে
+anthologies.reader.empty = এই সংকলনে এখনো কিছু নেই।
 anthologies.action.save-pdf.label = PDF সেভ করুন
 anthologies.front.label = প্রারম্ভিক পাতা
 anthologies.front.title = প্রারম্ভিক পাতা

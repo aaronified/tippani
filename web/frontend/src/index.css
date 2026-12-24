@@ -9166,12 +9166,10 @@ html[data-theme="dark"] .board-cover {
    each with a title, a count and a ⋯. A second vocabulary for the same shape is
    how two screens start drifting apart at different rates.
 
-   What is genuinely new is the READING view, and only three rules are needed for
-   it. It is a column of prose rather than a board of cards — an anthology is
-   something you read top to bottom, so it takes a measure rather than filling the
-   width, and each entry is a passage with the reader's own words above it. */
-.anthology-read { max-width: 56rem; }
-/* The page is a column of cards with their controls, so it uses the width a desk has; what is READ in them keeps a line. */
+   What is genuinely new is the READING view: each entry is a passage with the
+   reader's own words above it. */
+/* The page is a column of cards with their controls, so it ends where every other page does (#166 — a 56rem cap stopped
+   it short); what is READ in them keeps a line. */
 .anthology-read .anthology-prose, .anthology-read blockquote { max-width: 66ch; }
 /* Two lines of the introduction on the tile, and no more: the tiles are a grid,
    and one anthology with six paragraphs would set the row height for every
@@ -10758,7 +10756,6 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
      reader's commentary, the quote and its attribution, and those three broken
      apart are three fragments rather than one passage. `orphans`/`widows` catch
      the case where it genuinely does not fit. */
-  .anthology-read { max-width: none; }
   .anthology-read .anthology-prose, .anthology-read blockquote { max-width: none; }
   .anthology-read .hand-card {
     break-inside: avoid;
@@ -12360,6 +12357,10 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
   overflow-wrap: anywhere;
 }
 .anthology-poster-fallback::before { content: attr(data-title); }
+/* ON THE PAGE the set banner goes across it (#166), as tall as it was at 40em rather than growing with the width
+   until it fills the first screen. It is a drawing, so any shape will do; the reader's own poster is a picture and
+   keeps its 16:9 and its 40em. The fallback's em is 1.6 of the poster's. */
+.anthology-read > .anthology-poster-fallback { max-width: none; max-height: calc(22.5em / 1.6); }
 .anthology-tile-poster { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin-block-end: var(--row); }
 .anthology-tile-poster-fallback { background: linear-gradient(160deg, var(--accent), color-mix(in oklab, var(--accent), black 45%)); }
 .anthology-description { margin-block: 0 var(--row); white-space: pre-wrap; }

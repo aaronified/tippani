@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An anthology’s page shows each control once, with its name.** On a phone there is one Back
+  key, Edit, Read, Add a section, Front matter and the waiting count are worded, and every
+  action is in the top bar’s menu, where EPUB and Save PDF have their own icons. At a desk the
+  page reaches the same edge as the others. Reading an empty anthology says it is empty, and the
+  new-anthology sheet and the empty list no longer send you to a quote’s menu, which has no Add
+  to anthology (#166).
+
 - **Search shows the answer you asked for.** A year or genre pressed on a film opens on its
   results, with the list of fields waiting for a tap; on a phone the keyboard stays down. The
   list names each field in plain words with an example, and opens short. A search that finds

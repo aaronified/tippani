@@ -6,7 +6,7 @@
 // the document's title while the print dialog is open.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 let CALLS, DETAIL
 
@@ -21,6 +21,7 @@ vi.mock('../../src/api.js', async (orig) => ({
 }))
 
 const { default: AnthologiesPage } = await import('../../src/anthologies.jsx')
+const { buildScreenActions } = await import('../../src/ui.jsx')
 const noop = () => {}
 const open = () => render(<AnthologiesPage openId={1} onOpen={noop} onClose={noop} onOpenBook={noop} onOpenMovie={noop} />)
 
@@ -39,10 +40,12 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-// Export, Print and Save PDF live in the page's one menu.
+// Export, Print and Save PDF live in the anthology's one menu, the top bar's. `buildScreenActions` IS WHAT
+// THE SHELL ITSELF CALLS when that menu opens, as anthologies.test.jsx does.
 const fromMenu = async (name) => {
-  fireEvent.click(await screen.findByRole('button', { name: 'More for this anthology' }))
-  fireEvent.click(within(await screen.findByRole('menu')).getByText(name))
+  await screen.findByRole('button', { name: 'Read' })
+  await waitFor(() => expect(buildScreenActions().map((a) => a.label)).toContain(name))
+  act(() => buildScreenActions().find((a) => a.label === name).onClick())
 }
 
 const reader = async () => {

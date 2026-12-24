@@ -26,8 +26,8 @@
 //     back to 38rem it is under the 560 floor;
 //   - `.anthology-read` max-width back to 62ch: the open page is 521px against the 700 floor;
 //   - `.anthology-reader-page` given a min-width of 700px: on the phone the dialog slides 310px;
-//   - `.anthology-read blockquote` cap removed: a quote runs the whole 896px of the open page;
-//   - `.anthology-poster-fallback` max-width removed: the banner is 504px tall;
+//   - `.anthology-read blockquote` cap removed: a quote runs the whole width of the open page;
+//   - the open page's banner `max-height` removed: the banner is over 500px tall;
 //   - the chip's `active` class dropped from the className: pressed and unpressed paint the same.
 
 import { expect, it } from 'vitest'

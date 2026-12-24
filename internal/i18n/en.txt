@@ -1434,7 +1434,7 @@ anthologies.list.new.label = New anthology
 # The empty state names the way IN rather than reporting that the list is empty:
 # nothing on this screen can add an entry, by design. {em1} is the New anthology
 # button, {em2} the selection bar's Add to anthology.
-anthologies.list.empty = No anthologies yet. {em1} makes one — or choose {em2} from any passage's menu and it will make one for you.
+anthologies.list.empty = No anthologies yet. {em1} makes one, or choose {em2} on search results or in a book’s or film’s own menu and it will make one for you.
 
 # The form. A duplicate title is fine here, unlike a board, so there is no clash
 # warning to write.
@@ -1452,7 +1452,6 @@ anthologies.read.empty = Nothing here yet. Search for lines and choose {em1} on 
 # One entry. The reader's note reads ABOVE the quote, which is the shape of every
 # anthology ever printed: the editor introduces the piece, then the piece speaks.
 anthologies.entry.more.aria = More for this entry
-anthologies.page.more.aria = More for this anthology
 anthologies.entry.note.title = Your note
 anthologies.entry.note.body = What this passage is doing here. It reads above the quote.
 anthologies.entry.note.placeholder = The turn this line makes.
@@ -1486,7 +1485,7 @@ anthologies.form.fields.count = {shown} of {total} shown
 # what this row promises is exactly what the fill takes.
 anthologies.fill.title = What goes in it
 anthologies.fill.body = Choose where the passages come from. They are added now, and more can be added as they arrive.
-anthologies.fill.none = Nothing yet — you can add passages by hand from any quote's menu.
+anthologies.fill.none = Nothing yet. Add passages later from search results, or from a book’s or film’s own menu.
 anthologies.fill.set = {what}. Added when you create it.
 anthologies.fill.set.auto = {what}. Added when you create it, and kept fed after.
 anthologies.fill.of = {what}: {value}
@@ -1627,6 +1626,7 @@ anthologies.waiting.add.label = Add {n}
 anthologies.waiting.pick.aria = Add this passage
 anthologies.reader.label = Read
 anthologies.reader.aria = Reading {title}
+anthologies.reader.empty = There is nothing in this anthology yet.
 anthologies.action.save-pdf.label = Save PDF
 anthologies.front.label = Front matter
 anthologies.front.title = Front matter
