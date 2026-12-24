@@ -1020,13 +1020,11 @@ function ConsoleFilterRow({ count = null, icon = null, word = null, children }) 
 
 function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onOpenBook, onOpenMovie, onDone, onFlash, onReverify }) {
   const { ask, confirmDialog } = useConfirm()
+  const mobile = useIsMobileScreen()
   const [q, setQ] = useState('')
   // THE SHELL'S FIELD DRIVES THIS ONE. The owner named this screen: "in metadata, it
-  // will search in metadata". The box below is still drawn and still works — it is
-  // this console's own and a reader who is looking at the console will use the
-  // nearest field — but they are now ONE piece of state, so the two cannot disagree
-  // about what is being filtered. Publishing the same setter is what makes that
-  // true, rather than a second `q` kept in step by hand.
+  // will search in metadata". Publishing this `q` is what does it, and on a desk
+  // that field is the only box: a second one below it kept its own words.
   useScreenSearch({ key: 'metadata-works', label: t('shell.search.where.works'), onQuery: setQ })
   const [lookupKey, setLookupKey] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -1189,7 +1187,11 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
           onChange={(v) => { setType(v); setFilter('flagged') }}
           options={typeOptions()}
         />
-        <input className="tp-input w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+        {/* PHONE ONLY. The shell's own field drives this `q` on a desk, and a
+            second box under it showed different words. */}
+        {mobile && (
+          <input className="tp-input w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+        )}
       </ConsoleFilterRow>
       {/* THE GAP FILTER, AS PILLS. The owner on this console: "Works: well covered
           already. But pills." It was a combo box — eleven gaps behind one press,
@@ -2335,7 +2337,7 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
   // The section a reader is IN is what the shell's field asks about — see
   // CatalogueConsole for the argument. Three consoles, one context each, and only
   // the one on screen is published.
-  useScreenSearch({ key: 'metadata-characters', label: t('shell.search.where.characters'), onQuery: setQ })
+  useScreenSearch({ key: 'metadata-characters', label: t('shell.search.where.characters'), short: t('shell.search.where.characters.short'), onQuery: setQ })
   // WHICH WORK, and it is the question this list could not answer.
   //
   // The backfill makes a character record PER WORK — eight films of one series
@@ -2472,13 +2474,16 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
             filterPlaceholder={t('metadata.characters.work.filter.placeholder')}
             options={workOptions}
           />
-          <input
-            className="tp-input w-auto"
-            style={mobile ? { minWidth: 0, flex: '1 1 8em' } : undefined}
-            placeholder={t('metadata.search.placeholder')}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          {/* Phone only, as on Works: on a desk the shell's field is the box. */}
+          {mobile && (
+            <input
+              className="tp-input w-auto"
+              style={{ minWidth: 0, flex: '1 1 8em' }}
+              placeholder={t('metadata.search.placeholder')}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          )}
           {/* The same button as the people console's, and the same sweep — a
               character in no work is the other half of what it clears. */}
           {!mobile && <PruneButton onDone={load} />}
@@ -2824,7 +2829,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   useEffect(() => { if (arriveIssue?.at) setIssue(arriveIssue.issue || '') }, [arriveIssue?.at])
   const [own, setOwn] = useState(null)
   const [q, setQ] = useState('')
-  useScreenSearch({ key: 'metadata-people', label: t('shell.search.where.people'), onQuery: setQ })
+  useScreenSearch({ key: 'metadata-people', label: t('shell.search.where.people'), short: t('shell.search.where.people.short'), onQuery: setQ })
   const [busyID, setBusyID] = useState(0)
   const [rowErr, setRowErr] = useState(null)
   const [err, setErr] = useState('')
@@ -3074,16 +3079,16 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
             onChange={setMedium}
             options={mediaTypeOptions()}
           />
-          {/* AND NOT ON A PHONE, WHERE IT IS THE SECOND COPY OF ITSELF. The shell's
-              own field already drives this console's `q` — `useScreenSearch` above
-              publishes the same setter — so on a screen with room for both, a
-              reader uses whichever is nearer and they cannot disagree. On 390 there
-              is no room for both: with the field in, the row still ran 221px past
-              its edge after the verbs came off, and what was hidden was the verbs.
-              A duplicate of a control one row up is the cheapest thing on the row
-              to lose. */}
-          {!mobile && (
-            <input className="tp-input w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+          {/* Phone only, as on the other two consoles: on a desk the shell's field
+              is the box, and a phone draws no shell field. */}
+          {mobile && (
+            <input
+              className="tp-input w-auto"
+              style={{ minWidth: 0, flex: '1 1 8em' }}
+              placeholder={t('metadata.search.placeholder')}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
           )}
           {!mobile && verbs}
       </ConsoleFilterRow>

@@ -53,6 +53,7 @@
 import { t } from './i18n.js'
 import { glyphsFor, languageFor, markFor as scriptMark } from './iso639.js'
 import { iso6393For, isISO6393Shape } from './iso6393.js'
+import { ISO6391_TO_6393 } from './iso6393.pairs.js'
 
 // How many of the reader's own glyphs one language may keep. A bound rather than
 // a limit for its own sake: the custom bar sits under a row of four and reads as
@@ -305,6 +306,31 @@ export function nameFor(languages = []) {
     return String(l).trim()
   }
   return ''
+}
+
+// canonicalName — the English name of whatever a row's language column holds: a
+// name, an autonym, a code (`bn`, `ben`, `en-GB`). A language this app has never
+// heard of stays as typed.
+const FROM_THREE = Object.fromEntries(Object.entries(ISO6391_TO_6393).map(([two, three]) => [three, two]))
+function canonicalName(raw) {
+  const v = String(raw).trim()
+  const primary = /^[a-z]{2,3}(?=-)/i.exec(v)?.[0] || v
+  return (languageFor(v) || languageFor(primary) || languageFor(FROM_THREE[primary.toLowerCase()]))?.name || v
+}
+
+// languageOptions — one choice per LANGUAGE for the search facet, not one per
+// spelling. "bn" and "Bengali" are one language, so they are one option whose
+// `values` carries both, and picking it finds the quotes stored either way.
+export function languageOptions(stored = []) {
+  const by = new Map()
+  for (const raw of stored) {
+    const name = canonicalName(raw)
+    const key = fold(name)
+    const option = by.get(key) || { value: name, label: nameFor([name]), values: [] }
+    option.values.push(raw)
+    by.set(key, option)
+  }
+  return [...by.values()].sort((a, b) => a.label.localeCompare(b.label))
 }
 
 // LanguageMark — the round mark itself, sized and shaped like the credit face it

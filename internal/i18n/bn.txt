@@ -1005,9 +1005,8 @@ shell.search.scope.thisgame = এই গেম
 shell.search.scope.all = সবকিছু
 shell.search.scope.key = এর মধ্যে
 shell.search.scope.drop.tip = বরং সবকিছুতে খুঁজুন
-shell.search.hint.within = {where} খুঁজুন — লেখক, ট্যাগ, আবছা মনে পড়া একটা লাইন…
-shell.search.hint.all = সবকিছু — সব বই, চলচ্চিত্র, উদ্ধৃতি…
-shell.search.hint.screen = {where} খুঁজুন — লিখলেই স্ক্রিনের জিনিস ছেঁকে আসবে
+shell.search.hint.within = {where} খুঁজুন…
+shell.search.hint.all = সবকিছু খুঁজুন…
 shell.search.context.leave.tip = বদলে গোটা লাইব্রেরিতে খুঁজুন
 shell.search.context.leave.aria = এখন {where} খোঁজা হচ্ছে; গোটা লাইব্রেরিতে খুঁজতে চাপুন
 # What each screen calls its own search, named here rather than in the screen so
@@ -1016,7 +1015,9 @@ shell.search.where.settings = সেটিংস
 shell.search.where.works = বই আর ছবি
 shell.search.where.marks = বাড়তি চিহ্ন
 shell.search.where.characters = এই লাইব্রেরির চরিত্র
+shell.search.where.characters.short = চরিত্র
 shell.search.where.people = এই লাইব্রেরির মানুষ
+shell.search.where.people.short = মানুষ
 # The system logs card in Settings › Jobs takes the bar while that section is open.
 # bn: "log" → লগ, the word a programmer says; খাতা stays the read log's ledger
 shell.search.where.logs = সিস্টেম লগ
@@ -2216,8 +2217,7 @@ common.field.character.placeholder = কে বলছে
 
 
 
-# The box itself. Note that tag: author: colour: are GRAMMAR, not copy — the box
-# parses them, so they stay as they are in the placeholder too.
+# The box itself.
 search.clear.label = খোঁজা মুছে দিন
 
 # ---------------------------------------------------------------------------
@@ -2228,12 +2228,27 @@ search.clear.label = খোঁজা মুছে দিন
 # holes so another language can punctuate it its own way.
 # ---------------------------------------------------------------------------
 
-# The box itself. Note that tag: author: colour: are GRAMMAR, not copy — the box
-# parses them, so they stay as they are in the placeholder too.
-search.box.placeholder = খুঁজুন, বা লিখুন tag: author: colour:…
+search.box.placeholder = আপনার সংগ্রহে খুঁজুন
 search.box.aria = খোঁজ
-search.field.and.hint = সংকীর্ণ করে
-search.field.or.hint = প্রসারিত করে
+# What the box's list of fields calls each one. The thing to type beside it
+# (tag:love) is grammar and is not in this file.
+search.field.tag.label = ট্যাগ
+search.field.colour.label = রং
+search.field.author.label = লেখক
+search.field.speaker.label = বক্তা
+search.field.language.label = ভাষা
+search.field.actor.label = অভিনেতা
+search.field.character.label = চরিত্র
+search.field.director.label = পরিচালক
+search.field.genre.label = ঘরানা
+search.field.series.label = সিরিজ
+search.field.shelf.label = তাক
+search.field.year.label = সাল
+search.field.favourite.label = প্রিয়
+search.field.note.label = নোট আছে
+search.field.wishlist.label = উইশলিস্টে আছে
+search.field.book.label = বই
+search.field.movie.label = সিনেমা বা শো
 # The dropdown's "show me another five" row.
 search.box.more.label = আরও ({n})
 # A facet already applied, as a removable pill.
@@ -2265,9 +2280,8 @@ search.filters.combine.or = যে কোনও একটা মিললেই 
 search.filters.combine.exclusive = হয় এটা, নয় ওটা
 search.filters.narrow.placeholder = {field} ফিল্টার করুন…
 search.filters.narrow.aria = {field} ফিল্টার করুন
-# On a value with no hits under the current search. Greyed, not hidden, and
-# still pressable: a value that disappears leaves you doubting your own library.
-search.filters.dead.tip = এই খোঁজে এটার কিছু মিলছে না
+# Said in place of the values when none of them would find anything.
+search.filters.none.hint = এই খোঁজে মেলার মতো এখানে কিছু নেই।
 search.filters.clear.label = সব তুলে দিন
 
 # The two empty states, which are different questions. The first is "you have
@@ -4190,13 +4204,13 @@ search.help.box.what = বানান একটু ভুল হলেও চ�
 
 search.help.filters.term = ফিল্টার
 search.help.filters.what = আপনার সংগ্রহে যত ঘর আর মান আছে, টাইপ না করেই বাছা যায় — আর দ্বিতীয়টা বাছলে ফল কমবে না বাড়বে, তাও দেখায়।
-search.help.filters.more = কোনো মান বাছলে টাইপ করলে যে চিপ হতো সেটাই হয়। প্রতিটা মানের পাশে লেখা থাকে এখন বাছলে কটা ফল মিলবে; ০ হলে ধূসর হয়ে যায়, লুকোয় না।
+search.help.filters.more = কোনো মান বাছলে টাইপ করলে যে চিপ হতো সেটাই হয়। প্রতিটা মানের পাশে লেখা থাকে এখন বাছলে কটা ফল মিলবে; যে মানে কিছুই মিলবে না, সেটা তালিকায় থাকে না।
 
 # The field:value grammar and its dropdown.
 search.help.colon.term = কোলন কী করে
 search.help.colon.what = একটা ঘরের নাম আর কোলন লিখুন, আপনার সংগ্রহে যা যা মান আছে তার একটা তালিকা আসবে।
 search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: genre: series: shelf:
-search.help.colon.how.2 = year: favourite: note: wishlist: book: movie: — একসঙ্গে পাঁচটা দেখায়, বাকিগুলো “আরও”-তে।
+search.help.colon.how.2 = year: favourite: note: wishlist: book: movie: — তালিকা খোলে বেশি-ব্যবহৃত ঘরগুলো নিয়ে, বাকিগুলো “আরও”-তে।
 search.help.colon.how.3 = একটা বাছলে সেটা নিচে চিপ হয়ে যায়, বাক্স আবার ফাঁকা লেখার জন্য।
 search.help.colon.more = টাইপ করতে করতে তালিকা ছোট হয়, বানান ভুলও ধরে না। শুধু চিপ দিয়েও খোঁজা যায়। বাক্স ফাঁকা থাকলে Backspace চাপলে শেষ চিপটা সরে যায়।
 

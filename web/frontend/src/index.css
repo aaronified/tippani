@@ -3292,8 +3292,6 @@
      vanishes when you narrow makes you doubt your own library; one that goes
      grey says "not under this question", and pressing it is a legitimate way to
      find that out for yourself. */
-  .facet-pill.none { opacity: .45; }
-  .facet-pill.none:hover { opacity: .75; }
   .facet-n {
     margin-left: 6px; opacity: .6;
     font-variant-numeric: tabular-nums;
@@ -4882,15 +4880,25 @@
      the gloss pushed to the far end, so it is a flex row and says so with its own
      class rather than by changing the row every other menu in the app uses. */
   .token-opt-field { display: flex; align-items: baseline; }
-  .search-field-name { font-family: var(--font-mono); }
-  .search-field-rule {
+  .search-field-eg {
     margin-inline-start: auto;
     padding-inline-start: 1em;
     color: var(--faint);
     font-family: var(--font-mono);
     font-size: var(--type-mono-9);
-    letter-spacing: .08em;
-    text-transform: uppercase;
+  }
+
+  /* ---- search results in tiles --------------------------------------------- */
+  /* One height a row, in relevance order. `dense` lets a later card fill the
+     gap a whole-row card leaves before it. */
+  .search-grid { display: grid; gap: 12px; grid-auto-flow: row dense; }
+  .search-grid > [data-many]:only-child { grid-column: 1 / -1; }
+  /* A card's matching quotes: as many side by side as fit a readable measure,
+     which is one in a card one column wide. In em of the quote's own size, so
+     large text gets fewer and wider. */
+  .search-quotes {
+    display: grid; gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--type-display-15) * 22)), 1fr));
   }
 
   /* ---- the nav rail (§ design v3.1) ---------------------------------------

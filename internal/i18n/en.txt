@@ -1014,9 +1014,8 @@ shell.search.scope.thisgame = this game
 shell.search.scope.all = everything
 shell.search.scope.key = in
 shell.search.scope.drop.tip = Search everything instead
-shell.search.hint.within = Search {where} — author, tag, a line you half remember…
-shell.search.hint.all = everything — every book, film, quote…
-shell.search.hint.screen = Search {where} — type to narrow what is on screen
+shell.search.hint.within = Search {where}…
+shell.search.hint.all = Search everything…
 shell.search.context.leave.tip = Search your whole library instead
 shell.search.context.leave.aria = Searching {where}; press to search your whole library instead
 # What each screen calls its own search, named here rather than in the screen so
@@ -1025,7 +1024,9 @@ shell.search.where.settings = settings
 shell.search.where.works = works and films
 shell.search.where.marks = stray marks
 shell.search.where.characters = characters in this library
+shell.search.where.characters.short = characters
 shell.search.where.people = people in this library
+shell.search.where.people.short = people
 # The system logs card in Settings › Jobs takes the bar while that section is open.
 shell.search.where.logs = system logs
 shell.search.aria.screen = Search {where}
@@ -2295,13 +2296,29 @@ common.field.character.placeholder = who says it
 # holes so another language can punctuate it its own way.
 # ---------------------------------------------------------------------------
 
-# The box itself. Note that tag: author: colour: are GRAMMAR, not copy — the box
-# parses them, so they stay as they are in the placeholder too.
+# The box itself.
 search.clear.label = Clear the search
-search.box.placeholder = Search, or type tag: author: colour:…
+search.box.placeholder = Search your library
 search.box.aria = Search
-search.field.and.hint = narrows
-search.field.or.hint = widens
+# What the box's list of fields calls each one. The thing to type beside it
+# (tag:love) is grammar and is not in this file.
+search.field.tag.label = Tag
+search.field.colour.label = Colour
+search.field.author.label = Author
+search.field.speaker.label = Speaker
+search.field.language.label = Language
+search.field.actor.label = Actor
+search.field.character.label = Character
+search.field.director.label = Director
+search.field.genre.label = Genre
+search.field.series.label = Series
+search.field.shelf.label = Shelf
+search.field.year.label = Year
+search.field.favourite.label = Favourite
+search.field.note.label = Has a note
+search.field.wishlist.label = On the wishlist
+search.field.book.label = Book
+search.field.movie.label = Film or show
 # The dropdown's "show me another five" row.
 search.box.more.label = More ({n})
 # A facet already applied, as a removable pill.
@@ -2333,9 +2350,8 @@ search.filters.combine.or = any of them
 search.filters.combine.exclusive = one or the other
 search.filters.narrow.placeholder = filter {field}…
 search.filters.narrow.aria = Filter {field}
-# On a value with no hits under the current search. Greyed, not hidden, and
-# still pressable: a value that disappears leaves you doubting your own library.
-search.filters.dead.tip = No hits under the current search
+# Said in place of the values when none of them would find anything.
+search.filters.none.hint = Nothing here would match this search.
 search.filters.clear.label = Clear all
 
 # The two empty states, which are different questions. The first is "you have
@@ -4356,13 +4372,13 @@ search.help.box.what = Typo-tolerant and instant. Your last search is remembered
 
 search.help.filters.term = Filters
 search.help.filters.what = Every field and every value your library uses, without typing — and whether a second pick narrows or widens.
-search.help.filters.more = Picking a value makes the same chip as typing it. Each value shows how many results it would give now; those with 0 are greyed out, not hidden.
+search.help.filters.more = Picking a value makes the same chip as typing it. Each value shows how many results it would give now, and a value that would give none is left out.
 
 # The field:value grammar and its dropdown.
 search.help.colon.term = What a colon does
 search.help.colon.what = Type a field name and a colon, and a list offers the values your library uses.
 search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: genre: series: shelf:
-search.help.colon.how.2 = year: favourite: note: wishlist: book: movie: — five shown at a time, More for the rest.
+search.help.colon.how.2 = year: favourite: note: wishlist: book: movie: — the list opens on the common ones, More shows the rest.
 search.help.colon.how.3 = Picking one turns it into a chip below, and the box is free for text again.
 search.help.colon.more = The list narrows as you type and tolerates typos. A search can be chips alone. Backspace in an empty box removes the last chip.
 

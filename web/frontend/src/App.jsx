@@ -1111,17 +1111,15 @@ function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
   const pill = onScreen ? here.label : scoped ? scopeLabel : ''
   // THE CONTEXT IS IN THE WORDS ON EVERY SCREEN THAT HAS ONE, which is what was
   // asked for twice — "the helper text in the search bar will spell out what context
-  // there is, along with the pills". A scoped screen wore the pill and then offered
-  // "author, tag, a line you half remember…", which is a prompt about HOW to type
-  // and says nothing about where the typing goes. The pill said it and the sentence
-  // did not, on exactly the screens a reader spends most of their time.
-  const hint = onScreen
-    ? t('shell.search.hint.screen', { where: here.label })
-    : scoped
-      ? t('shell.search.hint.within', { where: scopeLabel })
-      : t('shell.search.hint.all')
+  // there is, along with the pills".
+  // SHORT, because the field is: with the pill in it, a sentence about what to type
+  // was cut off on every scoped screen. A screen whose name is long hands in a
+  // shorter one for the hint; the pill beside it still says the whole.
+  const hint = onScreen || scoped
+    ? t('shell.search.hint.within', { where: onScreen ? here.short || here.label : scopeLabel })
+    : t('shell.search.hint.all')
   // THE NAME IS NOT THE HINT, and a first cut of this made it one. A placeholder is
-  // an invitation — "author, tag, a line you half remember…" — and an accessible name
+  // an invitation — "Search everything…" — and an accessible name
   // is what the field IS. Announcing the invitation as the name tells a screen
   // reader user what to type and never what they are typing into, which is the one
   // fact the sighted reader gets from the pill beside it.
@@ -2258,12 +2256,16 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       <header className="topbar" ref={setTopbar}>
         <div className="topbar-inner">
           <Breadcrumb tab={tab} detail={detail} title={detailTitle} crumb={barCrumb} onRoot={(key) => selectTab(key || 'home')} />
-          <TopBarSearch
-            scope={barScope}
-            scopeLabel={scopeLabel(barScope)}
-            onSearch={(q, sc) => runSearch(q, sc)}
-            onDropScope={(carry) => runSearch(carry || '', 'all')}
-          />
+          {/* NOT ON SEARCH ITSELF, which is a search box already: two of them, one
+              above the other, held different words. */}
+          {tab !== 'search' && (
+            <TopBarSearch
+              scope={barScope}
+              scopeLabel={scopeLabel(barScope)}
+              onSearch={(q, sc) => runSearch(q, sc)}
+              onDropScope={(carry) => runSearch(carry || '', 'all')}
+            />
+          )}
           {/* Add · Search · Help · chip — the same four, in the same order, as the
               phone bar below. Each of the first three reads the current route
               (addSection / searchScope / helpScreen). */}

@@ -89,11 +89,23 @@ const row = (name) => screen.getByText(name).closest('.record-row')
 
 describe('one row per record', () => {
 
+  // At a phone's width, where the console draws the box itself. On a desk the
+  // shell's field drives the same filter, and it is not part of this render.
   it('finds a record by a spelling it is not called', async () => {
-    await mount()
-    fireEvent.change(screen.getByPlaceholderText(/search/i), { target: { value: 'Михаил' } })
-    await waitFor(() => expect(screen.queryByText('Oleg Basilashvili')).toBeNull())
-    expect(screen.getByText('Mikhail Bulgakov')).toBeTruthy()
+    const real = window.matchMedia
+    window.matchMedia = (media) => ({
+      matches: media === MOBILE_SCREEN_QUERY, media, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+      dispatchEvent: () => false,
+    })
+    try {
+      await mount()
+      fireEvent.change(screen.getByPlaceholderText(/search/i), { target: { value: 'Михаил' } })
+      await waitFor(() => expect(screen.queryByText('Oleg Basilashvili')).toBeNull())
+      expect(screen.getByText('Mikhail Bulgakov')).toBeTruthy()
+    } finally {
+      window.matchMedia = real
+    }
   })
 })
 

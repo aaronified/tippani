@@ -72,24 +72,24 @@ it('a reader searches Settings from the top bar and stays in Settings', async ()
 
 // THE OTHER SCREEN THE OWNER NAMED, and it is a different claim from the one above.
 // Settings had NO search of its own, so the bar had to bring one. The metadata
-// console already had a box, and the risk there is the opposite: two fields over one
-// list, drifting, so that narrowing from the bar and narrowing from the box disagree
-// about what is on screen. They are one piece of state, and this is how that is
-// visible — type into the bar, and the console's own box is holding what you typed.
+// console already had a box, and two fields over one list showed two different
+// words. On a desk the bar is now the console's only field, so what this holds is
+// that typing into it narrows the console's list.
 //
-// THE MUTATION: give `useScreenSearch` its own setter instead of the console's and
-// the `valueOf` fails, because the box never hears about it.
-it('the bar and the metadata console are one field, not two', async () => {
+// THE MUTATION: give `useScreenSearch` a setter of its own instead of the console's
+// and the `gone` fails, because the list never hears the word.
+it('the bar is the metadata console\'s own field', async () => {
   await app.goto('/metadata')
   // THE SECTION IS THE CONTEXT, which is what "search where you are" means on a
   // screen built out of consoles: Works is where the question has an answer, and
   // a reader who last used another section gets to it the same way.
   await app.press('Works')
+  await app.see('The Idiot')
 
   await app.type('Search works and films', 'grimm')
 
-  // The console's own box, which nobody typed into, is holding the word.
-  expect(await app.valueOf('search…'), 'the two fields have drifted').toBe('grimm')
+  await app.see('Grimm')
+  await app.gone('The Idiot')
 
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

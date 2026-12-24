@@ -110,6 +110,21 @@ func TestFacetCountsFollowTheCombiningRule(t *testing.T) {
 	}
 }
 
+// A line is in one language, so picking a second one widens. Counted against its
+// own chip, every other language read 0 and could not be seen to be there.
+func TestALanguageChipLeavesTheOtherLanguagesCounted(t *testing.T) {
+	srv := newTestServer(t)
+	c := signupAdmin(t, srv.Handler())
+	newUtterance(t, c, map[string]any{"quote": "here the proverb", "language": "Bengali"})
+	newUtterance(t, c, map[string]any{"quote": "here the saying", "language": "Sanskrit"})
+
+	got := countsOf(t, c, "q=here&language=Bengali")
+
+	if got["language"]["Sanskrit"] != 1 || got["language"]["Bengali"] != 1 {
+		t.Errorf("language counts beside a Bengali chip = %v, want Bengali 1 and Sanskrit 1", got["language"])
+	}
+}
+
 // The counter reads its own table of which kinds a field applies to, and
 // where() reads another. Two tables for one rule is the drift this repo names
 // over and over — so they are walked against each other rather than trusted.

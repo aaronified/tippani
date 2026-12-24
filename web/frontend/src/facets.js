@@ -24,36 +24,40 @@ import { editBudget, editDistance, foldText } from './text.js'
 // by a second tag is a real question), two colours UNION (a quote has one
 // colour, so ANDing them asks for something nothing is). The server owns the
 // rule; this is the copy the help screen quotes.
+//
+// `label` and `eg` are what the box's field menu draws: the plain word, and the
+// thing to type. `eg` is grammar, not copy, so it is the same in every locale.
+// `common` is the short list the menu opens on; More shows the rest.
 export const FACET_FIELDS = [
-  { name: 'tag', vocab: 'tags', combine: 'and' },
-  { name: 'colour', vocab: 'colours', combine: 'or' },
-  { name: 'author', vocab: 'authors', combine: 'or' },
-  { name: 'speaker', vocab: 'speakers', combine: 'or' },
+  { name: 'tag', label: 'search.field.tag.label', eg: 'love', common: true, vocab: 'tags', combine: 'and' },
+  { name: 'colour', label: 'search.field.colour.label', eg: 'yellow', common: true, vocab: 'colours', combine: 'or' },
+  { name: 'author', label: 'search.field.author.label', eg: 'Tolstoy', common: true, vocab: 'authors', combine: 'or' },
+  { name: 'speaker', label: 'search.field.speaker.label', eg: 'Tagore', vocab: 'speakers', combine: 'or' },
   // THE FIELD THE LANGUAGE WORK WAS ABOUT, and the last one it was missing. Every
   // quote kind carries a language and /search/vocabulary has shipped the distinct
   // list since Settings needed a table of them — nothing consumed it for search,
   // so a reader with a Bengali shelf and a Sanskrit one could narrow by fourteen
   // other things and not by that. It unions for the reason colour does: a line is
   // in ONE language, so naming two can only mean either.
-  { name: 'language', vocab: 'languages', combine: 'or' },
-  { name: 'actor', vocab: 'actors', combine: 'or' },
+  { name: 'language', label: 'search.field.language.label', eg: 'Bengali', vocab: 'languages', combine: 'or' },
+  { name: 'actor', label: 'search.field.actor.label', eg: 'Brando', vocab: 'actors', combine: 'or' },
   // The one credit field that is not a person. It combines like the rest — a
   // line has one speaker, so two characters means EITHER — and differs only in
   // what the interface hangs on it: a name, and never a face.
-  { name: 'character', vocab: 'characters', combine: 'or' },
-  { name: 'director', vocab: 'directors', combine: 'or' },
-  { name: 'genre', vocab: 'genres', combine: 'and' },
-  { name: 'series', vocab: 'series', combine: 'or' },
-  { name: 'shelf', vocab: 'shelves', combine: 'or' },
-  { name: 'year', vocab: 'year', combine: 'or' },
+  { name: 'character', label: 'search.field.character.label', eg: 'Hamlet', common: true, vocab: 'characters', combine: 'or' },
+  { name: 'director', label: 'search.field.director.label', eg: 'Kurosawa', vocab: 'directors', combine: 'or' },
+  { name: 'genre', label: 'search.field.genre.label', eg: 'Fiction', common: true, vocab: 'genres', combine: 'and' },
+  { name: 'series', label: 'search.field.series.label', eg: 'Earthsea', vocab: 'series', combine: 'or' },
+  { name: 'shelf', label: 'search.field.shelf.label', eg: 'reading', vocab: 'shelves', combine: 'or' },
+  { name: 'year', label: 'search.field.year.label', eg: '1984', common: true, vocab: 'year', combine: 'or' },
   // `exclusive` marks a field whose two values contradict rather than union:
   // a row is favourited or it is not. Without it a reader can stack
   // `favourite:yes` and `favourite:no`, the server takes the last one, and one
   // of the chips on screen asserts a narrowing that never happened — the
   // render-versus-match divergence this whole module exists to prevent.
-  { name: 'favourite', vocab: 'yesno', combine: 'or', exclusive: true },
-  { name: 'note', vocab: 'yesno', combine: 'or', exclusive: true },
-  { name: 'wishlist', vocab: 'yesno', combine: 'or', exclusive: true },
+  { name: 'favourite', label: 'search.field.favourite.label', eg: 'yes', vocab: 'yesno', combine: 'or', exclusive: true },
+  { name: 'note', label: 'search.field.note.label', eg: 'yes', vocab: 'yesno', combine: 'or', exclusive: true },
+  { name: 'wishlist', label: 'search.field.wishlist.label', eg: 'yes', vocab: 'yesno', combine: 'or', exclusive: true },
   // One work, by id — the chip reads the title, the wire carries the id.
   //
   // THESE WERE `typed: false` UNTIL 1.16.0, on the reasoning that "there is no
@@ -67,8 +71,8 @@ export const FACET_FIELDS = [
   // The id is what makes them worth having as their own fields rather than as a
   // title search: two editions, a translation and the film of the book can all
   // carry the same name, and only an id says which one you meant.
-  { name: 'book', vocab: 'books', combine: 'or' },
-  { name: 'movie', vocab: 'movies', combine: 'or' },
+  { name: 'book', label: 'search.field.book.label', eg: 'Emma', vocab: 'books', combine: 'or' },
+  { name: 'movie', label: 'search.field.movie.label', eg: 'Casablanca', vocab: 'movies', combine: 'or' },
   // The added-on range (roadmap §3). SEEDED, NOT TYPED — `typed: false` for the
   // reason the work fields USED to carry it and no longer do, which is that
   // there genuinely is no vocabulary here: a dropdown of every date in your
@@ -232,12 +236,12 @@ export function fieldPartial(text) {
 // added_to are real chips that arrive from the Stats calendar and a hand-edited
 // URL, and there is genuinely no vocabulary to offer for them, so a row here
 // would open a menu with nothing in it.
-export function fieldMenuOptions(partial) {
+export function fieldMenuOptions(partial, all = false) {
   if (partial == null) return []
   const p = partial.toLowerCase()
   return FACET_FIELDS
     .filter((f) => f.typed !== false)
-    .filter((f) => !p || f.name.startsWith(p))
+    .filter((f) => (p ? f.name.startsWith(p) : all || f.common))
 }
 
 // replaceFieldPartial swaps the half-typed word for `name:`, leaving whatever
@@ -295,7 +299,9 @@ export function facetOptions(field, vocabulary = {}, typed = '') {
   if (PAIR_VOCABS.has(spec.vocab)) {
     return raw.map((c) => ({ value: String(c.key), label: c.name || c.key }))
   }
-  return raw.map((v) => ({ value: v, label: v }))
+  // An entry may already be an option: the languages arrive grouped, one per
+  // language with every spelling of it in `values` (see languageOptions).
+  return raw.map((v) => (typeof v === 'string' ? { value: v, label: v } : v))
 }
 
 // bestDistance is the edit distance from `q` to the closest of: the whole
@@ -329,13 +335,14 @@ export function narrowFacetOptions(options, typed, limit = 8) {
   const budget = editBudget(q.length)
   const ranked = []
   for (const o of options) {
-    const f = foldText(o.label)
+    // The other spellings count as names too: `language:bn` still finds Bengali.
+    const names = [o.label, ...(o.values || [])].map(foldText)
     let rank = -1
     let dist = 0
-    if (f.startsWith(q) || f.split(/\s+/).some((w) => w.startsWith(q))) rank = 0
-    else if (f.includes(q)) rank = 1
+    if (names.some((f) => f.startsWith(q) || f.split(/\s+/).some((w) => w.startsWith(q)))) rank = 0
+    else if (names.some((f) => f.includes(q))) rank = 1
     else if (budget > 0) {
-      const d = bestDistance(f, q)
+      const d = bestDistance(names[0], q)
       if (d <= budget) {
         rank = 2
         dist = d
@@ -354,7 +361,8 @@ export function narrowFacetOptions(options, typed, limit = 8) {
 // entire reason the vocabulary endpoint returns pairs.
 
 export function makeChip(field, option) {
-  return { field, value: option.value, label: option.label ?? option.value }
+  const chip = { field, value: option.value, label: option.label ?? option.value }
+  return option.values ? { ...chip, values: option.values } : chip
 }
 
 export function chipText(chip) {
@@ -391,7 +399,8 @@ export function removeChipAt(chips, i) {
 // names are how a multi-valued facet is expressed, which is why this returns
 // pairs rather than an object.
 export function facetParams(chips = []) {
-  return chips.map((c) => [c.field, c.value])
+  // A chip standing for several stored spellings sends each of them.
+  return chips.flatMap((c) => (c.values || [c.value]).map((v) => [c.field, v]))
 }
 
 // ---- seeding from where you were -------------------------------------------

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Search shows the answer you asked for.** A year or genre pressed on a film opens on its
+  results, with the list of fields waiting for a tap; on a phone the keyboard stays down. The
+  list names each field in plain words with an example, and opens short. A search that finds
+  nothing says Clear search on its button, the filters offer only what would find something, and
+  each language is listed once. Results in tiles line up in rows, a work with many quotes
+  spreads them across the page, its title follows the type size, and the more-here arrows sit in
+  the middle. There is one search box on Search and on each Metadata list, and the hint in the
+  top bar fits it (#164).
+
 - **Stray marks shows what it found, and the quote editor shows the whole quote.** The find is
   highlighted in the words, even an invisible one, where it sat between » « marks, and the arrow
   is on the corrected line. On a phone the rule chips take one row and the page no longer prints

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { coverImgURL, json, errText } from './api.js'
 import {
@@ -31,6 +31,7 @@ import { AddToAnthologyDialog, gatherInto, gatheredPhrase } from './anthologyGat
 // Re-exported so the callers that have always imported it from here still can.
 export { primeSearchVocabulary } from './vocabulary.js'
 import { quoteKindMeta } from './quoteKind.js'
+import { languageOptions } from './languages.jsx'
 import { TextOrderScope } from './textOrderHost.jsx'
 import { AnnotationCard, annotationState, annDate, fmtDate } from './Library.jsx'
 import { Frame, dialogueState } from './Movies.jsx'
@@ -65,7 +66,6 @@ import {
   IconQuote,
   IconReel,
   IconSearch,
-  Masonry,
   MonoLabel,
   NameScroll,
   Placeholder,
@@ -92,7 +92,7 @@ import {
   usePanelStack,
   SCRIM,
   backdropClose,
-  IconChevron,
+  ClampMore,
 } from './ui.jsx'
 
 
@@ -160,7 +160,10 @@ const SCOPE_SECTION = {
 // The dropdown is the only new interaction on this screen, and it is deliberately
 // the one readers already know: same anchored portal, same `.token-menu` skin,
 // same arrow-keys-and-Enter as the tag fields on every edit form.
-export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, onFirstFocus }) {
+export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, onFirstFocus, autoFocus = true }) {
+  // OPENED BY THE READER, NEVER BY FOCUS. The box takes focus on arrival, and a
+  // menu that opened with it covered the results of the year or genre the reader
+  // had just pressed. A tap, a keystroke or the down arrow opens it.
   const [open, setOpen] = useState(false)
   const [hi, setHi] = useState(0)
   // How many of the ranked options are on show. FACET_MENU_PAGE at a time, and
@@ -195,7 +198,12 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
   // carries a colon, fieldPartial returns null and this closes — so the two are
   // one interaction: name the field, then choose its value, without the box ever
   // showing two menus or none.
-  const fieldOptions = draft ? [] : fieldMenuOptions(fieldPartial(q))
+  const partial = draft ? null : fieldPartial(q)
+  // The short list until More is pressed; a half-typed name searches them all.
+  const [allFields, setAllFields] = useState(false)
+  useEffect(() => { setAllFields(false) }, [partial, open])
+  const fieldOptions = fieldMenuOptions(partial, allFields)
+  const hiddenFields = fieldMenuOptions(partial, true).length - fieldOptions.length
   const fieldMenuOpen = open && !draft && fieldOptions.length > 0
   const menuOpen = valueMenuOpen || fieldMenuOpen
   const { popRef, style } = useAnchoredPosition(menuOpen, boxRef, { matchWidth: true, minHeight: 120 })
@@ -231,13 +239,12 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
   // ranked list — arrowing past the last visible row would otherwise highlight
   // something nobody can see. Instead it reveals the next page, which is the
   // same gesture as pressing More and one the hands already know.
-  // THE FIELD LIST IS NOT PAGED. Five at a time is right for a vocabulary of
-  // hundreds — `book:` over a real library — and wrong for a closed list of
-  // sixteen whose whole purpose here is to be seen. A reader paging through the
-  // grammar five rows at a time has not been told what is possible.
+  // THE FIELD LIST IS NOT PAGED FIVE AT A TIME. It is a closed list, so it opens
+  // on the fields people reach for and one More shows the whole grammar.
   const page = valueMenuOpen ? options.slice(0, shown) : fieldOptions
-  const hasMore = valueMenuOpen && options.length > shown
-  const more = () => setShown((n) => n + FACET_MENU_PAGE)
+  const remaining = valueMenuOpen ? options.length - shown : hiddenFields
+  const hasMore = remaining > 0
+  const more = () => (valueMenuOpen ? setShown((n) => n + FACET_MENU_PAGE) : setAllFields(true))
 
   const onKey = (e) => {
     if (menuOpen && (e.key === 'Enter' || e.key === 'Tab')) {
@@ -252,6 +259,10 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
     } else if (menuOpen && e.key === 'ArrowUp') {
       e.preventDefault()
       setHi((h) => Math.max(h - 1, 0))
+    } else if (!menuOpen && e.key === 'ArrowDown') {
+      e.preventDefault()
+      setOpen(true)
+      setHi(0)
     } else if (e.key === 'Escape') {
       setOpen(false)
     } else if (e.key === 'Backspace' && !q && chips.length) {
@@ -276,7 +287,7 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
           }
           placeholder={t('search.box.placeholder')}
           value={q}
-          autoFocus
+          autoFocus={autoFocus}
           autoComplete="off"
           aria-label={t('search.box.aria')}
           onChange={(e) => {
@@ -284,10 +295,8 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
             setOpen(true)
             setHi(0)
           }}
-          onFocus={() => {
-            setOpen(true)
-            onFirstFocus?.()
-          }}
+          onFocus={() => onFirstFocus?.()}
+          onClick={() => setOpen(true)}
           onKeyDown={onKey}
         />
       </div>
@@ -320,20 +329,13 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
                 onMouseEnter={() => setHi(i)}
                 onClick={() => pickField(f)}
               >
+                <span>{t(f.label)}</span>
                 {/* data-grammar: this is the QUERY LANGUAGE, not copy. `tag:` is
                     what the box parses and is the same in every locale — the
                     pseudo-locale sweep in screens-i18n.test.jsx skips anything
                     marked this way, because an accented `ŧäǧ:` would be a field
                     the parser rejects. */}
-                <span className="search-field-name" data-grammar="">{f.name}:</span>
-                {/* THE COMBINING RULE, on the row that teaches the field. Two
-                    tags narrow and two authors widen, and a reader who learns
-                    the grammar here should learn that with it — `combine` has
-                    been in facets.js since it landed, described in its own
-                    comment as "the copy the help screen quotes". */}
-                <span className="search-field-rule">
-                  {t(f.combine === 'and' ? 'search.field.and.hint' : 'search.field.or.hint')}
-                </span>
+                <span className="search-field-eg" data-grammar="">{`${f.name}:${f.eg}`}</span>
               </button>
             </li>
           ))}
@@ -348,7 +350,7 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
                 className="token-opt token-more"
                 onMouseDown={(e) => { e.preventDefault(); more() }}
               >
-                {t('search.box.more.label', { n: options.length - shown })}
+                {t('search.box.more.label', { n: remaining })}
               </button>
             </li>
           )}
@@ -410,8 +412,8 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
   // debounced typeahead.
   //
   // `null` until they arrive, and that is not the same as zero: a value with no
-  // number yet renders plain, a value counted at zero renders greyed. Treating
-  // the two alike would grey the entire panel for the moment before the fetch
+  // number yet renders plain, a value counted at zero is left out. Treating
+  // the two alike would empty the entire panel for the moment before the fetch
   // lands, which is the frame the reader is looking at.
   const [counts, setCounts] = useState(null)
   useEffect(() => {
@@ -428,6 +430,36 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
   // offer the same thing in the same order.
   const [filters, setFilters] = useState({})
   const fields = FACET_FIELDS.filter((f) => f.typed !== false)
+  // How many hits one value would give. Keyed by the WIRE value for the fields
+  // whose label differs from it — a renamed colour, a work's id — and by the label
+  // everywhere else, because that is what the server grouped by. A language option
+  // stands for several stored spellings and adds them up.
+  const countOf = (field, o) => {
+    const byValue = counts[field] || {}
+    if (!o.values) return byValue[o.value] ?? byValue[o.label] ?? 0
+    const spellings = o.values.map((v) => v.toLowerCase())
+    return Object.entries(byValue).reduce((sum, [v, n]) => sum + (spellings.includes(v.toLowerCase()) ? n : 0), 0)
+  }
+  // ONLY WHAT WOULD FIND SOMETHING IS OFFERED. Every value used to be listed, the
+  // empty ones greyed, and a search that matched nothing drew several screens of
+  // pale pills nobody could use. A chip that is on stays, so it can be taken off.
+  // Until the counts arrive everything is offered: unknown is not zero.
+  const groups = fields.map((f) => {
+    const typed = filters[f.name] || ''
+    const all = facetOptions(f.name, vocabulary, typed).map((o) => {
+      const chip = makeChip(f.name, o)
+      const on = chips.some((c) => sameChip(c, chip))
+      return { o, chip, on, n: counts ? countOf(f.name, o) : null }
+    })
+    const live = all.filter((x) => x.n !== 0 || x.on)
+    if (live.length === 0 && !typed) return null
+    // Ranked and capped when filtering; a plain slice otherwise, so a short
+    // list shows whole and a long one shows its head rather than nothing.
+    const shown = typed
+      ? narrowFacetOptions(live.map((x) => ({ ...x.o, x })), typed, 12).map((o) => o.x)
+      : live.slice(0, 12)
+    return { f, typed, shown, narrowable: live.length > 12 || !!typed }
+  }).filter(Boolean)
   return (
     <div className="space-y-4">
       <p className="microcopy">
@@ -439,77 +471,54 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
           em3: <code key="em3">character:</code>,
         })}
       </p>
-      {fields.map((f) => {
-        const typed = filters[f.name] || ''
-        const all = facetOptions(f.name, vocabulary, typed)
-        // Ranked and capped when filtering; a plain slice otherwise, so a short
-        // list shows whole and a long one shows its head rather than nothing.
-        const shown = typed ? narrowFacetOptions(all, typed, 12) : all.slice(0, 12)
-        if (all.length === 0) return null
-        return (
-          <div key={f.name} className="space-y-1.5">
-            <div className="flex items-baseline gap-2">
-              <MonoLabel>{f.name}</MonoLabel>
-              {/* The combining rule, written down rather than discovered. Two
-                  tags narrow; two authors widen. facets.js has carried `combine`
-                  since 1.10.0 as "the copy the help screen quotes" — this is
-                  that copy finally having somewhere to be read. */}
-              <span className="microcopy">
-                {t(
-                  f.exclusive
-                    ? 'search.filters.combine.exclusive'
-                    : f.combine === 'and'
-                      ? 'search.filters.combine.and'
-                      : 'search.filters.combine.or',
-                )}
-              </span>
-            </div>
-            {all.length > 12 && (
-              <input
-                className="tp-input"
-                style={{ fontSize: 'var(--type-ui-13)', padding: '5px 9px' }}
-                placeholder={t('search.filters.narrow.placeholder', { field: f.name })}
-                value={typed}
-                aria-label={t('search.filters.narrow.aria', { field: f.name })}
-                onChange={(e) => setFilters((m) => ({ ...m, [f.name]: e.target.value }))}
-              />
-            )}
-            <div className="flex flex-wrap gap-1.5">
-              {shown.map((o) => {
-                const chip = makeChip(f.name, o)
-                const on = chips.some((c) => sameChip(c, chip))
-                // The count is keyed by the WIRE value for the fields whose
-                // label differs from it — a renamed colour, a work's id — and
-                // by the label everywhere else, because that is what the server
-                // grouped by. Looking up both is one line and removes the whole
-                // class of "the number is on the wrong pill".
-                const n = counts ? (counts[f.name]?.[o.value] ?? counts[f.name]?.[o.label] ?? 0) : null
-                const dead = n === 0 && !on
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    className={'facet-pill' + (on ? ' on' : '') + (dead ? ' none' : '')}
-                    aria-pressed={on}
-                    // Greyed, not hidden, and still pressable. A value that
-                    // disappears when you narrow leaves you wondering whether
-                    // you mis-remembered your own library; a grey one says "not
-                    // under this question", which is the answer and points at
-                    // the chip to take off.
-                    title={dead ? t('search.filters.dead.tip') : undefined}
-                    onClick={() => (on ? onRemove(chip) : onAdd(f.name, o.value, o.label))}
-                  >
-                    {o.label}
-                    {n !== null && <span className="facet-n">{n}</span>}
-                  </button>
-                )
-              })}
-            </div>
+      {groups.map(({ f, typed, shown, narrowable }) => (
+        <div key={f.name} className="space-y-1.5">
+          <div className="flex items-baseline gap-2">
+            <MonoLabel>{f.name}</MonoLabel>
+            {/* The combining rule, written down rather than discovered. Two
+                tags narrow; two authors widen. facets.js has carried `combine`
+                since 1.10.0 as "the copy the help screen quotes" — this is
+                that copy finally having somewhere to be read. */}
+            <span className="microcopy">
+              {t(
+                f.exclusive
+                  ? 'search.filters.combine.exclusive'
+                  : f.combine === 'and'
+                    ? 'search.filters.combine.and'
+                    : 'search.filters.combine.or',
+              )}
+            </span>
           </div>
-        )
-      })}
+          {narrowable && (
+            <input
+              className="tp-input"
+              style={{ fontSize: 'var(--type-ui-13)', padding: '5px 9px' }}
+              placeholder={t('search.filters.narrow.placeholder', { field: f.name })}
+              value={typed}
+              aria-label={t('search.filters.narrow.aria', { field: f.name })}
+              onChange={(e) => setFilters((m) => ({ ...m, [f.name]: e.target.value }))}
+            />
+          )}
+          {shown.length === 0 && <p className="microcopy">{t('search.filters.none.hint')}</p>}
+          <div className="flex flex-wrap gap-1.5">
+            {shown.map(({ o, chip, on, n }) => (
+              <button
+                key={o.value}
+                type="button"
+                className={'facet-pill' + (on ? ' on' : '')}
+                aria-pressed={on}
+                onClick={() => (on ? onRemove(chip) : onAdd(f.name, o.value, o.label, o.values))}
+              >
+                {o.label}
+                {n !== null && <span className="facet-n">{n}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      {counts && groups.length === 0 && <p className="microcopy">{t('search.filters.none.hint')}</p>}
       <div className="flex justify-between gap-2 pt-1">
-        <GhostButton icon={<IconClose />} disabled={chips.length === 0} onClick={onClear}>
+        <GhostButton icon={<IconClose />} keepLabel disabled={chips.length === 0} onClick={onClear}>
           {t('search.filters.clear.label')}
         </GhostButton>
         <GhostButton onClick={onClose}>{t('common.action.done.label')}</GhostButton>
@@ -517,6 +526,10 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
     </div>
   )
 }
+
+const TILE_COLUMNS = [[1600, 4], [1180, 3], [768, 2]]
+// The number of tiles to a row, told to the cards inside; 0 in list view.
+const GridCols = createContext(0)
 
 // SearchPage (§8.9, § sectioned search): one big Newsreader box + scope chips.
 // Results come back from the server faceted by WHAT matched and render as one
@@ -551,9 +564,14 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
   // that drifts, and the drift does not announce itself". A second place that
   // assembled its own chip would reintroduce exactly that — one file apart
   // instead of one process apart, and just as silent.
-  const addFacet = (field, value, label) =>
-    setChips((cs) => addChip(cs, makeChip(field, { value, label: label ?? value })))
-  const [vocabulary, loadVocabulary] = useSearchVocabulary()
+  const addFacet = (field, value, label, values) =>
+    setChips((cs) => addChip(cs, makeChip(field, { value, label: label ?? value, values })))
+  const [stored, loadVocabulary] = useSearchVocabulary()
+  // The languages arrive one per spelling; the box and the panel offer one per language.
+  const vocabulary = useMemo(
+    () => (stored.languages ? { ...stored, languages: languageOptions(stored.languages) } : stored),
+    [stored],
+  )
   const [results, setResults] = useState(null)
   const [error, setError] = useState('')
   const [view, setView] = usePersistedState('tippani:searchview', 'tiles') // tiles | list | table
@@ -592,6 +610,9 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
   const personStack = usePanelStack()
   const openPerson = usePersonOpener(personStack)
   const mobile = useIsMobileScreen()
+  // ARRIVING WITH A QUESTION ALREADY ASKED, a phone leaves the box alone: focus
+  // raises the keyboard over the answer. An empty search is waiting for typing.
+  const [askedOnArrival] = useState(() => !!q.trim() || chips.length > 0)
   const creditSeps = useMemo(() => parseCreditSeps(creditSeparators), [creditSeparators])
 
   // A facet being TYPED is not a facet yet: while the dropdown is open on
@@ -711,6 +732,7 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
           <SearchBox
             q={q} setQ={setQ} chips={chips} setChips={setChips}
             mobile draft={draft} options={draftOptions} onFirstFocus={loadVocabulary}
+            autoFocus={!askedOnArrival}
           />
         </div>
       ) : (
@@ -808,11 +830,13 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
             })}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <GhostButton icon={<IconClose />} onClick={() => { setQ(''); setChips([]) }}>{t('search.results.clear.label')}</GhostButton>
+            {/* WORDS ON EVERY SCREEN: under "no results" a bare red cross says nothing
+                about what it would throw away. */}
+            <GhostButton icon={<IconClose />} keepLabel onClick={() => { setQ(''); setChips([]) }}>{t('search.results.clear.label')}</GhostButton>
             {chips.length > 0 && (
-              <GhostButton icon={<IconClose />} onClick={() => setChips([])}>{t('search.results.drop-filters.label')}</GhostButton>
+              <GhostButton icon={<IconClose />} keepLabel onClick={() => setChips([])}>{t('search.results.drop-filters.label')}</GhostButton>
             )}
-            {scope !== 'all' && <GhostButton icon={<IconSearch />} onClick={() => setScope('all')}>{t('search.results.everything.label')}</GhostButton>}
+            {scope !== 'all' && <GhostButton icon={<IconSearch />} keepLabel onClick={() => setScope('all')}>{t('search.results.everything.label')}</GhostButton>}
           </div>
         </div>
       )}
@@ -1452,10 +1476,10 @@ function ResultTable({ label, rows, cols, terms, onOpen }) {
 // not wrapped). Its matching children (annotations / dialogues) sit BELOW that
 // header, spanning the FULL card width — the quote cards, not indented under the
 // cover.
-function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], terms, onOpen, children }) {
+function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], terms, onOpen, tiled, children }) {
   const hasChildren = Array.isArray(children) ? children.some(Boolean) : Boolean(children)
   return (
-    <HandCard className="p-4">
+    <HandCard className="h-full p-4">
       <div className="flex flex-wrap gap-4">
         <Tooltip label={t('search.hit.work.tip')} className="shrink-0">
           <button type="button" onClick={onOpen} aria-label={t('search.hit.work.aria', { title })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
@@ -1482,7 +1506,9 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
             className="block w-full text-left"
             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
           >
-            <p className="display-title text-[16.5px] leading-snug">
+            {/* A class and not an inline size: the phone's `.display-title` rule
+                sets it a step larger, and an inline size would beat that rule. */}
+            <p className="display-title text-[length:var(--type-display-17)] leading-snug">
               <Highlight text={title} terms={terms} />
               {mediaTag && (
                 <span className="mono-label" style={{ marginLeft: 8, fontSize: 'var(--type-ui-9)', color: 'var(--amber)', verticalAlign: 'middle' }}>
@@ -1525,7 +1551,7 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
           )}
         </div>
       </div>
-      {hasChildren && <div className="mt-3 space-y-2">{children}</div>}
+      {hasChildren && <div className={tiled ? 'mt-3 search-quotes' : 'mt-3 space-y-2'}>{children}</div>}
     </HandCard>
   )
 }
@@ -1556,7 +1582,9 @@ function ChildHit({ color, hit, parent = '', onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className="block w-full text-left"
+      // A column, so a hit stretched to its neighbour's height keeps its words at
+      // the top; a button centres them otherwise.
+      className="flex w-full flex-col justify-start text-left"
       style={{
         position: 'relative',
         background: 'var(--raised)',
@@ -1575,7 +1603,7 @@ function ChildHit({ color, hit, parent = '', onClick, children }) {
           <QuizSkipMark item={hit} parent={parent} quiet />
         </span>
       )}
-      {children}
+      <div className="w-full">{children}</div>
     </button>
   )
 }
@@ -1586,7 +1614,7 @@ function ChildHit({ color, hit, parent = '', onClick, children }) {
 // Clicking a child opens the quote modal; the cover/title opens the parent; a
 // credit chip opens that person. `people` is the credit map for the chips
 // (authors / directors), `actorMap` the per-dialogue actor chips.
-function WorkResult({ kind, g, view, terms, onOpen, onOpenQuote, onOpenPerson, people = {}, actorMap = {}, creditSeps, onFacet, face = 'character' }) {
+function WorkResult({ kind, g, terms, onOpen, onOpenQuote, onOpenPerson, people = {}, actorMap = {}, creditSeps, onFacet, face = 'character' }) {
   const isBook = kind === 'book'
   // Joined credits split into individual, clickable people (ROADMAP §11), the
   // same treatment the detail pages and group-by headings use.
@@ -1609,9 +1637,16 @@ function WorkResult({ kind, g, view, terms, onOpen, onOpenQuote, onOpenPerson, p
       {!isBook && g.release_year ? <MonoLabel style={{ fontSize: 'var(--type-ui-11)' }}>{g.release_year}</MonoLabel> : null}
     </div>
   ) : null
+  // A card with a row's worth of quotes or more takes the whole row and lays them
+  // side by side. `data-many` lets the stylesheet do the same for the only card
+  // of its grid, which would otherwise sit beside empty columns.
+  const hits = isBook ? g.annotations : g.dialogues
+  const cols = useContext(GridCols)
+  const wide = cols > 1 && hits.length > 1 && hits.length >= cols
   return (
-    <div className={view === 'tiles' ? 'mb-3 break-inside-avoid' : ''}>
+    <div className={wide ? 'col-span-full' : undefined} data-many={hits.length > 1 || undefined}>
       <MediaGroup
+        tiled={cols > 0}
         kind={t(isBook ? 'common.badge.cover' : 'common.badge.poster')}
         item={g}
         cover={isBook ? g.cover_path : g.poster_path}
@@ -1622,7 +1657,7 @@ function WorkResult({ kind, g, view, terms, onOpen, onOpenQuote, onOpenPerson, p
         genres={g.genres || []}
         onOpen={() => onOpen(g.id)}
       >
-        {(isBook ? g.annotations : g.dialogues).map((h) =>
+        {hits.map((h) =>
           isBook ? (
             <ChildHit key={h.id} color={h.color} hit={h} parent="book" onClick={() => onOpenQuote({ kind: 'book', hit: h })}>
               {h.quote && (
@@ -1727,17 +1762,7 @@ function ResultSection({ label, groups, group, view, isMovie, renderItem, people
   // Annotations/Dialogues fold many quote hits under one parent work, so their
   // count is the number of quotes, matching the table view.
   const n = count ?? groups.length
-  // Results stay in bm25 relevance order (Masonry order="source" — no height
-  // sort, no jitter), but tiles pack the shared greedy way every other board
-  // does: each card lands on the SHORTEST column, so the last hit can't leave
-  // one column hanging long. list is a plain vertical stack.
-  const tileCols = useColumnsAt([[1600, 4], [1180, 3], [768, 2]])
-  const pack = (items) =>
-    view === 'tiles' ? (
-      <Masonry columns={tileCols} gap={12} order="source">{items.map(renderItem)}</Masonry>
-    ) : (
-      <div className="space-y-3">{items.map(renderItem)}</div>
-    )
+  const pack = (items) => <Board view={view}>{items.map(renderItem)}</Board>
   if (group === 'none') {
     return (
       <section className="space-y-3">
@@ -1794,13 +1819,19 @@ function ResultSection({ label, groups, group, view, isMovie, renderItem, people
   )
 }
 
-// Board — the shared packing for the facet sections: source-order masonry in
-// tiles view (same greedy shortest-column fill every other board uses), a
-// vertical stack in list view.
+// Board — how every section of results is laid out: a stack in list view, and in
+// tiles a grid in relevance order, so the cards of one row are one height.
+//
+// A grid and not the masonry the boards use: masonry ends each card where its own
+// words end, and a work with a dozen matching quotes ran several screens down one
+// column beside two empty ones. Such a card takes the whole row instead (see
+// WorkResult), and `dense` lets a later card fill the gap it leaves before it.
 function Board({ view, children }) {
-  const cols = useColumnsAt([[1600, 4], [1180, 3], [768, 2]])
+  const cols = useColumnsAt(TILE_COLUMNS)
   return view === 'tiles' ? (
-    <Masonry columns={cols} gap={12} order="source">{children}</Masonry>
+    <GridCols.Provider value={cols}>
+      <div className="search-grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>{children}</div>
+    </GridCols.Provider>
   ) : (
     <div className="space-y-3">{children}</div>
   )
@@ -2112,11 +2143,6 @@ export function MatchWindow({ text, terms, style, className = '' }) {
   }
   const before = start > 0
   const after = end < s.length
-  const chev = (dir) => (
-    <span aria-hidden="true" style={{ display: 'block', textAlign: 'center', lineHeight: 1, fontSize: 'var(--type-ui-11)', color: 'var(--faint)' }}>
-      <IconChevron open={dir === 'up'} size={13} />
-    </span>
-  )
   // THE WINDOWED BRANCH CARRIES THE CLASS TOO, and it did not for one commit —
   // which is the branch that actually runs on a long quote with a match in the
   // middle of it, i.e. most of them. A face that appears on short results and
@@ -2124,9 +2150,9 @@ export function MatchWindow({ text, terms, style, className = '' }) {
   // it working and cannot tell what turned it off.
   return (
     <span style={{ display: 'block' }}>
-      {before && chev('up')}
+      {before && <ClampMore open />}
       <span dir="auto" className={className} style={qStyle}><Highlight text={s.slice(start, end)} terms={terms} /></span>
-      {after && chev('down')}
+      {after && <ClampMore />}
     </span>
   )
 }
