@@ -2135,7 +2135,13 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // The phone header's sub-line and the dock's two screen seats, published by
   // whichever screen owns them. Both are null on a screen that publishes neither,
   // which is the resting state and draws nothing.
-  const { sub: barSub, keys: barKeys, crumb: barCrumb } = useScreenBarState()
+  const { sub: barSub, keys: barKeys, crumb: sectionCrumb } = useScreenBarState()
+  // /cleanup IS CHECKS' STRAY MARKS ON AN ADDRESS OF ITS OWN, so both headers name it the
+  // way they name /checks/marks: under Checks. No SectionRail is mounted there to publish
+  // the crumb, so it is said here.
+  const onCleanup = tab === 'cleanup'
+  const barTab = onCleanup ? 'checks' : tab
+  const barCrumb = onCleanup ? { label: t(screenTitleKey('cleanup')) } : sectionCrumb
   const [topbar, setTopbar] = useState(null)
   const [mobileTopbar, setMobileTopbar] = useState(null)
   useBarHeight(topbar, mobileTopbar)
@@ -2280,7 +2286,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       />
       <header className="topbar" ref={setTopbar}>
         <div className="topbar-inner">
-          <Breadcrumb tab={tab} detail={detail} title={detailTitle} crumb={barCrumb} onRoot={(key) => selectTab(key || 'home')} />
+          <Breadcrumb tab={barTab} detail={detail} title={detailTitle} crumb={barCrumb} onRoot={(key) => selectTab(key || 'home')} />
           {/* NOT ON SEARCH ITSELF, which is a search box already: two of them, one
               above the other, held different words. */}
           {tab !== 'search' && (
@@ -2354,7 +2360,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
               {barCrumb?.info ? <InfoDot side="bottom" title={barCrumb.info.title} text={barCrumb.info.text} /> : null}
             </span>
             {barCrumb
-              ? <span className="mobile-topbar-sub">{t(screenTitleKey(tab))}</span>
+              ? <span className="mobile-topbar-sub">{t(screenTitleKey(barTab))}</span>
               : barSub ? <span className="mobile-topbar-sub">{barSub}</span> : null}
           </span>
           {/* The same ⋯ as the desktop bar, in the phone bar's own dress. It used

@@ -366,7 +366,7 @@ export function DuplicateConfirm({ confirm, busy, onEnrich, onAddSeparate, onCan
 // commit control sits in the dialog header now, beside close, so the form is
 // submitted from outside via the HTML `form=` attribute and reports its in-flight
 // state up so that button can grey itself. See ManualTab in Library.jsx.
-export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded, formId, onBusy }) {
+export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded, formId, onBusy, onDirty }) {
   const [director, setDirector] = useState('')
   // GAMES ONLY (0042). A film has a distributor and a show has a network, and the
   // column is deliberately open to both — but neither is a field anybody has
@@ -385,6 +385,11 @@ export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded,
   const [error, setError] = useState('')
   const isShow = mediaType === 'show'
   const isGame = mediaType === 'game'
+  // Every box starts empty, so what the ✓ counts is every box that holds something.
+  useReportChanges({ setDirty: onDirty }, {
+    title: title.trim(), director: director.trim(), publisher: publisher.trim(), year: year.trim(),
+    genres, series: series.trim(), seriesIndex: seriesIndex.trim(), description: description.trim(),
+  })
 
   async function submit(e) {
     e.preventDefault()

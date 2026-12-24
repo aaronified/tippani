@@ -72,6 +72,8 @@ import {
   useBackToClose,
   SCRIM_CENTERED,
   backdropClose,
+  TickSlot,
+  countChanged,
 } from './ui.jsx'
 
 // One card, four kinds. "Film", "Show" and "Game" all map to the movies flow
@@ -521,6 +523,8 @@ function ManualPopup({ kind, onClose, onAdded }) {
   const [mt, setMt] = useState(kind === 'show' ? 'show' : kind === 'game' ? 'game' : 'movie')
   const [title, setTitle] = useState('')
   const [busy, setBusy] = useState(false)
+  // How many boxes hold something, told by whichever form is inside.
+  const [changes, setChanges] = useState(0)
   // ONE OWNER FOR ESCAPE — see useEscape in ui.jsx.
   useEscape(true, onClose)
   const heading = t(
@@ -546,14 +550,16 @@ function ManualPopup({ kind, onClose, onAdded }) {
       <HandCard variant={1} className="w-full max-w-lg px-6 py-6">
         <div className="mb-4 flex items-center gap-2">
           <h3 className="display-title flex-1 text-lg">{heading}</h3>
-          <IconButton
-            icon={<IconCheck />}
-            type="submit"
-            form={MANUAL_FORM_ID}
-            ariaLabel={t('common.action.save.label')}
-            tooltip={t(canSave ? 'common.action.save.label' : 'error.validate.title-required')}
-            disabled={!canSave}
-          />
+          <TickSlot changes={changes}>
+            <IconButton
+              icon={<IconCheck />}
+              type="submit"
+              form={MANUAL_FORM_ID}
+              ariaLabel={t('common.action.save.label')}
+              tooltip={t(canSave ? 'common.action.save.label' : 'error.validate.title-required')}
+              disabled={!canSave}
+            />
+          </TickSlot>
           <IconButton icon={<IconClose />} ariaLabel={t('common.action.close.label')} tooltip={t('capture.close.tip')} onClick={onClose} />
         </div>
         {kind === 'book' ? (
@@ -562,6 +568,7 @@ function ManualPopup({ kind, onClose, onAdded }) {
             title={title}
             setTitle={setTitle}
             onBusy={setBusy}
+            onDirty={setChanges}
             onAdded={(rec) => { onAdded('book', rec); onClose() }}
           />
         ) : (
@@ -572,6 +579,7 @@ function ManualPopup({ kind, onClose, onAdded }) {
             title={title}
             setTitle={setTitle}
             onBusy={setBusy}
+            onDirty={setChanges}
             onAdded={(rec) => { onAdded('film', rec); onClose() }}
           />
         )}
@@ -1018,6 +1026,12 @@ export function AddChooser({
 
 // ---- the one quote form -----------------------------------------------------
 
+// asSent — a quote draft the way Save will write it, for counting what changed: without
+// the work, and without the outer spaces that are trimmed off on the way out.
+function asSent({ target, ...fields }) {
+  return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]))
+}
+
 // QuoteForm draws whatever `fieldsFor(door)` says and sends only what it drew.
 //
 // ONE COMPONENT FOR NINE DOORS, not nine components. The nine differ in WHICH
@@ -1085,6 +1099,12 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
     ...(initialFields ? { tags: asTags(initialFields.tags) } : {}),
   }))
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }))
+  // WHAT THE TICK COUNTS FROM: the form as it opened — empty boxes, the colour and tags
+  // the sitting carried over, the board it was opened on, a duplicate's copied words. Not
+  // the work: it is settled before the form exists, and it lands here from a fetch, so
+  // counting it would arm a form nobody has touched.
+  const opened = useRef(draft)
+  const changes = countChanged(asSent(draft), asSent(opened.current))
 
   const needsWork = door === 'annotation' || door === 'dialogue'
   const mediaType = door === 'dialogue' ? draft.target?.media_type || 'movie' : undefined
@@ -1297,8 +1317,8 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
   saveRef.current = save
   const publishedSave = useCallback(() => saveRef.current(), [])
   useEffect(() => {
-    onSaveState?.({ canSave: !missing && !busy, busy, why: missing, save: publishedSave })
-  }, [onSaveState, publishedSave, missing, busy, door])
+    onSaveState?.({ canSave: !missing && !busy, busy, why: missing, dirty: changes, save: publishedSave })
+  }, [onSaveState, publishedSave, missing, busy, door, changes])
 
   function targetCreated(work) {
     // No list to prepend to: the work created here becomes this quote's target
@@ -1881,14 +1901,15 @@ export default function AddSurface({
   const subLine = initialFields ? '' : (target?.credit || doorLine)
 
   const saveBtn = saveState && (
-    <IconButton
-      icon={<IconCheck />}
-      ariaLabel={t('common.action.save.label')}
-      tooltip={saveState.busy ? t('common.action.save.busy') : saveState.canSave ? t('common.action.save.label') : saveState.why || t('capture.save.blocked.tip')}
-      ok
-      disabled={!saveState.canSave || saveState.busy}
-      onClick={() => saveState.save()}
-    />
+    <TickSlot changes={saveState.dirty}>
+      <IconButton
+        icon={<IconCheck />}
+        ariaLabel={t('common.action.save.label')}
+        tooltip={saveState.busy ? t('common.action.save.busy') : saveState.canSave ? t('common.action.save.label') : saveState.why || t('capture.save.blocked.tip')}
+        disabled={!saveState.canSave || saveState.busy}
+        onClick={() => saveState.save()}
+      />
+    </TickSlot>
   )
 
   // TWO SCREENS, AND THIS IS WHICH ONE. The owner's split — "step 1 (choosing

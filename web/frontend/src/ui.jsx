@@ -5854,14 +5854,30 @@ export function usePanelHead(head) {
   return !!setHead;
 }
 
+// countChanged — how many of `draft`'s fields differ from where `start` had them.
+export function countChanged(draft, start) {
+  return Object.keys(draft).filter((k) => JSON.stringify(draft[k]) !== JSON.stringify(start[k])).length;
+}
+
+// TickSlot — the frame every header ✓ sits in: plain until something has changed, then
+// the accent fill and the number of fields the press will write (`true` fills without a
+// number). One component, so the add surfaces, the dialogs and the panels arm alike.
+export function TickSlot({ changes, children }) {
+  const armed = changes === true || (typeof changes === "number" && changes > 0);
+  return (
+    <span className={"tp-tick-slot" + (armed ? " is-armed" : "")}>
+      {children}
+      {armed && typeof changes === "number" ? <span className="tp-tick-count" aria-hidden="true">{changes}</span> : null}
+    </span>
+  );
+}
+
 // useReportChanges — how many of a form's fields the next save would change, told to
 // the header's ✓. `draft` is exactly what the form would send; the first one seen is
 // what is stored, so typing a value back to where it started counts as no change.
 export function useReportChanges(host, draft) {
   const stored = useRef(draft);
-  const changes = Object.keys(draft).filter(
-    (k) => JSON.stringify(draft[k]) !== JSON.stringify(stored.current[k]),
-  ).length;
+  const changes = countChanged(draft, stored.current);
   const setDirty = host?.setDirty;
   useEffect(() => {
     if (!setDirty) return;
@@ -6346,7 +6362,7 @@ export function PanelHost({ stack }) {
                 number was on hand the whole time and only the drawing was
                 missing. */}
             {blocked !== null && (
-              <span className={"tp-tick-slot" + (dirty > 0 ? " is-armed" : "")}>
+              <TickSlot changes={dirty}>
                 <IconButton
                   icon={<IconCheck />}
                   type="submit"
@@ -6356,8 +6372,7 @@ export function PanelHost({ stack }) {
                   disabled={!!blocked}
                   wrapClassName="shrink-0"
                 />
-                {dirty > 0 ? <span className="tp-tick-count" aria-hidden="true">{dirty}</span> : null}
-              </span>
+              </TickSlot>
             )}
             {verb}
             {!nested && (
@@ -6548,9 +6563,8 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // `dirty` is a count of what changed, or `true` for a form that cannot count its own draft: the
   // tick is lit and wears no badge, because a "1" that is always 1 says nothing about the form.
   const changes = dirty ?? reported;
-  const armed = changes === true || (typeof changes === 'number' && changes > 0);
   const save = blocked === null ? null : (
-    <span className={'tp-tick-slot' + (armed ? ' is-armed' : '')}>
+    <TickSlot changes={changes}>
       <IconButton
         icon={<IconCheck />}
         type="submit"
@@ -6560,8 +6574,7 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
         disabled={!!blocked}
         wrapClassName="shrink-0"
       />
-      {armed && typeof changes === 'number' ? <span className="tp-tick-count" aria-hidden="true">{changes}</span> : null}
-    </span>
+    </TickSlot>
   );
   // INSIDE THE PANEL, WITH THE PANEL'S OWN BACK KEY. Not a scrim over the
   // viewport and not a screen of its own: the popup keeps its frame, its body is
