@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A saved language filter shows as chosen.** One saved as a code such as `bn` filtered the
+  results while Bengali stood unchosen under Filters; it is now that language’s filter and finds
+  every spelling of it (#195).
+
+- **System logs and Stray marks can be searched on a phone, and a desk has one box.** Neither
+  had a search field on a phone, and the system logs had two on a desk (#195).
+
+- **The search field’s hint fits at large type.** It was cut mid-word in the top bar, and on the
+  characters console the field ran over the Add button. Where the words do not fit, it now reads
+  “Search…” beside the chip that says where (#195).
+
+- **Search shows a character’s picture beside their lines.** A film, show or game line in the
+  results showed the actor’s face, or initials, where the character had a picture; the actor’s
+  face is now kept for results under Actors (#195).
+
 - **The supplier keys fit a phone.** The tick and cross stay beside each field’s name, and a
   hint too long for its box ends in an ellipsis instead of stopping mid-word.
 

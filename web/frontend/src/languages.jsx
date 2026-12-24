@@ -50,6 +50,7 @@
 // somebody was typing them in; it is a ceiling when they come off the autonym, and
 // 中文 has two letters in it. Padding it out would be the app choosing a letter again.
 
+import { makeChip } from './facets.js'
 import { localeActive, PSEUDO, t } from './i18n.js'
 import { glyphsFor, languageFor, markFor as scriptMark } from './iso639.js'
 import { iso6393For, isISO6393Shape } from './iso6393.js'
@@ -357,6 +358,35 @@ export function languageOptions(stored = []) {
     by.set(key, option)
   }
   return [...by.values()].sort((a, b) => a.label.localeCompare(b.label))
+}
+
+// regroupLanguageChips — a saved language chip, moved onto its language's one
+// option. A chip outlives the release that made it: one saved before the
+// spellings were grouped is a bare `bn`, which still filtered while "Bengali"
+// stood unchosen beside it (W-228). Two chips of one language become one.
+// Returns the list it was given where nothing moves, so it can run on every
+// change of the chips.
+export function regroupLanguageChips(chips, options = []) {
+  let moved = false
+  const have = new Set()
+  const out = []
+  for (const c of chips) {
+    if (c.field !== 'language') {
+      out.push(c)
+      continue
+    }
+    const key = fold(canonicalName(c.value))
+    const option = options.find((o) => fold(o.value) === key)
+    const next = option ? makeChip('language', option) : c
+    if (have.has(next.value)) {
+      moved = true
+      continue
+    }
+    have.add(next.value)
+    if (JSON.stringify(next) !== JSON.stringify(c)) moved = true
+    out.push(next)
+  }
+  return moved ? out : chips
 }
 
 // LanguageMark — the round mark itself, sized and shaped like the credit face it

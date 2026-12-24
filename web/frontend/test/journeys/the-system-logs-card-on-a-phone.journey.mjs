@@ -36,7 +36,9 @@
 //   - the copy button taken out of LogWell: red at "Copy these lines";
 //   - the lines' room for the button taken out of index.css (`padding-inline-end`
 //     on a well that has a copy): red, "the lines run to 344, under the copy
-//     button at 304".
+//     button at 304";
+//   - the card's keyword box drawn on a desk only, as it was: red, a phone has no
+//     field named "Search the system logs" (the second case, #195 W-227).
 
 import { expect, it } from 'vitest'
 
@@ -98,4 +100,15 @@ it('on a phone the system logs read in a still well, copy from its corner, and f
   await app.see('copied')
   const copied = await app.page.evaluate(() => navigator.clipboard.readText())
   expect(copied, 'the clipboard does not hold the log').toMatch(/^\d\d:\d\d:\d\d Request GET \/api\//m)
+})
+
+// A phone draws no search field in its top bar, so the card carries one; until it did, there was no
+// way on a phone to find one line among a day's requests. "tippani listening" and "config: data="
+// are both in the log from the server's start, as narrowing-the-system-logs says.
+it('on a phone the system logs can be narrowed by a word', async () => {
+  await app.goto('/settings/server')
+  await app.see('config: data=')
+  await app.type('Search the system logs', 'listening')
+  await app.gone('config: data=')
+  await app.see('tippani listening on')
 })
