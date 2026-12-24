@@ -1231,6 +1231,9 @@
      11ch: at large text the title took the room and "Details" read "D.." (#167). The title
      wraps instead. A scoped head sizes its slots to their keys already. */
   .tp-panel-slot:has(> .tp-panel-back) { min-width: max-content; }
+  /* The right slot is never narrower than the keys in it either: ✓, a verb and ✕ are wider
+     than an equal share at large text, and they spilled left over the title (#180). */
+  .tp-panel-slot-r:not(:empty) { min-width: max-content; }
   /* A right-hand slot holding nothing gives its room to a long title. */
   .tp-panel-slot-r:empty { min-width: 0; }
   /* EQUAL SLOTS ARE FOR A CENTRED TITLE, and a scoped head's title is not
@@ -10167,7 +10170,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   .cs-choose.is-danger .cs-choose-icon { color: var(--error); }
   .cs-choose-face { width: max(34px, 2.2em); height: max(34px, 2.2em); border-radius: 50%; flex: none; overflow: hidden; border: 1px solid var(--ink-border); background: var(--card); display: flex; align-items: flex-end; justify-content: center; }
   .cs-choose-face img { width: 100%; height: 100%; object-fit: cover; }
-  .cs-choose-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  /* The label and its line WRAP: this is the screen where the reader identifies which of
+     several things they mean, so a name is not clipped, and a word longer than the row breaks. */
+  .cs-choose-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: break-word; }
   .cs-choose-label { font-size: var(--type-ui-15); line-height: 1.3; }
   .cs-choose-sub { font-size: var(--type-ui-11); color: var(--soft); }
   /* `flex: 0 1 auto` AND A CEILING, for `.cs-row-meta`'s reason one surface over:

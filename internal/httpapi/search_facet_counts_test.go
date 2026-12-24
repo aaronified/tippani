@@ -140,6 +140,7 @@ func TestFacetCountKindsMatchTheFacetPredicates(t *testing.T) {
 		"year":      {years: []int{1999}},
 		"author":    {authors: []string{"x"}},
 		"director":  {directors: []string{"x"}},
+		"studio":    {studios: []string{"x"}},
 		"actor":     {actors: []string{"x"}},
 		"character": {characters: []string{"x"}},
 		"speaker":   {speakers: []string{"x"}},

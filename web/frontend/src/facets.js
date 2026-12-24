@@ -46,6 +46,8 @@ export const FACET_FIELDS = [
   // what the interface hangs on it: a name, and never a face.
   { name: 'character', label: 'search.field.character.label', eg: 'Hamlet', common: true, vocab: 'characters', combine: 'or' },
   { name: 'director', label: 'search.field.director.label', eg: 'Kurosawa', vocab: 'directors', combine: 'or' },
+  // A game's studio, which is in the director's column and is not a director.
+  { name: 'studio', label: 'search.field.studio.label', eg: 'Nintendo', vocab: 'studios', combine: 'or' },
   { name: 'genre', label: 'search.field.genre.label', eg: 'Fiction', common: true, vocab: 'genres', combine: 'and' },
   { name: 'series', label: 'search.field.series.label', eg: 'Earthsea', vocab: 'series', combine: 'or' },
   { name: 'shelf', label: 'search.field.shelf.label', eg: 'reading', vocab: 'shelves', combine: 'or' },

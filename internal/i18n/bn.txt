@@ -2249,6 +2249,8 @@ search.field.language.label = ভাষা
 search.field.actor.label = অভিনেতা
 search.field.character.label = চরিত্র
 search.field.director.label = পরিচালক
+# A game's studio, filtered as director: is. A studio is not a director.
+search.field.studio.label = স্টুডিও
 search.field.genre.label = ঘরানা
 search.field.series.label = সিরিজ
 search.field.shelf.label = তাক
@@ -2315,6 +2317,8 @@ search.section.dialogues.title = সংলাপ
 search.section.quotes.title = উক্তি
 search.section.authors.title = লেখক
 search.section.directors.title = পরিচালক
+# Game studios the words matched, beside Directors.
+search.section.studios.title = স্টুডিও
 search.section.actors.title = অভিনেতা
 search.section.characters.title = চরিত্র
 search.section.speakers.title = বক্তা
@@ -2338,6 +2342,9 @@ search.group.genre.label = ঘরানা
 # The catch-all group heading where the credit is missing.
 search.group.residual.author.label = লেখক অজানা
 search.group.residual.director.label = পরিচালক অজানা
+# The same catch-all for games, and for a group holding films and games both.
+search.group.residual.studio.label = স্টুডিও অজানা
+search.group.residual.director-or-studio.label = পরিচালক বা স্টুডিও অজানা
 
 
 
@@ -2345,6 +2352,8 @@ search.group.residual.director.label = পরিচালক অজানা
 search.hit.title.fallback = উদ্ধৃতি
 search.hit.open.book.label = বই খুলুন
 search.hit.open.film.label = সিনেমা খুলুন
+search.hit.open.show.label = শো খুলুন
+search.hit.open.game.label = গেম খুলুন
 search.hit.gone = এই উদ্ধৃতিটা আর নেই
 search.hit.work.tip = উৎসটা খুলুন
 search.hit.work.aria = {title} খুলুন
@@ -3043,6 +3052,9 @@ metadata.gap.no-synopsis.label = সারাংশ নেই
 metadata.gap.ok.label = সম্পূর্ণ
 metadata.gap.no-cast.label = কাস্ট নেই
 metadata.gap.no-director.label = পরিচালক নেই
+# The same gap on a game, and on a mix of games and films.
+metadata.gap.no-studio.label = স্টুডিও নেই
+metadata.gap.no-director-or-studio.label = পরিচালক বা স্টুডিও নেই
 metadata.gap.no-actor.label = অভিনেতা নেই
 metadata.issues.title = যা কিছু বাকি আছে
 metadata.issues.none = কিছুই বাকি নেই।
@@ -4170,7 +4182,7 @@ search.help.filters.more = কোনো মান বাছলে টাইপ �
 # The field:value grammar and its dropdown.
 search.help.colon.term = কোলন কী করে
 search.help.colon.what = একটা ঘরের নাম আর কোলন লিখুন, আপনার সংগ্রহে যা যা মান আছে তার একটা তালিকা আসবে।
-search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: genre: series: shelf:
+search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: studio: genre: series: shelf:
 search.help.colon.how.2 = year: favourite: note: wishlist: book: movie: — তালিকা খোলে বেশি-ব্যবহৃত ঘরগুলো নিয়ে, বাকিগুলো “আরও”-তে।
 search.help.colon.how.3 = একটা বাছলে সেটা নিচে চিপ হয়ে যায়, বাক্স আবার ফাঁকা লেখার জন্য।
 search.help.colon.more = টাইপ করতে করতে তালিকা ছোট হয়, বানান ভুলও ধরে না। শুধু চিপ দিয়েও খোঁজা যায়। বাক্স ফাঁকা থাকলে Backspace চাপলে শেষ চিপটা সরে যায়।

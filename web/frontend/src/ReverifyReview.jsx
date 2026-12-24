@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { coverImgURL, errText, json } from './api.js'
 import { t } from './i18n.js'
 import { isLive, jobStateLabel, jobTitle, jobWaitingText, limitJob, peopleFlash, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob, useKindJob } from './jobs.js'
+import { creditNounFor } from './works.jsx'
 
 import {
   ariaLabelText,
@@ -62,7 +63,6 @@ const FIELD_KEYS = {
   genres: 'common.field.genres.label',
   cover: 'common.field.cover.label',
   poster: 'common.field.poster.label',
-  director: 'common.field.director.label',
   cast: 'common.field.cast.label',
   portrait: 'common.field.portrait.label',
   bio: 'common.field.bio.label',
@@ -77,8 +77,12 @@ const FIELD_KEYS = {
 
 // fieldName — the reader's word for a diff row. The fallback is the old
 // behaviour, kept for a field a newer server knows about and this build does not.
-const fieldName = (field) =>
-  FIELD_KEYS[field] ? t(FIELD_KEYS[field]) : String(field).replace(/_/g, ' ')
+// The credit column is the one field whose name the work's medium decides: a game's is its
+// studio and a show's its creator.
+const fieldName = (field, mediaType) => {
+  if (field === 'director') return creditNounFor(mediaType)
+  return FIELD_KEYS[field] ? t(FIELD_KEYS[field]) : String(field).replace(/_/g, ' ')
+}
 
 // STATUS_KEYS — why an item had nothing checked, or could not be.
 const STATUS_KEYS = {
@@ -93,7 +97,7 @@ const STATUS_KEYS = {
 const kindLabel = (item) =>
   item.type === 'person'
     ? t(`common.field.${item.kind}.label`)
-    : t(`vocab.kind.${item.type}.label`)
+    : t(`vocab.kind.${item.media_type || item.type}.label`)
 
 // itemKey identifies one previewed item across the approval state maps.
 const itemKey = (it) => (it.type === 'person' ? `person:${it.kind}:${it.name}` : `${it.type}:${it.id}`)
@@ -172,7 +176,7 @@ export function ValueCell({ field, value, fresh }) {
 // The cells are the same component in the same grid whatever the kind of work.
 // A book's suppliers and a film's are different names in the same layout, which
 // is the point: there is one reviewer and it does not know what it is reviewing.
-function FieldDiffRow({ diff, picked, onToggle, onChoose }) {
+function FieldDiffRow({ diff, mediaType, picked, onToggle, onChoose }) {
   const alts = diff.alts || []
   const choosing = alts.length > 1
   return (
@@ -181,7 +185,7 @@ function FieldDiffRow({ diff, picked, onToggle, onChoose }) {
         <Tooltip label={t('reverify.field.approve.tip')} side="top">
           <input type="checkbox" checked={!!picked} onChange={onToggle} />
         </Tooltip>
-        <MonoLabel style={{ width: 92 }}>{fieldName(diff.field)}</MonoLabel>
+        <MonoLabel style={{ width: 92 }}>{fieldName(diff.field, mediaType)}</MonoLabel>
       </label>
       <div
         className="grid min-w-0 flex-1 gap-2"
@@ -277,6 +281,7 @@ function ReverifyItemCard({ item, open, onToggleOpen, approvals, onToggleField, 
             <FieldDiffRow
               key={d.field}
               diff={d}
+              mediaType={item.media_type}
               picked={approvals[`${key}|${d.field}`]}
               onToggle={() => onToggleField(item, d.field)}
               onChoose={(src) => onChooseSource(item, d.field, src)}

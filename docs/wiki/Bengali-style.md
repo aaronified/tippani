@@ -888,7 +888,7 @@ Not a style preference — each of these breaks something.
    Docker, LAN, URL. All appear as themselves.
 9. **Version numbers and dates** — `v{version}`, `1.17.0`, `2026-07-14`.
 10. **The search grammar tokens.** `search.help.colon.how.1` and `.how.2` list the field
-    prefixes the box accepts: `tag: author: colour: speaker: actor: character: director:
+    prefixes the box accepts: `tag: author: colour: speaker: actor: character: director: studio:
     genre: series: shelf: year: favourite: note: wishlist: book: movie:`. **The parser
     accepts these English words. Leave every one of them exactly as it is** — a Bengali
     reader typing *ট্যাগ:* would get nothing. The *prose* around them is translated; the

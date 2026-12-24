@@ -40,7 +40,7 @@ import { UtteranceForm, utteranceMeta, utteranceState } from './Quotes.jsx'
 import { ShareDialog, bookShare, movieShare, quoteShare } from './share.jsx'
 import { deleteWithUndo } from './undo.jsx'
 import { CharacterFaces, CreditFaces, PersonCredit, PersonPortrait, creditsNotOnChips, parseCreditSeps, splitCredits, usePeople } from './people.jsx'
-import { groupWorks } from './works.jsx'
+import { groupWorks, personKindFor } from './works.jsx'
 import { useStickers } from './stickers.jsx'
 import { categoryVar } from './theme.js'
 import { QUOTE_TEXT, languageClass } from './fonts.js'
@@ -601,6 +601,7 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
   })
   const authors = usePeople('author') // name→metadata for author portraits/chips
   const directors = usePeople('director') // name→metadata for director/creator chips
+  const studios = usePeople('studio') // and a game's credit, which is a studio's record
   const actors = usePeople('actor') // name→metadata for actor chips on dialogue hits
   const speakers = usePeople('speaker') // name→metadata for speaker chips on quote hits
   // THE PERSON'S OWN SCREEN, REACHABLE FROM HERE AT LAST. All twelve credit sites on this screen
@@ -719,7 +720,7 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
   // Defaults to the character, because that is who speaks a line. The actor is
   // still named on the credit line beside it either way.
   const renderMovie = (g, face = 'character') => (
-    <WorkResult key={`m${g.id}`} kind="movie" g={g} view={view} terms={terms} onOpen={onOpenMovie} onOpenQuote={setQuote} onOpenPerson={openPerson} people={directors.map} actorMap={actors.map} creditSeps={creditSeps} onFacet={addFacet} face={face} />
+    <WorkResult key={`m${g.id}`} kind="movie" g={g} view={view} terms={terms} onOpen={onOpenMovie} onOpenQuote={setQuote} onOpenPerson={openPerson} people={g.media_type === 'game' ? studios.map : directors.map} actorMap={actors.map} creditSeps={creditSeps} onFacet={addFacet} face={face} />
   )
   const renderMovieActorFace = (g) => renderMovie(g, 'actor')
 
@@ -902,6 +903,7 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
                   view={view}
                   isMovie
                   people={directors.map}
+                  studioPeople={studios.map}
                   onOpenPerson={openPerson}
                   renderItem={renderMovie}
                 />
@@ -928,6 +930,7 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
                   view={view}
                   isMovie
                   people={directors.map}
+                  studioPeople={studios.map}
                   onOpenPerson={openPerson}
                   renderItem={renderMovie}
                   count={r.dialogues?.length || 0}
@@ -946,12 +949,26 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
               render={renderBook}
             />
           )}
-          {results?.directors?.length > 0 && (
+          {/* A STUDIO IS NOT A DIRECTOR. The server groups every screen credit under
+              `directors`, the column they share (0040), so the two are told apart here by
+              what each title is. */}
+          {screenCredits(results?.directors, false).length > 0 && (
             <PeopleSection
               label={t('search.section.directors.title')}
               kind="director"
-              entries={results.directors.map((d) => ({ name: d.name, count: d.movies.length, groups: groupMovies({ movies: d.movies, dialogues: [] }) }))}
+              entries={screenCredits(results.directors, false)}
               people={directors.map}
+              onOpenPerson={openPerson}
+              view={view}
+              render={renderMovie}
+            />
+          )}
+          {screenCredits(results?.directors, true).length > 0 && (
+            <PeopleSection
+              label={t('search.section.studios.title')}
+              kind="studio"
+              entries={screenCredits(results.directors, true)}
+              people={studios.map}
               onOpenPerson={openPerson}
               view={view}
               render={renderMovie}
@@ -1232,6 +1249,8 @@ export function QuoteModal({ kind, hit, authorMap = {}, actorMap = {}, speakerMa
   // dialogue's actor, a quote's speaker. Portraits come from the people maps —
   // the "image chips" the detail pages show but the search popup was missing.
   const creditKind = isQuote ? 'speaker' : isBook ? 'author' : 'actor'
+  // Film, show or game, for a screen line: the work once it has loaded, the hit until then.
+  const screenType = parent?.media_type || row?.movie_media_type || hit.movie_media_type
   const creditMap = isBook ? authorMap : isQuote ? speakerMap : actorMap
   // AND ONLY THE ONES THE CARD BELOW DOES NOT ALREADY NAME. This modal is a
   // header and then the card itself, and the card's character chips carry the
@@ -1280,7 +1299,7 @@ export function QuoteModal({ kind, hit, authorMap = {}, actorMap = {}, speakerMa
             {/* Nothing to open: a standalone quote is the whole record. */}
             {!isQuote && (
               <GhostButton icon={<IconOpen />} keepLabel onClick={() => (isBook ? onOpenBook(parentId) : onOpenMovie(parentId))}>
-                {t(isBook ? 'search.hit.open.book.label' : 'search.hit.open.film.label')}
+                {t(specFor(isBook ? 'book' : 'movie', { media_type: screenType }).openHitKey)}
               </GhostButton>
             )}
             <CloseButton onClick={onClose} />
@@ -1338,7 +1357,8 @@ export function QuoteModal({ kind, hit, authorMap = {}, actorMap = {}, speakerMa
             stickers={stickers}
             reloadStickers={reloadStickers}
             editing={editing}
-            show={(parent?.media_type || row?.movie_media_type) === 'show'}
+            show={screenType === 'show'}
+            game={screenType === 'game'}
             onEdit={() => setEditing(true)}
             onCancelEdit={() => setEditing(false)}
             onSave={(fields) => save(row.id, fields)}
@@ -1402,7 +1422,7 @@ function SearchTables({ results, terms, onOpenBook, onOpenMovie }) {
           onOpen={(row) => onOpenMovie(row.id)}
           cols={[
             { key: 'title', label: t('common.field.title.label'), val: (m) => m.title, highlight: true, main: true },
-            { key: 'director', label: t('common.field.director.label'), val: (m) => m.director || '', mono: true },
+            { key: 'director', label: screenCreditHead(r.movies), val: (m) => m.director || '', mono: true },
             { key: 'year', label: t('common.field.year.label'), val: (m) => m.release_year || 0, mono: true },
           ]}
         />
@@ -1620,7 +1640,7 @@ function WorkResult({ kind, g, terms, onOpen, onOpenQuote, onOpenPerson, people 
   // Joined credits split into individual, clickable people (ROADMAP §11), the
   // same treatment the detail pages and group-by headings use.
   const creditNames = splitCredits(isBook ? g.author : g.director, creditSeps)
-  const creditKind = isBook ? 'author' : 'director'
+  const creditKind = isBook ? 'author' : personKindFor(g.media_type)
   const mediaTag = isBook ? null : t(specFor('movie', g).kindBadge)
   const credits = (creditNames.length > 0 || (!isBook && g.release_year)) ? (
     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -1660,7 +1680,7 @@ function WorkResult({ kind, g, terms, onOpen, onOpenQuote, onOpenPerson, people 
       >
         {hits.map((h) =>
           isBook ? (
-            <ChildHit key={h.id} color={h.color} hit={h} parent="book" onClick={() => onOpenQuote({ kind: 'book', hit: h })}>
+            <ChildHit key={h.id} color={h.color} hit={h} parent={t(specFor('book').quizParentUnit)} onClick={() => onOpenQuote({ kind: 'book', hit: h })}>
               {h.quote && (
                 <MatchWindow text={h.quote} terms={terms} className={languageClass(h.language)} style={{ ...QUOTE_TEXT, fontSize: 'var(--type-display-15)' }} />
               )}
@@ -1671,7 +1691,7 @@ function WorkResult({ kind, g, terms, onOpen, onOpenQuote, onOpenPerson, people 
               )}
             </ChildHit>
           ) : (
-            <ChildHit key={h.id} color={h.color} hit={h} parent={g.media_type === 'show' ? 'show' : 'film'} onClick={() => onOpenQuote({ kind: 'movie', hit: h })}>
+            <ChildHit key={h.id} color={h.color} hit={h} parent={t(specFor('movie', g).quizParentUnit)} onClick={() => onOpenQuote({ kind: 'movie', hit: h })}>
               <MatchWindow text={h.quote} terms={terms} className={languageClass(h.language)} style={{ ...QUOTE_TEXT, fontSize: 'var(--type-display-15)' }} />
               {/* The margin note (highlighted — this is what a Notes hit matched on). */}
               {h.note && (
@@ -1753,11 +1773,36 @@ function CharacterCredits({ names, terms, onFacet }) {
   ))
 }
 
+// screenCredits splits the server's one screen-credit list by what was credited: the
+// directors of films and shows, or the studios of games.
+function screenCredits(list, game) {
+  return (list || [])
+    .map((d) => ({ name: d.name, movies: d.movies.filter((m) => (m.media_type === 'game') === game) }))
+    .filter((d) => d.movies.length > 0)
+    .map((d) => ({ name: d.name, count: d.movies.length, groups: groupMovies({ movies: d.movies, dialogues: [] }) }))
+}
+
+// screenCreditHead names the one column a table of titles has for that credit.
+function screenCreditHead(rows) {
+  const games = rows.filter((m) => m.media_type === 'game').length
+  if (!games) return t('common.field.director.label')
+  if (games === rows.length) return t('common.field.studio.label')
+  return `${t('common.field.director.label')} / ${t('common.field.studio.label')}`
+}
+
+// unknownScreenCredit names the bucket of titles with no credit, by what is in it.
+function unknownScreenCredit(items) {
+  const games = items.filter((g) => g.media_type === 'game').length
+  if (!games) return t('search.group.residual.director.label')
+  if (games === items.length) return t('search.group.residual.studio.label')
+  return t('search.group.residual.director-or-studio.label')
+}
+
 // ResultSection renders one kind's groups — flat when group === 'none', else
 // bucketed into labelled sub-sections. renderItem(g) returns a keyed card.
 // For book author buckets, the heading shows the author portrait (people map)
 // and opens the metadata panel on click.
-function ResultSection({ label, groups, group, view, isMovie, renderItem, people, onOpenPerson, creditSeps, count }) {
+function ResultSection({ label, groups, group, view, isMovie, renderItem, people, studioPeople, onOpenPerson, creditSeps, count }) {
   // The header count defaults to the number of work groups (Books/Movies, where
   // one group == one work), but a caller can override it with the hit count —
   // Annotations/Dialogues fold many quote hits under one parent work, so their
@@ -1789,8 +1834,11 @@ function ResultSection({ label, groups, group, view, isMovie, renderItem, people
         // author for books, a director for movies. Residual buckets ("Unknown …")
         // stay plain text.
         const isPersonGroup = group === 'author' && !b.residual
-        const personKind = isMovie ? 'director' : 'author'
-        const portrait = isPersonGroup && people ? people[b.label] : null
+        const studio = isMovie && b.items.every((g) => g.media_type === 'game')
+        const personKind = isMovie ? (studio ? 'studio' : 'director') : 'author'
+        const faces = studio ? studioPeople : people
+        const portrait = isPersonGroup && faces ? faces[b.label] : null
+        const heading = isMovie && group === 'author' && b.residual ? unknownScreenCredit(b.items) : b.label
         return (
           <div key={b.key} className="space-y-2">
             <div className="flex items-center gap-3">
@@ -1807,7 +1855,7 @@ function ResultSection({ label, groups, group, view, isMovie, renderItem, people
                   </button>
                 </Tooltip>
               ) : (
-                <h3 className="display-title" style={{ fontSize: 'var(--type-ui-17)' }}><NameScroll>{b.label}</NameScroll></h3>
+                <h3 className="display-title" style={{ fontSize: 'var(--type-ui-17)' }}><NameScroll>{heading}</NameScroll></h3>
               )}
               <MonoLabel style={{ color: 'var(--accent-ui)' }}>{b.items.length}</MonoLabel>
               <span className="h-px flex-1" style={{ background: 'var(--line)' }} />
@@ -1928,7 +1976,7 @@ function TagSection({ tags, terms, onOpenQuote, speakerMap, creditSeps }) {
           </div>
           <div className="space-y-2">
             {(tag.annotations || []).map((h) => (
-              <ChildHit key={`a${h.id}`} color={h.color} hit={h} parent="book" onClick={() => onOpenQuote({ kind: 'book', hit: h })}>
+              <ChildHit key={`a${h.id}`} color={h.color} hit={h} parent={t(specFor('book').quizParentUnit)} onClick={() => onOpenQuote({ kind: 'book', hit: h })}>
                 {(h.quote || h.note) && (
                   <MatchWindow text={h.quote || h.note} terms={terms} className={languageClass(h.language)} style={{ ...QUOTE_TEXT, fontSize: 'var(--type-display-15)' }} />
                 )}
@@ -1938,7 +1986,7 @@ function TagSection({ tags, terms, onOpenQuote, speakerMap, creditSeps }) {
               </ChildHit>
             ))}
             {(tag.dialogues || []).map((h) => (
-              <ChildHit key={`d${h.id}`} color={h.color} hit={h} parent={h.movie_media_type === 'show' ? 'show' : 'film'} onClick={() => onOpenQuote({ kind: 'movie', hit: h })}>
+              <ChildHit key={`d${h.id}`} color={h.color} hit={h} parent={t(specFor('movie', { media_type: h.movie_media_type }).quizParentUnit)} onClick={() => onOpenQuote({ kind: 'movie', hit: h })}>
                 <MatchWindow text={h.quote} terms={terms} className={languageClass(h.language)} style={{ ...QUOTE_TEXT, fontSize: 'var(--type-display-15)' }} />
                 <MonoLabel className="mt-1 block min-w-0">
                   <NameScroll>{[h.movie_title, h.character].filter(Boolean).join(' · ')}</NameScroll>

@@ -69,7 +69,10 @@ func (s *Server) handleSearchVocabulary(w http.ResponseWriter, r *http.Request) 
 		            UNION SELECT DISTINCT series FROM movies WHERE user_id = ? AND series IS NOT NULL AND series <> ''
 		            ORDER BY 1 COLLATE NOCASE`, false, false},
 		{"authors", `SELECT DISTINCT author FROM books WHERE user_id = ? AND author IS NOT NULL AND author <> ''`, true, false},
-		{"directors", `SELECT DISTINCT director FROM movies WHERE user_id = ? AND director IS NOT NULL AND director <> ''`, true, false},
+		// ONE COLUMN, TWO ANSWERS (0040): a game's `director` is its studio, so the two
+		// lists split on media_type as GET /people?kind=director and kind=studio do.
+		{"directors", `SELECT DISTINCT director FROM movies WHERE user_id = ? AND director IS NOT NULL AND director <> '' AND COALESCE(media_type,'movie') <> 'game'`, true, false},
+		{"studios", `SELECT DISTINCT director FROM movies WHERE user_id = ? AND director IS NOT NULL AND director <> '' AND media_type = 'game'`, true, false},
 		{"actors", `SELECT DISTINCT d.actor FROM dialogues d JOIN movies m ON m.id = d.movie_id
 		            WHERE m.user_id = ? AND d.actor IS NOT NULL AND d.actor <> ''`, true, false},
 		// Characters come off the same table as actors and are split the same way,
