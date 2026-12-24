@@ -114,7 +114,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#164 | Search | medium | closed (tippani#194) |
 | tippani#165 | Shelves, boards and quote lists | high | closed (tippani#175; W-067, W-172 left) |
 | tippani#166 | Anthologies | medium | closed (tippani#196) |
-| tippani#167 | Home, help, menus, sheets and buttons | medium | open |
+| tippani#167 | Home, help, menus, sheets and buttons | medium | closed (tippani#198) |
 | tippani#168 | Settings and Profile | medium | open |
 | tippani#169 | Sign-in, first run and Bengali | medium | open |
 | tippani#176 | Unselected chip borders on a paper sheet | low | open |
@@ -130,6 +130,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open |
 | tippani#195 | Search and test leftovers after #164 | medium | open |
 | tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | high | open |
+| tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | open |
 
 ## Log
 
@@ -181,3 +182,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#166 closed (tippani#196, 6e50562); filed tippani#197. Server fixer started on tippani#167 (with tippani#197 T-003).
 - 2026-12-24: tippani-app#332 closed (tippani-app#379, ff69bba); filed tippani-app#380. App fixer started on tippani-app#333.
 - 2026-12-24: tippani-app#333 closed (tippani-app#381, ff40d80b); filed tippani-app#382. App fixer started on tippani-app#334. tippani#167 fixer still running.
+- 2026-12-24: tippani#167 closed (tippani#198, 7267959f), tippani#197 T-003 fixed in it; filed tippani#199. Server fixer started on tippani#168.
