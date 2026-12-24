@@ -191,3 +191,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#168 closed (tippani#200, adc1ac41); filed tippani#201. Server fixer started on tippani#169.
 - 2026-12-24: tippani-app#335 fixed in tippani-app#386 (CI green, diff and pictures checked); merge waits on the owner: it replaces the left_edges_test assertion that the Settings title starts on the cards edge (title now in the shared bar, 28 vs 16). App fixer started on tippani-app#336.
 - 2026-12-24: owner approved; tippani-app#386 merged (1c534428), tippani-app#335 closed, filed tippani-app#387. Filed tippani#202 (flaky dom test seen on main). Owner asked for a release.
+- 2026-12-24: released server v3.23.3 and app app-v0.27.3 (owner asked). Both runs green, image published, APK attached. tippani#169 PR tippani#203 sent back for picker padding at 320.
