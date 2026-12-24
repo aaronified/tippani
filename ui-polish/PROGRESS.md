@@ -216,3 +216,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#340 closed (tippani-app#397, 7bb62258), filed tippani-app#398 and tippani#212. App fixer started on tippani-app#342.
 - 2026-12-24: tippani-app#382 has an outside draft PR (tippani-app#383, jay23606). Skip #382 until the owner says how to handle it; do not merge, comment on or push to that PR.
 - 2026-12-24: tippani#14 and tippani#58 closed as not planned on the owner's word.
+- 2026-12-24: TODO for the next server fixer (tippani#197): in docs/wiki/Roadmap.md drop the Known bugs lines for #14 and #46 and open question 5 (#58-#60 are all closed); make Known bugs match the open bug issues it already lists.
