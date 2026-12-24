@@ -67,10 +67,10 @@ settings.reset.all.confirm.body.one = একটি পছন্দ ডিফল�
 settings.reset.all.confirm.body.other = সেটিংসের সব জায়গা মিলিয়ে {count}টা সেটিং আগের মতো হয়ে যাবে। আপনার সংগ্রহে কিছু বদলাবে না।
 settings.reset.all.confirm.verb = সবই রিসেট করুন
 settings.section.theme.info.body = অ্যাপ হালকা না গাঢ় দেখাবে, কোন রং, কোন উপাদানের জমিন আর কোন অ্যাকসেন্ট রং — সব এখানে।
-settings.section.lang.info.body = অ্যাপ কোন ভাষায় কথা বলবে, কোনো লাইন না থাকলে কোন ভাষায় ফিরবে, আর কোন ফন্টে লেখা দেখাবে।
+settings.section.lang.info.body = অ্যাপ কোন ভাষায় কথা বলবে, কোন কোন ফন্ট আছে, আর আপনার রাখা শব্দ।
 settings.section.review.info.body = দৈনিক অনুশীলনী কোন উদ্ধৃতি থেকে প্রশ্ন নেবে, কটা কার্ড, কতটা কঠিন, আর কখন কোনটা আবার ফিরবে।
 settings.section.sections.info.body = অ্যাপের কোন অংশগুলো রাখবেন, আর নেভিগেশনে সেগুলো কোন ক্রমে থাকবে।
-settings.section.server.info.body = আপনার অ্যাকাউন্টে জোড়া ফোন, আর অ্যাডমিনের জন্য কোন সংস্করণ চলছে, ব্যাকআপ, আর প্রতিটা রিলিজে কী বদলেছে।
+settings.section.server.info.body = আপনার Audiobookshelf, Grimmory আর KOReader সংযোগ। অ্যাডমিনের জন্য আপডেট, স্পিচ মডেল আর লগও।
 settings.section.jobs.info.body = কী চলছে, কী অপেক্ষার তালিকায়, আর গত 30 দিনে কী শেষ হল — প্রতিটার সঙ্গে তার লগ। অ্যাডমিন সবার কাজ আর অ্যাপের নিজের লগও দেখতে পান।
 
 settings.section.aria = কোন সেটিংস বদলাবেন
@@ -997,7 +997,7 @@ shell.drawer.role.admin.label = অ্যাডমিন · নিজের স�
 shell.drawer.role.user.label = নিজের সার্ভারে
 
 # --- the ＋ in both top bars, which reads the route it is standing on.
-shell.add.work.label = যোগ করুন বা ইমপোর্ট করুন
+shell.add.work.label = যোগ করুন বা তুলে রাখুন
 shell.add.film.label = সিনেমা বা শো যোগ করুন
 shell.add.quote.label = উদ্ধৃতি তুলে রাখুন
 shell.dock.sections.label = বিভাগ
@@ -2369,7 +2369,7 @@ error.bulk.failed = একসঙ্গে কাজটা করা গেল �
 # ---------------------------------------------------------------------------
 
 # The board.
-library.board.empty = এখনও কোনও বই নেই — উপরের বারের ＋ দিয়ে একটা যোগ করুন, বা উদ্ধৃতির ফাইল ইমপোর্ট করুন
+library.board.empty = এখনও কোনও বই নেই — উপরের বারের ＋ দিয়ে একটা যোগ করুন
 library.board.nomatch = এই ফিল্টারে কোনও বই মিলল না
 
 # Sort, and group.
@@ -2642,7 +2642,7 @@ reverify.checking.prose = প্রতিটা বই-সিনেমা তা
 reverify.checking.progress = দেখা হচ্ছে · {done}/{total}
 # Under the checking bar. The check is a job on the server since 3.1.0, so
 # closing the dialog does not stop it — Cancel does, and asks first.
-reverify.checking.away = এটা বন্ধ করলেও মিলিয়ে দেখা চলতে থাকবে — সেটিংস → কাজ-এ পাবেন।
+reverify.checking.away = বন্ধ করলেও মিলিয়ে দেখা থামবে না। ফিরতে চাইলে শেষ হওয়ার আগে একই জিনিসগুলোয় একই বোতাম টিপুন।
 # Above the check when the selection was bigger than one check holds (500).
 # {kept} is that cap, {total} the selection's size; the rest are not checked.
 # bn: এবারে for "this one", the check in hand; তালিকা ছোট করে নিন for "narrow the list"
@@ -2694,19 +2694,19 @@ reverify.flash.other = আবার মিলিয়ে দেখা: {n}ট�
 reverify.flash.failed = {n} পারা গেল না
 reverify.flash.skipped.one = {n}টা ছবি বাদ
 reverify.flash.skipped.other = {n}টা ছবি বাদ
-# Closing the dialog keeps the job; these toasts say where it went. Five words
-# or fewer, the house rule for a toast.
-reverify.kept.running = এখনও চলছে · সেটিংস → কাজ-এ
+# Closing the dialog keeps the job running; these toasts say what became of it.
+# Five words or fewer, the house rule for a toast.
+reverify.kept.running = এখনও চলছে
 # bn: যা পাওয়া গেছে for "findings", what a check turned up; ফলাফল would be its result
-reverify.kept.review = যা পাওয়া গেছে, রাখা আছে · সেটিংস → কাজ-এ
+reverify.kept.review = বন্ধ হল। কিছুই বদলায়নি।
 # Cancel while the check runs STOPS it, which is why it asks.
 reverify.stop.confirm.title = মিলিয়ে দেখা থামাবেন?
 # bn: the Stop all confirm's own words (settings.jobs.current.stop-all.confirm.running)
-reverify.stop.confirm.body = সঙ্গে সঙ্গে থামবে, হাতেরটুকু যেমন ছিল তেমনই থাকবে, আর তার লগ নিয়ে সেটিংস → কাজ-এ থেকে যাবে।
+reverify.stop.confirm.body = সঙ্গে সঙ্গে থামবে, হাতেরটুকু যেমন ছিল তেমনই থাকবে।
 # The same confirm over a check still in the queue: it has no item in hand, so
 # the server ends it before it starts.
 # bn: শুরুই হবে না, the Stop all confirm's words for a job stopped before it starts
-reverify.stop.confirm.body.waiting = শুরুই হবে না, আর তার লগ নিয়ে সেটিংস → কাজ-এ থেকে যাবে।
+reverify.stop.confirm.body.waiting = শুরুই হবে না, তাই কিছুই মিলিয়ে দেখা হবে না।
 reverify.stop.confirm.verb = থামান
 # Said in the dialog from the moment Stop it is pressed until the check reads stopped, which is a moment.
 reverify.stop.stopping = থামছে…
@@ -2795,6 +2795,9 @@ error.save.name = নাম বদলানো গেল না
 error.save.password = পাসওয়ার্ড বদলানো গেল না
 error.switch.account = অ্যাকাউন্ট বদলানো গেল না
 error.reindex.failed = খোঁজের ইনডেক্স আবার বানানো গেল না
+# A rebuild or an update pressed while a job runs. The server's own sentence names Settings → Jobs, which the web app
+# does not have.
+error.job.running = একটা কাজ চলছে। শেষ হলে আবার চেষ্টা করুন।
 error.open.person = এই ব্যক্তিকে খোলা গেল না
 person.opening = খুলছে…
 
@@ -3174,10 +3177,10 @@ metadata.duplicates.none = কোনও ডুপ্লিকেট পাওয
 # shared head and a tail.
 metadata.duplicates.keep.label = এটা থাকবে
 metadata.duplicates.merge.label = যেটা থাকবে, তাতে এক করুন
-metadata.duplicates.merge.confirm.one = {n}টা বই যেটা রাখছেন তার সঙ্গে এক করবেন? এর উদ্ধৃতিগুলো সেখানে চলে যাবে, অন্য কপিটা মুছে যাবে।
-metadata.duplicates.merge.confirm.other = {n}টা বই যেটা রাখছেন তার সঙ্গে এক করবেন? এগুলোর উদ্ধৃতি সেখানে চলে যাবে, বাকি কপিগুলো মুছে যাবে।
-metadata.duplicates.merge.flash.one = {n}টা বই এক হয়েছে
-metadata.duplicates.merge.flash.other = {n}টা বই এক হয়েছে
+metadata.duplicates.merge.confirm.one = {n}টা কপি যেটা রাখছেন তার সঙ্গে এক করবেন? এর উদ্ধৃতিগুলো সেখানে চলে যাবে, অন্য কপিটা মুছে যাবে।
+metadata.duplicates.merge.confirm.other = {n}টা কপি যেটা রাখছেন তার সঙ্গে এক করবেন? এগুলোর উদ্ধৃতি সেখানে চলে যাবে, বাকি কপিগুলো মুছে যাবে।
+metadata.duplicates.merge.flash.one = {n}টা কপি এক হয়েছে
+metadata.duplicates.merge.flash.other = {n}টা কপি এক হয়েছে
 
 # --- SPEAKER & CHARACTER REMAP, one title at a time. RICK, Rick Blaine and
 # Bogart are one man; this maps each label onto a real cast member and fills the
@@ -4089,18 +4092,15 @@ book.help.hearts.what = বইটাকে প্রিয় করে রা�
 
 # The reading-state control: start, pause, abandon, finish.
 book.help.state-chip.term = অবস্থার চিপ
-book.help.state-chip.what = তাক: শুরু, বিরতি, ছেড়ে দেওয়া বা শেষ — আর পড়ার সময় কোন পাতায় বা কত শতাংশে আছেন। শেষ হওয়া বইয়ে কতবার আবার পড়লেন তার হিসেব থাকে।
+book.help.state-chip.what = তাক: শুরু, বিরতি, ছেড়ে দেওয়া বা শেষ। পড়ার সময় কতদূর এগোলেন দেখায়।
 
 book.help.add-annotation.term = উদ্ধৃতি যোগ করুন
 book.help.add-annotation.what = একটা হাইলাইট রাখুন: উদ্ধৃতি, চাইলে একটা নোট, অধ্যায় আর অবস্থান, রং আর ট্যাগ।
 
 book.help.colour-category.term = রঙের ঘর
 book.help.colour-category.what = প্রতিটা উদ্ধৃতি-কার্ডের বাঁদিকের দাগ। ট্যাগ বলে উদ্ধৃতিটা কী নিয়ে; রং বলে সেটা কী ধরনের নোট।
-book.help.colour-category.more = রংগুলোর নাম ঠিক হয় মেটাডেটা › রং-এ, আর সব জায়গায় সেই নামই দেখায়। কোনো রং না বাছলে উদ্ধৃতি প্রথম রংটা পায়, তাই সেটার কোনো নাম নেই।
+book.help.colour-category.more = কোনো রঙের নাম থাকলে সব জায়গায় সেই নামই দেখায়। কোনো রং না বাছলে উদ্ধৃতি প্রথম রংটা পায়, তাই সেটার কোনো নাম নেই।
 
-book.help.copy.term = কপি
-book.help.copy.what = উদ্ধৃতি আর তার উৎসের নাম সাধারণ লেখা হিসেবে কপি হয়, কোনো সাজসজ্জা ছাড়া।
-book.help.copy.more = শেয়ারের সাধারণ-লেখা ধাঁচে যা লেখা হয় তা-ই, তবে পাতা বা সময়, আর রাখার তারিখ বাদে।
 
 book.help.share.term = শেয়ার
 book.help.share.what = লাইনটার ছবি দিয়ে খোলে; চাইলে কথাগুলো Markdown, WhatsApp, সাধারণ লেখা বা Reddit-এর ধাঁচে শেয়ার করুন।
@@ -4144,7 +4144,7 @@ film.help.counts.more = ভাগগুলো শূন্যের বেশি
 
 # The watching-state control: start, pause, abandon, finish.
 film.help.state-chip.term = অবস্থার চিপ
-film.help.state-chip.what = তাক: দেখা শুরু, থামান, ছেড়ে দিন, শেষ করুন — সঙ্গে আবার দেখার ×N হিসেব।
+film.help.state-chip.what = তাক: দেখা শুরু, থামান, ছেড়ে দিন বা শেষ করুন।
 film.help.state-chip.more = গেমে দেখার বদলে খেলার কথা বলে, আর দুটোর বদলে তিনটে একসঙ্গে চলতে পারে।
 
 film.help.add-dialogue.term = সংলাপ যোগ করুন
@@ -4154,9 +4154,6 @@ film.help.add-dialogue.more = গেমের সংলাপ সময় দ�
 film.help.cast.term = কাস্ট
 film.help.cast.what = মেটাডেটা আনলে ভরে যায়, আর নতুন লাইনে অভিনেতার নাম এখান থেকেই বসে।
 
-film.help.copy.term = কপি
-film.help.copy.what = উদ্ধৃতি আর তার উৎসের নাম সাধারণ লেখা হিসেবে কপি হয়, কোনো সাজসজ্জা ছাড়া।
-film.help.copy.more = শেয়ারের সাধারণ-লেখা ধাঁচে যা লেখা হয় তা-ই, তবে সময় আর রাখার তারিখ বাদে।
 
 film.help.share.term = শেয়ার
 film.help.share.what = লাইনটার ছবি দিয়ে খোলে; চাইলে কথাগুলো Markdown, WhatsApp, সাধারণ লেখা বা Reddit-এর ধাঁচে শেয়ার করুন।
@@ -4206,11 +4203,6 @@ search.help.arriving-narrowed.term = ছাঁকা অবস্থায় �
 search.help.arriving-narrowed.what = ছাঁকা কোনো তাক থেকে খুঁজলে সেই তাকেই খোঁজে; তার ছাঁকনিগুলো চিপ হয়ে সঙ্গে আসে।
 search.help.arriving-narrowed.more = প্রতিটা চিপ সরানো যায়, তাই ফল বাড়াতে এক ক্লিকই যথেষ্ট। ছাঁকনির প্যানেল আর এই চিপগুলো সবসময় মিলে থাকে।
 
-# Right-clicking the search button to make every search global.
-search.help.global-scope.term = কাচের গায়ে পৃথিবী
-search.help.global-scope.what = খোঁজার বোতামে ডান-ক্লিক করলে প্রতিটা খোঁজ সবকিছুতে হয়; আতশকাচের ওপর ছোট একটা গ্লোব দেখায় যে চালু আছে।
-search.help.global-scope.more = বন্ধ করতে আবার ডান-ক্লিক করুন। মেনুর “খোঁজ” সবসময় সবকিছুতেই খোঁজে।
-
 # The row of chips that says where to look.
 search.help.scope-chips.term = কোথায় খুঁজবে
 search.help.scope-chips.what = কোথায় খুঁজবেন: সবকিছুতে, না শুধু বই, হাইলাইট, সিনেমা, সংলাপ বা উক্তিতে।
@@ -4257,7 +4249,7 @@ quotes.help.board-kind.more = প্রবাদের বোর্ডে আগ
 # The language short-list a proverb board offers its quote form.
 quotes.help.languages.term = প্রবাদের বোর্ডে ভাষা
 quotes.help.languages.what = এই বোর্ডের উক্তির ফর্মে যে ভাষাগুলো বাছার জন্য থাকে, যাতে বারবার লিখতে না হয়। পরে বদলানো যায়।
-quotes.help.languages.more = যেকোনো ভাষা চলে। ভাষা ধরে সাজালে বোর্ডটা ভাষা অনুযায়ী ভাগ হয়ে দেখায়; কিছু সরে না।
+quotes.help.languages.more = যেকোনো ভাষা চলে।
 
 # The pinned row above the boards.
 quotes.help.all-quotes.term = সব উক্তি
@@ -4292,21 +4284,15 @@ quotes.help.speaker-credit.term = বক্তার নাম
 quotes.help.speaker-credit.what = লাইনের নিচের নামে চাপলে সেই মানুষটার পাতা খোলে, পাশে তাঁর ছবি।
 quotes.help.speaker-credit.more = দুজনের নামে থাকা বাক্যে দুটো মুখ আর দুটো দরজা।
 
-quotes.help.copy.term = কপি
-quotes.help.copy.what = উক্তি আর বক্তার নাম সাধারণ লেখা হিসেবে কপি হয়, কোনো সাজসজ্জা ছাড়া।
-quotes.help.copy.more = শেয়ারের সাধারণ-লেখা ধাঁচে যা লেখা হয় তা-ই, রাখার তারিখ বাদে।
 
 quotes.help.share.term = শেয়ার
 quotes.help.share.what = উক্তির ছবি দিয়ে খোলে; চাইলে কথাগুলো Markdown, WhatsApp, সাধারণ লেখা বা Reddit-এর ধাঁচে শেয়ার করুন।
 quotes.help.share.more = ছবিতে কিনারা থেকে আবছা হয়ে ঢোকা বক্তার ছবি থাকতে পারে, উক্তির রঙে রাঙানো। দুজন বক্তা থাকলে দুজন দুই পাশে।
 
 quotes.help.filters.term = ফিল্টার
-quotes.help.filters.what = রং, প্রিয়, ট্যাগ আছে, নোট আছে — তারপর ট্যাগ, বক্তা, ধরন বা ভাষা; আপনি যা রেখেছেন তা থেকেই তৈরি।
-quotes.help.filters.more = ফোনে গোটা স্ক্রিন জোড়া প্যানেলে খোলে, সঙ্গে চলতি ফলের সংখ্যা।
+quotes.help.filters.what = প্রিয়, আর সাম্প্রতিক বা বক্তা ধরে সাজানো। ফোনে এগুলো ফিল্টারের ভেতরে।
+quotes.help.filters.more = ফোনে এগুলো একটা প্যানেলে খোলে, সঙ্গে কটা দেখা যাচ্ছে তার সংখ্যা।
 
-quotes.help.group-by.term = ভাগ
-quotes.help.group-by.what = বক্তা, ধরন, জায়গা বা দশক ধরে বোর্ড ভাগে ভাগে দেখুন।
-quotes.help.group-by.more = যে উক্তিতে ঘরটা ফাঁকা, সেগুলো একটা আলাদা দলে যায় — কী নেই সেই নামে।
 
 quotes.help.export.term = এক্সপোর্ট
 quotes.help.export.what = স্ক্রিনে থাকা উক্তিগুলো Markdown-এ এক্সপোর্ট হয়, আবার ঠিকঠাক ইমপোর্টও করা যায়। আগে কটা যাবে তা জানিয়ে নিশ্চিত করে।
@@ -4356,10 +4342,10 @@ anthologies.help.delete.more = এর কোনো “আনডু” নেই,
 anthologies.help.export.term = এক্সপোর্ট
 anthologies.help.export.what = পুরো সংকলন Markdown বা EPUB হিসেবে: আগে ভূমিকা, তারপর প্রতিটা অংশ — ওপরে আপনার নোট, নিচে উৎসের নাম।
 
-# Turning the whole section off in Settings → Features.
-anthologies.help.feature-switch.term = বন্ধ করে দেওয়া
-anthologies.help.feature-switch.what = সেটিংস → বিভাগ। শুরুতে বন্ধ থাকে।
-anthologies.help.feature-switch.more = বন্ধ করলে শুধু ট্যাবটা সরে যায়। সংকলনগুলো থাকে, লিংক দিয়ে খোলাও যায়, আর আবার চালু করলে সব ফিরে আসে।
+# The Anthologies tab: off by default, and no web control switches it.
+anthologies.help.feature-switch.term = সংকলনের ট্যাব
+anthologies.help.feature-switch.what = শুরুতে বন্ধ থাকে, আর এই ওয়েব অ্যাপে সেটা চালু করার কোনো সুইচ নেই।
+anthologies.help.feature-switch.more = সংকলনগুলো থাকে, লিংক দিয়ে খোলাও যায়, আর “সংকলনে যোগ করুন” দুই অবস্থাতেই কাজ করে।
 
 # ---------------------------------------------------------------------------
 # tags.help.* — the "?" panel’s section for Tags & stickers.
@@ -4430,14 +4416,11 @@ metadata.help.bulk-edit.what = বাছা প্রতিটা সারি�
 cleanup.help.title = বাড়তি চিহ্ন
 # What the page is for.
 checks.help.what-is-here.term = এখানে কী আছে
-checks.help.what-is-here.what = আপনার দেখা বাকি দুটো তালিকা, এক স্ক্রিনে: ফাইল থেকে ইমপোর্ট করা উদ্ধৃতি, আর যেগুলোয় কিছু একটা খটকা লাগছে।
+checks.help.what-is-here.what = আপনার দেখা বাকি যা, এক স্ক্রিনে: যেসব উদ্ধৃতিতে কিছু একটা খটকা লাগছে, আর ফাইল স্ক্যান আপনার রচনাগুলোর জন্য যা প্রস্তাব করে।
 checks.help.what-is-here.more = সাইডবার আর ☰ মেনুর সংখ্যা জানিয়ে দেয় কিছু বাকি আছে কি না; সেগুলো সামলানো হয় এই স্ক্রিনে।
-checks.help.imports.term = ইমপোর্ট যাচাই করা বাকি
-checks.help.imports.what = ইমপোর্ট করা কিছুই সোজা গ্রন্থাগারে যায় না। এখানে এসে নামে, আর আপনি মেনে না নেওয়া পর্যন্ত যত দিন খুশি বসে থাকে।
-checks.help.imports.more = গোটা ব্যাচ, একটা উৎস বা এক-একটা সারি মেনে নিন — তার আগে যা খুশি এডিট করুন।
 checks.help.marks.term = চিহ্ন দেখে নিন
 checks.help.marks.what = যে উদ্ধৃতিতে লেখকের নয়, পাতার নিজের কিছু রয়ে গেছে — পাদটীকার নম্বর, সফট হাইফেন, জোড়া স্পেস।
-checks.help.marks.more = কার্ডে এগুলো দেখা যায় না, কিন্তু খোঁজের ইনডেক্সে থেকে যায় — তাই চোখের সামনের কথাও খুঁজে না পাওয়া যেতে পারে। এখানকার সারি শুধু উৎসটা খোলে, উদ্ধৃতি এডিট করবেন সেখানে।
+checks.help.marks.more = কার্ডে এগুলো দেখা যায় না, কিন্তু খোঁজের ইনডেক্সে থেকে যায় — তাই চোখের সামনের কথাও খুঁজে না পাওয়া যেতে পারে। “সম্পাদনা” চাপলে উদ্ধৃতি এখানেই খোলে।
 
 # What the page is for.
 cleanup.help.what-is-here.term = এখানে কী আছে
@@ -4475,18 +4458,12 @@ cleanup.help.cap.more = কয়েকটা ঠিক করে বাকি�
 
 
 settings.help.appearance.term = চেহারা
-settings.help.appearance.what = হালকা না গাঢ়, রং, উপাদান-সেট, কাচ আর কভারের মাপ। প্রত্যেক ব্যবহারকারীর নিজের নিজের।
+settings.help.appearance.what = হালকা না গাঢ়, উপাদান-সেট, রং আর অ্যাকসেন্ট। প্রত্যেক ব্যবহারকারীর নিজের নিজের।
 settings.help.appearance.more = আপনার সিস্টেমে বেশি কনট্রাস্ট বা কম স্বচ্ছতা চাওয়া থাকলে Tippani সব জমিন সরিয়ে দেয়, রং আর বিন্যাস যেমন ছিল রাখে।
 
 # Whether a control with a glyph also shows its words.
-settings.help.button-labels.term = বোতামের লেখা
-settings.help.button-labels.what = আইকনওয়ালা বোতামে লেখাও দেখাবে কি না। অটো হলে ডেস্কটপে দেখায়, ফোনে লুকায়।
-settings.help.button-labels.more = বোতামের সঙ্গে ফিল্টার চিপেও খাটে। লুকোনো লেখা স্ক্রিন রিডার তবু পড়ে, আর মাউস রাখলে বা চেপে ধরলে প্রতিটা আইকন নিজের নাম বলে। মূল কাজের বোতাম আর মোছার নিশ্চিতকরণে লেখা সবসময় থাকে।
 
 # Which sections of the app are switched on.
-settings.help.features.term = বিভাগ
-settings.help.features.what = অ্যাপের কোন বিভাগগুলো চোখের সামনে চান — গ্রন্থাগার, ক্যাটালগ, উক্তি।
-settings.help.features.more = কোনোটা বন্ধ করলে তার ট্যাব, হোমের টাইল, খোঁজার ফিল্টার আর ＋-এর বিকল্প সরে যায়। কিছু মোছে না: বই, সিনেমা, উদ্ধৃতি সব থাকে, অনুশীলনীতেও আসে, আর লিংক দিয়ে খোলাও যায়।
 
 # The guided tour card.
 
@@ -4502,17 +4479,12 @@ metadata.help.igdb.more = dev.twitch.tv/console-এ একটা অ্যাপ
 
 # The typography section — the faces the app draws with, not a media type.
 settings.help.type.term = ফন্ট
-settings.help.type.what = অ্যাপ যত ফন্ট ব্যবহার করে, প্রতিটা নিজের কাজ করে দেখায়।
-settings.help.type.more = প্রতিটার দুটো বিকল্প অ্যাপের সঙ্গেই আছে — কিছু ডাউনলোড হয় না। বোল্ড, ইটালিক, স্মল ক্যাপস, বড় হাতের অক্ষর আর সংখ্যার ধাঁচ প্রতিটা ফন্টের আলাদা।
+settings.help.type.what = অ্যাপের নিজের ফন্ট আর আপনি যেগুলো যোগ করেছেন।
 
 # The mark a proverb card leads with in place of a face.
-metadata.help.language-marks.term = ভাষার চিহ্ন
-metadata.help.language-marks.what = প্রবাদে কারও নাম থাকে না, তাই তার কার্ডে মুখের বদলে ভাষার চিহ্ন দেখায়।
-metadata.help.language-marks.more = শুরুতে থাকে ভাষাটার নিজের লিপির একটা অক্ষর। পতাকাও বাছা যায়, তবে নিজে থেকে বসে না — ভাষা আর দেশ এক জিনিস নয়। টাইপ করা যায় এমন যেকোনো কিছুই চিহ্ন হতে পারে।
 
 settings.help.upload-font.term = ফন্ট আপলোড
-settings.help.upload-font.what = অ্যাপের ফন্টগুলোর পাশে নিজের ফন্ট যোগ করুন। এটা আপনার সার্ভারে থাকে, আর শুধু ব্রাউজারই পড়ে।
-settings.help.upload-font.more = ফন্টটা ওই সারির লিপি লিখতে পারে কি না Tippani দেখে নেয়, না পারলে সতর্ক করে — নইলে সেই লিপির উদ্ধৃতি চৌকো ঘর হয়ে যায়। এটা শুধু সতর্কবার্তা; ফন্ট তবু বসে।
+settings.help.upload-font.what = অ্যাপের ফন্টগুলোর পাশে নিজের ফন্ট যোগ করুন। এটা আপনার সার্ভারে থাকে, আর সব যন্ত্রে দেখা যায়।
 
 # Which characters split one author line into two people.
 metadata.help.credit-separators.term = একাধিক লেখকের নাম
@@ -4538,7 +4510,7 @@ profile.help.title = প্রোফাইল
 
 
 profile.help.display-name.term = যে নাম দেখা যাবে
-profile.help.display-name.what = শুভেচ্ছা আর ইউজার-তালিকা আপনাকে যে নামে ডাকবে।
+profile.help.display-name.what = আপনার ইউজারনেম: যে নামে আপনি সাইন ইন করেন।
 
 profile.help.switch-account.term = অন্য অ্যাকাউন্টে লগ ইন
 profile.help.switch-account.what = এই সার্ভারের অন্য কোনও ইউজার হয়ে লগ ইন করুন।
@@ -4603,7 +4575,7 @@ common.help.title = সবখানে
 # The ＋ in the top bar.
 common.help.topbar.add.term = যোগ করুন (＋)
 common.help.topbar.add.what = আপনি যেখানে আছেন সেই বুঝে যোগ করে: গ্রন্থাগারে বই, ক্যাটালগে সিনেমা বা শো, কোনো বই-সিনেমা খোলা থাকলে উদ্ধৃতি।
-common.help.topbar.add.more = খোঁজা, রাখা আর ইমপোর্ট একটাই প্যানেলের তিনটে ট্যাব, আর একটা ব্যাজ দেখায় কটা ইমপোর্ট যাচাই বাকি। পরেরটা রাখার সময় আগের রং আর ট্যাগ থেকে যায়, আধ ঘণ্টা পর্যন্ত একই বই-সিনেমাও; লেখাটা কখনো থেকে যায় না।
+common.help.topbar.add.more = পরেরটা রাখার সময় আগের রং আর ট্যাগ থেকে যায়, আধ ঘণ্টা পর্যন্ত একই বই-সিনেমাও; লেখাটা কখনো থেকে যায় না।
 
 # The magnifier in the top bar.
 common.help.topbar.search.term = খোঁজ
@@ -4616,7 +4588,7 @@ common.help.topbar.help.what = এই তালিকা: এখনকার স
 # The avatar chip at the end of the top bar.
 # bn: “Avatar” লোকে মুখে বলে না; চিপটা যা খোলে সেই নামেই — profile.help.photo.what-এর “উপরের বারে আপনার ছবিটা”-র সঙ্গে মিলিয়ে।
 common.help.topbar.avatar.term = প্রোফাইল চিপ
-common.help.topbar.avatar.what = আপনার প্রোফাইল খোলে: ছবি, নাম, পাসওয়ার্ড, অন্য অ্যাকাউন্টে যাওয়া আর লগ আউট — আর অ্যাডমিনের জন্য ব্যবহারকারী সামলানো ও উদ্ধারের সরঞ্জাম।
+common.help.topbar.avatar.what = আপনার প্রোফাইল খোলে: নাম, পাসওয়ার্ড, অন্য অ্যাকাউন্টে যাওয়া আর লগ আউট — আর অ্যাডমিনের জন্য খোঁজের ইনডেক্স নতুন করে গড়া।
 
 # Favouriting one quote from its own menu.
 common.help.favourite.term = একটাকে প্রিয় করা
@@ -4642,18 +4614,17 @@ common.help.info-dots.more = ডেস্কটপে মাউস রাখল�
 
 # Tippani added to a phone’s home screen.
 common.help.installed-app.term = ফোনে বসানো অ্যাপ
-common.help.installed-app.what = Tippani হোম স্ক্রিনে যোগ করুন, তারপর আইকন চেপে ধরলে পাবেন উদ্ধৃতি রাখা, দৈনিক অনুশীলনী আর যাচাই বাকি ইমপোর্ট।
-common.help.installed-app.more = কোনো .md, My Clippings.txt বা Bookcision .json ফাইল খুললে সোজা ইমপোর্টে চলে আসে। আইকনের ব্যাজ দেখায় কটা কার্ড বাকি আর কটা ইমপোর্ট যাচাই বাকি — অ্যাপ খুললে হালনাগাদ হয়।
+common.help.installed-app.what = Tippani হোম স্ক্রিনে যোগ করুন, তারপর আইকন চেপে ধরলে পাবেন উদ্ধৃতি রাখা।
 
 # The ☰ drawer button, phone only.
 common.help.topbar.menu.term = মেনু (☰)
 common.help.topbar.menu.what = ড্রয়ার: সব স্ক্রিন, আর নিজের প্রোফাইল।
-common.help.topbar.menu.more = এখানকার “যোগ” আর “খোঁজ” সবসময় ফাঁকা থেকে শুরু হয়, আপনি যে পাতা থেকেই আসুন। বন্ধ করতে বাঁদিকে সরান বা বাইরে ছুঁয়ে দিন।
+common.help.topbar.menu.more = এখানকার “খোঁজ” সবসময় ফাঁকা থেকে শুরু হয়, আপনি যে পাতা থেকেই আসুন। বন্ধ করতে বাঁদিকে সরান বা বাইরে ছুঁয়ে দিন।
 
 # The floating phone nav.
 common.help.bottom-bar.term = নিচের বার
-common.help.bottom-bar.what = মূল স্ক্রিনগুলো, বুড়ো আঙুলের নাগালে — সেটিংসে যেগুলো চালু রেখেছেন।
-common.help.bottom-bar.more = খোঁজ থাকে ওপরের বারে। নিচে স্ক্রল করলে বারটা লুকোয়, ওপরে স্ক্রল করলে ফিরে আসে।
+common.help.bottom-bar.what = ফিরে যাওয়া, খোঁজ আর যোগ করা বুড়ো আঙুলের নাগালে, পাশে এই স্ক্রিনের নিজের বোতাম।
+common.help.bottom-bar.more = নিচে স্ক্রল করলে বারটা লুকোয়, ওপরে স্ক্রল করলে ফিরে আসে।
 
 # What holding a finger down does.
 common.help.long-press.term = চেপে ধরা
@@ -4664,13 +4635,13 @@ common.help.long-press.more = কার্ডে চেপে ধরলে ক�
 
 # The shortcuts, and the sheet ? opens.
 common.help.keyboard.term = কীবোর্ড
-common.help.keyboard.what = পুরো তালিকার জন্য ? চাপুন। / চাপলে খোঁজ, N চাপলে উদ্ধৃতি রাখা, আর G-এর পর H, L, C, Q বা S চাপলে যথাক্রমে হোম, গ্রন্থাগার, ক্যাটালগ, উদ্ধৃতি বা পরিসংখ্যান।
-common.help.keyboard.more = অনুশীলনীতে 1 আর 2 দিয়ে নম্বর, আর Space দিয়ে ফ্লিপ কার্ড ওল্টানো। প্রতিটা শর্টকাট তার বোতামেও লেখা থাকে।
+common.help.keyboard.what = / চাপলে খোঁজ, N চাপলে উদ্ধৃতি রাখা, আর G-এর পর H, L, C বা Q চাপলে যথাক্রমে হোম, গ্রন্থাগার, ক্যাটালগ বা উক্তি।
+common.help.keyboard.more = G-এর পর A, M, P বা কমা চাপলে যথাক্রমে সংকলন, মেটাডেটা, আপনার প্রোফাইল বা সেটিংস।
 
 # The always-visible desktop tab strip that stands in for the drawer.
-common.help.tab-strip.term = ট্যাব-সারি
-common.help.tab-strip.what = সব স্ক্রিন, সবসময় ওপরের বারে: আগে যেগুলো ব্যবহার করেন, তারপর সরঞ্জামগুলো।
-common.help.tab-strip.more = কোন কোন স্ক্রিন থাকবে তা সেটিংসে ঠিক হয়। জায়গা কম পড়লে শুধু আইকন দেখায়, মাউস রাখলে প্রতিটা নিজের নাম বলে।
+common.help.tab-strip.term = সাইডবার
+common.help.tab-strip.what = সব স্ক্রিন, বাঁদিকের ধারে: আগে যেগুলো ব্যবহার করেন, তারপর সরঞ্জামগুলো।
+common.help.tab-strip.more = সরু জানালায় শুধু আইকন দেখায়, মাউস রাখলে প্রতিটা নিজের নাম বলে।
 
 # The bubble a glyph-only control shows on hover.
 common.help.hover-labels.term = হোভার লেবেল
@@ -4678,7 +4649,7 @@ common.help.hover-labels.what = শুধু আইকনওয়ালা প�
 
 # The right-click menu on a quote card.
 common.help.card-menu.term = কার্ডে ডান-ক্লিক
-common.help.card-menu.what = উদ্ধৃতির কার্ডে ডান-ক্লিক করলে যেখানে চাপলেন সেখানেই মেনু খোলে: কপি, শেয়ার, সম্পাদনা, মোছা।
+common.help.card-menu.what = উদ্ধৃতির কার্ডে ডান-ক্লিক করলে যেখানে চাপলেন সেখানেই মেনু খোলে: শেয়ার, সম্পাদনা, প্রিয়, মোছা।
 common.help.card-menu.more = কিবোর্ডে Shift+F10 বা Menu চাবি দিয়েও খোলে; Escape দিয়ে বন্ধ। কার্ডের লেখা বাছা থাকলে তখন ব্রাউজারের নিজের মেনু খোলে।
 
 # ---------------------------------------------------------------------------
@@ -5181,8 +5152,8 @@ context.rule.title = প্রসঙ্গের আকার
 context.rule.before.label = উদ্ধৃতির আগে যতটা দেখানো হবে
 context.rule.after.label = উদ্ধৃতির পরে যতটা দেখানো হবে
 context.rule.reset = উত্তরাধিকারে ফিরুন
-context.rule.work.info = এই কাজের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে সেটিংসের মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
-context.rule.board.info = এই বোর্ডের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে সেটিংসের মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
+context.rule.work.info = এই কাজের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে আপনার নিজের ঠিক করা মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
+context.rule.board.info = এই বোর্ডের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে আপনার নিজের ঠিক করা মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
 context.rule.ask.title = আগের উদ্ধৃতিগুলোতেও কি এটি প্রয়োগ হবে?
 context.rule.ask.body = নতুন উদ্ধৃতি এটি মানবেই। যেগুলো আলাদা করে বদলানো, সেগুলো এই মাপে নামিয়ে আনা যায়; কোনোটিই কখনো বাড়ে না।
 context.rule.ask.clamp = বেশি দেখানো উদ্ধৃতিগুলো ছোট করুন
@@ -5281,7 +5252,6 @@ common.source.found = {folder} ফোল্ডারে একটি ফাই�
 common.source.found.attach = জুড়ুন
 common.source.found.refuse = এটি নয়
 common.source.scanning = আপনার লাইব্রেরি ফোল্ডার খোঁজা হচ্ছে।
-common.source.scanning.jobs = কাজের তালিকায় দেখুন
 common.source.why.nofolder = কোনো লাইব্রেরি ফোল্ডার ঠিক করা নেই, তাই এই কাজের ফাইল খোঁজার জায়গা নেই।
 common.source.why.notscanned = আপনার লাইব্রেরি ফোল্ডারগুলো এখনও খোঁজা হয়নি।
 common.source.why.partial = শেষ খোঁজা সম্পূর্ণ হয়নি, তাই এই কাজের ফাইল হয়তো এখনও খোঁজা হয়নি।
@@ -5313,7 +5283,6 @@ files.error.load = সূত্র ফাইলগুলো পড়া গে�
 files.folders.title = লাইব্রেরি ফোল্ডার
 files.folders.info = এই সার্ভারে অ্যাডমিন যে ফোল্ডারগুলো মাউন্ট করেছেন। খুঁজলে সেখানে আপনার কাজের সাবটাইটেল আর ই-বুক খোঁজা হয়। আপনি মেনে না নেওয়া পর্যন্ত কিছুই জোড়া হয় না।
 files.folders.none = কোনো লাইব্রেরি ফোল্ডার যোগ করা নেই।
-files.folders.settings = সেটিংস > সার্ভারে ফোল্ডার যোগ করুন
 files.folders.checks = যাচাইকরণে পাওয়া ফাইল দেখুন
 files.counts = ফাইল আছে {with} · নেই {without}
 files.filter.aria = কোন কাজ দেখানো হবে

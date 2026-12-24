@@ -772,7 +772,8 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
     // arrives with a status and a reason and is still reported as one.
     if (!r.ok && r.status !== 0) {
       setPhase('failed')
-      toast(r.data?.error || t('error.update.start'))
+      // `busy` is a job running: the server's sentence names a jobs page this app does not have.
+      toast(r.data?.busy ? t('error.job.running') : r.data?.error || t('error.update.start'))
       return
     }
     // WAIT FOR THE VERSION TO CHANGE, NOT FOR THE SERVER TO ANSWER. This used to

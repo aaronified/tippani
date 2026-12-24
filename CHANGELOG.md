@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A person nobody answered for is not reported as unmatched.** When TMDB or IGDB could not be
+  reached, re-verifying a director, actor, studio or publisher said no confident match was
+  found; it now says the lookup failed. The error for an unknown role lists every role (#189).
+
+- **The web app’s help and messages name only what it has.** They no longer send you to Settings
+  pages, keys, shortcuts, a Copy button or an import list that the web app does not have, the
+  sidebar is called the sidebar, and merging two copies of a film no longer asks about books.
+  Closing a running re-check says it is still running, and the + button is called “Add or
+  capture” (#189).
+
 - **The Metadata lists say what they mean.** A search or a pill that matched nobody on People
   said “no people in the library yet” over a library full of them; it now says nobody matches
   these filters. A work with nothing missing is marked with the app’s own tick where a typed one

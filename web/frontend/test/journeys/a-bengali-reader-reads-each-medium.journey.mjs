@@ -59,7 +59,7 @@ it('the Add picker says what each work is', async () => {
     ['Tallow Quest', 'Tallow Quest · 2015 গেম'],
   ]) {
     await app.goto('/')
-    await app.press('যোগ করুন বা ইমপোর্ট করুন')
+    await app.press('যোগ করুন বা তুলে রাখুন')
     await app.type('বই, সিনেমা আর শো-র মধ্যে খুঁজুন', title)
     await app.press(row)
     // The form for that work: it takes its name from the work that was picked.

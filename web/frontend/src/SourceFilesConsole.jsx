@@ -116,9 +116,6 @@ export default function SourceFilesConsole({ lib, onOpenBook, onOpenMovie }) {
             <p key={line} className="microcopy" role="alert" style={{ color: 'var(--error)' }}>{line}</p>
           ))}
           <p className="microcopy flex flex-wrap gap-3">
-            <button type="button" className="tp-link" onClick={() => goTo('/settings/server')}>
-              {t('files.folders.settings')}
-            </button>
             <button type="button" className="tp-link" onClick={() => goTo('/checks/files')}>
               {t('files.folders.checks')}
             </button>
