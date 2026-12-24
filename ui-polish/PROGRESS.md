@@ -106,6 +106,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | open |
 | tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
+| tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -138,7 +139,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#185 | Shared text doubles the page prefix | medium | closed (tippani#188) |
 | tippani#187 | Re-verify, help and merge leftovers | medium | closed (tippani#188) |
 | tippani#189 | Stale web help and messages | medium | open (tippani#213 waits on the owner: help-budget floor 300) |
-| tippani#191 | Picture-search errors and Sources phone layout | low | open |
+| tippani#191 | Picture-search errors and Sources phone layout | low | closed (tippani#214) |
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open |
 | tippani#195 | Search and test leftovers after #164 | medium | open |
 | tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | open |
@@ -230,3 +231,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#197's high item (T-003) is already ticked; only low items are left, so it is back in order. Server fixer started on tippani#191, which also takes the Roadmap TODO.
 - 2026-12-24: tippani-app#342 closed (tippani-app#399, 382a3999), filed tippani-app#400; A-191 in #374 ticked. App fixer started on tippani-app#382, building on the outside commit.
 - 2026-12-24: tippani-app#382 closed (tippani-app#401, 2fd58abf, builds on the outside commit of tippani-app#383, which is still open: closing it needs the owner). Filed tippani-app#402 (high, also in app-v0.27.3) and tippani-app#403. App fixer started on tippani-app#402. Next free: W-264, A-238.
+- 2026-12-24: tippani#191 closed (tippani#214, e737e98a), Roadmap Known bugs cleaned in it; filed tippani#215. Server fixer started on tippani#193. Next free: W-267, A-238.
