@@ -49,7 +49,7 @@ func Reachable(ctx context.Context, supplier, wiki string) error {
 		return err
 	}
 	req.Header.Set("User-Agent", userAgent)
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		return outbound.RedactError(err)
 	}

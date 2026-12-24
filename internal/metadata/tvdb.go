@@ -74,7 +74,7 @@ func (t *TVDB) login(ctx context.Context) error {
 	}
 	req.Header.Set("User-Agent", userAgent)
 	req.Header.Set("Content-Type", "application/json")
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		err = outbound.RedactError(err)
 		olog.Tracef("[meta] tvdb POST /login failed: %v", err)

@@ -35,7 +35,9 @@ import {
   Placeholder,
   SourceIcon,
   sourceName,
+  sourceFailText,
   Tooltip,
+  unansweredText,
 } from './ui.jsx'
 
 // amazonCoverURL builds Amazon's public image-CDN URL for a cover from an ASIN
@@ -156,6 +158,7 @@ export function CoverControls({
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [covers, setCovers] = useState(null) // null = closed; [] = searched, none found
+  const [tried, setTried] = useState([]) // the picture search's account of each supplier
   const [searching, setSearching] = useState(false)
   // WHAT THE PREVIEW DRAWS WHEN THE PENDING URL CANNOT BE DRAWN. A picture from
   // a web image search is staged for saving by its own address, and that host is
@@ -180,6 +183,7 @@ export function CoverControls({
     setSearching(true)
     setErr('')
     setCovers(null)
+    setTried([])
     const found = []
     const seen = new Set()
     // `thumb`, when given, is what the STRIP draws while `url` is what gets
@@ -241,9 +245,10 @@ export function CoverControls({
     // configuration at all, a web image search with the reader's own key), so
     // the strip has something in it in exactly the cases the strip was empty.
     //
-    // Failures are silent here on purpose: the catalogue results are already on
-    // screen, and an error about a supplementary source would read as though the
-    // covers above it were suspect.
+    // Failures are silent while there is anything to show: the catalogue results
+    // are on screen, and an error about a supplementary source would read as though
+    // the covers above it were suspect. An EMPTY strip says who did not answer,
+    // so it does not read as "there is no such picture".
     const pics = await json('POST', '/images/search', {
       kind: kind === 'movies' ? 'poster' : 'cover',
       title: (search?.title || '').trim() || undefined,
@@ -255,6 +260,7 @@ export function CoverControls({
     }).catch(() => ({ ok: false }))
     if (pics.ok) {
       for (const im of pics.data?.images || []) add(im.url, im.source === 'google' ? 'google-images' : im.source, im.thumb)
+      setTried(pics.data?.tried || [])
     }
     setSearching(false)
     setCovers(found)
@@ -456,8 +462,11 @@ export function CoverControls({
       {covers && (
         <div className="tp-media-strip">
           <MonoLabel className="block">
-            {covers.length ? t('cover.pick.prose', { noun }) : t('cover.pick.none', { nouns })}
+            {covers.length ? t('cover.pick.prose', { noun }) : unansweredText(tried) || t('cover.pick.none', { nouns })}
           </MonoLabel>
+          {!covers.length && [...new Map(tried.filter((a) => a.failed).map((a) => [a.supplier, a.failed]))].map(([supplier, why]) => (
+            <p key={supplier} className="microcopy" style={{ color: 'var(--error)' }}>{sourceFailText(why, sourceName(supplier))}</p>
+          ))}
           <div className="flex flex-wrap gap-2">
             {covers.map((c) => (
               <CoverPickThumb

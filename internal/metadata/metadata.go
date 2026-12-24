@@ -47,7 +47,7 @@ func httpGet(ctx context.Context, url, bearer string) ([]byte, int, error) {
 	if bearer != "" {
 		req.Header.Set("Authorization", "Bearer "+bearer)
 	}
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		// The client's error quotes the URL, key and all, and it goes on up to
 		// handlers that print it: the key goes here, where the error is made.
@@ -95,7 +95,7 @@ func httpPost(ctx context.Context, url, contentType string, body []byte, bearer 
 	for k, v := range extra {
 		req.Header.Set(k, v)
 	}
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		err = outbound.RedactError(err)
 		olog.Tracef("[meta] POST %s failed: %v", outbound.Redact(url), err)
