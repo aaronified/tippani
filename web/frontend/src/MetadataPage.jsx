@@ -1494,7 +1494,7 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
       sub={workSub(mobile, <MediaMarks works={[{ kind: 'book' }]} />, book.author,
         <Tally n={book.annotation_count} word={t('unit.quote', { count: book.annotation_count })} icon={<IconNavQuotes />} />)}
       chips={gaps.map((g) => ({ label: g, warn: true }))}
-      chipsEmpty={t('metadata.row.complete')}
+      chipsEmpty={completeMark()}
       select={{ checked, onChange: onCheck, tip: t('metadata.row.select.tip', { noun }), label: t('metadata.row.select.aria', { name: book.title }) }}
       actions={consoleRowActions({ editing, onEdit: () => setEditing((v) => !v), lookingUp: open, onLookup: onToggleLookup, onOpen: onOpen && (() => onOpen(book.id)), noun, name: book.title })}
     >
@@ -1508,6 +1508,10 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
     </RecordRow>
   )
 }
+
+// What a works row says when nothing is missing: the word behind the app's own tick, drawn as "no duplicate works
+// found" draws it. One function for books and films.
+const completeMark = () => <span className="meta-none"><IconCheck size={15} />{t('metadata.row.complete')}</span>
 
 function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDone }) {
   const mobile = useIsMobileScreen()
@@ -1556,7 +1560,7 @@ function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDon
           />
         ))}
       chips={gaps.map((g) => ({ label: g, warn: true }))}
-      chipsEmpty={t('metadata.row.complete')}
+      chipsEmpty={completeMark()}
       select={{ checked, onChange: onCheck, tip: t('metadata.row.select.tip', { noun }), label: t('metadata.row.select.aria', { name: movie.title }) }}
       actions={consoleRowActions({ editing, onEdit: () => setEditing((v) => !v), lookingUp: open, onLookup: onToggleLookup, onOpen: onOpen && (() => onOpen(movie.id)), noun, name: movie.title })}
     >
@@ -2072,21 +2076,12 @@ function PruneButton({ onDone, onFlash }) {
   }
   return (
     <>
-      {/* GLYPH ONLY, AND ITS COUNT IS IN THE NAME. The People console's filter row
-          did not fit on one line — measured, it overflowed 283px at 390 and 399px
-          at 1280, so a third of it sat off-screen behind a sideways scroll. The
-          owner asked for both halves of the repair in one sentence: "one line for
-          the filter row, and long-press names a glyph button." The words come off
-          so the row fits; the hold puts them back, count and all. */}
+      {/* THE VERB IN WORDS, like the two beside it (issue 182). It was a bin and a bare figure, so that the People
+          filter row would fit: the owner asked for that row to be one line. It still is one, and it scrolls under its
+          fade where a narrow window cannot hold the words. The words drawn are the words the button is named by. */}
       <IconButton
         icon={<IconDelete />}
-        /* THE FIGURE STAYS DRAWN; ONLY THE WORD COMES OFF. That is the count rule
-           as written: on a row already carrying buttons and several facts, the
-           glyph stands in for the noun and the number remains ordinary text a
-           reader can read, copy and find. A first cut put the whole label in the
-           accessible name and three cases went red for the right reason — the
-           button had stopped saying how many it would take. */
-        label={total > 0 ? String(total) : ''}
+        label={t('metadata.prune.count.label', { n: total })}
         keepLabel
         disabled={busy}
         className="tp-btn-danger"
@@ -3145,7 +3140,10 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
       {!rows ? (
         <EmptyState>{t('common.state.loading')}</EmptyState>
       ) : shown.length === 0 ? (
-        <EmptyState>{t(role === 'all' ? 'metadata.people.empty.all' : PEOPLE_EMPTY[role])}</EmptyState>
+        // AN EMPTY LIST UNDER A FILTER IS NOT AN EMPTY LIBRARY — see CharactersConsole. The role's own sentence is
+        // kept for when nobody in the library has that role, which is true whatever else is narrowed.
+        <EmptyState>{t(rows.some(inRole) ? 'metadata.people.nomatch'
+          : role === 'all' ? 'metadata.people.empty.all' : PEOPLE_EMPTY[role])}</EmptyState>
       ) : (
         /* NO INNER VERTICAL SCROLLER, ON ANY SCREEN. A 60vh box inside a page
            that also scrolls is two scrolls under one hand, and on a desk it left
