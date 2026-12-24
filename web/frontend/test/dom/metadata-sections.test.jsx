@@ -195,9 +195,12 @@ describe('on a phone', () => {
 // past the right edge of the row at 1280, so a reader who had narrowed the list had
 // to scroll the row to get back. Read the way a reader reads it: left to right.
 describe('the catalogue filter row', () => {
+  // THE TABS `mount` WAITS FOR ARE DRAWN BEFORE THE LIBRARY HAS ANSWERED, and this
+  // row is not: each case waits for the row, or for the Type filter beside it,
+  // before reading it. On a loaded CI runner the answer came second.
   it('opens on All and every other pill follows it', async () => {
     await mount()
-    const pills = within(screen.getByRole('group', { name: /which issue/i })).getAllByRole('button')
+    const pills = within(await screen.findByRole('group', { name: /which issue/i })).getAllByRole('button')
     // a pill reads its word and then its count, so "all" arrives as "all2"
     const names = pills.map((b) => b.textContent.trim())
     expect(names[0]).toMatch(/^all\d*$/i)
@@ -208,7 +211,7 @@ describe('the catalogue filter row', () => {
   // The book and film lists are separate arrays from the all-types one, so each is read on its own.
   it.each([['Books'], ['Films']])('leads with All when the shelf is %s', async (shelf) => {
     await mount()
-    await press(screen.getByRole('button', { name: /^type/i }))
+    await press(await screen.findByRole('button', { name: /^type/i }))
     await press(await screen.findByRole('option', { name: new RegExp(`^${shelf}$`, 'i') }))
     const pills = within(screen.getByRole('group', { name: /which issue/i })).getAllByRole('button')
     const names = pills.map((b) => b.textContent.trim())

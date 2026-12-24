@@ -19,6 +19,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Closing a running re-check says it is still running, and the + button is called “Add or
   capture” (#189).
 
+- **A saved language filter shows as chosen.** One saved as a code such as `bn` filtered the
+  results while Bengali stood unchosen under Filters; it is now that language’s filter and finds
+  every spelling of it (#195).
+
+- **System logs and Stray marks can be searched on a phone, and a desk has one box.** Neither
+  had a search field on a phone, and the system logs had two on a desk (#195).
+
+- **The search field’s hint fits at large type.** It was cut mid-word in the top bar, and on the
+  characters console the field ran over the Add button. Where the words do not fit, it now reads
+  “Search…” beside the chip that says where (#195).
+
+- **Search shows a character’s picture beside their lines.** A film, show or game line in the
+  results showed the actor’s face, or initials, where the character had a picture; the actor’s
+  face is now kept for results under Actors (#195).
+
+- **The supplier keys fit a phone.** The tick and cross stay beside each field’s name, and a
+  hint too long for its box ends in an ellipsis instead of stopping mid-word.
+
+- **A picture search that reached nobody says so.** With the server offline, or a supplier
+  refusing, the picker said “0 pictures” and Metadata › Sources said the supplier had answered
+  and found nothing. Both now say which supplier did not answer and why, and the candidates
+  under the picture’s address box take a line of their own.
+
 - **The Metadata lists say what they mean.** A search or a pill that matched nobody on People
   said “no people in the library yet” over a library full of them; it now says nobody matches
   these filters. A work with nothing missing is marked with the app’s own tick where a typed one

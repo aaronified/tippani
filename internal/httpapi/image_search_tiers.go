@@ -47,7 +47,8 @@ import (
 
 // imageTier is one rung. `name` is what the trace calls it; `run` returns its
 // hits and swallows its own failure, because one supplier being down is not the
-// request being down.
+// request being down. Whether the supplier answered is heard from outside
+// (metadata.Listen), so a rung added here needs nothing of its own to say so.
 //
 // AND `note` IS WHAT THE RUNG HAS TO SAY ABOUT ITS OWN ATTEMPT, which is the half
 // this strip could never report. The response carried a `sources` map of which
@@ -428,8 +429,11 @@ func (s *Server) fandomCharacterTier(uid int64, pin castPin, character, workTitl
 			s.rememberFandomWiki(uid, pin.WorkID, wiki)
 			return hits
 		}
-		wiki, _ := s.fandomWikiFor(ctx, uid, pin.WorkID, pin.FandomWiki, workTitle, pin.Series)
+		wiki, err := s.fandomWikiFor(ctx, uid, pin.WorkID, pin.FandomWiki, workTitle, pin.Series)
 		if wiki == "" {
+			// The probe's own verdict: "no wiki for this work" is an answer however
+			// its last request went, and nothing answering at all is not.
+			metadata.Settle(ctx, err)
 			// WHICH SLUGS WERE TRIED, because "no wiki" is the answer a reader is
 			// most likely to disagree with and the one they can fix. The wiki for
 			// Battlestar Galactica is `galactica`, which no derivation from the
@@ -519,6 +523,9 @@ func (s *Server) googleScrapeTier(query string) *imageTier {
 	return &imageTier{name: "google-scrape", note: note, run: func(ctx context.Context) []metadata.ImageHit {
 		hits, why := metadata.GoogleImageScrape(ctx, query, true, 8)
 		*note = why
+		if why == metadata.GoogleConsentWall {
+			metadata.Settle(ctx, errors.New(why))
+		}
 		return hits
 	}}
 }

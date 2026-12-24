@@ -15,6 +15,7 @@
 // THE MUTATIONS, each run and put back:
 //   - the shell's field drawn on Search again: red, it is found there;
 //   - the Works console's own box drawn on a desk again: red, "search…" is found;
+//   - the system logs card's own keyword box drawn on a desk again: red, it is found;
 //   - the long hint put back: red, it is wider than the field;
 //   - the consoles' short names taken out of the hint: red, the characters one is
 //     cut;
@@ -137,6 +138,11 @@ it('a screen that is a search has one search box', async () => {
   await app.goto('/metadata/people')
   await app.valueOf('Search people in this library')
   await absent('search…')
+
+  await app.goto('/settings/server')
+  await app.see('System logs')
+  await app.valueOf('Search system logs')
+  await absent('Search the system logs')
   nothingThrew()
 })
 

@@ -400,6 +400,21 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
             </span>
           </div>
 
+          {/* PHONE ONLY, as on the Metadata consoles (ADR-0983): a desk types into
+              the shell's field, and a phone draws none, so there was no way to
+              narrow this page (W-227). The same name as that field's, because it
+              is the same search. */}
+          {mobile && (items.length > 0 || q) && (
+            <input
+              className="tp-input w-full"
+              type="search"
+              placeholder={t('metadata.search.placeholder')}
+              aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.marks') })}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          )}
+
           {/* THE RULE LEGEND IS THE FILTER. Two lists — "here is what I look for"
               and "here is what I found" — would say the same thing twice, so a
               chip carries its rule's name, its count, and its one-line

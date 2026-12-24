@@ -98,7 +98,7 @@ func FetchAmazonBook(ctx context.Context, asin, cookie, domain string) (*BookCan
 	req.Header.Set("Cookie", cookie)
 	req.Header.Set("User-Agent", browserUA)
 	req.Header.Set("Accept-Language", "en-US,en;q=0.9")
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		err = outbound.RedactError(err)
 		// Amazon errors are swallowed by the caller (best-effort source), so a

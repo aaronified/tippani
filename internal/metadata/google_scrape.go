@@ -40,6 +40,10 @@ import (
 
 var googleScrapeBase = "https://www.google.com"
 
+// GoogleConsentWall is the reason given when Google answers with its consent page.
+// It arrives as a 200, so nothing but the reason says the search did not run.
+const GoogleConsentWall = "google is showing a consent page instead of results"
+
 // gstaticThumbRe matches the encrypted-thumbnail URLs Google embeds in an image
 // results page. Deliberately NOT a match for arbitrary image URLs on the page:
 // those are other people's hosts, unenumerable in advance, and a hit whose
@@ -102,7 +106,7 @@ func GoogleImageScrape(ctx context.Context, query string, enabled bool, n int) (
 	// both costs one header and covers whichever the endpoint is looking for. Neither
 	// identifies anybody: they are a record that a choice was made, not who made it.
 	req.Header.Set("Cookie", "CONSENT=YES+; SOCS=CAESHAgBEhJnd3NfMjAyNDA4MTUtMF9SQzIaAmVuIAEaBgiA_LyaBg")
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		olog.Tracef("[meta] google image scrape failed: %v", outbound.RedactError(err))
 		return nil, "google could not be reached"
@@ -124,7 +128,7 @@ func GoogleImageScrape(ctx context.Context, query string, enabled bool, n int) (
 		return nil, "google's reply could not be read"
 	}
 	if isGoogleConsentWall(page) {
-		return nil, "google is showing a consent page instead of results"
+		return nil, GoogleConsentWall
 	}
 	seen := map[string]bool{}
 	var hits []ImageHit

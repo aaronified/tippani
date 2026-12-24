@@ -32,7 +32,7 @@ import { AddToAnthologyDialog, gatherInto, gatheredPhrase } from './anthologyGat
 // Re-exported so the callers that have always imported it from here still can.
 export { primeSearchVocabulary } from './vocabulary.js'
 import { quoteKindMeta } from './quoteKind.js'
-import { languageOptions } from './languages.jsx'
+import { languageOptions, regroupLanguageChips } from './languages.jsx'
 import { TextOrderScope } from './textOrderHost.jsx'
 import { AnnotationCard, annotationState, annDate, fmtDate } from './Library.jsx'
 import { Frame, dialogueState } from './Movies.jsx'
@@ -573,6 +573,17 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
     () => (stored.languages ? { ...stored, languages: languageOptions(stored.languages) } : stored),
     [stored],
   )
+  // A SAVED LANGUAGE CHIP IS REGROUPED AS SOON AS THE LANGUAGES ARE KNOWN, so the
+  // box, the panel and the results all speak of the one entry. The vocabulary is
+  // otherwise fetched at the box's first focus, which a phone arriving with a
+  // question already asked never gives it.
+  const hasLanguageChip = chips.some((c) => c.field === 'language')
+  useEffect(() => {
+    if (hasLanguageChip) loadVocabulary()
+  }, [hasLanguageChip])
+  useEffect(() => {
+    if (vocabulary.languages) setChips((cs) => regroupLanguageChips(cs, vocabulary.languages))
+  }, [vocabulary, chips])
   const [results, setResults] = useState(null)
   const [error, setError] = useState('')
   const [view, setView] = usePersistedState('tippani:searchview', 'tiles') // tiles | list | table
@@ -719,10 +730,15 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
   //
   // Defaults to the character, because that is who speaks a line. The actor is
   // still named on the credit line beside it either way.
-  const renderMovie = (g, face = 'character') => (
+  // THE FACE IS NEVER TAKEN FROM WHOEVER CALLS `.map`. Every section draws through
+  // `renderMovie` as a map callback, which hands a second argument of its own, the
+  // index; with `face` as the second parameter a hit wore the actor's face in every
+  // section, because 0 is not 'character' (W-224).
+  const movieCard = (g, face) => (
     <WorkResult key={`m${g.id}`} kind="movie" g={g} view={view} terms={terms} onOpen={onOpenMovie} onOpenQuote={setQuote} onOpenPerson={openPerson} people={g.media_type === 'game' ? studios.map : directors.map} actorMap={actors.map} creditSeps={creditSeps} onFacet={addFacet} face={face} />
   )
-  const renderMovieActorFace = (g) => renderMovie(g, 'actor')
+  const renderMovie = (g) => movieCard(g, 'character')
+  const renderMovieActorFace = (g) => movieCard(g, 'actor')
 
   return (
     <section className="space-y-5">

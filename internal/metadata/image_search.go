@@ -112,7 +112,7 @@ func AmazonImageSearch(ctx context.Context, query, cookie, domain string, n int)
 	req.Header.Set("User-Agent", browserUA)
 	req.Header.Set("Accept-Language", "en-US,en;q=0.9")
 	req.Header.Set("Cookie", cookie)
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		olog.Tracef("[meta] amazon image search failed: %v", outbound.RedactError(err))
 		return nil, nil // best-effort: a blocked scrape is not an error worth surfacing
@@ -156,7 +156,7 @@ func ImageIsReal(ctx context.Context, rawURL string) bool {
 		return false
 	}
 	req.Header.Set("User-Agent", userAgent)
-	resp, err := httpClient.Do(req)
+	resp, err := send(req)
 	if err != nil {
 		return false
 	}

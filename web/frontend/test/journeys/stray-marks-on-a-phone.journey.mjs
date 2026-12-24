@@ -8,7 +8,9 @@
 // (buttons reading "All" or ending in a count), and the size of the heading named Stray marks,
 // which a screen reader still hears and an eye should not see.
 //
-// THE MUTATIONS: let the chips wrap again; draw the embedded heading again.
+// THE MUTATIONS: let the chips wrap again; draw the embedded heading again; take the phone's search
+// box away, or stop it narrowing the list (#195 W-227: a phone draws no search field in its top
+// bar, so this page had none).
 
 import { beforeAll, expect, it } from 'vitest'
 
@@ -16,8 +18,11 @@ import { PHONE, openApp } from './harness/world.mjs'
 
 const app = openApp({ viewport: PHONE })
 
+// The second reader's own session, kept for the case that adds a second book.
+let marksReader
+
 beforeAll(async () => {
-  const them = await app.secondReader({ username: 'phone-marks', password: 'phone-marks-pw' })
+  const them = marksReader = await app.secondReader({ username: 'phone-marks', password: 'phone-marks-pw' })
   const book = await them.setup('POST', '/books', { title: 'A Book of Stray Marks', authors: ['A. Writer'] })
   for (const quote of [
     'Be a good neigh- bour to them.',
@@ -48,4 +53,16 @@ it('draws its name once', async () => {
     (hs) => hs.filter((h) => h.getBoundingClientRect().width > 2).length)
   expect(drawn).toBe(0)
   await app.see('Stray marks')
+})
+
+it('is narrowed by what the reader types', async () => {
+  const them = marksReader
+  const book = await them.setup('POST', '/books', { title: 'Ferry Ledger', authors: ['A. Writer'] })
+  await them.setup('POST', '/annotations', { book_id: book.id, quote: 'The  ferry is late.' })
+  await app.goto('/checks/marks')
+  await app.see('A Book of Stray Marks')
+  await app.see('Ferry Ledger')
+  await app.type('Search stray marks', 'ledger')
+  await app.gone('A Book of Stray Marks')
+  await app.see('Ferry Ledger')
 })

@@ -524,10 +524,15 @@ func (s *Server) testSource(ctx context.Context, slug string) bool {
 		if tier == nil {
 			return false
 		}
-		hits := tier.run(ctx)
+		listened, heard := metadata.Listen(ctx)
+		hits := tier.run(listened)
 		note := ""
 		if tier.note != nil {
 			note = *tier.note
+		}
+		if len(hits) == 0 && heard.Err() != nil {
+			record(faultAreaPictures, 0, note, heard.Err())
+			break
 		}
 		reached(faultAreaPictures, len(hits), note, probeWiki)
 	}

@@ -115,12 +115,12 @@ function breakable(line) {
 // SystemLogsCard — the app's own log, for an admin.
 //
 // THE KEYWORD IS THE SHELL'S. Settings hands this card the query the top bar's
-// search field types while the Jobs section is open — the omnibar rule: in
-// Settings › Jobs, searching searches the logs — so `q` and `onQuery` come from
-// the screen rather than living here. A desk also gets a field in the card,
-// mirroring the same value, for the reason the Metadata consoles have one: on a
-// wide screen a reader looks for the filter where the other filters are. A phone
-// has no room for both and loses the copy, not the bar.
+// search field types while the Server section is open — the omnibar rule: there,
+// searching searches the logs — so `q` and `onQuery` come from the screen rather
+// than living here. ONE SEARCH BOX TO A SCREEN (ADR-0983): the card draws its own
+// field only on a phone, which has no field in its top bar, as the Metadata
+// consoles do. It was the other way round, two boxes on a desk and none on a
+// phone (W-226, W-227).
 export function SystemLogsCard({ q = '', onQuery = null }) {
   const mobile = useIsMobileScreen()
   const [levels, setLevels] = useState(DEFAULT_LOG_LEVELS)
@@ -189,9 +189,10 @@ export function SystemLogsCard({ q = '', onQuery = null }) {
             onChange={setRange}
             options={LOG_RANGES.map(([id]) => [id, t(`settings.logs.range.${id}.label`)])}
           />
-          {!mobile && onQuery && (
+          {mobile && onQuery && (
             <input
               className="tp-input w-auto"
+              style={{ minWidth: 0, flex: '1 1 8em' }}
               type="search"
               placeholder={t('settings.logs.search.placeholder')}
               aria-label={t('settings.logs.search.aria')}
