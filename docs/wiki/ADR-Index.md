@@ -1184,5 +1184,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0983](ADR-0983-Search-Waits-To-Be-Asked-Offers-Only-What-Would-Find-Something-And-Lays-Results-In-A-Grid.md): Search waits to be asked, offers only what would find something, and lays results in a grid
 - [ADR-0984](ADR-0984-Every-Sheet-Is-Answered-In-Its-Head-The-Dark-Accent-Takes-One-Ink-And-The-Key-To-The-Top-Waits-For-An-Upward-Scroll.md): Every sheet is answered in its head, the dark accent takes one ink, and the key to the top waits for an upward scroll
 - [ADR-0985](ADR-0985-A-Changed-Count-Is-The-Number-Of-Marks-And-A-Count-Has-One-Look.md): A changed count is the number of marks, and a count has one look
+- [ADR-0986](ADR-0986-A-Studio-Is-Its-Own-Search-Facet-And-Director-Still-Finds-A-Game.md): A studio is its own search facet, and `director:` still finds a game
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

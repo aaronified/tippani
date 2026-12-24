@@ -23,7 +23,7 @@ import {
   pinInProgress,
   useBoardWindow,
 } from './works.jsx'
-import { KINDS } from './workKinds.js'
+import { KINDS, specFor } from './workKinds.js'
 import { BoardHead } from './boardHead.jsx'
 import { sortAnnotations } from './boardOrder.js'
 import WorkDetail from './WorkDetail.jsx'
@@ -1242,10 +1242,10 @@ export function Frame({ d, tagMap, stickerMap = {}, stickers = [], reloadSticker
           {/* THE RECALL MARK MOVED TO THE ACTION ROW — see AnnotationCard's note
               at the same place. What stays is the quiz mark, which is a fact
               about the line rather than something you do to it. */}
-          {/* The library's twin — see AnnotationCard. `show` is already the prop
-              that tells this frame which kind of thing it is inside, so the mark
-              can say "its show" rather than calling every episode a film. */}
-          <QuizSkipMark item={d} parent={show ? 'show' : 'film'} />
+          {/* The library's twin — see AnnotationCard. `show` and `game` are the props
+              that tell this frame which kind of thing it is inside, so the mark
+              names it, in the reader's language. */}
+          <QuizSkipMark item={d} parent={t(specFor('movie', { media_type: game ? 'game' : show ? 'show' : 'movie' }).quizParentUnit)} />
           <span style={amberMono}>
             {creditParts.map((p, i) => (
               <span key={i}>

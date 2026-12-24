@@ -28,6 +28,7 @@ import {
 import WorkDetail from './WorkDetail.jsx'
 import { QUOTE_TEXT } from './fonts.js'
 import { t } from './i18n.js'
+import { specFor } from './workKinds.js'
 import { BookDuplicateConfirm } from './bookDuplicate.jsx'
 import { ProseArea } from './proseField.jsx'
 import {
@@ -1014,7 +1015,7 @@ export function AnnotationCard({ a, variant, tagMap, stickerMap = {}, stickers =
 
                 This card serves annotations AND standalone quotes; only the
                 first has a work to inherit from, so only it names one. */}
-            <QuizSkipMark item={a} parent={selectKind === 'annotation' ? 'book' : ''} />
+            <QuizSkipMark item={a} parent={selectKind === 'annotation' ? t(specFor('book').quizParentUnit) : ''} />
             {metaLine && <MonoLabel className="block">{metaLine}</MonoLabel>}
           </div>
           {a.note && <HandNote>{a.note}</HandNote>}

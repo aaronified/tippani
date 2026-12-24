@@ -2319,6 +2319,8 @@ search.field.language.label = Language
 search.field.actor.label = Actor
 search.field.character.label = Character
 search.field.director.label = Director
+# A game's studio, filtered as director: is. A studio is not a director.
+search.field.studio.label = Studio
 search.field.genre.label = Genre
 search.field.series.label = Series
 search.field.shelf.label = Shelf
@@ -2385,6 +2387,8 @@ search.section.dialogues.title = Dialogues
 search.section.quotes.title = Quotes
 search.section.authors.title = Authors
 search.section.directors.title = Directors
+# Game studios the words matched, beside Directors.
+search.section.studios.title = Studios
 search.section.actors.title = Actors
 search.section.characters.title = Characters
 search.section.speakers.title = Speakers
@@ -2408,6 +2412,9 @@ search.group.genre.label = Genre
 # The catch-all group heading where the credit is missing.
 search.group.residual.author.label = Unknown author
 search.group.residual.director.label = Unknown director
+# The same catch-all for games, and for a group holding films and games both.
+search.group.residual.studio.label = Unknown studio
+search.group.residual.director-or-studio.label = Unknown director or studio
 
 
 
@@ -2415,6 +2422,8 @@ search.group.residual.director.label = Unknown director
 search.hit.title.fallback = Quote
 search.hit.open.book.label = Open book
 search.hit.open.film.label = Open film
+search.hit.open.show.label = Open show
+search.hit.open.game.label = Open game
 search.hit.gone = this quote no longer exists
 search.hit.work.tip = Open this work
 search.hit.work.aria = Open {title}
@@ -3131,6 +3140,9 @@ metadata.gap.no-synopsis.label = no synopsis
 metadata.gap.ok.label = complete
 metadata.gap.no-cast.label = no cast
 metadata.gap.no-director.label = no director
+# The same gap on a game, and on a mix of games and films.
+metadata.gap.no-studio.label = no studio
+metadata.gap.no-director-or-studio.label = no director or studio
 metadata.gap.no-actor.label = no actor
 metadata.issues.title = Everything that needs work
 metadata.issues.none = Nothing is missing.
@@ -4338,7 +4350,7 @@ search.help.filters.more = Picking a value makes the same chip as typing it. Eac
 # The field:value grammar and its dropdown.
 search.help.colon.term = What a colon does
 search.help.colon.what = Type a field name and a colon, and a list offers the values your library uses.
-search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: genre: series: shelf:
+search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: studio: genre: series: shelf:
 search.help.colon.how.2 = year: favourite: note: wishlist: book: movie: — the list opens on the common ones, More shows the rest.
 search.help.colon.how.3 = Picking one turns it into a chip below, and the box is free for text again.
 search.help.colon.more = The list narrows as you type and tolerates typos. A search can be chips alone. Backspace in an empty box removes the last chip.

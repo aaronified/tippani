@@ -66,6 +66,7 @@ var facetCountKinds = map[string][]rowKind{
 	"year":     {rowBook, rowAnnotation, rowMovie, rowDialogue},
 	"author":   {rowBook, rowAnnotation},
 	"director": {rowMovie, rowDialogue},
+	"studio":   {rowMovie, rowDialogue},
 	"actor":    {rowDialogue},
 	// 0047 put `character` on annotations too, so the counter follows where() —
 	// which the test below walks rather than trusts.
@@ -88,7 +89,7 @@ var facetCountAnd = map[string]bool{"tag": true, "genre": true}
 // the counts summed, which is the same treatment the vocabulary endpoint gives
 // them — and the only way `author:Gaiman` can carry a number at all.
 var splitCountFields = map[string]bool{
-	"author": true, "director": true, "actor": true, "character": true, "speaker": true,
+	"author": true, "director": true, "studio": true, "actor": true, "character": true, "speaker": true,
 }
 
 func (s *Server) handleSearchFacetCounts(w http.ResponseWriter, r *http.Request) {
@@ -172,6 +173,8 @@ func (f searchFacets) without(field string) searchFacets {
 		f.authors = nil
 	case "director":
 		f.directors = nil
+	case "studio":
+		f.studios = nil
 	case "actor":
 		f.actors = nil
 	case "character":
@@ -251,6 +254,8 @@ func (s *Server) countOneFacet(field string, k rowKind, q string, f searchFacets
 		expr = "COALESCE(" + work + ".author, '')"
 	case "director":
 		expr = "COALESCE(" + work + ".director, '')"
+	case "studio":
+		expr = "CASE WHEN " + work + ".media_type = 'game' THEN COALESCE(" + work + ".director, '') ELSE '' END"
 	case "actor":
 		expr = "COALESCE(d.actor, '')"
 	case "character":

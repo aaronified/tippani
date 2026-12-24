@@ -431,7 +431,8 @@ export function CharacterLocal({
             <ScreenRow
               label={t('identity.row.global.label')}
               sub={t('identity.row.global.sub')}
-              face={record.image_path ? coverImgURL(record.image_path) : ''}
+              // The stored path: ScreenRow's Face builds the address itself.
+              face={record.image_path || ''}
               faceName={record.name}
               badge={t('identity.badge.global')}
               meta={<Tally n={workCount} word={t('unit.work', { count: workCount })} icon={<IconNavLibrary />} />}

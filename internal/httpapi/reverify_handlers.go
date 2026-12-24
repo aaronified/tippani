@@ -136,13 +136,16 @@ type fetchedSource struct {
 // "not_found" (not the caller's row — indistinguishable from missing; or, for a
 // person, no confident match for the name, which Error says).
 type reverifyItem struct {
-	Type   string `json:"type"` // "book" | "movie" | "person"
-	ID     int64  `json:"id,omitempty"`
-	Kind   string `json:"kind,omitempty"` // person only: author | actor
-	Name   string `json:"name,omitempty"` // person only
-	Title  string `json:"title,omitempty"`
-	Status string `json:"status"`
-	Source string `json:"source,omitempty"` // the PREFERRED provider — the one Fresh came from
+	Type  string `json:"type"` // "book" | "movie" | "person"
+	ID    int64  `json:"id,omitempty"`
+	Kind  string `json:"kind,omitempty"` // person only: author | actor
+	Name  string `json:"name,omitempty"` // person only
+	Title string `json:"title,omitempty"`
+	// MediaType is a movie row's own kind (movie | show | game), so the review names
+	// it and its credit: a game's director column holds a studio.
+	MediaType string `json:"media_type,omitempty"`
+	Status    string `json:"status"`
+	Source    string `json:"source,omitempty"` // the PREFERRED provider — the one Fresh came from
 	// Every supplier that answered, in preference order. The reader picks per
 	// field from these; Source is Sources[0].
 	Sources []string    `json:"sources,omitempty"`
@@ -786,7 +789,7 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 	}
 	title, director, desc, mediaType, series, poster, fandomWiki := m.title, m.director, m.desc, m.mediaType, m.series, m.poster, m.fandomWiki
 	year, tmdbID, tvdbID, igdbID, genres := m.year, m.tmdbID, m.tvdbID, m.igdbID, m.genres
-	it.Title = title
+	it.Title, it.MediaType = title, mediaType
 	st := storedMovieFields(m)
 
 	// A GAME IS IGDB'S, AND ONE WITH NO ID IS LOOKED FOR THERE. The owner, over a

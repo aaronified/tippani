@@ -680,6 +680,9 @@ const GAP_KEYS = {
   no_source: 'metadata.gap.no-source.label',
   no_cast: 'metadata.gap.no-cast.label',
   no_director: 'metadata.gap.no-director.label',
+  // Words only, not filters: what `no_director` says of games. See directorGapLabel.
+  no_studio: 'metadata.gap.no-studio.label',
+  no_director_or_studio: 'metadata.gap.no-director-or-studio.label',
   no_actor: 'metadata.gap.no-actor.label',
   // THE PACK'S TWO REMAINING ISSUES, and both cross the shelves rather than
   // belonging to one. "No people" is a book with no author and a film with no
@@ -694,6 +697,14 @@ const GAP_KEYS = {
   ok: 'metadata.gap.ok.label',
 }
 const gapLabel = (token) => t(GAP_KEYS[token])
+
+// A STUDIO IS NOT A DIRECTOR, and movies.director holds both (0040). `no_director` is one
+// gap over the whole catalogue, so its words follow the titles it counts.
+function directorGapLabel(missing, type) {
+  const games = missing.filter((m) => m.media_type === 'game').length
+  if (!games) return gapLabel(type === 'game' ? 'no_studio' : 'no_director')
+  return gapLabel(games === missing.length ? 'no_studio' : 'no_director_or_studio')
+}
 
 
 // ── EVERYTHING THAT NEEDS WORK, IN ONE LIST.
@@ -732,7 +743,8 @@ function libraryIssues({ lib, people, chars }) {
         }
       }
       const hit = per.filter(([, n]) => n > 0)
-      add(`w-${g}`, gapLabel(g), hit.reduce((sum, [, n]) => sum + n, 0), { section: 'works', type: hit.length === 1 ? hit[0][0] : 'all', filter: g })
+      const label = g === 'no_director' ? directorGapLabel(movies.filter((m) => moviePasses(m, g))) : gapLabel(g)
+      add(`w-${g}`, label, hit.reduce((sum, [, n]) => sum + n, 0), { section: 'works', type: hit.length === 1 ? hit[0][0] : 'all', filter: g })
     }
     // A LINE WITH NO ACTOR IS FIXED IN THE CHARACTER SECTION, by the remap, which
     // says the same number at its head (SpeakerRemap's `missing`).
@@ -1073,8 +1085,11 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
   // order — "all" first, then the broadest issue, "complete" last — so the pills are it
   // with a number on each.
   const gapPills = useMemo(
-    () => filterOpts.map(([v, label]) => ({ key: v, label, n: base.filter((x) => gapPasses(x, v)).length })),
-    [filterOpts, base, gapPasses],
+    () => filterOpts.map(([v, label]) => {
+      const hit = base.filter((x) => gapPasses(x, v))
+      return { key: v, label: v === 'no_director' ? directorGapLabel(hit.map((x) => x.item), type) : label, n: hit.length }
+    }),
+    [filterOpts, base, gapPasses, type],
   )
 
   const keys = shown.map((x) => catKey(x.kind, x.item.id))
@@ -1508,7 +1523,7 @@ function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDon
     !movie.has_poster && gapLabel('no_poster'),
     movie.low_res_poster && gapLabel('low_res_poster'),
     !movie.has_cast && gapLabel('no_cast'),
-    !movie.has_director && gapLabel('no_director'),
+    !movie.has_director && directorGapLabel([movie]),
     !movie.has_year && gapLabel('no_year'),
     !movie.has_genre && gapLabel('no_genre'),
     !movie.has_source && gapLabel('no_source'),

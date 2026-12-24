@@ -72,6 +72,7 @@ type searchFacets struct {
 	years      []int
 	authors    []string
 	directors  []string
+	studios    []string // games only; see where()
 	actors     []string
 	characters []string
 	speakers   []string
@@ -105,7 +106,7 @@ type searchFacets struct {
 
 func (f searchFacets) any() bool {
 	return len(f.tags) > 0 || len(f.genres) > 0 || len(f.colours) > 0 || len(f.shelves) > 0 ||
-		len(f.series) > 0 || len(f.years) > 0 || len(f.authors) > 0 || len(f.directors) > 0 ||
+		len(f.series) > 0 || len(f.years) > 0 || len(f.authors) > 0 || len(f.directors) > 0 || len(f.studios) > 0 ||
 		len(f.actors) > 0 || len(f.characters) > 0 || len(f.speakers) > 0 ||
 		len(f.languages) > 0 ||
 		len(f.bookIDs) > 0 || len(f.movieIDs) > 0 ||
@@ -177,6 +178,8 @@ func parseSearchFacets(vals url.Values) (searchFacets, error) {
 			f.authors = append(f.authors, nonEmpty(vs)...)
 		case "director":
 			f.directors = append(f.directors, nonEmpty(vs)...)
+		case "studio":
+			f.studios = append(f.studios, nonEmpty(vs)...)
 		case "actor":
 			f.actors = append(f.actors, nonEmpty(vs)...)
 		case "character":
@@ -403,6 +406,17 @@ func (f searchFacets) where(k rowKind, uid int64) (string, []any, bool) {
 		}
 		c, a := creditAnyOf(work+".director", f.directors)
 		add(c, a...)
+	}
+	// A game's studio, held in the director's column (0040). `director` still matches a
+	// game, so a saved chip or a fill rule written before `studio` existed keeps its rows.
+	if len(f.studios) > 0 {
+		switch k {
+		case rowMovie, rowDialogue:
+		default:
+			return "", nil, false
+		}
+		c, a := creditAnyOf(work+".director", f.studios)
+		add(work+".media_type = 'game' AND "+c, a...)
 	}
 	if len(f.actors) > 0 {
 		if k != rowDialogue {

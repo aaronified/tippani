@@ -287,7 +287,9 @@ export function ChoosePicker({ spec, busy = false, onClose }) {
 export function ChooseList({ spec, busy = false, onDone }) {
   const options = spec.options || []
   return (
-    <div style={{ display: 'grid', gap: 8 }}>
+    // `minmax(0, 1fr)`: an implicit track is as wide as its longest unwrapped line, so one
+    // long name set every row wider than the sheet (#180).
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
       {spec.hint ? <p className="microcopy">{spec.hint}</p> : null}
       {options.map((o, i) => (
         <button
@@ -315,7 +317,7 @@ export function ChooseList({ spec, busy = false, onDone }) {
           {o.face !== undefined ? <Face src={o.face} name={o.label} className="cs-choose-face" /> : null}
           {o.icon ? <span className="cs-choose-icon">{o.icon}</span> : null}
           <span className="cs-choose-body">
-            <NameScroll className="cs-choose-label">{o.label}</NameScroll>
+            <span className="cs-choose-label">{o.label}</span>
             {o.sub ? <span className="cs-choose-sub">{o.sub}</span> : null}
           </span>
           {/* THROUGH THE SCROLLER, because this slot holds a CHARACTER NAME on

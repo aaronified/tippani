@@ -497,8 +497,10 @@ export function PersonGlobal({
   // owner's ruling ("an actor's page lists every character they have played")
   // read in the direction a reader travels.
   const tiles = useMemo(
-    () => personTiles(roles, credits, portrait, onOpenRole, onOpenWork),
-    [roles, credits, portrait, onOpenRole, onOpenWork],
+    // THE STORED PATH, NOT `portrait`: that is already an address, and the tile's Face
+    // builds one from what it is given.
+    () => personTiles(roles, credits, record.image_path || '', onOpenRole, onOpenWork),
+    [roles, credits, record.image_path, onOpenRole, onOpenWork],
   )
   const pills = useMemo(() => linkPills(record.links, record.link_sources), [record.links, record.link_sources])
   // "performer · author · 3 works", which is the pack's crumb: what this person

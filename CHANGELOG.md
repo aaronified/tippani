@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A portrait you give someone shows on their roles.** A role with no picture of its own showed
+  a blank figure instead of the person’s portrait, and so did the row leading from a character
+  in one work to the character everywhere (#180).
+
+- **A game’s studio is called a studio.** Search lists studios apart from directors and offers
+  them as `studio:`, a game with none is flagged “no studio”, and a game’s line, its quiz mark
+  and its re-check are called a game’s in both languages (#180).
+
+- **Sheets hold what is in them at large type.** On a phone with the type turned up, the rows of
+  a “Which do you want?” list stay on the screen and wrap, and a sheet’s title no longer runs
+  under the keys beside it (#180).
+
 - **The words for book, film, show and game follow your language.** The label on a show’s poster
   and the one beside each work in the Add picker were English for a Bengali reader, and Search
   called a game a film in both languages (#178).
