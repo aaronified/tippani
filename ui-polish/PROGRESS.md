@@ -134,11 +134,11 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#184 | Delete, merge and re-verify leftovers | medium | closed (tippani#186) |
 | tippani#185 | Shared text doubles the page prefix | medium | closed (tippani#188) |
 | tippani#187 | Re-verify, help and merge leftovers | medium | closed (tippani#188) |
-| tippani#189 | Stale web help and messages | medium | open |
+| tippani#189 | Stale web help and messages | medium | open (tippani#213 waits on the owner: help-budget floor 300) |
 | tippani#191 | Picture-search errors and Sources phone layout | low | open |
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open |
 | tippani#195 | Search and test leftovers after #164 | medium | open |
-| tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | high | open |
+| tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | open |
 | tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | open |
 | tippani#201 | Settings leftovers after #168 | medium | open |
 | tippani#202 | Flaky tests seen in CI | low | open |
@@ -223,3 +223,5 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
   Review of 09e6259e (read only, not yet run): 3 files, +16/-4, no workflow, dependency, binary or mode changes, no non-ASCII; its test covers only the getter.
   Gaps to close: (1) `TranscriptionRunner.transcribeOne` writes the heard words over words typed while it ran, which the change makes reachable; (2) `setTranscript` stores an empty string when words are cleared, so `needsText` never transcribes again (A-207); (3) no test of either list opening a wordless row.
   Not a gap: `BookmarkClip._stage` already reads a row with typed words as transcribed.
+- 2026-12-24: tippani#189 is in tippani#213 (c1eb7e5c). CI red only on `test/rules/help-budget.test.js:111` (more than 300 help strings; now 293 after removing help for things the web lacks). Asked the owner before changing it. Removals checked against the web code.
+- 2026-12-24: tippani#197's high item (T-003) is already ticked; only low items are left, so it is back in order. Server fixer started on tippani#191, which also takes the Roadmap TODO.
