@@ -103,7 +103,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | open |
 | tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open |
 | tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | open |
-| tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | open |
+| tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | closed (tippani-app#404) |
 | tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | open |
@@ -232,3 +232,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#342 closed (tippani-app#399, 382a3999), filed tippani-app#400; A-191 in #374 ticked. App fixer started on tippani-app#382, building on the outside commit.
 - 2026-12-24: tippani-app#382 closed (tippani-app#401, 2fd58abf, builds on the outside commit of tippani-app#383, which is still open: closing it needs the owner). Filed tippani-app#402 (high, also in app-v0.27.3) and tippani-app#403. App fixer started on tippani-app#402. Next free: W-264, A-238.
 - 2026-12-24: tippani#191 closed (tippani#214, e737e98a), Roadmap Known bugs cleaned in it; filed tippani#215. Server fixer started on tippani#193. Next free: W-267, A-238.
+- 2026-12-24: tippani-app#402 closed (tippani-app#404, 8a361cc3); added A-238..A-240 to tippani-app#403. App fixer started on tippani-app#344. Next free: W-267, A-241. tippani-app#402 is in app-v0.27.3, so the next app release should carry the fix.
