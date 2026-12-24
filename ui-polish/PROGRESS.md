@@ -68,7 +68,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#332 | Downloads and audiobook pages | medium | closed (tippani-app#379) |
 | tippani-app#333 | Bookmark tuner and speech check | medium | closed (tippani-app#381) |
 | tippani-app#334 | Scan, crop, dictionary and saved words | low | closed (tippani-app#384) |
-| tippani-app#335 | Settings hub and settings pages | medium | open |
+| tippani-app#335 | Settings hub and settings pages | medium | PR tippani-app#386, awaiting owner |
 | tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | open |
 | tippani-app#337 | Pairing, offline and old-server states | medium | open |
 | tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | open |
@@ -187,3 +187,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#167 closed (tippani#198, 7267959f), tippani#197 T-003 fixed in it; filed tippani#199. Server fixer started on tippani#168.
 - 2026-12-24: tippani-app#334 closed (tippani-app#384, d895e7b9); filed tippani-app#385. App fixer started on tippani-app#335.
 - 2026-12-24: tippani#168 closed (tippani#200, adc1ac41); filed tippani#201. Server fixer started on tippani#169.
+- 2026-12-24: tippani-app#335 fixed in tippani-app#386 (CI green, diff and pictures checked); merge waits on the owner: it replaces the left_edges_test assertion that the Settings title starts on the cards edge (title now in the shared bar, 28 vs 16). App fixer started on tippani-app#336.
