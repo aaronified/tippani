@@ -783,7 +783,7 @@ Named slots, with the decision made for you:
 | Slot | English | Bengali | Rule |
 | --- | --- | --- | --- |
 | `common.badge.cover / poster / none` | COVER / POSTER / NONE | কভার / পোস্টার / নেই | ≤ 4 clusters. Small caps do nothing to Bengali; that is expected, not a bug |
-| `common.badge.book / film / show / quote` | BOOK / FILM / SHOW / QUOTE | বই / সিনেমা / শো / উদ্ধৃতি | |
+| `common.badge.book / film / show / game / quote` | BOOK / FILM / SHOW / GAME / QUOTE | বই / সিনেমা / শো / গেম / উদ্ধৃতি | |
 | `common.badge.director / created-by / studio` | DIR. / CREATED BY / STUDIO | পরি. / নির্মাতা / স্টুডিও | |
 | `common.month.jan…dec` | Jan…Dec | জানু ফেব মার্চ এপ্রি মে জুন জুলা আগ সেপ অক্টো নভে ডিসে | ≤ 4 clusters; they sit in a 3-column grid |
 | `common.locator.chapter` | CH. {name} | অধ্যা. {name} | |

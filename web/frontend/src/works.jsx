@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DEMO, coverImgURL, errText, json } from './api.js'
 import { t, tNodes } from './i18n.js'
+import { specFor } from './workKinds.js'
 import { CreditFaces, PersonPortrait, splitCredits } from './people.jsx'
 import {
   ConfirmDialog,
@@ -848,7 +849,7 @@ export function WorkCard({ kind, item, index = 0, onOpen, people = {}, seps, onC
             className="tp-chip tp-scrim-deep absolute left-1.5 top-1.5"
             style={{ fontSize: 'var(--type-ui-9)', color: 'var(--on-scrim)', borderColor: 'transparent' }}
           >
-            SHOW
+            {t(specFor('movie', item).kindBadge)}
           </span>
         )}
         {/* A show's poster already spends its top-left on the SHOW chip, so the

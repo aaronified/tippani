@@ -19,6 +19,7 @@ import {
   searchQueryString,
 } from './facets.js'
 import { t, tNodes } from './i18n.js'
+import { specFor } from './workKinds.js'
 import { usePersonOpener } from './personOpen.jsx'
 // A REAL IMPORT BESIDE THE RE-EXPORT BELOW. `export … from` is not a local
 // binding, and useSearchVocabulary calls this — see no-free-names.test.js.
@@ -1515,7 +1516,7 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
                   {mediaTag}
                 </span>
               )}
-              {/* Beside the title, in the same run as the FILM/SHOW tag: this is
+              {/* Beside the title, in the same run as the medium's word: this is
                   the work's OWN mark, and the rows below carry their own. `quiet`
                   because the title is a button.
 
@@ -1620,7 +1621,7 @@ function WorkResult({ kind, g, terms, onOpen, onOpenQuote, onOpenPerson, people 
   // same treatment the detail pages and group-by headings use.
   const creditNames = splitCredits(isBook ? g.author : g.director, creditSeps)
   const creditKind = isBook ? 'author' : 'director'
-  const mediaTag = isBook ? null : t(g.media_type === 'show' ? 'common.badge.show' : 'common.badge.film')
+  const mediaTag = isBook ? null : t(specFor('movie', g).kindBadge)
   const credits = (creditNames.length > 0 || (!isBook && g.release_year)) ? (
     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
       {creditNames.map((n) => (

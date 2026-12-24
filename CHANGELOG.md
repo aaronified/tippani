@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The words for book, film, show and game follow your language.** The label on a show’s poster
+  and the one beside each work in the Add picker were English for a Bengali reader, and Search
+  called a game a film in both languages (#178).
+
 - **An unchosen chip shows its outline on paper.** At a desk, the choices on New board and other
   sheets read as plain bold words, while the ones you already had were the only ones that looked
   pressable. Every chip you have not chosen now wears the same edge as a text field, on sheets
