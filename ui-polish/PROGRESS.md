@@ -70,7 +70,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#334 | Scan, crop, dictionary and saved words | low | closed (tippani-app#384) |
 | tippani-app#335 | Settings hub and settings pages | medium | closed (tippani-app#386) |
 | tippani-app#336 | Tags, people, bin, statistics, files and details lists | medium | closed (tippani-app#388) |
-| tippani-app#337 | Pairing, offline and old-server states | medium | open |
+| tippani-app#337 | Pairing, offline and old-server states | medium | closed (tippani-app#390) |
 | tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | open |
 | tippani-app#339 | Tour, cover search, source search and web review | medium | open |
 | tippani-app#340 | Bengali interface has English strings | medium | open |
@@ -97,6 +97,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open |
 | tippani-app#387 | Settings leftovers after #335 | low | open |
 | tippani-app#389 | Statistics and People wording left over after #336 | low | open |
+| tippani-app#391 | Version on failed download and test-server path bug, left after #337 | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -200,3 +201,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#336 closed (tippani-app#388, 52b55870), filed tippani-app#389. App fixer started on tippani-app#337.
 - 2026-12-24: tippani#176 closed (tippani#205, eb8daada), filed tippani#206. Server fixer started on tippani#178.
 - 2026-12-24: tippani#178 closed (tippani#207, e81029cb), filed tippani#208. Server fixer started on tippani#180.
+- 2026-12-24: tippani-app#337 closed (tippani-app#390, 7853d992), filed tippani-app#391. App fixer started on tippani-app#338.
