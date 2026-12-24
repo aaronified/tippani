@@ -1506,7 +1506,9 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
             className="block w-full text-left"
             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
           >
-            <p className="display-title leading-snug" style={{ fontSize: 'var(--type-display-17)' }}>
+            {/* A class and not an inline size: the phone's `.display-title` rule
+                sets it a step larger, and an inline size would beat that rule. */}
+            <p className="display-title text-[length:var(--type-display-17)] leading-snug">
               <Highlight text={title} terms={terms} />
               {mediaTag && (
                 <span className="mono-label" style={{ marginLeft: 8, fontSize: 'var(--type-ui-9)', color: 'var(--amber)', verticalAlign: 'middle' }}>

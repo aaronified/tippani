@@ -4,15 +4,18 @@
 // nothing says what its buttons do; and the filters offer only what would find
 // something, one entry per language.
 //
-// THREE DECLARED EXCEPTIONS to "a test uses the app". A button whose words are
+// FOUR DECLARED EXCEPTIONS to "a test uses the app". A button whose words are
 // hidden from the eye keeps them in its name and in the page's text, so whether
 // the words are DRAWN is asked of the button's shape: a lone cross is square. A headless browser draws no
 // keyboard, so "the keyboard did not come up over the answer" is asked of
 // document.activeElement. And a tap on a box that already has the cursor is not a
-// verb this harness has, so the box is clicked by its accessible name.
+// verb this harness has, so the box is clicked by its accessible name. And no
+// verb says how large some words are set, so a title is measured as painted,
+// here and again with the same page widened to a desk's.
 //
 // SETUP: POST /movies (title, release_year), POST /books (title, author),
-// POST /annotations (book_id, quote, language, tags).
+// POST /annotations (book_id, quote, language, tags), PUT /auth/me/preferences
+// (the four size dials).
 //
 // THE MUTATIONS, each run and put back:
 //   - the People console's box taken off the phone: red, there is nothing to type
@@ -26,11 +29,13 @@
 //   - the zero counts listed again: red, "idlemark" is offered;
 //   - the languages left one per spelling: red, no "Bengali 2";
 //   - a language chip counted against itself (search_facet_counts.go): red, no
-//     "Arabic 1" beside a Bengali chip.
+//     "Arabic 1" beside a Bengali chip;
+//   - the title's size set inline, which beats the phone's rule: red, a phone
+//     sets it no larger than a desk does.
 
 import { expect, it } from 'vitest'
 
-import { openApp, PHONE } from './harness/world.mjs'
+import { DESKTOP, openApp, PHONE } from './harness/world.mjs'
 
 const app = openApp({ viewport: PHONE })
 
@@ -42,6 +47,19 @@ const shape = async (name) => {
   const button = await app.page.waitForSelector(`aria/${name}[role="button"]`)
   return button.evaluate((b) => b.getBoundingClientRect().width / b.getBoundingClientRect().height)
 }
+// How tall the first line holding these words is painted.
+const tall = (words) => app.page.evaluate((want) => {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  while (walk.nextNode()) {
+    if (!walk.currentNode.textContent.includes(want)) continue
+    const range = document.createRange()
+    range.selectNodeContents(walk.currentNode)
+    const r = [...range.getClientRects()].find((x) => x.width > 0 && x.height > 0)
+    if (r) return r.height
+  }
+  return 0
+}, words)
+const dials = (n) => app.setup('PUT', '/auth/me/preferences', { sizeDisplay: n, sizeUi: n, sizeMono: n, sizeHand: n })
 
 it('the box offers its fields when it is tapped, in plain words', async () => {
   await app.goto('/search')
@@ -80,6 +98,36 @@ it('a search that finds nothing says what its button does', async () => {
 
   await app.press('Clear search')
   await app.see('type to search')
+  nothingThrew()
+})
+
+it('a title in the results is larger on a phone than on a desk, and follows the dials', async () => {
+  await app.setup('POST', '/books', { title: 'Tideline Almanac', author: 'Ida Quell' })
+  await app.goto('/search')
+  // By its author: a title that matched is drawn in pieces, round the mark.
+  await app.type('Search', 'Quell')
+  await app.see('Tideline Almanac')
+  const onPhone = await tall('Tideline Almanac')
+  expect(onPhone, 'the title was not found to measure').toBeGreaterThan(0)
+
+  // hasTouch kept, so widening the window does not reload the page.
+  await app.page.setViewport({ ...DESKTOP, hasTouch: true })
+  try {
+    await app.see('Tideline Almanac')
+    expect(onPhone / await tall('Tideline Almanac'), 'the phone title over the desk one').toBeGreaterThan(1.2)
+  } finally {
+    await app.page.setViewport(PHONE)
+  }
+
+  await dials(175)
+  try {
+    await app.goto('/search')
+    await app.see('Tideline Almanac')
+    expect(await tall('Tideline Almanac') / onPhone, 'the phone title at 175% over 100%').toBeGreaterThan(1.5)
+  } finally {
+    await dials(100)
+  }
+  await app.type('Search', '')
   nothingThrew()
 })
 
