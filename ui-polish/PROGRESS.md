@@ -74,7 +74,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#338 | Jobs, backups, folders, metadata sources and logs | medium | closed (tippani-app#392) |
 | tippani-app#339 | Tour, cover search, source search and web review | medium | closed (tippani-app#395) |
 | tippani-app#340 | Bengali interface has English strings | medium | closed (tippani-app#397) |
-| tippani-app#342 | The share picture changes with the phone's text size | medium | open (found while fixing #318) |
+| tippani-app#342 | The share picture changes with the phone's text size | medium | closed (tippani-app#399) |
 | tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | open |
 | tippani-app#346 | Shelf cards and filters at very large text | low | open |
 | tippani-app#348 | "Confirm each answer" does nothing | high | closed (tippani-app#353) |
@@ -102,6 +102,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | open |
 | tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | open |
 | tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open |
+| tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
@@ -225,3 +226,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
   Not a gap: `BookmarkClip._stage` already reads a row with typed words as transcribed.
 - 2026-12-24: tippani#189 is in tippani#213 (c1eb7e5c). CI red only on `test/rules/help-budget.test.js:111` (more than 300 help strings; now 293 after removing help for things the web lacks). Asked the owner before changing it. Removals checked against the web code.
 - 2026-12-24: tippani#197's high item (T-003) is already ticked; only low items are left, so it is back in order. Server fixer started on tippani#191, which also takes the Roadmap TODO.
+- 2026-12-24: tippani-app#342 closed (tippani-app#399, 382a3999), filed tippani-app#400; A-191 in #374 ticked. App fixer started on tippani-app#382, building on the outside commit.
