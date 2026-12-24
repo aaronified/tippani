@@ -3070,7 +3070,7 @@ metadata.row.quotes.label = উদ্ধৃতি
 metadata.issue.people-dup.label = একই ব্যক্তি হতে পারে এমন নাম
 metadata.issue.chars-dup.label = একই চরিত্র হতে পারে এমন নাম
 # And a row with nothing missing at all.
-metadata.row.complete = পুরো ✓
+metadata.row.complete = পুরো
 metadata.row.nocover.aria = প্রচ্ছদ নেই
 metadata.row.noposter.aria = পোস্টার নেই
 
@@ -3256,6 +3256,7 @@ metadata.people.empty.studio = কোনও গেমে এখনও স্ট�
 metadata.people.empty.publisher = লাইব্রেরির কোথাও এখনও প্রকাশকের নাম নেই
 metadata.people.empty.speaker = এখনও কেউ কিছু বলেননি
 metadata.people.empty.all = গ্রন্থাগারে এখনও কেউ নেই
+metadata.people.nomatch = এই ফিল্টারে কেউ মিলল না।
 metadata.people.column.roles = ভূমিকা
 metadata.people.also = আরও {names}
 metadata.people.portrait.aria = {name}-এর ছবি

@@ -1494,7 +1494,7 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
       sub={workSub(mobile, <MediaMarks works={[{ kind: 'book' }]} />, book.author,
         <Tally n={book.annotation_count} word={t('unit.quote', { count: book.annotation_count })} icon={<IconNavQuotes />} />)}
       chips={gaps.map((g) => ({ label: g, warn: true }))}
-      chipsEmpty={t('metadata.row.complete')}
+      chipsEmpty={completeMark()}
       select={{ checked, onChange: onCheck, tip: t('metadata.row.select.tip', { noun }), label: t('metadata.row.select.aria', { name: book.title }) }}
       actions={consoleRowActions({ editing, onEdit: () => setEditing((v) => !v), lookingUp: open, onLookup: onToggleLookup, onOpen: onOpen && (() => onOpen(book.id)), noun, name: book.title })}
     >
@@ -1508,6 +1508,10 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
     </RecordRow>
   )
 }
+
+// What a works row says when nothing is missing: the word behind the app's own tick, drawn as "no duplicate works
+// found" draws it. One function for books and films.
+const completeMark = () => <span className="meta-none"><IconCheck size={15} />{t('metadata.row.complete')}</span>
 
 function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDone }) {
   const mobile = useIsMobileScreen()
@@ -1556,7 +1560,7 @@ function MovieRow({ movie, checked, onCheck, open, onToggleLookup, onOpen, onDon
           />
         ))}
       chips={gaps.map((g) => ({ label: g, warn: true }))}
-      chipsEmpty={t('metadata.row.complete')}
+      chipsEmpty={completeMark()}
       select={{ checked, onChange: onCheck, tip: t('metadata.row.select.tip', { noun }), label: t('metadata.row.select.aria', { name: movie.title }) }}
       actions={consoleRowActions({ editing, onEdit: () => setEditing((v) => !v), lookingUp: open, onLookup: onToggleLookup, onOpen: onOpen && (() => onOpen(movie.id)), noun, name: movie.title })}
     >
@@ -3145,7 +3149,10 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
       {!rows ? (
         <EmptyState>{t('common.state.loading')}</EmptyState>
       ) : shown.length === 0 ? (
-        <EmptyState>{t(role === 'all' ? 'metadata.people.empty.all' : PEOPLE_EMPTY[role])}</EmptyState>
+        // AN EMPTY LIST UNDER A FILTER IS NOT AN EMPTY LIBRARY — see CharactersConsole. The role's own sentence is
+        // kept for when nobody in the library has that role, which is true whatever else is narrowed.
+        <EmptyState>{t(rows.some(inRole) ? 'metadata.people.nomatch'
+          : role === 'all' ? 'metadata.people.empty.all' : PEOPLE_EMPTY[role])}</EmptyState>
       ) : (
         /* NO INNER VERTICAL SCROLLER, ON ANY SCREEN. A 60vh box inside a page
            that also scrolls is two scrolls under one hand, and on a desk it left
