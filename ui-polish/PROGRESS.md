@@ -128,7 +128,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#177 | Metadata works rows at 175% | medium | closed (tippani#181) |
 | tippani#178 | SHOW/FILM/GAME tags in Bengali | low | closed (tippani#207) |
 | tippani#180 | Game studios, chooser rows and sheet headers at large type | medium | closed (tippani#209) |
-| tippani#182 | Metadata list leftovers | low | open |
+| tippani#182 | Metadata list leftovers | low | closed (tippani#211; W-202 declined by owner) |
 | tippani#184 | Delete, merge and re-verify leftovers | medium | closed (tippani#186) |
 | tippani#185 | Shared text doubles the page prefix | medium | closed (tippani#188) |
 | tippani#187 | Re-verify, help and merge leftovers | medium | closed (tippani#188) |
@@ -210,3 +210,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#338 closed (tippani-app#392, fd3f01c9), filed tippani-app#394. App fixer started on tippani-app#339.
 - 2026-12-24: owner decided W-202 (tippani#182): keep the glyph-only prune button. Not to be changed; close #182 with W-202 as declined.
 - 2026-12-24: tippani-app#339 closed (tippani-app#395, fcde567b), filed tippani-app#396. App fixer started on tippani-app#340.
+- 2026-12-24: tippani#182 closed (tippani#211, b8ec88a9); W-202 declined by the owner. Server fixer started on tippani#189.
