@@ -2731,12 +2731,13 @@ export function CountLine({ parts, tail = "" }) {
 }
 
 // PageHeader — Newsreader 24 title + mono counts + right-side actions (§7).
-export function PageHeader({ title, counts, right, lead = null }) {
+export function PageHeader({ title, counts, right, lead = null, showTitle = false }) {
   return (
     <header className="page-header">
       <div className="ph-left">
         {lead}
-        <h1>{title}</h1>
+        {/* The heading is off the screen (the top bar names the page) unless `showTitle`. */}
+        <h1 className={showTitle ? "ph-name" : undefined}>{title}</h1>
         {counts && <MonoLabel>{counts}</MonoLabel>}
       </div>
       {right && (

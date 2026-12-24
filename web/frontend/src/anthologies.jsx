@@ -1329,7 +1329,7 @@ function AnthologyList({ rows, reload, onOpen }) {
         title={t('nav.tab.anthologies.label')}
         counts={<CountLine parts={[{ n: count, unit: 'unit.anthology', icon: <IconNavAnthologies /> }]} />}
         right={
-          <GhostButton icon={<IconPlus />} onClick={() => setEditing('new')}>
+          <GhostButton icon={<IconPlus />} keepLabel onClick={() => setEditing('new')}>
             {t('anthologies.list.new.label')}
           </GhostButton>
         }
@@ -2360,8 +2360,11 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
       {/* THE WAY BACK IS IN THE HEADER'S ROW, as on a board's page: on a row of its own
     above it, it sat 4px under the top bar while every other screen keeps the header's
     gap (#167). */}
+      {/* A POSTER OF THE READER'S OWN CARRIES NO NAME, where the set banner does, and the top bar cuts a
+    long one. So the heading is drawn under a poster, on the screen (#197). */}
       <PageHeader
         title={anthology?.title || t('anthologies.read.title.fallback')}
+        showTitle={!!anthology?.poster_path}
         lead={!mobile ? (
           <span className="no-print">
             <GhostButton icon={<IconBack />} onClick={onClose}>
@@ -2381,7 +2384,7 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
         {t('anthologies.reader.label')}
       </GhostButton>
       {/* READ ALOUD: the whole anthology in the order the page draws it. Not drawn without voices. */}
-      <RunButton id={`run:anthology:${id}`} keepLabel segments={() => anthologyRun(anthology, slots)} disabled={!anthology || rows.length === 0} />
+      <RunButton id={`run:anthology:${id}`} segments={() => anthologyRun(anthology, slots)} disabled={!anthology || rows.length === 0} />
     </span>
         }
       />

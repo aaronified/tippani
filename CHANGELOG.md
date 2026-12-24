@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **New anthology, New board and Read aloud say what they do on a phone.** Each was a drawing
+  alone there. And an anthology with a poster of your own now prints its name on the page: the
+  top bar cuts a long one, and was the only place it could be read.
+
 - **A saved language filter shows as chosen.** One saved as a code such as `bn` filtered the
   results while Bengali stood unchosen under Filters; it is now that language’s filter and finds
   every spelling of it (#195).

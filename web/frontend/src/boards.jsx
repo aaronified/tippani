@@ -771,7 +771,8 @@ export function BoardList({ boards, total, loadError = '', reload, onOpen }) {
         title={t('nav.tab.quotes.label')}
         counts={loaded ? <CountLine parts={[{ n: boards.length, unit: 'unit.board', icon: <IconGrid /> }]} /> : ''}
         right={
-          <span className="flex items-center gap-2">
+          // It wraps: with a hidden board, the switch and a worded New board are wider than a phone at large type.
+          <span className="flex flex-wrap items-center gap-2">
             {hiddenCount > 0 && (
             <Toggle
               ariaLabel={t('quotes.board.hidden.aria')}
@@ -783,7 +784,7 @@ export function BoardList({ boards, total, loadError = '', reload, onOpen }) {
               ]}
             />
             )}
-            <GhostButton icon={<IconPlus />} onClick={() => setEditing('new')}>
+            <GhostButton icon={<IconPlus />} keepLabel onClick={() => setEditing('new')}>
               {t('quotes.board.new.label')}
             </GhostButton>
           </span>

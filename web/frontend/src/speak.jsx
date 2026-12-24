@@ -46,8 +46,9 @@ export function QuoteSpeakButton({ kind, item }) {
 
 // RunButton — "Read aloud" in the header of a whole anthology or board, and "Stop" while it plays. Not
 // drawn where the device has no voices. The run's id starts `run:` so an entry can tell a run from a
-// single card playing.
-export function RunButton({ id, segments, disabled = false, keepLabel = false }) {
+// single card playing. IT KEEPS ITS WORDS at every width, on an anthology and on a board alike: a lone
+// play glyph does not say that the whole page will be read (#197).
+export function RunButton({ id, segments, disabled = false }) {
   const s = useSpeech()
   if (!s.voices) return null
   const playing = s.id === id
@@ -55,7 +56,7 @@ export function RunButton({ id, segments, disabled = false, keepLabel = false })
     <GhostButton
       icon={playing ? <IconStopAloud /> : <IconPlayAloud />}
       className="no-print"
-      keepLabel={keepLabel}
+      keepLabel
       disabled={disabled}
       aria-pressed={playing}
       onClick={() => speak(id, segments())}
