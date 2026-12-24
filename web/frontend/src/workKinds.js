@@ -105,6 +105,10 @@ export const KINDS = {
     // fact about today's schema and not a rule anybody wrote down.
     coverField: 'cover_path',
     coverBadge: 'common.badge.cover',
+    // The word that says WHICH MEDIUM a work is, wherever one is printed beside a
+    // title. Every medium names its own: `inherits` would hand a show or a game the
+    // film's.
+    kindBadge: 'common.badge.book',
     // The drop shadow lifts a book off the page. A poster is a printed sheet on
     // a light table and wears none — the one place the two artworks differ.
     coverShadow: 'drop-shadow(0 12px 22px rgba(0,0,0,.34))',
@@ -243,6 +247,7 @@ export const KINDS = {
 
     coverField: 'poster_path',
     coverBadge: 'common.badge.poster',
+    kindBadge: 'common.badge.film',
     coverShadow: null,
     // Amber rather than accent: the credit row's labels above the counts are
     // amber, and two accents on one card read as two unrelated systems.
@@ -324,6 +329,7 @@ export const KINDS = {
     hasWorkPage: YES,
     inherits: 'movie',
     unit: { family: 'unit.show', one: 'unit.show.one', other: 'unit.show.other' },
+    kindBadge: 'common.badge.show',
     quizParentUnit: 'unit.show.one',
     capWords: { one: 'unit.show.one', other: 'unit.show.other', past: 'film.shelf.cap.past.label' },
     credits: [{ field: 'director', personKind: 'director', labelKey: 'common.badge.created-by' }],
@@ -346,6 +352,7 @@ export const KINDS = {
     hasWorkPage: YES,
     inherits: 'movie',
     unit: { family: 'unit.game', one: 'unit.game.one', other: 'unit.game.other' },
+    kindBadge: 'common.badge.game',
     quizParentUnit: 'unit.game.one',
     capWords: { one: 'unit.game.one', other: 'unit.game.other', past: 'common.shelf.move.completed.played.label' },
     credits: [

@@ -28,6 +28,7 @@ import { json, errText } from './api.js'
 import { CastCombo, LanguageCombo, OfferChip, SuggestCombo, useTagNames, useWorkSuggestions } from './suggest.jsx'
 import { QUOTE_TEXT, languageClass } from './fonts.js'
 import { t } from './i18n.js'
+import { specFor } from './workKinds.js'
 import { ProseArea } from './proseField.jsx'
 import { BoardForm, useBoards } from './boards.jsx'
 import { QUOTE_KIND_DOORS, doorForBoard, fieldsFor, showsField, splitPair } from './addFields.js'
@@ -112,7 +113,7 @@ export function kindsFor(sections) {
 }
 
 // workFromBook / workFromMovie normalise a freshly-created record into the lean
-// {kind,id,title,sub,tag} shape the capture picker (and WorkPicker) speak, so an
+// {kind,id,title,sub,badgeKey} shape the capture picker (and WorkPicker) speak, so an
 // add made through the look-up card can immediately become the capture target.
 // `credit` IS NOT `sub`, and the two are different jobs on purpose. `sub` is what
 // the PICKER prints under a row and filters on — a year is genuinely what tells two
@@ -122,10 +123,10 @@ export function kindsFor(sections) {
 // happen to coincide; on a film they do not, and collapsing them would have put a
 // release year where a director was asked for.
 export function workFromBook(b) {
-  return { kind: 'book', id: b.id, title: b.title, sub: b.author || '', credit: b.author || '', tag: 'BOOK' }
+  return { kind: 'book', id: b.id, title: b.title, sub: b.author || '', credit: b.author || '', badgeKey: specFor('book', b).kindBadge }
 }
 export function workFromMovie(m) {
-  // media_type rides along beside the display tag: capture needs the fact (a show
+  // media_type rides along beside the badge: capture needs the fact (a show
   // gains season/episode fields), not the label. Narrowed to the vocabulary
   // rather than passed through, because a row with no media_type is a film — but
   // a game must survive as a game or it captures as one and files as the other.
@@ -134,7 +135,7 @@ export function workFromMovie(m) {
   // creator, a game's studio — which is how the schema stores it and how every
   // other screen labels it. The header prints the value and not the noun, so the
   // ambiguity never reaches the reader here.
-  return { kind: 'screen', id: m.id, title: m.title, sub: m.release_year ? String(m.release_year) : '', credit: m.director || '', media_type: mt, tag: mt === 'show' ? 'SHOW' : mt === 'game' ? 'GAME' : 'FILM' }
+  return { kind: 'screen', id: m.id, title: m.title, sub: m.release_year ? String(m.release_year) : '', credit: m.director || '', media_type: mt, badgeKey: specFor('movie', { media_type: mt }).kindBadge }
 }
 
 // AddLookup — the canonical "look up / add a Book, Film, Show or Game" card: a kind
@@ -593,7 +594,7 @@ function matchRank(w, q) {
 }
 
 // WorkPicker — the capture-target picker: type to filter across every book and
-// film/show in the library (rows carry a BOOK / FILM / SHOW tag), with a pinned
+// film/show in the library (rows carry their medium's word), with a pinned
 // last row that quick-creates a new work from the typed title. Keyboard nav +
 // outside-click close follow TokenInput; the dropdown reuses its .token-menu
 // skin. A picked work renders as a chip with a "change" link.
@@ -662,7 +663,7 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
         <span className="font-semibold" style={{ fontFamily: 'var(--font-quote-base)', fontWeight: 'var(--font-quote-base-weight)', fontStyle: 'var(--font-quote-base-style)', fontVariantCaps: 'var(--font-quote-base-caps)', textTransform: 'var(--font-quote-base-case)', fontVariantNumeric: 'var(--font-quote-base-figures)', fontSize: 'var(--type-display-17)' }}>{value.title}</span>
         {value.sub && <span className="microcopy">{value.sub}</span>}
         <span className="mono-label" style={{ fontSize: 'var(--type-display-9)', color: value.kind === 'book' ? 'var(--accent-ui)' : 'var(--amber)' }}>
-          {value.tag}
+          {t(value.badgeKey)}
         </span>
         <button type="button" className="tp-link ml-auto" onClick={() => onChange(null)}>{t('capture.picker.change.label')}</button>
       </div>
@@ -697,7 +698,7 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
                     {w.sub && <span style={{ color: 'var(--soft)' }}> · {w.sub}</span>}
                   </NameScroll>
                   <span className="mono-label" style={{ flex: 'none', fontSize: 'var(--type-ui-9)', color: w.kind === 'book' ? 'var(--accent-ui)' : 'var(--amber)' }}>
-                    {w.tag}
+                    {t(w.badgeKey)}
                   </span>
                 </span>
               </button>

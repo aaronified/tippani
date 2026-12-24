@@ -1963,8 +1963,10 @@ error.load.quiz-card = couldn’t load this quote
 # library that are neither the quiz nor a search.
 # ---------------------------------------------------------------------------
 
+common.badge.book = BOOK
 common.badge.film = FILM
 common.badge.show = SHOW
+common.badge.game = GAME
 home.favourites.delete.annotation.confirm = Delete this annotation?
 home.favourites.delete.dialogue.confirm = Delete this quote?
 home.favourites.delete.quote.confirm = Delete this quote?

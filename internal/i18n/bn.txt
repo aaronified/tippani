@@ -1912,8 +1912,10 @@ error.load.quiz-card = এই উদ্ধৃতিটা আনা গেল �
 # library that are neither the quiz nor a search.
 # ---------------------------------------------------------------------------
 
+common.badge.book = বই
 common.badge.film = সিনেমা
 common.badge.show = শো
+common.badge.game = গেম
 home.favourites.delete.annotation.confirm = এই উদ্ধৃতিটা মুছবেন?
 home.favourites.delete.dialogue.confirm = এই সংলাপটা মুছবেন?
 home.favourites.delete.quote.confirm = এই উক্তিটা মুছবেন?
