@@ -6828,18 +6828,16 @@
     font-weight: 600;
     color: var(--soft);
     background: none;
-    border: 1.3px solid var(--line);
+    /* AN OFF CHIP IS STILL A CONTROL, so its edge is the one a field wears and not the
+       hairline between rows: `--line` all but disappeared on the dark ground (#167) and on
+       a paper sheet at a desk, where the chip read as plain bold words (#176). */
+    border: 1.3px solid var(--ink-border);
     border-radius: 9px 6px 8px 7px / 7px 9px 6px 8px;
     white-space: nowrap;
   }
-  .tp-filter-chip:hover:not(.active) { color: var(--ink); border-color: var(--ink-border); }
-  /* An off chip on the dark ground: --line all but disappears there, and the chip is still
-     a control (#167). `:where` keeps this as weak as the base rule, so a chip that sets its
-     own border goes on doing so. */
-  html[data-theme="dark"] :where(.tp-filter-chip:not(.active)) { border-color: var(--ink-border); }
+  .tp-filter-chip:hover:not(.active) { color: var(--ink); }
   /* A starter whose board already exists: the opposite of the filled, chosen one.
-     Lighter and dashed in the faint ink, because `--line` on a paper sheet at a
-     desk is too pale for a dash to be seen. */
+     Lighter and dashed in the faint ink, beside a live chip's solid edge. */
   .tp-filter-chip.starter-made:not(.active) { border-style: dashed; border-color: var(--faint); color: var(--faint); font-weight: 400; }
 
   /* A SHOW-CHIP IS A FILTER CHIP THAT ANSWERS A QUESTION IN TWO LINES: the field's
