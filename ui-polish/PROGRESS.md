@@ -75,7 +75,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#339 | Tour, cover search, source search and web review | medium | closed (tippani-app#395) |
 | tippani-app#340 | Bengali interface has English strings | medium | closed (tippani-app#397) |
 | tippani-app#342 | The share picture changes with the phone's text size | medium | closed (tippani-app#399) |
-| tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | open |
+| tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | closed (tippani-app#405) |
 | tippani-app#346 | Shelf cards and filters at very large text | low | open |
 | tippani-app#348 | "Confirm each answer" does nothing | high | closed (tippani-app#353) |
 | tippani-app#349 | Sharing a quote from the app does not count as seeing it | medium | closed (tippani-app#356) |
@@ -105,6 +105,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | open |
 | tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | closed (tippani-app#404) |
 | tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | open |
+| tippani-app#406 | Messages on the screens #344 did not wrap (A-241, A-242) | low | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
@@ -234,3 +235,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#191 closed (tippani#214, e737e98a), Roadmap Known bugs cleaned in it; filed tippani#215. Server fixer started on tippani#193. Next free: W-267, A-238.
 - 2026-12-24: tippani-app#402 closed (tippani-app#404, 8a361cc3); added A-238..A-240 to tippani-app#403. App fixer started on tippani-app#344. Next free: W-267, A-241. tippani-app#402 is in app-v0.27.3, so the next app release should carry the fix.
 - 2026-12-24: tippani#193 is in tippani#216 (6286b439), verified (diff, pictures). CI red only on journeys (2): `stray-marks-can-be-read-and-answered.journey.mjs:114` `app.chosen('Checks')` now matches the new breadcrumb. Asked the owner to allow `app.chosen('Checks 7')`. File after merge (verify first): capture's last colour/tags/work never stored (AddSurface.jsx:1272-1278), no caller passes openAdd's draft so Duplicate is unreachable (App.jsx:1795-1799), stray-marks count labelled as quotes (cleanup_handlers.go:218, App.jsx:859), stale text (App.jsx:2281, glossary catalogue.js:600, Makefile:28), maybe dead .cleanup-list/.cleanup-kind CSS. Server fixer started on tippani#195.
+- 2026-12-24: tippani-app#344 closed (tippani-app#405, 34b89643), filed tippani-app#406. Tell the owner: ADR-0141 makes the page move for a message, reversing one point of ADR-0128. App fixer started on tippani-app#346. Next free: W-267, A-243.
