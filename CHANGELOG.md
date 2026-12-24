@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Every sheet is answered in its head, and menus and buttons match.** On a phone each sheet
+  has its ✓ and ✕ at the top right and its title in the middle, with Back on the left; New
+  board, New anthology and an entry’s note lose their second Cancel and Create at the bottom. A
+  long sheet title wraps, the search field and the back key keep their words at large text, and
+  the ⋯ on a quote at a desk lists Share. Help on Home and the Library describes only what is on
+  the screen. In dark, writing on the accent colour is one dark ink, and off buttons and the
+  dark ground swatch have an edge. The back-to-top key comes only while you scroll up, a focused
+  card or cover is framed to its own shape, Home has one Add at a desk and no stray heading, and
+  a game marked as playing shows a gamepad (#167).
+
 - **An anthology’s page shows each control once, with its name.** On a phone there is one Back
   key, Edit, Read, Add a section, Front matter and the waiting count are worded, and every
   action is in the top bar’s menu, where EPUB and Save PDF have their own icons. At a desk the

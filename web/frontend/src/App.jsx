@@ -2297,7 +2297,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
                 also a row inside the menu, which would be the same door twice
                 within three controls of itself. The phone's bar has no pill and
                 keeps the row. */}
-            <ScreenMenu screen={help} className="topbar-add-btn tactile icon-only" glyph={18} withHelp={false} />
+            <ScreenMenu screen={help} className="topbar-quiet-btn tactile" glyph={18} withHelp={false} />
           </div>
         </div>
       </header>

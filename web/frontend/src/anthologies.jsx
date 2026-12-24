@@ -858,7 +858,8 @@ function GroupDoor({ group, flags, onOpen }) {
 // UNLIKE A BOARD, A DUPLICATE TITLE IS FINE. Two anthologies called "On grief" are
 // two anthologies; the server returns no 409 here, so there is no name-clash
 // warning to write.
-export function AnthologyForm({ initial, onSubmit, onCancel, submitLabel = t('common.action.save.label') }) {
+// ITS SAVE IS THE HEADER'S ✓ (#167): every caller puts it in a FormModal.
+export function AnthologyForm({ initial, onSubmit }) {
   const [title, setTitle] = useState(initial?.title || '')
   const [intro, setIntro] = useState(initial?.intro || '')
   // The six as STORED, seeded from the row so an edit opens on what is set. A new
@@ -904,6 +905,18 @@ export function AnthologyForm({ initial, onSubmit, onCancel, submitLabel = t('co
   const [fill, setFill] = useState(null)
   const [ruling, setRuling] = useState(false)
 
+  const host = useFormHost(busy ? t('common.action.save.busy') : !title.trim() ? t('error.validate.anthology-title-required') : '')
+  const changed = [
+    title !== (initial?.title || ''),
+    intro !== (initial?.intro || ''),
+    ...ALL_SWITCHES.map((row) => flags[row.key] !== seeded(row, initial)),
+    !!fill,
+  ].filter(Boolean).length
+  useEffect(() => {
+    host?.setDirty?.(changed)
+    return () => host?.setDirty?.(0)
+  }, [host, changed])
+
   async function submit(e) {
     e.preventDefault()
     if (!title.trim()) return setError(t('error.validate.anthology-title-required'))
@@ -932,7 +945,7 @@ export function AnthologyForm({ initial, onSubmit, onCancel, submitLabel = t('co
   // group's ✓. A sibling cannot bubble into it.
   return (
     <>
-    <form onSubmit={submit} className="space-y-4">
+    <form id={host?.formId} onSubmit={submit} className="space-y-4">
       <Field
         label={t('common.field.title.label')}
         nameCase
@@ -986,14 +999,6 @@ export function AnthologyForm({ initial, onSubmit, onCancel, submitLabel = t('co
         <GroupDoor key={g.key} group={g} flags={flags} onOpen={() => setGroup(g)} />
       ))}
       <ErrorText>{error}</ErrorText>
-      <div className="flex items-center justify-end gap-2">
-        <GhostButton type="button" onClick={onCancel}>
-          {t('common.action.cancel.label')}
-        </GhostButton>
-        <button type="submit" className="tp-btn tp-btn-primary tactile" disabled={busy}>
-          {busy ? t('common.action.save.busy') : submitLabel}
-        </button>
-      </div>
     </form>
     {group && (
       // KEYED ON THE GROUP so a second door opens a fresh draft rather than
@@ -1040,8 +1045,8 @@ function EntryNoteDialog({ entry, onSave, onCancel }) {
   }
 
   return (
-    <FormModal open title={t('anthologies.entry.note.title')} onClose={onCancel}>
-      <div className="space-y-3">
+    <FormModal open title={t('anthologies.entry.note.title')} onClose={onCancel} dirty={note !== (entry.note || '') ? 1 : 0} closeDanger>
+      <HostedForm busy={busy} onSubmit={save}>
         <p className="microcopy">{t('anthologies.entry.note.body')}</p>
         <label className="tp-field">
           <MonoLabel>{t('common.field.note.label')}</MonoLabel>
@@ -1063,15 +1068,7 @@ function EntryNoteDialog({ entry, onSave, onCancel }) {
           />
         </label>
         <ErrorText>{error}</ErrorText>
-        <div className="flex items-center justify-end gap-2">
-          <GhostButton type="button" onClick={onCancel}>
-            {t('common.action.cancel.label')}
-          </GhostButton>
-          <button type="button" className="tp-btn tp-btn-primary tactile" disabled={busy} onClick={save}>
-            {t(busy ? 'common.action.save.busy' : 'common.action.save.label')}
-          </button>
-        </div>
-      </div>
+      </HostedForm>
     </FormModal>
   )
 }
@@ -1364,12 +1361,12 @@ function AnthologyList({ rows, reload, onOpen }) {
           open
           title={t(editing === 'new' ? 'anthologies.form.new.title' : 'anthologies.form.edit.title')}
           onClose={() => setEditing(null)}
+          saveLabel={t(editing === 'new' ? 'common.action.create.label' : 'common.action.save.label')}
+          closeDanger
         >
           <AnthologyForm
             initial={editing === 'new' ? null : editing}
             onSubmit={save}
-            onCancel={() => setEditing(null)}
-            submitLabel={t(editing === 'new' ? 'common.action.create.label' : 'common.action.save.label')}
           />
         </FormModal>
       )}
@@ -2359,15 +2356,18 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
     them are furniture. The shell cannot make that distinction — it does not
     know a Back button from a heading — which is why the class is applied by
     the screen that does. */}
-      {!mobile && (
-        <div className="mb-3 no-print">
-          <GhostButton icon={<IconBack />} onClick={onClose}>
-            {t('anthologies.read.back.label')}
-          </GhostButton>
-        </div>
-      )}
+      {/* THE WAY BACK IS IN THE HEADER'S ROW, as on a board's page: on a row of its own
+    above it, it sat 4px under the top bar while every other screen keeps the header's
+    gap (#167). */}
       <PageHeader
         title={anthology?.title || t('anthologies.read.title.fallback')}
+        lead={!mobile ? (
+          <span className="no-print">
+            <GhostButton icon={<IconBack />} onClick={onClose}>
+              {t('anthologies.read.back.label')}
+            </GhostButton>
+          </span>
+        ) : null}
         counts={entries ? <CountLine parts={[{ n: rows.length, unit: 'unit.entry', icon: <IconNavQuotes /> }]} /> : ''}
         right={
     <span className="flex flex-wrap items-center gap-2 no-print">
@@ -2601,12 +2601,10 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
       )}
 
       {editing && anthology && (
-        <FormModal open title={t('anthologies.form.edit.title')} onClose={() => setEditing(false)}>
+        <FormModal open title={t('anthologies.form.edit.title')} onClose={() => setEditing(false)} closeDanger>
           <AnthologyForm
             initial={anthology}
             onSubmit={save}
-            onCancel={() => setEditing(false)}
-            submitLabel={t('common.action.save.label')}
           />
         </FormModal>
       )}

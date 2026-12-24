@@ -196,7 +196,7 @@ describe('a label on a selection fill', () => {
         const { tile, veil, onAccent } = tokensFor(set, accent, dark)
         const band = bands.get(`${tile}@${size}`)
         const base = dark ? white(hex(ACCENTS[accent]), 0.2) : hex(ACCENTS[accent])
-        const scrim = dark ? 0.2 : 0.12
+        const scrim = dark ? 0 : 0.12
         const ink = relLum(...hex(onAccent))
         // Both ends of the vertical gradient, and both extremes of the tile at
         // letter scale: the worst paper any glyph on this control can land on.

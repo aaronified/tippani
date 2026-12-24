@@ -399,6 +399,11 @@ export function useBackToTop({ enabled = true, target = null } = {}) {
     if (target && !el) return undefined
     const source = el || window
     let ticking = false
+    // ONLY ON THE WAY BACK UP. The key lies over the cards it floats above, so it is
+    // not drawn while the reader is going down the page; the dock comes and goes on
+    // the same signal (useHideOnScrollDown, with the same threshold).
+    let last = el ? el.scrollTop : window.scrollY
+    let up = false
     // The same measurement either way, and it is the pack's: against the
     // scrollable DISTANCE rather than a px count, so a short screen never grows
     // the key and a long one gets it a quarter down.
@@ -408,7 +413,11 @@ export function useBackToTop({ enabled = true, target = null } = {}) {
       const view = el ? el.clientHeight : window.innerHeight
       const at = el ? el.scrollTop : window.scrollY
       const max = height - view
-      setShow(max > 260 && at > Math.max(200, max * 0.25))
+      if (Math.abs(at - last) >= 8) {
+        up = at < last
+        last = at
+      }
+      setShow(up && max > 260 && at > Math.max(200, max * 0.25))
     }
     const onScroll = () => {
       if (ticking) return
@@ -3835,9 +3844,7 @@ export function StatusBar({ state, kind = "book", progress = 0, radius = 0, titl
 // was "Currently watching" — the badge is a glyph, so the wrong word was audible
 // and never visible.
 //
-// A game keeps the play triangle. There is no gamepad glyph in this set, and a
-// triangle is what "playing" is drawn as everywhere else in the app; inventing an
-// icon for one badge is a design change, not a bug fix. Only the word changes.
+// A game wears IconPlaying, the gamepad.
 export function ReadingBadge({ kind = "book", stacked = false }) {
   const wob = useMemo(() => randWobble(11, 0), []);
   // Named positively, both of them: anything that is not a book or a game is
@@ -6492,7 +6499,7 @@ export const backdropClose = (onClose, when = true) => (e) => {
 // round. On a desk it is the same centred card; on a phone it is the whole screen,
 // with a back key where a page has one, and no drag and no strip of page above —
 // see `.tp-screen`.
-export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip, dirty, closeDanger = false, backTo = null, screen = false, children }) {
+export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip, saveLabel = t("common.action.save.label"), dirty, closeDanger = false, backTo = null, screen = false, children }) {
   const mobile = useIsMobileScreen();
   // A FORM OPENED FROM INSIDE A PANEL DOES NOT ESCALATE TO A SCREEN.
   //
@@ -6548,8 +6555,8 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
         icon={<IconCheck />}
         type="submit"
         form={formId}
-        ariaLabel={t("common.action.save.label")}
-        tooltip={blocked || saveTip || t("common.action.save.label")}
+        ariaLabel={saveLabel}
+        tooltip={blocked || saveTip || saveLabel}
         disabled={!!blocked}
         wrapClassName="shrink-0"
       />
@@ -7712,12 +7719,10 @@ export function HelpGuide({ sections = [], active }) {
 // layout itself needs no standing explanatory prose. `entries` is
 // [{ term, what, icon? }]; `title` names the screen.
 //
-// `variant` picks the skin. "pill" is the desktop top bar's, matching the Search
-// button beside it exactly — same accent texture, same 38px round pill — because
-// the two sit side by side as peers and a bordered 44px disc between Search and
-// the avatar read as a control from a different set. The default ring is for the
-// two places the bar is not on screen: the work-detail ⋯ menu and the full-screen
-// Profile page.
+// `variant` picks the skin. "pill" is the desktop top bar's: a quiet square key the
+// height of Add, the same as the ⋯ beside it, so Add is the one red button on the
+// bar (#167). The default ring is for the two places the bar is not on screen: the
+// work-detail ⋯ menu and the full-screen Profile page.
 export function HelpButton({ title, entries = [], sections = null, active, side = "bottom", variant = "ring" }) {
   const [open, setOpen] = useState(false);
   // `sections` is the navigable guide; `entries` is the flat list. Both are
@@ -7731,7 +7736,7 @@ export function HelpButton({ title, entries = [], sections = null, active, side 
         <button
           type="button"
           className={
-            (pill ? "topbar-add-btn tactile icon-only" : "help-btn tactile") + (open ? " is-open" : "")
+            (pill ? "topbar-quiet-btn tactile" : "help-btn tactile") + (open ? " is-open" : "")
           }
           aria-label={t("common.help.button.aria", { name: title })}
           aria-expanded={open}
@@ -9631,7 +9636,7 @@ export function IconButton({ icon, label, ariaLabel, tooltip, tipSide = "top", d
     <Tooltip label={tip} side={tipSide} className={wrapClassName}>
       <button
         type="button"
-        className={`tp-btn tp-btn-ghost tactile rounded-full flex items-center justify-center${named && !keepLabel ? " has-btn-icon" : ""}${named && keepLabel ? " has-fixed-label" : ""}${danger ? " tp-btn-danger" : ""}${ok ? " tp-btn-ok" : ""} ${className}`}
+        className={`tp-btn tp-btn-ghost tactile${named ? "" : " rounded-full"} flex items-center justify-center${named && !keepLabel ? " has-btn-icon" : ""}${named && keepLabel ? " has-fixed-label" : ""}${danger ? " tp-btn-danger" : ""}${ok ? " tp-btn-ok" : ""} ${className}`}
         style={named
           ? { height: 44, flexShrink: 0, ...style }
           : { width: 44, height: 44, padding: 0, flexShrink: 0, ...style }}
@@ -11656,7 +11661,7 @@ export function QuoteActions({ actions = [] }) {
 // takes the danger colour — wherever of the two slots it is drawn in. It never
 // touches the arrow: stepping back is not discarding, and a red ← would warn
 // about a press that loses nothing.
-export function MobileSheet({ open, onClose, onBack, title, sub, subIsName = false, actions, children, footer, dismissOnScrim = true, closeDanger = false }) {
+export function MobileSheet({ open, onClose, onBack, title, titleOneLine = false, sub, subIsName = false, actions, children, footer, dismissOnScrim = true, closeDanger = false }) {
   // THE DEVICE'S BACK GESTURE DOES WHAT THE ON-SCREEN ARROW DOES. It closed the
   // sheet outright while the button beside the title stepped one level — the
   // same two-things-for-one-gesture the owner reported about the two arrows,
@@ -11707,9 +11712,7 @@ export function MobileSheet({ open, onClose, onBack, title, sub, subIsName = fal
   // height spring is the only movement — the same one the device's Back gesture
   // has been producing all along, a few lines up.
   const exit = () => (stepping ? onBack() : slideOut(onClose));
-  // The ✕, wherever it is drawn. One element rather than two spellings, because
-  // the leading and trailing copies are the same control in different slots and
-  // a second copy is how one of them stops being red.
+  // The ✕, in the right-hand slot with the ✓.
   const closeBtn = (
     <Tooltip label={t("common.sheet.close.tip")} side="bottom" className="shrink-0">
       <button
@@ -11769,34 +11772,37 @@ export function MobileSheet({ open, onClose, onBack, title, sub, subIsName = fal
         >
           <span aria-hidden="true" />
         </button>
+        {/* ONE LAYOUT, THE PANEL HEAD'S: a way back on the left only when there is
+            somewhere to go back to, the title in the middle, and the ✓ with its ✕
+            together on the right (#167). */}
         <div ref={headRef} className="mobile-sheet-header">
-          {stepping ? (
-            <Tooltip label={t("add.back.tip")} side="bottom" className="shrink-0">
-              <button
-                type="button"
-                className="mobile-sheet-close"
-                onClick={exit}
-                aria-label={t("add.back.label")}
-              >
-                <IconBack />
-              </button>
-            </Tooltip>
-          ) : (
-            closeBtn
-          )}
+          <div className="mobile-sheet-slot">
+            {stepping && (
+              <Tooltip label={t("add.back.tip")} side="bottom" className="shrink-0">
+                <button
+                  type="button"
+                  className="mobile-sheet-close"
+                  onClick={exit}
+                  aria-label={t("add.back.label")}
+                >
+                  <IconBack />
+                </button>
+              </Tooltip>
+            )}
+          </div>
           {/* A sub-line under the title, for a surface whose header names a
               container and needs to say what is being added into it. Drawn only
               when given: an empty one brings its own spacing. */}
           <span className="mobile-sheet-titles">
-            <h2 className="mobile-sheet-title">{title}</h2>
+            <h2 className={"mobile-sheet-title" + (titleOneLine ? " is-one-line" : "")}>{title}</h2>
             {sub && <span className={"mobile-sheet-sub" + (subIsName ? " is-name" : "")}>{sub}</span>}
           </span>
-          {actions || (stepping && closeDanger ? null : <span className="mobile-sheet-spacer" />)}
-          {/* THE DISCARDING HALF, when the leading slot is the arrow. Only where
-              a form is registered: a sheet with no ✓ has nothing for a ✕ to be
-              half of, and drawing one beside its own back arrow would be the two
-              exits the owner asked to have streamlined. */}
-          {stepping && closeDanger && closeBtn}
+          <div className="mobile-sheet-slot mobile-sheet-slot-r">
+            {actions}
+            {/* A STEPPED SHEET WITH NO FORM HAS NO ✕, as a nested panel has none:
+                its two exits are the arrow and the scrim. */}
+            {(!stepping || closeDanger) && closeBtn}
+          </div>
         </div>
         <div ref={bodyRef} className="mobile-sheet-body">
           {children}

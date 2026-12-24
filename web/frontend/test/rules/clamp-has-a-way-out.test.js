@@ -105,6 +105,14 @@ const KNOWN = {
     + 'would be a paragraph in a chart',
 
   // A DIFF, WHERE BOTH SIDES ARE SHOWN AT ONCE AND NEITHER MAY SET THE ROW HEIGHT.
+  // TWO DIALOG HEADS, two lines each (#167). A title is a signpost to the dialog under it: a
+  // name in it is printed in full in the body, and a sentence fits two lines at every width.
+  'index.css:.mobile-sheet-title':
+    'a sheet\u2019s title; a name in it is printed in full by the screen the sheet was opened from, and '
+    + 'the add surface\u2019s own name stays on one line by the owner\u2019s ruling (ADR-0798)',
+  'index.css:.tp-panel-title':
+    'a panel head\u2019s title; the record it names is printed in full in the panel body under it',
+
   'index.css:.merge-old':
     'the value being replaced, in a merge review — its full text is the record it came from',
   'index.css:.merge-new':

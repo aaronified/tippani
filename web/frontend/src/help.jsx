@@ -27,7 +27,7 @@ import {
   IconEdit,
   IconExport,
   IconFilter,
-  IconGrid,
+  IconHeart,
   IconHelp,
   IconLanguages,
   IconSourceFile,
@@ -66,7 +66,7 @@ function HelpSwatches() {
   return (
     <span className="help-swatches" aria-hidden="true">
       {[1, 2, 3, 4, 5, 6].map((n) => (
-        <span key={n} className="color-dot active" style={{ background: `var(--hl-${n})` }} />
+        <span key={n} className="color-dot" style={{ background: `var(--hl-${n})` }} />
       ))}
     </span>
   )
@@ -170,30 +170,19 @@ const SHELL_POINTER = [
 
 export const HELP = {
   home: section('nav.tab.home.label', [
-    entry('home.help.fix-or-tag'),
-    entry('home.help.language-mark', { more: true }),
-    entry('home.help.status-dot'),
-    entry('home.help.favourites', { more: true }),
+    entry('home.help.start'),
   ]),
   library: section('nav.tab.library.label', [
-    entry('library.help.filters', { icon: <IconFilter /> }),
-    entry('library.help.translator-editor', { more: true }),
-    entry('library.help.wishlist'),
-    entry('library.help.fold-wishlist', { more: true }),
+    entry('library.help.favourites', { icon: <IconHeart /> }),
     entry('library.help.shelf-state', { icon: <IconReading /> }),
-    entry('library.help.sort', { more: true }),
-    entry('library.help.group-by'),
-    entry('library.help.view', { icon: <IconGrid /> }),
+    entry('library.help.sort'),
     entry('library.help.export', { icon: <IconExport />, more: true }),
   ]),
   movies: section('nav.tab.movies.label', [
-    entry('movies.help.media-types', { more: true }),
-    entry('movies.help.filters', { icon: <IconFilter /> }),
-    entry('movies.help.actor', { more: true }),
+    entry('movies.help.media-types'),
+    entry('movies.help.favourites', { icon: <IconHeart /> }),
     entry('movies.help.shelf-state', { more: true }),
-    entry('movies.help.collection'),
-    entry('movies.help.sort', { more: true }),
-    entry('movies.help.group-by'),
+    entry('movies.help.sort'),
     entry('movies.help.export', { icon: <IconExport /> }),
   ]),
   'book-detail': section('book.help.title', [

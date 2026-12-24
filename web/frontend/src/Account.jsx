@@ -109,8 +109,9 @@ export function PasswordForm({ onDone } = {}) {
 
   return (
     <form onSubmit={submit} className="form-measure space-y-3">
-      <span className="flex items-center gap-1.5">
-        <FieldLabel>{t('account.password.label')}</FieldLabel>
+      {/* The label's margin is the row's here: inside a flex row it sat the "i" 4px low. */}
+      <span className="mb-1.5 flex items-center gap-1.5">
+        <MonoLabel>{t('account.password.label')}</MonoLabel>
         <InfoDot
           title={t('account.password.info.title')}
           text={t('account.password.info.body', { min: PASSWORD_MIN, max: PASSWORD_MAX })}
@@ -287,7 +288,7 @@ function MaintenanceCard() {
 // an admin) everyone else's accounts and the recovery tools.
 export function Profile({ user, onUser, logout }) {
   return (
-    <div className="space-y-5">
+    <div className="screen-top space-y-5">
       <Card pad="p-5"><NameForm user={user} onUser={onUser} /></Card>
       {/* Session: switching accounts and logging out. */}
       <Card pad="p-5">

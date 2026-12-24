@@ -1151,7 +1151,7 @@
      floor stopped being an alignment and became 22px of empty space wedged
      between the name and its crumb. The head's own `min-height` and the
      key slots still set the bar's height; the names block no longer fights them. */
-  .tp-panel-title.is-scoped { text-align: left; flex: 0 1 auto; min-width: 0; min-height: 0; }
+  .tp-panel-title.is-scoped { display: block; text-align: left; flex: 0 1 auto; min-width: 0; min-height: 0; white-space: nowrap; line-height: inherit; }
   .tp-panel-crumb {
     font-family: var(--font-mono), monospace;
     font-size: var(--type-ui-11);
@@ -1216,6 +1216,12 @@
     gap: 4px;
   }
   .tp-panel-slot-r { justify-content: flex-end; }
+  /* The slot that holds the back key is never narrower than the key, which caps itself at
+     11ch: at large text the title took the room and "Details" read "D.." (#167). The title
+     wraps instead. A scoped head sizes its slots to their keys already. */
+  .tp-panel-slot:has(> .tp-panel-back) { min-width: max-content; }
+  /* A right-hand slot holding nothing gives its room to a long title. */
+  .tp-panel-slot-r:empty { min-width: 0; }
   /* EQUAL SLOTS ARE FOR A CENTRED TITLE, and a scoped head's title is not
      centred — it starts where the cover ends. With `flex: 1 1 0` on both
      sides the two 44px slots took a third of the bar each, so "Delia
@@ -1248,14 +1254,21 @@
   .tp-panel-title {
     flex: 0 1 auto;
     min-width: 0;
-    display: flex;
-    align-items: center;
-    min-height: 44px;
+    /* IT WRAPS BEFORE ANYTHING IS CUT (#167): "Merge with another character" had the room
+       below it and ended in an ellipsis. Two lines of this size stand inside the 44px the
+       keys already take; the third is for the largest type on a phone, where two still cut
+       it. A scoped head's name, which has its work on the line under it, stays on one
+       (`.is-scoped` above). No floor of its own: the head centres its children, and a
+       clamped box does not centre its own text. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.2;
     font-family: var(--font-ui), serif;
     font-size: var(--type-ui-17);
     font-weight: 600;
     text-align: center;
-    white-space: nowrap;
+    overflow-wrap: break-word;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -1754,8 +1767,16 @@
     border-color: var(--ink-border);
   }
   html .btn-sticker { border-radius: 11px 7px 10px 8px / 8px 11px 7px 10px; }
+  /* The dark ground takes the lighter accent, as .tp-btn-primary does: the dark writing
+     colour needs it (#167). */
+  html[data-theme="dark"] .btn-sticker {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--accent-dark), white 12%), var(--accent-dark));
+  }
   .btn-sticker:hover:not(:disabled) {
     background: linear-gradient(180deg, color-mix(in oklab, var(--accent), white 22%), color-mix(in oklab, var(--accent), white 6%));
+  }
+  html[data-theme="dark"] .btn-sticker:hover:not(:disabled) {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--accent-dark), white 20%), var(--accent-dark));
   }
   /* .btn-film is a level, square-ish key with a darker accent. The name is
      historical — it was the film aesthetic's sticker — and it survives as the one
@@ -1991,11 +2012,10 @@
 
   /* Every accent-FILLED control wears the accent grain — leather on paper, rubber
      on film. The shell's own accent controls were the exception and had no reason
-     to be: the ＋ Add pill, the icon-only search and help pills beside it, and the
+     to be: the ＋ Add pill and the
      user chip are the same material as a primary button and sat on the bar as flat
      colour, beside a toggle thumb and an active filter chip that both carry the
-     grain. The comment on .topbar-add-btn.icon-only had promised "same accent
-     texture" since it was written; this is the rule that makes that true.
+     grain.
      .user-chip needs the positioning the others get from .tactile, and clips the
      overlay to its circle for free (overflow: hidden, for an avatar image). */
   .btn-sticker, .btn-film, .tp-btn-primary, .topbar-add-btn, .user-chip { isolation: isolate; }
@@ -2025,10 +2045,12 @@
   html .tp-btn-primary::before { background-image: var(--tile-shell); }
 
   /* A dark scrim over the textured accent surfaces: now the selected label rides
-     light, a slightly darker ground lifts it off the grain. Dark theme goes a
-     touch darker still. Applied to toggle/select thumbs + active filter chips. */
+     light, a slightly darker ground lifts it off the grain. Applied to
+     toggle/select thumbs + active filter chips. */
   html { --sel-scrim: .12; }
-  html[data-theme="dark"] { --sel-scrim: .2; }
+  /* None on the dark ground: the writing there is dark, and a black veil under it takes
+     contrast away instead of adding it (#167). */
+  html[data-theme="dark"] { --sel-scrim: 0; }
   /* THE SELECTION FILL IS THE ONE SURFACE THAT SKIPPED THE OPERATOR.
      Every other surface in the app composites its tile as (1 − s)·colour +
      s·tile, where s is the strength measured for that tile in
@@ -2679,7 +2701,16 @@
   .card-menu-host.is-menu-target {
     outline: 2px solid var(--accent-ui);
     outline-offset: 2px;
-    border-radius: inherit;
+  }
+  /* The ring takes the card's own corners, so no radius is set here: `inherit` took the
+     parent's, which is square. A cover tile is a picture with its count under it, and the
+     ring goes round the picture, which is what has the shape (#167). */
+  .cover-tile.is-menu-target,
+  .cover-tile:focus-visible { outline: none; }
+  .cover-tile.is-menu-target > :first-child,
+  .cover-tile:focus-visible > :first-child {
+    outline: 2px solid var(--accent-ui);
+    outline-offset: 2px;
   }
 
   /* A LONG PRESS MUST NOT ALSO HIGHLIGHT WORDS.
@@ -4118,7 +4149,7 @@
     border-radius: 7px;
     color: var(--on-accent);
   }
-  .merge-row.is-taken .merge-check { background: var(--accent); border-color: var(--accent); }
+  .merge-row.is-taken .merge-check { background: var(--accent-ui); border-color: var(--accent-ui); }
   .merge-check svg { width: 15px; height: 15px; }
   .merge-label {
     display: block;
@@ -5154,7 +5185,7 @@
      RANGED LEFT, BESIDE THE CRUMB — not pushed to the far edge. `margin-left:auto`
      pins the field to the right rail, and at 1440 that leaves it sitting alone with
      four hundred pixels of nothing between it and the thing it belongs to. ---- */
-  .topbar-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; flex: none; }
+  .topbar-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; }
   .crumb {
     border: 0; background: none; padding: 0; cursor: pointer;
     white-space: nowrap;
@@ -5187,9 +5218,11 @@
     max-width: 34ch;
   }
 
+  /* No `min-width: 0` here: the field may not be squeezed below what its input asks for,
+     so at large text it is the crumb's title that shortens (#167). */
   .topbar-search {
     display: flex; align-items: center; gap: 7px;
-    flex: 1; max-width: 520px; min-width: 0;
+    flex: 1; max-width: 520px;
     min-height: 40px; padding: 0 10px;
     border-radius: 12px;
     background: var(--sunk, color-mix(in oklab, var(--ink) 4%, var(--card)));
@@ -5199,7 +5232,7 @@
   .topbar-search > .search-icon { display: inline-flex; color: var(--faint); flex: none; }
   .topbar-search > .search-icon svg { width: 17px; height: 17px; }
   .topbar-search input {
-    flex: 1; min-width: 0;
+    flex: 1; width: 10ch; min-width: 10ch;
     border: 0; outline: 0; background: none; padding: 0 2px;
     font-family: var(--font-ui); font-size: var(--type-display-15);
     color: var(--ink);
@@ -5350,6 +5383,16 @@
   .topbar-add-btn svg { width: 18px; height: 18px; }
   /* icon-only variant (the top-bar search): same accent texture, square footprint */
   .topbar-add-btn.icon-only { width: 38px; padding: 0; justify-content: center; }
+  /* The ? and ⋯ beside Add are quiet keys, so the bar has one red button and it is the
+     one that adds (#167). Add's height, so the row reads level. */
+  .topbar-quiet-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: max(38px, 1.6em); height: max(38px, 1.6em); padding: 0;
+    border: 1.4px solid var(--line); border-radius: 10px 7px 9px 8px / 8px 9px 7px 10px;
+    background: var(--raised); color: var(--ink);
+  }
+  .topbar-quiet-btn:hover { border-color: var(--ink-border); }
+  .topbar-quiet-btn svg { width: 18px; height: 18px; }
   .mobile-topbar { display: none; }
   @media (max-width: 768px) {
     .nav-toggle .tab-label { display: none; }
@@ -6543,6 +6586,9 @@
     flex-wrap: wrap;
     margin: 26px 0 18px;
   }
+  /* A screen whose first thing is not a page header (Home, Profile) keeps the header's gap
+     above it, so every screen starts the same distance under the bar (#167). */
+  .screen-top { margin-top: 26px; }
   .page-header h1 { font-family: var(--font-ui);
  font-style: var(--font-ui-style);
  font-variant-caps: var(--font-ui-caps);
@@ -6761,6 +6807,10 @@
     white-space: nowrap;
   }
   .tp-filter-chip:hover:not(.active) { color: var(--ink); border-color: var(--ink-border); }
+  /* An off chip on the dark ground: --line all but disappears there, and the chip is still
+     a control (#167). `:where` keeps this as weak as the base rule, so a chip that sets its
+     own border goes on doing so. */
+  html[data-theme="dark"] :where(.tp-filter-chip:not(.active)) { border-color: var(--ink-border); }
   /* A starter whose board already exists: the opposite of the filled, chosen one.
      Lighter and dashed in the faint ink, because `--line` on a paper sheet at a
      desk is too pale for a dash to be seen. */
@@ -6844,6 +6894,9 @@
     border: 1.2px solid rgba(41,38,29,.4);
     opacity: .65;
   }
+/* The help sheet's row of colours is a key to read, not a picker: plain dots, side by side (#167). */
+.help-swatches { display: inline-flex; flex-wrap: wrap; gap: 8px; vertical-align: middle; }
+.help-swatches .color-dot { flex: none; opacity: 1; }
   /* The dot's hit box. On a pointer it is exactly the 20px circle, so the filter
      rows and the forms are unchanged to the pixel; the §11 touch pass below
      grows the BOX, never the dot. */
@@ -7913,6 +7966,9 @@ html[data-theme="dark"] .to-top { box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .7
   color: #fff;
 }
 .lightbox-close:hover { background: rgba(0, 0, 0, .55); }
+/* White, like the key it sits in: this ✕ lies on a black backdrop, where the red of the
+   discarding ✕ can hardly be seen and nothing is being discarded (#167). */
+.lightbox-close .icon-x { color: inherit; }
 @keyframes lightbox-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lightbox { animation: none; } }
 
@@ -8080,7 +8136,11 @@ html[data-theme="dark"] .mobile-sheet-card {
      ::before is gone, and what wants a positioned head now is the head sitting
      over a scrolling body. */
   position: relative;
-  display: flex;
+  /* THE PANEL HEAD'S LAYOUT (#167): back, title, ✓ ✕. The two side columns share the
+     spare room equally, which centres a short title; a long one takes the room the
+     emptier side is not using. */
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
@@ -8142,9 +8202,10 @@ html[data-theme="dark"] .mobile-sheet-header {
   flex-shrink: 0;
 }
 .mobile-sheet-close:hover { color: var(--ink); }
-/* The title and its optional sub-line share the middle slot; the flex lives on
-   the pair so the pair is what stretches. */
-.mobile-sheet-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.mobile-sheet-slot { display: flex; align-items: center; min-height: 44px; }
+.mobile-sheet-slot-r { justify-content: flex-end; }
+/* The title and its optional sub-line share the middle column. */
+.mobile-sheet-titles { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; text-align: center; }
 .mobile-sheet-title {
   font-family: var(--font-ui);
   font-style: var(--font-ui-style);
@@ -8154,38 +8215,23 @@ html[data-theme="dark"] .mobile-sheet-header {
   font-weight: 600;
   font-size: var(--type-display-19);
   min-width: 0;
-  /* ONE LINE, ELLIPSISED, ON THE OWNER'S RULING — which overrules the repo's own
-     standing rule for this slot and nowhere else.
-
-     IT WRAPPED AND DID NOT STOP, and the argument for that is written out in
-     `no-truncated-names.test.js`: a truncated name and a short name look alike, so
-     cutting one destroys the thing the line exists to show. Then the add surface
-     started naming the container you chose, and "The Armchair Economist" came down
-     the header three lines deep, pushing the form off a phone screen. The owner,
-     over that screenshot: "the header names can get ellipsis. they do not need to
-     have edgemask sidescroll or infinite wrap. one line is enough."
-
-     WHAT PAYS FOR IT IS THE LINE UNDERNEATH. The same instruction continues: "for
-     second line get the author/director whatever in smaller font." So the header
-     stopped being one ambiguous fact that could not fit and became two that do —
-     which is the argument the panel's own title won this exception on a week
-     earlier, and it is recorded in EXCEPTED beside that one rather than left in a
-     stylesheet nobody diffs.
-
-     NOT A LINE CLAMP. A two-line clamp was here once and was the same bug in a
-     suit — an ellipsis after two lines rather than after one — which is why
-     `clamp-has-a-way-out` counted it. This is a single-line clip, which that
-     ratchet does not count and which the name guard checks the shape of:
-     `overflow: hidden` and `min-width: 0`, or the rest of the title prints over
-     the buttons beside it.
-
-     (And the property is deliberately not spelled out in this comment: the ratchet
-     greps the stylesheet without stripping comments, so naming it here would count
-     as one. Worth knowing before writing about a clamp in CSS.) */
-  white-space: nowrap;
+  /* TWO LINES, THEN AN ELLIPSIS (#167): a sentence such as "Everything that needs work"
+     was cut with the whole sheet empty under it. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: break-word;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.2;
+}
+/* A HEADER THAT NAMES WHAT YOU ARE ADDING TO STAYS ON ONE LINE, on the owner's ruling
+   (ADR-0798): "the header names can get ellipsis. they do not need to have edgemask
+   sidescroll or infinite wrap. one line is enough." The line under it carries the author
+   or director. */
+.mobile-sheet-title.is-one-line {
+  display: block;
+  white-space: nowrap;
 }
 .mobile-sheet-sub {
   font-family: var(--font-mono);
@@ -8218,7 +8264,6 @@ html[data-theme="dark"] .mobile-sheet-header {
   text-transform: none;
   letter-spacing: normal;
 }
-.mobile-sheet-spacer { width: 44px; flex-shrink: 0; }
 
 /* THE DESK HEADER OF THE ADD SURFACE, WHICH IS THE SAME HEADER.
    `.mobile-sheet-title` above carries the owner's ruling and the argument for it;
@@ -8390,6 +8435,7 @@ html[data-theme="dark"] .mobile-sheet-footer {
   .page-header {
     margin: 16px 0 12px;
   }
+  .screen-top { margin-top: 16px; }
   .page-header h1 {
     font-size: var(--type-display-19);
   }
@@ -10479,6 +10525,10 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
     box-shadow: 0 0 0 1.5px var(--card);
     pointer-events: none;
   }
+  /* The dark ground's accent is light enough that white on it falls short; it takes the
+     same writing colour as every other accent fill (#167). */
+  html[data-theme="dark"] .tp-tick-slot.is-armed button,
+  html[data-theme="dark"] .tp-tick-count { color: var(--on-accent); }
 
   .cs-credit-key.is-danger { color: var(--faint); }
   .cs-credit-key.is-danger:hover { background: color-mix(in oklab, var(--error), transparent 90%); color: var(--error); }
@@ -10794,6 +10844,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   border: 0; padding: 0; cursor: pointer; border-radius: 999px;
   overflow: hidden; transition: box-shadow .12s ease;
 }
+/* A dark ground on a dark card is a circle of nearly the same colour: the ring is what says
+   it is there (#167). The accent swatches wear the same one. */
+html[data-theme="dark"] .ground-swatch { border: 1.4px solid var(--ink-border); }
 /* THE THREE SURFACES SURVIVE THE RESHAPING, which is the part that is not
    decoration: a ground is the desk, the furniture and the page, and one flat
    circle would show a third of the decision. They are concentric here rather
@@ -11492,6 +11545,8 @@ button.credit-pill-person:hover, button.credit-pill-work:hover { color: var(--in
 .issue-pill.active .issue-pill-count {
   background: color-mix(in srgb, #000 22%, transparent); color: var(--on-accent);
 }
+/* Under dark writing the plate lightens the fill instead of darkening it. */
+html[data-theme="dark"] .issue-pill.active .issue-pill-count { background: color-mix(in srgb, #fff 22%, transparent); }
 /* A ZERO PILL IS DIMMED, NOT GONE. "None of my people are missing a photo" is the
    state the screen is working towards and worth reading; a pill that vanished at
    zero would take the news with it. Still pressable — a press that lands on an
@@ -12356,6 +12411,8 @@ button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
      content, and a long title at large text was sliced at the top and the bottom. */
   overflow-wrap: anywhere;
 }
+/* This fill darkens towards one corner, so its writing stays light on the dark ground too. */
+html[data-theme="dark"] .anthology-poster-fallback { color: #FBF6EA; }
 .anthology-poster-fallback::before { content: attr(data-title); }
 /* ON THE PAGE the set banner goes across it (#166), as tall as it was at 40em rather than growing with the width
    until it fills the first screen. It is a drawing, so any shape will do; the reader's own poster is a picture and

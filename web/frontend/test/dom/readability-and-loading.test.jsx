@@ -315,11 +315,9 @@ const KNOWN = {
   'danger button label': 3.97, // floor 4.5 — same --error as above
   'danger button label, hovered': 3.55, // floor 4.5 — and its 9% tint under it
   'ok button label, hovered': 3.59, // floor 4.5
-  // THE WORST ONE, and the only one that is an inconsistency rather than a
-  // palette choice: .tp-btn-primary switches its ink to --on-accent-dark in the
-  // dark theme, and .topbar-add-btn — the same accent fill, one bar up — does
-  // not. So the Add button wears cream ink on the LIGHTENED dark-theme accent.
-  'top bar Add label': 2.62, // floor 4.5
+  // The light theme's olive fill at its light end, as the primary button above. The dark
+  // theme, which measured 2.62 with cream ink, takes the dark ink now.
+  'top bar Add label': 3.47, // floor 4.5
   'menu row, current': 2.31, // floor 4.5 — accent ink on a 13% accent tint
   'input border': 2.27, // floor 3.0 (1.4.11)
   'card divider': 1.33, // floor 3.0 — a hairline between rows, not a control edge

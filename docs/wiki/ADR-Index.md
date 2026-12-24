@@ -1182,5 +1182,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0981](ADR-0981-Metadata-Sources-Says-A-Thing-Once-And-A-Failure-Is-Told-In-Words.md): Metadata Sources says a thing once, and a failure is told in words
 - [ADR-0982](ADR-0982-A-Stray-Mark-Is-Highlighted-From-Parts-The-Server-Sends-And-A-Folded-Work-Still-Counts.md): A stray mark is highlighted from parts the server sends, and a folded work still counts
 - [ADR-0983](ADR-0983-Search-Waits-To-Be-Asked-Offers-Only-What-Would-Find-Something-And-Lays-Results-In-A-Grid.md): Search waits to be asked, offers only what would find something, and lays results in a grid
+- [ADR-0984](ADR-0984-Every-Sheet-Is-Answered-In-Its-Head-The-Dark-Accent-Takes-One-Ink-And-The-Key-To-The-Top-Waits-For-An-Upward-Scroll.md): Every sheet is answered in its head, the dark accent takes one ink, and the key to the top waits for an upward scroll
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)
