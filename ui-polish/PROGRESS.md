@@ -62,7 +62,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#326 | Quote and work forms | medium | closed (tippani-app#371) |
 | tippani-app#327 | Share and quote in context | medium | closed (tippani-app#373) |
 | tippani-app#328 | Person and character pages | medium | closed (tippani-app#375) |
-| tippani-app#329 | Import, checks and pending import | medium | open |
+| tippani-app#329 | Import, checks and pending import | medium | closed (tippani-app#377) |
 | tippani-app#330 | Daily quiz and review settings | high | closed (tippani-app#347) |
 | tippani-app#331 | Player and mini player | high | closed (tippani-app#351) |
 | tippani-app#332 | Downloads and audiobook pages | medium | open |
@@ -91,6 +91,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#372 | Language codes and form errors after #326 | low | open |
 | tippani-app#374 | Large text on the share and context screens | low | open |
 | tippani-app#376 | Wording and insets on person pages after #328 | low | open |
+| tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -173,3 +174,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#327 closed (tippani-app#373, e00ec42); filed tippani-app#374. App fixer started on tippani-app#328.
 - 2026-12-24: tippani-app#328 closed (tippani-app#375, 0f6f2d0); filed tippani-app#376. App fixer started on tippani-app#329.
 - 2026-12-24: tippani#164 closed (tippani#194, 10d93c4); filed tippani#195. Server fixer started on tippani#166.
+- 2026-12-24: tippani-app#329 closed (tippani-app#377, ec05c74); filed tippani-app#378. App fixer started on tippani-app#332.
