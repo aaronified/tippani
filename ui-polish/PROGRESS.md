@@ -92,11 +92,11 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#374 | Large text on the share and context screens | low | closed (tippani-app#421) |
 | tippani-app#376 | Wording and insets on person pages after #328 | low | closed (tippani-app#421) |
 | tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | closed (tippani-app#421) |
-| tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | open |
+| tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | open: A-205 needs the owner (rest in tippani-app#423) |
 | tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | closed (tippani-app#401) |
-| tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open |
-| tippani-app#387 | Settings leftovers after #335 | low | open |
-| tippani-app#389 | Statistics and People wording left over after #336 | low | open |
+| tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open: A-211 needs the owner (rest in tippani-app#423) |
+| tippani-app#387 | Settings leftovers after #335 | low | closed (tippani-app#423) |
+| tippani-app#389 | Statistics and People wording left over after #336 | low | open: A-217 needs the owner (rest in tippani-app#423) |
 | tippani-app#391 | Version on failed download and test-server path bug, left after #337 | low | open |
 | tippani-app#393 | Search calls a game studio a director | low | open |
 | tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | open |
@@ -125,6 +125,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | closed (tippani-app#421) |
 | tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | open |
 | tippani-app#424 | Statistics must list games and studios before the next server release (A-268) | medium | open |
+| tippani-app#425 | Plural slips: people chips and the series merge message (A-269, A-270) | low | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -274,3 +275,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#231 merged: W-249..W-254; tippani#206 closed. W-255, W-256 blocked by existing tests. Asked the owner to approve test changes for A-156, A-165, A-181, A-185, A-186, A-188, A-189, W-239 (no answer yet).
 - 2026-12-25: tippani-app#421 merged (3219658f): tippani-app#420, #374, #376, #378 closed. Filed tippani-app#422. App fixer started on tippani-app#380, #385, #387, #389; server fixer on tippani#210, #212, #215 still running. Next free: W-296, A-268, ADR-0148.
 - 2026-12-25: tippani#232 merged (1839da32): tippani#210, #212, #215 closed. Filed tippani#233 and tippani-app#424 (ship the app change before or with the next server release; the server changelog entry about it must be updated then). Server fixer started on tippani#226, #218, #220, #222. Next free: W-300, A-269, ADR-0148.
+- 2026-12-25: tippani-app#423 merged (9023f5f2): A-202..A-204, A-208, A-210, A-212..A-215; tippani-app#387 closed. Blocked by existing tests: A-205, A-211, A-217, A-270. Filed tippani-app#425. App fixer started on tippani-app#424, #391, #393, #394, #396. Next free: W-300, A-271, ADR-0148.
