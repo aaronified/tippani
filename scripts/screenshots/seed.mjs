@@ -748,7 +748,17 @@ async function main() {
     // sending it twice would have the server fetch and store the same photograph again
     // and leave the first copy orphaned in the covers directory.
     for (const [i, kind] of kinds.entries()) {
-      await api('PUT', '/people', { kind, ...body, ...(i === 0 && image_url ? { image_url } : {}) })
+      const row = { kind, ...body }
+      try {
+        await api('PUT', '/people', { ...row, ...(i === 0 && image_url ? { image_url } : {}) })
+      } catch (err) {
+        // 502 is the server saying it could not fetch the picture, and it saved nothing:
+        // save the person without it. Anything else is still fatal.
+        if (!(i === 0 && image_url && err.message.includes('-> 502:'))) throw err
+        artFailures.push(`${p.name} (portrait) — ${err.message}`)
+        image_url = ''
+        await api('PUT', '/people', row)
+      }
     }
     bump('people')
     if (image_url) bump('portraits')

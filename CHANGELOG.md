@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Editing is asked in your language.** The Save and Cancel buttons on a book or film, “played
+  by”, the question about a title you already have, and the hover text on a person’s name were
+  in English (#208).
+
+- **Pills you can press have an edge you can see.** Character and work pills, links on a person
+  or character, and small action buttons had only a faint hairline (#206).
+
+- **The language you pick for a dubbing credit is filled in.** It was drawn like the ones you
+  had not picked (#206).
+
 - **A failed restore or single sign-on says why in your language.** The first-run and sign-in
   screens printed the server's English (#204).
 

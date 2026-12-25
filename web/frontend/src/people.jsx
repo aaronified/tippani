@@ -531,7 +531,7 @@ export function PersonName({ kind, name, person, onOpen, className = 'tp-link', 
         e.stopPropagation()
         onOpen({ kind, name, person })
       }}
-      title={`${name} — details`}
+      title={t('common.person.details.tip', { name })}
     >
       {children || name}
     </button>
@@ -643,7 +643,7 @@ export function PersonChip({ kind, name, person, onOpen, onPress, title, faceNam
     <button
       type="button"
       className={'person-chip tactile' + (sub ? ' is-stacked' : '')}
-      title={title || `${full} — details`}
+      title={title || t('common.person.details.tip', { name: full })}
       // STOPPED WHETHER OR NOT IT OPENS. A chip is drawn inside things that are
       // themselves pressable, and a chip press that also toggled the card under
       // it would be two answers to one click.

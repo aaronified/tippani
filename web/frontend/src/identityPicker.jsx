@@ -38,7 +38,7 @@ import { useMemo, useState } from 'react'
 import { t } from './i18n.js'
 import { personImgURL, usePeople } from './credits.jsx'
 import { Face } from './characterRows.jsx'
-import { FormModal, MonoLabel, NameScroll, useFormHost } from './ui.jsx'
+import { FormModal, MonoLabel, NameScroll, filterChipClass, useFormHost } from './ui.jsx'
 
 const STACK = { display: 'grid', gap: 'var(--row)' }
 
@@ -169,17 +169,20 @@ function PersonPickerBody({ spec, draft, onDraft, blocked, onSubmit }) {
         <>
           <MonoLabel>{t('identity.credit.add.dub.lang.label')}</MonoLabel>
           <div className="cs-pills">
-            {spec.langs.map((l) => (
-              <button
-                key={l}
-                type="button"
-                className={'tp-chip tp-chip-btn' + (fold(draft.lang) === fold(l) ? ' active' : '')}
-                aria-pressed={fold(draft.lang) === fold(l)}
-                onClick={() => onDraft({ ...draft, lang: fold(draft.lang) === fold(l) ? '' : l })}
-              >
-                {l}
-              </button>
-            ))}
+            {spec.langs.map((l) => {
+              const on = fold(draft.lang) === fold(l)
+              return (
+                <button
+                  key={l}
+                  type="button"
+                  className={filterChipClass(on)}
+                  aria-pressed={on}
+                  onClick={() => onDraft({ ...draft, lang: on ? '' : l })}
+                >
+                  {l}
+                </button>
+              )
+            })}
           </div>
           <PickerField
             label={t('identity.picker.lang.other')}

@@ -432,7 +432,7 @@ function EditWorkModal({ kind, id, title, onDone, onCancel }) {
       {err ? (
         <ErrorText>{err}</ErrorText>
       ) : !row ? (
-        <p className="microcopy">loading…</p>
+        <p className="microcopy">{t('common.state.loading')}</p>
       ) : (
         <EditBook book={row} onSaved={onDone} onCancel={onCancel} />
       )}
@@ -648,10 +648,10 @@ export function EditBook({ book, onSaved, onCancel }) {
         {/* Greyed until the must-fill field has a value: an empty title would
             be refused by the handler anyway, so the button says so first. */}
         <button className={PRIMARY} disabled={busy || !title.trim()}>
-          Save
+          {t('common.action.save.label')}
         </button>
         <GhostButton type="button" onClick={onCancel}>
-          Cancel
+          {t('common.action.cancel.label')}
         </GhostButton>
       </div>
     </form>

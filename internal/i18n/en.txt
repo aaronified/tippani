@@ -720,6 +720,8 @@ common.group.none.label = None
 common.group.decade.label = {year}s
 # The tooltip on a group heading that names a person.
 common.person.open.tip = Open this person's details
+# The hover text on a person's or character's name or chip.
+common.person.details.tip = {name} — details
 
 # --- the in-progress cap. Starting one more than the shelf holds asks first.
 # {verb} is the in-progress word for the medium — reading, watching, playing.
@@ -2564,6 +2566,9 @@ movies.export.count.games.other = {n} games
 
 # A LOOKUP THAT FOUND SOMETHING YOU ALREADY HAVE. The two ways out are named
 # rather than implied: fill the gaps in what you have, or keep them apart.
+# Asked when the picked title is already in the library. {name} and {title} are both that
+# title; {name} is drawn bold.
+movies.duplicate.lead = You already have a title named “{name}”. Enrich it with this metadata (keeps its dialogues), or add “{title}” as a separate title.
 movies.duplicate.poster.yes = has poster
 movies.duplicate.poster.no = no poster
 movies.duplicate.enrich.label = Enrich this
