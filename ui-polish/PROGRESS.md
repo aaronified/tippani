@@ -82,26 +82,26 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#350 | Statistics breaks at large text and in Bengali | high | closed (tippani-app#354) |
 | tippani-app#352 | Library at 150%: add button covers the controls | medium | closed (tippani-app#409) |
 | tippani-app#355 | Selected chip layout check at 200% | low | closed (tippani-app#411) |
-| tippani-app#357 | Catalogue, Quotes board and Anthologies | medium | open: only A-156, needs the owner (rest in tippani-app#412) |
-| tippani-app#358 | Lookup and server settings screens | medium | open: only A-165, needs the owner (rest in tippani-app#415) |
+| tippani-app#357 | Catalogue, Quotes board and Anthologies | medium | closed (tippani-app#440) |
+| tippani-app#358 | Lookup and server settings screens | medium | closed (tippani-app#440) |
 | tippani-app#360 | Continue listening cuts a long title | medium | closed (tippani-app#417) |
 | tippani-app#361 | A refused offline change is not shown | medium | closed (tippani-app#417) |
-| tippani-app#368 | Tag and board leftovers after #324 | low | open: only A-181, needs the owner (rest in tippani-app#419) |
-| tippani-app#370 | Speaker naming and right-to-left bars after #325 | low | open: A-185, part of A-186, needs the owner (rest in tippani-app#419) |
-| tippani-app#372 | Language codes and form errors after #326 | low | open: A-188, A-189, need the owner (rest in tippani-app#419) |
+| tippani-app#368 | Tag and board leftovers after #324 | low | closed (tippani-app#440) |
+| tippani-app#370 | Speaker naming and right-to-left bars after #325 | low | closed (tippani-app#440) |
+| tippani-app#372 | Language codes and form errors after #326 | low | closed (tippani-app#440) |
 | tippani-app#374 | Large text on the share and context screens | low | closed (tippani-app#421) |
 | tippani-app#376 | Wording and insets on person pages after #328 | low | closed (tippani-app#421) |
 | tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | closed (tippani-app#421) |
-| tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | open: A-205 needs the owner (rest in tippani-app#423) |
+| tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | closed (tippani-app#440) |
 | tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | closed (tippani-app#401) |
-| tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open: A-211 needs the owner (rest in tippani-app#423) |
+| tippani-app#385 | Dictionary sheet leftovers after #334 | medium | closed (tippani-app#440) |
 | tippani-app#387 | Settings leftovers after #335 | low | closed (tippani-app#423) |
-| tippani-app#389 | Statistics and People wording left over after #336 | low | open: A-217 needs the owner (rest in tippani-app#423) |
+| tippani-app#389 | Statistics and People wording left over after #336 | low | closed (tippani-app#440) |
 | tippani-app#391 | Version on failed download and test-server path bug, left after #337 | low | closed (tippani-app#426) |
 | tippani-app#393 | Search calls a game studio a director | low | closed (tippani-app#426) |
 | tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | closed (tippani-app#426) |
 | tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | closed (tippani-app#426) |
-| tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open: A-228 title, A-229, A-231 need the owner (rest in tippani-app#428) |
+| tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open: only A-231 (owner's call on flutter_localizations) |
 | tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | closed (tippani-app#428) |
 | tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | closed (tippani-app#404) |
 | tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | closed (tippani-app#428) |
@@ -118,7 +118,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#226 | Leftovers after #193: capture memory lost on save, Checks count noun, dead code (W-285..W-288) | medium | closed (tippani#234) |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
-| tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open: only the deleted-quote case, needs the owner (rest in tippani-app#428) |
+| tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | closed (tippani-app#440) |
 | tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | closed (tippani-app#430) |
 | tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open: A-257 English server sentences need a server change (rest in tippani-app#430) |
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | closed (tippani-app#432) |
@@ -184,6 +184,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani-app#435 | Playing a line clips its first or last sound (A-281) | high | closed (tippani-app#438), not tried on a phone |
 | tippani-app#436 | Small leftovers (A-282..A-285) | low | open |
 | tippani-app#439 | Whole-portion Listen has no room at its ends (A-286) | low | open |
+| tippani-app#441 | Small leftovers after tippani-app#440 (A-287..A-290) | low | open |
 
 ## Log
 
@@ -330,3 +331,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: merged tippani-app#437 (c9054bbe, closes #433) and #438 (6c3c12ea, closes #435). Neither tried on a phone. Leftover A-286 filed as tippani-app#439. Unchecked report from the fixer: the shared proxy log showed lookup hosts while tests ran (may be the server agent's runs). Next app fixer: the 12 approved test-line items. Next free: A-287, W-318.
 - 2026-12-25: merged tippani#242 (6a55c743, closes #241). Leftovers filed as tippani#245 (W-318..W-322). tippani#244 (W-315, W-316) verified by reading, changelog clash resolved, waiting for CI. Server ADR-0990 used, next free 0991. Next free: A-287, W-323.
 - 2026-12-25: merged tippani#244 (c8bc2230; W-315, W-316). Whole fetch against live Wikipedia not run (429 here). W-317 stays open on tippani#243. Next server fixer: the 8 approved test-line items (W-239, W-255, W-256, W-274, W-275, W-276, W-284, W-290).
+- 2026-12-25: merged tippani-app#440 (e9452ec6; the 12 approved app items). ADR-0151 used, next free 0152. Stopped three flutter_tester processes left by earlier fixers. Next free: A-291, W-323.
