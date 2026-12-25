@@ -111,6 +111,7 @@ type Server struct {
 	authorLinks    func(ctx context.Context, name string) (map[string]string, error)
 	actorLinks     func(ctx context.Context, t *metadata.TMDB, name string) (map[string]string, error)
 	resolveAuthor  func(ctx context.Context, name string, bookTitles []string) (metadata.AuthorResolution, error)
+	resolveFigure  func(ctx context.Context, name string) (metadata.AuthorResolution, error) // a speaker, by name
 
 	// booksLookup remembers the most recent POST /books/lookup outcome for
 	// GET /metadata/status; nil = never tried. In-memory by design (§10).
@@ -260,6 +261,7 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 			return t.PersonLinks(ctx, name)
 		},
 		resolveAuthor: metadata.ResolveAuthor,
+		resolveFigure: metadata.ResolvePublicFigure,
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
 		grimHTTP:      abs.NewHTTPClient(),
