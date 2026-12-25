@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Small labels are easier to read in Bengali.** Those over the boxes on the sign-in and
+  first-run screens, and elsewhere, are a size bigger (#230).
+
+- **Hindi and other Devanagari words stay joined in the English app,** in small labels and on
+  the share picture (#230).
+
+- **The search box for people and characters stays usable on a phone at large text.** In Bengali
+  it was squeezed to a sliver; it now takes a line of its own when there is no room (#230).
+
+- **Too many tries at single sign-on are answered with a sentence.** The browser showed a line
+  of code instead (#230).
+
+- **A failed single sign-on account link says why on Profile** (#230).
+
+- **The reason a lookup failed is in Bengali when the app is.** It was printed in English
+  (#225).
+
+- **Fetching one person while the source is down says the lookup failed.** It ended with nothing
+  said (#225).
+
+- **A build from a branch has no “v” before its name** beside Settings in the menu (#224).
+
+- **The Light, Dark and Accent buttons share one line on a phone.** Accent had dropped to a line
+  of its own on the Settings page (#224).
+
+- **A saved Bengali word is as bold as an English one.** Other bold Bengali text is heavier too
+  (#224).
+
 - **The next capture remembers the last one.** The colour and tags you used were forgotten as
   soon as you saved. They come back now, and when you press Add away from a book, the one you
   were capturing from is offered under Last time for half an hour (#226).

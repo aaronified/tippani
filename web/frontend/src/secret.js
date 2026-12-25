@@ -75,6 +75,8 @@ const SIGN_ON_PROBLEMS = {
   "the provider's answer could not be verified": 'error.signin.sso.unverified',
   'that identity is already linked to another account': 'error.signin.sso.taken',
   'no account is linked to this identity; sign in with a password and link it from Profile': 'error.signin.sso.no-account',
+  'too many attempts; try again later': 'error.signin.too-many',
+  'too many sign-ins in progress; try again shortly': 'error.signin.too-many',
 }
 
 export function signOnProblem(words) {
@@ -84,6 +86,12 @@ export function signOnProblem(words) {
   if (refused) return { key: 'error.signin.sso.refused', vars: { code: refused[1] } }
   return { key: SIGN_ON_PROBLEMS[words] || 'error.signin.sso.failed' }
 }
+
+// signOnProblemHere — the refusal this page's address carries, or null. The
+// sign-in page and Profile both ask: a failed account link comes back to
+// /profile (W-292).
+export const signOnProblemHere = () =>
+  signOnProblem(new URLSearchParams(globalThis.location?.search || '').get('oidc_error') || '')
 
 // restoreProblemKey — why a restore on the first-run screen was refused, by the
 // status and, where one status covers several refusals, the server's words.

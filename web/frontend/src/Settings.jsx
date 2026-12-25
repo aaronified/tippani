@@ -1270,22 +1270,6 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
   // syncing off. One three-way control maps 1:1 onto what is stored: light, dark, system.
   const { materialSet, theme: themePref, accent, groundLight, groundDark } =
     JSON.parse(useSyncExternalStore(watchTheme, appliedTheme))
-  // Its own writer, for the reason `saveContrast` documents: `persist` re-sends
-  // every theme field on any change, so a preference travelling in that object is
-  // wiped by an unrelated accent click.
-  
-  
-  // The reader's edits to what each material does with light. NOT in `persist`,
-  // and for the reason that function documents about contrast: it re-sends every
-  // theme field on any change, so a preference riding in that object is wiped by
-  // an unrelated accent click. One writer per concern.
-  
-  // THE FOUR SURFACES' OWN MATERIALS, in SLOTS order, '' where the set's own is worn. One write per change, to the
-  // preference the server already stores it under.
-  
-  
-  
-  
   // WHICH OF THE THREE COLOUR DOORS IS OPEN, or null. One panel and not three:
   // they ask the same question about three different things, and three components
   // would be three places for that question to drift.
@@ -1295,21 +1279,11 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
   // the session user stays current, and PUTs it. Every field rides along so changing
   // one never resets another — a full-state save means a field left out is a field
   // cleared.
-  // CONTRAST DOES NOT RIDE IN persist, and the reason is one line below it: that
-  // function re-sends every theme field on any change, so a preference travelling
-  // in the same object is wiped by an unrelated accent click. applyLabels' own
-  // note says the same thing about the same hazard. The endpoint takes a partial
-  // — its patch shape is pointers — so sending the one field changes the one
-  // field.
-  
-
   // THE GROUNDS RIDE IN persist, AND THEY HAVE TO. That function re-sends every
   // theme field on any change and then calls applyTheme with the result — so a
   // ground left out of the object would be read back as unset and fall to the
   // shipped one, which means picking Sepia and then clicking an accent would put
-  // you back on Cream with nothing saying why. Contrast escapes this by not going
-  // through persist at all; the grounds cannot, because they are part of the same
-  // full-state save the theme is.
+  // you back on Cream with nothing saying why.
   function persist(next) {
     // The slot overrides ride along (read off what is applied), or the full-state applyTheme below would put every
     // slot back on the set's own material.
@@ -1340,22 +1314,15 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
   const doorName = (key, name) => (isChanged(prefs, key) ? t('settings.changed.mark.aria', { name }) : name)
   const doorDot = (key) => isChanged(prefs, key) && <span className="pref-row-dot" aria-hidden="true" />
 
-  // ── THE PHONE INDEX'S TWO SLICES ────────────────────────────────────────────
+  // ── THE TWO SLICES ──────────────────────────────────────────────────────────
   //
   // Declared before `colourDoors` is USED but after it is defined, which is why
   // this branch sits below the helper rather than at the top of the component:
   // an early return above a `const` arrow would reach it in its own dead zone.
   //
-  // THEME: the mode and the colours, which are the two rows this section exists
-  // for. Everything else here — the material set, its five physics dials, the
-  // saved looks, the cover sizes — is either a once-ever decision or a
-  // fine-tuning pass, and neither is what a reader opens Settings on a phone to
-  // do. The owner named exactly this pair: "dark/light/match toggle + accent
-  // colour".
-  //
-  // LANGUAGE: the interface language and the face it is drawn in. `FontSections`
-  // answers for the face, with its own `compact`, so the row a reader gets is the
-  // section's row — uploads, script warning and optimistic apply included.
+  // `part="lang"` is the interface language. Anything else is the theme: the
+  // mode, the material set and the colours. The phone index's cards and the
+  // sections they open draw these same rows.
   const compactSlice = () => part === 'lang' ? (
     <>
       <PrefRow

@@ -2497,7 +2497,6 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
           {mobile && (
             <input
               className="tp-input w-auto"
-              style={{ minWidth: 0, flex: '1 1 8em' }}
               placeholder={t('metadata.search.placeholder')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -3103,7 +3102,6 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
           {mobile && (
             <input
               className="tp-input w-auto"
-              style={{ minWidth: 0, flex: '1 1 8em' }}
               placeholder={t('metadata.search.placeholder')}
               value={q}
               onChange={(e) => setQ(e.target.value)}

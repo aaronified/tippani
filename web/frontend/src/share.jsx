@@ -476,8 +476,7 @@ export function quoteShare({
   };
 }
 
-// Parts that start unchecked in the share dialog. See shareDefaults, which is
-// where both the dialog and the cards' one-tap copy read it.
+// Parts that start unchecked in the share dialog. shareDefaults reads it.
 //
 // THE WORK'S OWN YEAR JOINED THEM, on the owner's ask: "except for the quote
 // annotations, others do not need year of writing/shooting/recording etc. as
@@ -517,29 +516,10 @@ function fieldsOf(share) {
 }
 
 // shareDefaults is the tick state a freshly-opened share dialog starts in:
-// everything the payload carries, minus the two parts that are factual noise to
-// a reader (see SHARE_OFF_BY_DEFAULT). Exported because the card's one-tap copy
-// has to produce the same quote the dialog would — a copy button that silently
-// drops the author, or keeps a page number the dialog hides, is a second
-// definition of "this quote, written out".
-export function shareDefaults(share) {
+// everything the payload carries, minus the parts that are factual noise to a
+// reader (see SHARE_OFF_BY_DEFAULT).
+function shareDefaults(share) {
   return Object.fromEntries(fieldsOf(share).map((f) => [f.id, !SHARE_OFF_BY_DEFAULT.has(f.id)]));
-}
-
-// copyQuote puts one quote on the clipboard, plain — the quote, the credit, the
-// note and the tags, with no markdown or WhatsApp syntax wrapped round any of
-// it. The dialog opens on WhatsApp because somebody who went there is choosing
-// where it is going; somebody who tapped a copy glyph on a card is not, and
-// asterisks land as asterisks everywhere except the one app that eats them.
-//
-// Toasts rather than a silent result: copyText falls back to execCommand on the
-// insecure origins where navigator.clipboard does not exist, and if even that
-// fails the only honest thing is to say so rather than leave somebody pasting an
-// old clipboard into a message.
-export async function copyQuote(share) {
-  const ok = await copyText(buildShareText(share, shareDefaults(share), "plaintext"));
-  toast(t(ok ? "common.toast.copied" : "error.copy.generic"));
-  return ok;
 }
 
 // ---- text generation (source per format) -------------------------------

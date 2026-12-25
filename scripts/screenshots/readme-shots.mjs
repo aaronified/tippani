@@ -8,8 +8,8 @@
 // before the browser opens: 0379e1a5 lists what was changed, bfad2a5f which four
 // favourites it keeps, and a09f2527 which lines of The Idiot the anthology holds. It restores nothing and writes no
 // note. It sets the skin each shot
-// names, answers Daily Quiz cards only to bring a chosen card to the top of the
-// deck, and imports readme-import-sample.txt for the import shot.
+// names and answers Daily Quiz cards only to bring a chosen card to the top of the
+// deck.
 //
 // WHAT IS LEGIBLE IS PUBLIC DOMAIN, WITH TWO NAMED EXCEPTIONS. A README is a public
 // page, so every shot that prints quote text frames public-domain text: Bhagat
@@ -42,19 +42,17 @@
 // left as supplied and are not this script's: the suppliers' logos under
 // docs/img/providers, and docs/img/homepage-widget.png, the owner's own screenshot
 // of the gethomepage widget (its phone's metadata stripped, its pixels untouched).
-// The six screens are JPEG at the size they were shot, the eight feature crops JPEG
+// The six screens are JPEG at the size they were shot, the seven feature crops JPEG
 // at twice the density and no wider than 1040px, and the wordmark PNG on a clear
 // ground. Chrome encodes and scales them itself, on a canvas.
 // --look also writes each framed feature shot's whole page as look-*.png, so a crop is
 // chosen by looking at it.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer-core'
 import { HARNESS_ACCOUNT, ensureSession, findBrowser, launchOptions } from './capture.mjs'
 import { screenVerbs } from '../../web/frontend/test/journeys/harness/screen.mjs'
 
-const here = dirname(fileURLToPath(import.meta.url))
 const opts = { baseUrl: 'http://127.0.0.1:8151', out: './readme-out', only: null, look: false }
 for (let i = 2; i < process.argv.length; i++) {
   const next = () => process.argv[++i]
@@ -337,19 +335,6 @@ const SHOTS = [
     await choose('Image theme', 'Dark')
     await sleep(1800)
   }, frame: async () => frameOf([await page.$('[role="dialog"] canvas')], { pad: 0 }) },
-  // THE QUEUE, NOT THE DROP WELL. The claim is that imports wait for approval, and
-  // the file is dropped the way a reader drops one, through ＋ Add › Files.
-  { name: 'feature-import', skin: PAPER, go: async () => {
-    await open('/', { viewport: CROP, scale: 2 })
-    await press('Add or capture')
-    await press('Files')
-    await sleep(800)
-    const input = await page.$('[role="dialog"] input[type="file"]')
-    if (!input) throw new Error('the Files door has no file input')
-    await input.uploadFile(join(here, 'readme-import-sample.txt'))
-    await sleep(3500)
-    await open('/pending', { viewport: CROP, scale: 2 })
-  }, frame: async () => frameOf([await page.$('[data-screen-label]')], { pad: 16, maxHeight: 700 }) },
   { name: 'feature-language', skin: PAPER, go: () => open('/quotes/2', { viewport: CROP, scale: 2 }),
     frame: async () => frameOf((await page.$$('[data-screen-label] .hand-card')).slice(0, 6)) },
 ]

@@ -130,8 +130,8 @@ locale.pseudo.name = Pseudo
 # ===========================================================================
 
 # ---------------------------------------------------------------------------
-# nav.* — routes.js. The tab names, the desktop strip's hover labels, the phone
-# bar's screen-reader names, and the four Settings → Features rows.
+# nav.* — routes.js. The tab names, the phone bar's screen-reader names, and the
+# four Settings → Features rows.
 #
 # One tab has ONE name: four hand-maintained lists in routes.js, help.jsx's
 # section titles, the Settings Features card and the bin's back link all point
@@ -139,22 +139,14 @@ locale.pseudo.name = Pseudo
 # ---------------------------------------------------------------------------
 
 nav.tab.home.label = Home
-# Hover label on the desktop strip, which collapses to icons.
-nav.tab.home.tip = Today's review
 nav.tab.library.label = Library
-nav.tab.library.tip = Your books
 # The films / shows / games section. Its URL is /catalogue.
 nav.tab.movies.label = Catalogue
-nav.tab.movies.tip = Films, shows and games
 nav.tab.quotes.label = Quotes
-nav.tab.quotes.tip = Lines from anywhere else
 nav.tab.anthologies.label = Anthologies
-nav.tab.anthologies.tip = Quotes you have gathered
 nav.tab.tags.label = Tags
 nav.tab.metadata.label = Metadata
-nav.tab.metadata.tip = Covers, people and duplicates
 nav.tab.settings.label = Settings
-nav.tab.settings.tip = Appearance, keys, backups
 nav.tab.search.label = Search
 
 # The floating phone nav is icon-only, so each row's name is read aloud rather
@@ -2293,6 +2285,9 @@ error.validate.target-required = Pick a book, film or show
 error.validate.season-required = An episode needs its season
 
 error.lookup.failed = lookup failed
+# The server's two sentences for a lookup that failed, said again here so they follow the language.
+error.lookup.retry = lookup failed — try again in a moment
+error.lookup.quota = Google Books' shared quota is used up — add a free key in Metadata › Sources
 error.add.book = could not add book
 error.add.title = could not add title
 error.enrich.title = could not enrich that title

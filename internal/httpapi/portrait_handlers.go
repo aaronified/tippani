@@ -120,6 +120,10 @@ func (s *Server) portraitByName(ctx context.Context, uid int64, kind, name strin
 		return portraitFind{}, &refusal{http.StatusBadGateway, errPortraitLookup}
 	}
 	if !found.pinned() {
+		// A supplier that did not answer has not said there is nobody (W-281).
+		if found.unanswered != nil {
+			return portraitFind{}, &refusal{http.StatusBadGateway, errPortraitLookup}
+		}
 		return found, nil
 	}
 	pid, err := s.personRowByName(uid, name)
@@ -153,6 +157,9 @@ type portraitFind struct {
 	signatureData   []byte
 	signature       string
 	signatureSource string
+	// unanswered is set when an actor's, director's or company's supplier was
+	// asked and did not answer: what is here is then only what the library held.
+	unanswered error
 }
 
 // pinned is whether the resolve found anything to write on a record. Links alone
@@ -169,7 +176,7 @@ func (s *Server) findPortrait(ctx context.Context, uid int64, kind, name string)
 	var f portraitFind
 	var imageURL, signatureURL string
 	var err error
-	f.source, f.sourceID, imageURL, f.bio, f.born, f.died, f.links, signatureURL, _, err = s.resolvePersonPortrait(ctx, uid, kind, name)
+	f.source, f.sourceID, imageURL, f.bio, f.born, f.died, f.links, signatureURL, f.unanswered, err = s.resolvePersonPortrait(ctx, uid, kind, name)
 	if err != nil {
 		// Only the author (Open Library) path returns a hard error here — the
 		// actor/director paths degrade to best-effort. The client sees a generic
@@ -177,6 +184,9 @@ func (s *Server) findPortrait(ctx context.Context, uid int64, kind, name string)
 		// no error: logOutwardFailure says why).
 		logOutwardFailure(olog.CodePeopleLookupFailed, err, "[people] portrait kind=%s name=%q failed: %v", kind, name, err)
 		return portraitFind{}, err
+	}
+	if f.unanswered != nil {
+		logOutwardFailure(olog.CodePeopleLookupFailed, f.unanswered, "[people] portrait kind=%s name=%q: the supplier did not answer: %v", kind, name, f.unanswered)
 	}
 	// Download the portrait through the API-host allowlist (image.tmdb.org,
 	// artworks.thetvdb.com, covers.openlibrary.org, commons/upload.wikimedia.org

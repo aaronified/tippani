@@ -123,7 +123,7 @@ import { PageHelp, ScreenHelpSheet } from './help.jsx'
 import { formatDate, t, tNodes } from './i18n.js'
 import ProxyNotice from './proxyNotice.jsx'
 import { UserAvatar } from './avatar.jsx'
-import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, restoreProblemKey, signInProblemKey, signOnProblem, sniffArchiveKey } from './secret.js'
+import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, restoreProblemKey, signInProblemKey, signOnProblemHere, sniffArchiveKey } from './secret.js'
 import { bookPasses, moviePasses } from './libraryGaps.js'
 
 // DEMO: the read-only GitHub Pages build (VITE_DEMO=1). A fetch shim (demo/
@@ -779,7 +779,7 @@ function BusyScreen({ code, onAnswered }) {
 // navigation rather than a fetch: the provider has to see the browser, and it
 // sends it back to "/" signed in, or with ?oidc_error=… saying why not.
 function SingleSignOnButton({ name }) {
-  const problem = signOnProblem(new URLSearchParams(globalThis.location?.search || '').get('oidc_error') || '')
+  const problem = signOnProblemHere()
   return (
     <div className="mt-3">
       <FilmButton type="button" className="w-full" onClick={() => globalThis.location.assign(apiURL('/auth/oidc/login'))}>
@@ -925,7 +925,11 @@ export function navBadge(key, { stats, metaIssues, version } = {}) {
   // A build with no release number says nothing: "vdev" is a build's name, not a
   // thing about the reader's settings.
   // The label writes the "v", and a build stamped VERSION=v1.2.3 (the Makefile's own example) already carries one.
-  if (key === 'settings' && version && version !== 'dev') return t('shell.drawer.settings.version.label', { version: version.replace(/^v(?=\d)/, '') })
+  if (key === 'settings' && version && version !== 'dev') {
+    const bare = version.replace(/^v(?=\d)/, '')
+    // A build from a branch is stamped edge.<branch>.<commit>, which takes no "v" (W-277).
+    return /^\d/.test(bare) ? t('shell.drawer.settings.version.label', { version: bare }) : bare
+  }
   return null
 }
 
@@ -1840,12 +1844,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
     return () => root.removeAttribute('data-scroll')
   }, [screenOwnsScroll])
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // Whether the top bar's Search ignores where you are. A standing preference,
-  // so it is persisted rather than per-visit: a reader who searches everything
-  // does so every time, and having to re-declare it after each reload would
-  // make the gesture worse than the behaviour it replaces. Toggled by
-  // right-clicking the search button — see toggleGlobalSearch.
-  const [globalSearch, setGlobalSearch] = usePersistedState('tippani:search:global', false)
+  // Whether the Search button ignores where you are. The right-click that set it
+  // is gone (ADR-0687), so it is only read: a browser that stored it keeps it.
+  const [globalSearch] = usePersistedState('tippani:search:global', false)
   // The single "＋ Add" surface (§7 One "＋ Add"): book · film · quote · import.
   // 1.4.1 made it the ONLY one — the Library and Catalogue page headers had their
   // own ＋, and a book's own page had a separate "Add annotation" modal, so there
@@ -2122,19 +2123,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       default: break
     }
   }), [tab, detail, globalSearch]) // eslint-disable-line react-hooks/exhaustive-deps
-  // RIGHT-CLICK ONLY, WITH NO ON-SCREEN AFFORDANCE, and that cost is accepted
-  // rather than overlooked: a visible switch for this would be a permanent
-  // control in the busiest row of the app, answering a question most readers
-  // never ask. It is documented where the app documents its other invisible
-  // gestures — help.jsx and the UI glossary. The globe is the feedback: once it
-  // is on, the button says so every time you look at it.
-  const toggleGlobalSearch = () => {
-    setGlobalSearch((g) => {
-      toast(g ? 'searching where you are' : 'searching everything')
-      return !g
-    })
-  }
-
   const logout = () => signOut(onLogout)
 
   // Which sections this reader has left switched on (Settings → Features),
