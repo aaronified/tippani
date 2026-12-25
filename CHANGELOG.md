@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A translation engine started by a wrapper script is now stopped with the script,** on Linux.
+  Before, stopping the script left the engine running, and the translation never finished.
+
 - **The boxes on an anthology's waiting passages can be told apart by a screen reader.** Each is
   named “Add this passage” and then the passage itself (#222).
 
