@@ -97,10 +97,10 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open: A-211 needs the owner (rest in tippani-app#423) |
 | tippani-app#387 | Settings leftovers after #335 | low | closed (tippani-app#423) |
 | tippani-app#389 | Statistics and People wording left over after #336 | low | open: A-217 needs the owner (rest in tippani-app#423) |
-| tippani-app#391 | Version on failed download and test-server path bug, left after #337 | low | open |
-| tippani-app#393 | Search calls a game studio a director | low | open |
-| tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | open |
-| tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | open |
+| tippani-app#391 | Version on failed download and test-server path bug, left after #337 | low | closed (tippani-app#426) |
+| tippani-app#393 | Search calls a game studio a director | low | closed (tippani-app#426) |
+| tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | closed (tippani-app#426) |
+| tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | closed (tippani-app#426) |
 | tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open |
 | tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | open |
 | tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | closed (tippani-app#404) |
@@ -124,8 +124,9 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
 | tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | closed (tippani-app#421) |
 | tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | open |
-| tippani-app#424 | Statistics must list games and studios before the next server release (A-268) | medium | open |
+| tippani-app#424 | Statistics must list games and studios before the next server release (A-268) | medium | closed (tippani-app#426) |
 | tippani-app#425 | Plural slips: people chips and the series merge message (A-269, A-270) | low | open |
+| tippani-app#427 | Small leftovers after tippani-app#426 (A-271..A-274) | low | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -278,3 +279,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#232 merged (1839da32): tippani#210, #212, #215 closed. Filed tippani#233 and tippani-app#424 (ship the app change before or with the next server release; the server changelog entry about it must be updated then). Server fixer started on tippani#226, #218, #220, #222. Next free: W-300, A-269, ADR-0148.
 - 2026-12-25: tippani-app#423 merged (9023f5f2): A-202..A-204, A-208, A-210, A-212..A-215; tippani-app#387 closed. Blocked by existing tests: A-205, A-211, A-217, A-270. Filed tippani-app#425. App fixer started on tippani-app#424, #391, #393, #394, #396. Next free: W-300, A-271, ADR-0148.
 - 2026-12-25: tippani#234 merged (849ae952): W-268..W-273, W-285..W-288; tippani#218, #220, #226 closed. Blocked by existing tests: also W-274..W-276. Filed tippani#235. Server fixer started on tippani#230, #224, #225. Next free: W-304, A-271, ADR-0148.
+- 2026-12-25: tippani-app#426 merged (7fb83449): tippani-app#424, #391, #393, #394, #396 closed. An app release is needed before or with the next server release (statistics games). Filed tippani-app#427. App fixer started on tippani-app#400, #403, #398, #406, #427; A-231 needs the owner. Next free: W-304, A-275, ADR-0149.
