@@ -111,7 +111,7 @@ it('gives a lone work the whole row', async () => {
 it('keeps Checks lit on the page own address', async () => {
   await app.goto('/cleanup')
   await app.see('select all')
-  expect(await app.chosen('Checks')).toBe(true)
+  expect(await app.chosen('Checks 7')).toBe(true)
 })
 
 const tick = () => app.page.$eval('::-p-aria([name="Save"][role="button"])', (b) => getComputedStyle(b).backgroundColor)
