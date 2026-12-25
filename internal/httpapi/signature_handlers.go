@@ -300,7 +300,7 @@ func (s *Server) handleSignatureFetch(w http.ResponseWriter, r *http.Request) {
 	}
 	jobSubject(r.Context(), p.Name)
 	kind := s.fetchKind(uid, id)
-	_, _, _, _, _, _, _, signatureURL, err := s.resolvePersonPortrait(r.Context(), uid, kind, p.Name)
+	_, _, _, _, _, _, _, signatureURL, _, err := s.resolvePersonPortrait(r.Context(), uid, kind, p.Name)
 	if err != nil {
 		logOutwardFailure(olog.CodePeopleLookupFailed, err, "[people] signature kind=%s name=%q failed: %v", kind, p.Name, err)
 		writeErr(w, http.StatusBadGateway, errPortraitLookup)

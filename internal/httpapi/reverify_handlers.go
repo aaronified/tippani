@@ -1106,7 +1106,7 @@ func storedPersonFields(p personRow) map[string]any {
 func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name string) reverifyItem {
 	it := reverifyItem{Type: "person", Kind: kind, Name: name, Title: name, Status: "ok", Diffs: []fieldDiff{}}
 	if !validPersonKind(kind) || name == "" {
-		it.Status, it.Error = "not_found", "kind must be author, actor or director, with a name"
+		it.Status, it.Error = "not_found", "kind must be "+personKindsList+", with a name"
 		return it
 	}
 	p, ok := s.getPersonFold(uid, kind, name)
@@ -1132,12 +1132,17 @@ func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name strin
 	// the stored cast (no network), an author via Open Library disambiguated by
 	// their books. Links come back only for authors; actor links stay the
 	// People console's job (a by-name TMDB search could drift to a namesake).
-	source, sourceID, imageURL, bio, born, died, links, _, rerr := s.resolvePersonPortrait(ctx, uid, kind, name)
+	source, sourceID, imageURL, bio, born, died, links, _, unanswered, rerr := s.resolvePersonPortrait(ctx, uid, kind, name)
 	if rerr != nil {
 		it.Status, it.Error = "fetch_failed", reverifyLookupError("person", rerr)
 		return it
 	}
 	if source == "" && imageURL == "" && len(links) == 0 && bio == "" && born == "" && died == "" {
+		// A supplier that did not answer has not said there is nobody.
+		if unanswered != nil {
+			it.Status, it.Error = "fetch_failed", reverifyLookupError("person", unanswered)
+			return it
+		}
 		// Not "ok": an ok item with no diffs is counted as up to date, and
 		// nothing about this person was compared. And "no match" only where
 		// somebody was asked.
@@ -1182,6 +1187,12 @@ func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name strin
 	}
 	if died != "" && strings.TrimSpace(p.Died) == "" {
 		d = append(d, fieldDiff{Field: "died", Stored: st["died"], Fresh: died})
+	}
+	// With nothing to propose from what the library already held, an unanswered
+	// supplier means nothing was compared, so it is not "up to date" either.
+	if len(d) == 0 && unanswered != nil {
+		it.Status, it.Error = "fetch_failed", reverifyLookupError("person", unanswered)
+		return it
 	}
 	it.Diffs = d
 	return it
@@ -1918,7 +1929,7 @@ func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[
 // fresh links: resolvePersonPortrait returns them with the identity it found.
 func (s *Server) applyReverifyPerson(ctx context.Context, uid int64, kind, name string, set map[string]json.RawMessage, found string) (note string, err error) {
 	if !validPersonKind(kind) || name == "" {
-		return "", errors.New("kind must be author, actor or director, with a name")
+		return "", errors.New("kind must be " + personKindsList + ", with a name")
 	}
 	allowed := map[string]bool{"links": true, "identity": true, "source": true, "source_id": true, "portrait": true, "bio": true, "born": true, "died": true}
 	for k := range set {

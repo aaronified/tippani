@@ -436,9 +436,10 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
     return () => { alive.current = false }
   }, [])
 
-  // CLOSING KEEPS THE JOB, and says where it is — see the header. A review with
-  // nothing to change says nothing: there is nothing kept to come back to, and
-  // Past jobs offers no Review for it (jobHasFindings).
+  // CLOSING KEEPS THE JOB running, and says so. The web app has no job list to
+  // send the reader to, so neither toast names one (W-212); the same button on
+  // the same items returns to a check still running. A review with nothing to
+  // change says nothing.
   function close() {
     // A check being stopped is not "still running": it says nothing, as Cancel did.
     if (stopping) return onClose?.()

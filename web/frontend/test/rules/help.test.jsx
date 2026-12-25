@@ -170,8 +170,8 @@ describe('the shell list matches the shell you have', () => {
     expect(phone).toContain('Menu (☰)')
     expect(phone).toContain('Long press')
     expect(desk).not.toContain('Menu (☰)')
-    expect(desk).toContain('Tab strip')
-    expect(phone).not.toContain('Tab strip')
+    expect(desk).toContain('Sidebar')
+    expect(phone).not.toContain('Sidebar')
   })
 
   it('both get the controls both actually have', () => {

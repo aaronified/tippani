@@ -269,7 +269,8 @@ function MaintenanceCard() {
     if (r.ok && r.data.ok) toast(t('account.reindex.done'))
     else if (r.ok)
       setErr(t('account.reindex.partial', { failed: (r.data.failed || []).join(', ') }))
-    else setErr(errText(r, t('error.reindex.failed')))
+    // `busy` is a job running. The server's sentence for it sends the reader to a jobs page this app does not have.
+    else setErr(r.data?.busy ? t('error.job.running') : errText(r, t('error.reindex.failed')))
   }
 
   return (

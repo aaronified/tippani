@@ -341,7 +341,7 @@ const SHOTS = [
   // the file is dropped the way a reader drops one, through ＋ Add › Files.
   { name: 'feature-import', skin: PAPER, go: async () => {
     await open('/', { viewport: CROP, scale: 2 })
-    await press('Add or import')
+    await press('Add or capture')
     await press('Files')
     await sleep(800)
     const input = await page.$('[role="dialog"] input[type="file"]')

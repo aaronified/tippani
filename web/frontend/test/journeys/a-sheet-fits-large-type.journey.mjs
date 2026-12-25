@@ -5,6 +5,8 @@
 // WHY THIS EXISTS (#180). One long character name set every row of the chooser wider than the sheet,
 // more than twice the phone, with the question above them running off too. And on a sheet with three
 // keys in its header the keys spilled left over the title, so "Details" ran under the tick.
+// AND (#189, W-217) the re-verify sheet's title read "Re-verify met..." at this size, which the two lines
+// #167 gave a sheet's title put right.
 //
 // DECLARED EXCEPTION: `app.page` MEASURES where a header's title words are painted, because a title
 // is not a control (`edgesOf` asks only about those) and `see` reads words that are under a key as
@@ -16,6 +18,7 @@
 //   (2) the row's name put back on one scrolling line: it is drawn on 1 line.
 //   (3) the right-hand slot let shrink below its keys: the tick starts before "Details" ends.
 //   (4) the back key's slot let shrink below the key (#167's rule): the title starts before it ends.
+//   (5) every sheet title back on one line (#189): "Re-verify metadata" ends in an ellipsis.
 //
 // SETUP KNOWS: `PUT /auth/me/preferences` with sizeDisplay, sizeUi, sizeMono and sizeHand, `POST
 // /movies` with `title`, and `POST /movies/{id}/cast` with `character` and `actor`, and the `id` a
@@ -60,6 +63,21 @@ const painted = (words) => app.page.evaluate((want) => {
   return null
 }, words)
 
+// Whether some of a header's title is painted outside its own box: an ellipsis leaves the words in the
+// page, where `see` still finds them, and out of sight.
+const cut = (words) => app.page.evaluate((want) => {
+  const top = [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length).at(-1)
+  const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n.data !== want || n.parentElement.closest('button')) continue
+    const box = n.parentElement.getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    return [...range.getClientRects()].some((r) => r.right > box.right + 1 || r.bottom > box.bottom + 2)
+  }
+  return null
+}, words)
+
 const nothingThrew = () => expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 
 const openChooser = async (title) => {
@@ -98,5 +116,14 @@ it('the tick stays clear of the title of a sheet with three keys', async () => {
   const title = await painted('Details')
   expect(title, 'the sheet has no title').not.toBeNull()
   expect((await app.edgesOf('Save')).left, 'the tick runs over "Details"').toBeGreaterThanOrEqual(title.right)
+  nothingThrew()
+})
+
+it('the title of the re-verify sheet is read whole', async () => {
+  await arranged()
+  await app.goto('/metadata/people')
+  await app.press('Re-verify saved')
+  await app.see('Re-verify metadata')
+  expect(await cut('Re-verify metadata'), '"Re-verify metadata" is cut short').toBe(false)
   nothingThrew()
 })

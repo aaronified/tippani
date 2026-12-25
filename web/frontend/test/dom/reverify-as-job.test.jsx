@@ -79,7 +79,7 @@ describe('the check', () => {
     await waitFor(() => expect(checkId()).toBeTruthy())
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Cancel' }))
     const ask = await screen.findByRole('alertdialog', { name: 'Stop the check?' })
-    expect(within(ask).getByText('It stops at once and leaves the item in hand untouched, and it is kept in Settings → Jobs with its log.')).toBeTruthy()
+    expect(within(ask).getByText('It stops at once and leaves the item in hand untouched.')).toBeTruthy()
     // Said no: nothing stopped, nothing closed.
     fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
@@ -99,6 +99,13 @@ describe('the check', () => {
 })
 
 describe('the findings and the apply', () => {
+  // A source that answered and found nobody. The browser journeys cannot stage it: offline, nothing answers.
+  it('says who no confident match was found for', async () => {
+    JOBS.plan('reverify', { result: [{ type: 'person', kind: 'director', name: 'Tagore', status: 'not_found', error: 'no confident match found', diffs: [] }] })
+    open()
+    expect(await within(dialog()).findByText('No confident match was found for Tagore, so it was not checked.')).toBeTruthy()
+  })
+
   const review = async () => {
     JOBS.plan('reverify', { result: FINDINGS })
     open()

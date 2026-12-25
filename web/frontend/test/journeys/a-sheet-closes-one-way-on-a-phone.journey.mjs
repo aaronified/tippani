@@ -41,7 +41,7 @@ it('a new board is made the same way', async () => {
 
 it('a board made from the add surface is saved by the same tick', async () => {
   await app.goto('/')
-  await app.press('Add or import')
+  await app.press('Add or capture')
   await app.press('A board')
   await app.press('A new board')
   await app.see('What it is for')

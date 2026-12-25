@@ -59,10 +59,10 @@ const AUTHOR = 'Mira Stanwick'
 it('a reader with no internet adds a book by hand, and it is in the library after a reload', async () => {
   await app.goto('/library')
 
-  // "Add or import" opens the same Add & capture chooser every screen carries.
+  // "Add or capture" opens the same Add & capture chooser every screen carries.
   // It defaults straight to "A work" and asks WHICH WORK with a search box —
   // the one a reader with a connection would use to look a title up.
-  await app.press('Add or import')
+  await app.press('Add or capture')
   await app.type('search your books, films & shows…', TITLE)
 
   // Nothing the (switched-off) provider would have answered comes back — no
