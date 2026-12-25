@@ -10335,6 +10335,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
   @container (max-width: 18em) {
     .cs-row { flex-wrap: wrap; row-gap: 2px; }
     .cs-row-body { flex: 1 1 60%; }
+    /* The label wraps here too: "Open the character's page" on one line faded off the row's
+       edge. A single word too long for the line still scrolls under the fade. */
+    .cs-row-label { white-space: normal; }
     .cs-row-meta { order: 1; flex: 1 0 100%; max-width: 100%; }
   }
   /* THE MARK ON A ROW THAT OPENS AN EDITOR — see ScreenRow's `edit`. Fainter than
@@ -10679,6 +10682,8 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
     display: flex; flex-direction: column; gap: 2px;
     border: 0; background: transparent; padding: 0;
     text-align: left; color: var(--ink); cursor: pointer;
+    /* A name of one long word breaks inside the tile rather than running over the next one. */
+    overflow-wrap: anywhere;
   }
   .cs-tile-cap:hover .cs-tile-title { color: var(--accent-ui); }
   .cs-tile-title { font-size: var(--type-ui-13); line-height: 1.35; }

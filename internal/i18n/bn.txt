@@ -1551,13 +1551,14 @@ anthologies.form.fields.locator.label = অধ্যায়, পৃষ্ঠ�
 anthologies.form.fields.date.label = যেদিন তুলে রেখেছিলেন
 anthologies.form.fields.commentary.label = আপনার নিজের কথা
 anthologies.form.fields.colour.label = রঙের পটি
+anthologies.form.fields.director.label = পরিচালক বা স্টুডিও
 anthologies.form.fields.work.label = বই বা ছবি সম্পর্কেও দেখান
 anthologies.form.fields.work.hint = প্রতিটা অংশ যে বই বা সিনেমা থেকে, তার তথ্য। শুরুতে বন্ধ; যার যেটুকু তথ্য আছে সেটুকুই দেখায়।
 anthologies.form.fields.person.label = মানুষটি সম্পর্কেও দেখান
 anthologies.form.fields.person.hint = লেখক, অভিনেতা বা বক্তার তথ্য। তাঁর রেকর্ড থাকলে তবেই দেখায়।
-anthologies.form.fields.quote.label = উক্তি সম্পর্কে আরও দেখান
-anthologies.form.fields.quote.hint = উক্তিটি নিজে যা বহন করে। প্রতিটি অংশ নিজের মেনু থেকে এগুলোর যেকোনোটি দেখাতে বা লুকোতে পারে, আর অন্যভাবে বলতেও পারে।
-anthologies.form.fields.note.label = উক্তিতে আপনার টীকা
+anthologies.form.fields.quote.label = উদ্ধৃতি সম্পর্কে আরও দেখান
+anthologies.form.fields.quote.hint = উদ্ধৃতিটা নিজে যা বহন করে। প্রতিটি অংশ নিজের মেনু থেকে এগুলোর যেকোনোটি দেখাতে বা লুকোতে পারে, আর অন্যভাবে বলতেও পারে।
+anthologies.form.fields.note.label = উদ্ধৃতিতে আপনার টীকা
 anthologies.form.fields.translation.label = অনুবাদ
 anthologies.form.fields.language.label = ভাষা
 anthologies.form.fields.tags.label = ট্যাগ
@@ -1570,16 +1571,16 @@ anthologies.eg.context = বইয়ে এর আগের ও পরের �
 anthologies.entry.display.label = কী দেখায় ও কী বলে
 error.save.display = এই অংশ কী দেখায় ও কী বলে তা সংরক্ষণ করা গেল না। আবার চেষ্টা করুন।
 anthologies.display.title = এই অংশটি এখানে
-anthologies.display.body = শুধু এই সংকলনে এই অংশ কী দেখায় ও কী বলে। আপনার সংগ্রহের উক্তি কখনো বদলায় না, আর একই উক্তি থাকা অন্য সংকলনও বদলায় না।
+anthologies.display.body = শুধু এই সংকলনে এই অংশ কী দেখায় ও কী বলে। আপনার সংগ্রহের উদ্ধৃতি কখনো বদলায় না, আর একই উদ্ধৃতি থাকা অন্য সংকলনও বদলায় না।
 anthologies.display.shows.label = কী দেখায়
 anthologies.display.says.label = কী বলে
 anthologies.display.inherit.shown = সংকলনের মতো: দেখানো হয়
 anthologies.display.inherit.hidden = সংকলনের মতো: লুকানো
 anthologies.display.show.label = দেখান
 anthologies.display.hide.label = লুকান
-anthologies.display.put-back.label = উক্তির নিজের কথা ফিরিয়ে দিন
-anthologies.display.text.quote = উক্তি
-anthologies.display.text.note = উক্তিতে আপনার টীকা
+anthologies.display.put-back.label = উদ্ধৃতির নিজের কথা ফিরিয়ে দিন
+anthologies.display.text.quote = উদ্ধৃতি
+anthologies.display.text.note = উদ্ধৃতিতে আপনার টীকা
 anthologies.display.text.translation = অনুবাদ
 anthologies.display.text.context-before = আগের প্রসঙ্গ
 anthologies.display.text.context-after = পরের প্রসঙ্গ
@@ -2638,8 +2639,8 @@ cleanup.row.open.tip = কাজটি খুলুন
 cleanup.row.open.aria = {label} খুলুন
 cleanup.row.no-work.label = আলাদা উক্তি
 cleanup.state.no-match = “{q}” মেলে এমন বাড়তি চিহ্ন নেই
-cleanup.group.fold.aria = {label}-এর উক্তি লুকান
-cleanup.group.unfold.aria = {label}-এর উক্তি দেখান
+cleanup.group.fold.aria = {label}-এর উদ্ধৃতি লুকান
+cleanup.group.unfold.aria = {label}-এর উদ্ধৃতি দেখান
 cleanup.filter.all.label = সব
 error.cleanup.generic = গ্রন্থাগার পড়া গেল না
 
@@ -3444,7 +3445,7 @@ settings.abs.ago.hours = {n} ঘণ্টা আগে
 settings.abs.ago.days = {n} দিন আগে
 
 settings.grimmory.title = গ্রিমরি
-settings.grimmory.intro = আপনার গ্রিমরির বই, ফাইলের ধরন, কভার, হাইলাইট ও পড়ার অবস্থা টিপ্পনির সঙ্গে মিলিয়ে রাখা হয়। টিপ্পনি একবারই সাইন ইন করে, আপনার পাসওয়ার্ড রাখে না। পড়তে গ্রিমরি বা আপনার পড়ার অ্যাপ ব্যবহার করুন।
+settings.grimmory.intro = আপনার গ্রিমরির বই, ফাইলের ধরন, কভার, উদ্ধৃতি ও পড়ার অবস্থা টিপ্পনির সঙ্গে মিলিয়ে রাখা হয়। টিপ্পনি একবারই সাইন ইন করে, আপনার পাসওয়ার্ড রাখে না। পড়তে গ্রিমরি বা আপনার পড়ার অ্যাপ ব্যবহার করুন।
 settings.grimmory.pill.connected = সংযুক্ত
 settings.grimmory.pill.needs-login = আবার সাইন ইন করতে হবে
 settings.grimmory.pill.off = সংযুক্ত নয়
@@ -3506,7 +3507,7 @@ settings.koreader.step.waiting = অপেক্ষায়
 settings.koreader.step.paired = কোরিডারে টুলস, তারপর টিপ্পনি, তারপর টিপ্পনির সঙ্গে যুক্ত করুন খুলুন। সার্ভারের ঠিকানা, তারপর কোডটি লিখুন।
 settings.koreader.step.connected = কোরিডারে টুলস, তারপর টিপ্পনি, তারপর সংযোগ পরীক্ষা খুলুন।
 settings.koreader.step.progress = ডিভাইসে একটি বই খুলে কয়েক পাতা পড়ে বন্ধ করুন। আপনার অবস্থা টিপ্পনিতে যাবে।
-settings.koreader.step.notes = ডিভাইসে বইয়ের একটি অংশ হাইলাইট করুন। নোটটি আপনার অপেক্ষায় থাকবে; টিপ্পনি অ্যাপে গিয়ে মেনে নিন।
+settings.koreader.step.notes = ডিভাইসে বইয়ের একটি অংশ উদ্ধৃতি হিসেবে তুলে রাখুন। নোটটি আপনার অপেক্ষায় থাকবে; টিপ্পনি অ্যাপে গিয়ে মেনে নিন।
 settings.koreader.install = প্রথমে tippani.koplugin ফোল্ডারটি কোরিডারের plugins ফোল্ডারে কপি করে কোরিডার আবার চালু করুন।
 settings.koreader.devices.label = আপনার কোরিডার
 settings.koreader.devices.none = এখনও কিছু যুক্ত হয়নি।
@@ -3627,17 +3628,17 @@ settings.keys.noun.domain = ডোমেন
 settings.keys.noun.pin = PIN
 
 settings.keys.google.hint = ঐচ্ছিক; দিনে মোটামুটি 1,000-এর বেশি খোঁজ হলে তবেই লাগে। console.cloud.google.com → Books API চালু করুন → একটা চাবি তৈরি করুন।
-settings.keys.google.placeholder = Google Books API চাবি — ঐচ্ছিক
+settings.keys.google.placeholder = ঐচ্ছিক
 settings.keys.tmdb.hint = সিনেমা আর শো-এর জন্য, TheTVDB-র পরে চেষ্টা হয়। themoviedb.org → Settings → API → বিনামূল্যের v3 চাবি (v4 টোকেনেও চলে)। অ্যাপের ভেতরের ভাগ করা চাবির বদলে এটা খাটে।
-settings.keys.tmdb.placeholder = TMDB v3 চাবি বা v4 টোকেন — সঙ্গে আসাটাকে সরিয়ে দেয়
+settings.keys.tmdb.placeholder = ভেতরের চাবির বদলে — v3 চাবি বা v4 টোকেন
 settings.keys.tvdb.hint = সিনেমা আর শো-এর জন্য প্রথমেই এটা চেষ্টা হয়; চরিত্রের ছবি শুধু এখানেই মেলে। thetvdb.com → Dashboard → API keys। বিনামূল্যের চাবি হলে নিচের পিনও লাগবে।
 settings.keys.tvdb-pin.hint = শুধু বিনামূল্যের TheTVDB চাবির জন্য — পিন ছাড়া ওটা কাজ করে না। thetvdb.com → আপনার অ্যাকাউন্ট → Subscriber PIN।
-settings.keys.tvdb-pin.placeholder = TheTVDB subscriber PIN — শুধু বিনা পয়সার চাবির জন্য
-settings.keys.tvdb.placeholder = TheTVDB v4 API চাবি — ঐচ্ছিক
+settings.keys.tvdb-pin.placeholder = শুধু বিনামূল্যের চাবিতে
+settings.keys.tvdb.placeholder = v4 চাবি — ঐচ্ছিক
 settings.keys.igdb-id.hint = শুধু গেমের জন্য; IGDB-তে ঢুকতে হয় Twitch দিয়ে। dev.twitch.tv/console → Register Your Application → client ID কপি করুন। নিচের সিক্রেটও লাগবে।
-settings.keys.igdb-id.placeholder = Twitch client id — গেমের জন্য লাগে
+settings.keys.igdb-id.placeholder = গেমের জন্য (Twitch)
 settings.keys.igdb-secret.hint = একই Twitch অ্যাপ্লিকেশন থেকে: “New Secret” চাপুন। একবারই দেখায়।
-settings.keys.igdb-secret.placeholder = Twitch client secret — গেমের জন্য লাগে
+settings.keys.igdb-secret.placeholder = গেমের জন্য (Twitch)
 # ⚠ .caveat AND NOT .hint, DELIBERATELY. This one runs to 440 characters and the
 # 240-character dot budget measures .hint in both languages. It is a security
 # warning with a procedure in it — fragile, against Amazon's terms, grants
@@ -3645,7 +3646,7 @@ settings.keys.igdb-secret.placeholder = Twitch client secret — গেমের
 # dropped to fit a cap, so it is named for what it is instead. Keep it that way.
 # bn: .caveat and not .hint — 440 characters of security warning with a procedure in it; nothing can be cut to reach the dot budget.
 settings.keys.amazon-cookie.caveat = ঐচ্ছিক — ASIN থাকলেই কভার আসে। কুকি দিলে বিবরণ আর ধরনও আসে, তবে এটা সহজে বিগড়ায়, Amazon-এর নিয়মের বাইরে, আর এতে আপনার অ্যাকাউন্টে ঢোকা যায়; তাই শুধু লেখা যায়, আর কখনো দেখানো হয় না। পেতে হলে Amazon-এ লগ-ইন করে DevTools (F12) → Network খুলুন, যেকোনো amazon অনুরোধ বেছে পুরো "cookie:" হেডারটা কপি করুন।
-settings.keys.amazon-cookie.placeholder = Amazon সেশন কুকি — ঐচ্ছিক
+settings.keys.amazon-cookie.placeholder = ঐচ্ছিক
 # THE SUFFIX, NOT THE HOST — see en.txt for why. The field takes a whole URL
 # all the same and keeps only this part.
 settings.keys.amazon-domain.hint = আপনার বই কোন Amazon দোকানের — amazon-এর পরের অংশটা, যেমন com, de বা com.au।
@@ -4113,7 +4114,7 @@ book.help.state-chip.term = অবস্থার চিপ
 book.help.state-chip.what = তাক: শুরু, বিরতি, ছেড়ে দেওয়া বা শেষ। পড়ার সময় কতদূর এগোলেন দেখায়।
 
 book.help.add-annotation.term = উদ্ধৃতি যোগ করুন
-book.help.add-annotation.what = একটা হাইলাইট রাখুন: উদ্ধৃতি, চাইলে একটা নোট, অধ্যায় আর অবস্থান, রং আর ট্যাগ।
+book.help.add-annotation.what = একটা উদ্ধৃতি রাখুন: লেখাটা, চাইলে একটা নোট, অধ্যায় আর অবস্থান, রং আর ট্যাগ।
 
 book.help.colour-category.term = রঙের ঘর
 book.help.colour-category.what = প্রতিটা উদ্ধৃতি-কার্ডের বাঁদিকের দাগ। ট্যাগ বলে উদ্ধৃতিটা কী নিয়ে; রং বলে সেটা কী ধরনের নোট।
@@ -4223,11 +4224,11 @@ search.help.arriving-narrowed.more = প্রতিটা চিপ সরা�
 
 # The row of chips that says where to look.
 search.help.scope-chips.term = কোথায় খুঁজবে
-search.help.scope-chips.what = কোথায় খুঁজবেন: সবকিছুতে, না শুধু বই, হাইলাইট, সিনেমা, সংলাপ বা উক্তিতে।
+search.help.scope-chips.what = কোথায় খুঁজবেন: সবকিছুতে, না শুধু বই, উদ্ধৃতি, সিনেমা, সংলাপ বা উক্তিতে।
 
 # The headings results are grouped under.
 search.help.sections.term = বিভাগ
-search.help.sections.what = কী মিলেছে সেই ধরে ফল সাজানো: বই, সিনেমা, মানুষ, চরিত্র, হাইলাইট, সংলাপ, নোট, ট্যাগ, ধরন।
+search.help.sections.what = কী মিলেছে সেই ধরে ফল সাজানো: বই, সিনেমা, মানুষ, চরিত্র, উদ্ধৃতি, সংলাপ, নোট, ট্যাগ, ধরন।
 
 # The results section that gathers one character’s lines.
 search.help.characters.term = চরিত্র
@@ -4324,7 +4325,7 @@ quotes.help.export.what = স্ক্রিনে থাকা উক্তি�
 # What an anthology is for.
 anthologies.help.what-lives-here.term = এখানে কী থাকে
 anthologies.help.what-lives-here.what = আপনার পছন্দের ক্রমে সাজানো উদ্ধৃতি, মাঝে মাঝে আপনার নিজের কথা — একটা লেখা, কোনো তাক নয়।
-anthologies.help.what-lives-here.more = বইয়ের হাইলাইট, সিনেমার সংলাপ আর উক্তি পাশাপাশি থাকে। একটা লাইন যত খুশি সংকলনে থাকতে পারে।
+anthologies.help.what-lives-here.more = বইয়ের উদ্ধৃতি, সিনেমার সংলাপ আর একলা উক্তি পাশাপাশি থাকে। একটা লাইন যত খুশি সংকলনে থাকতে পারে।
 
 # How an anthology differs from a board and from a tag.
 anthologies.help.not-a-board.term = বোর্ডও নয়, ট্যাগও নয়
@@ -5183,7 +5184,7 @@ context.rule.ask.cancel = বাতিল
 locators.title = ফাইল থেকে সময় ও স্থান
 locators.counts = {exact}টি হুবহু · {review}টি দেখার মতো
 locators.info.title = ফাইল থেকে সময় ও স্থান
-locators.info.body = সাবটাইটেল ফাইল জানে কোন লাইন কখন বলা হয়। বইয়ের EPUB জানে প্রতিটি হাইলাইটের অধ্যায় আর বইয়ের কতটা ভেতরে তা, এই ফাইলের লেখার শতাংশ হিসেবে, পৃষ্ঠা নয়। মেনে না নেওয়া পর্যন্ত কিছু বদলায় না, আর বাতিল করা প্রস্তাব বাতিলই থাকে।
+locators.info.body = সাবটাইটেল ফাইল জানে কোন লাইন কখন বলা হয়। বইয়ের EPUB জানে প্রতিটি উদ্ধৃতির অধ্যায় আর বইয়ের কতটা ভেতরে তা, এই ফাইলের লেখার শতাংশ হিসেবে, পৃষ্ঠা নয়। মেনে না নেওয়া পর্যন্ত কিছু বদলায় না, আর বাতিল করা প্রস্তাব বাতিলই থাকে।
 locators.exact.title = হুবহু মিল
 locators.exact.note = একবারই, কথায় কথায় মিলেছে। একসঙ্গে মেনে নিলে ক্ষতি নেই।
 locators.review.title = দেখে নিন
@@ -5197,7 +5198,7 @@ locators.now = এখন
 locators.none = সময় নেই
 locators.none.place = স্থান নেই
 locators.file.says = ফাইল বলছে
-locators.accept.aria.place = এই হাইলাইটের জন্য {place} স্থানটি নিন
+locators.accept.aria.place = এই উদ্ধৃতির জন্য {place} স্থানটি নিন
 locators.accept.tip.place = এই স্থানটি নিন
 locators.applied.one = {n}টি উদ্ধৃতি হালনাগাদ হয়েছে
 locators.applied.other = {n}টি উদ্ধৃতি হালনাগাদ হয়েছে

@@ -1571,6 +1571,8 @@ anthologies.form.fields.locator.label = Chapter, page or timestamp
 anthologies.form.fields.date.label = The day you saved it
 anthologies.form.fields.commentary.label = Your commentary
 anthologies.form.fields.colour.label = The colour bar
+# The switch for a screen work's maker: a film or show has a director, a game a studio.
+anthologies.form.fields.director.label = Director or studio
 
 # FROM THE WORK (0074). The six above are parts of the document; these are facts
 # about the book or the film the passage came out of, and they take the app's own
@@ -3775,25 +3777,27 @@ settings.keys.noun.pin = PIN
 # The half of a Programmable Search credential that names WHICH engine — its own
 # console calls it a search engine ID.
 
+# Each placeholder leads with what the box is for, short enough to be read on a phone at large
+# text. TMDB's is longer than its box, so what it does comes before the dash.
 settings.keys.google.hint = Optional; only needed past about 1,000 lookups a day. Get one at console.cloud.google.com → enable the Books API → create a key.
-settings.keys.google.placeholder = Google Books API key — optional
+settings.keys.google.placeholder = Optional
 settings.keys.tmdb.hint = Films and shows, tried after TheTVDB. themoviedb.org → Settings → API → a free v3 key (a v4 token works too). Replaces the built-in shared key.
-settings.keys.tmdb.placeholder = TMDB v3 key or v4 token — overrides built-in
+settings.keys.tmdb.placeholder = Replaces built-in — v3 key or v4 token
 settings.keys.tvdb.hint = Films and shows, tried first; the only source with character pictures. thetvdb.com → Dashboard → API keys. A free key also needs the PIN below.
 settings.keys.tvdb-pin.hint = Only for a free TheTVDB key, which fails without it. thetvdb.com → your account → Subscriber PIN.
-settings.keys.tvdb-pin.placeholder = TheTVDB subscriber PIN — free keys only
-settings.keys.tvdb.placeholder = TheTVDB v4 API key — optional
+settings.keys.tvdb-pin.placeholder = Free keys only
+settings.keys.tvdb.placeholder = Optional v4 key
 settings.keys.igdb-id.hint = Games only; IGDB signs in through Twitch. dev.twitch.tv/console → Register Your Application → copy the client ID. Needs the secret below too.
-settings.keys.igdb-id.placeholder = Twitch client id — needed for games
+settings.keys.igdb-id.placeholder = For games (Twitch)
 settings.keys.igdb-secret.hint = From the same Twitch application: press “New Secret”. It is shown only once.
-settings.keys.igdb-secret.placeholder = Twitch client secret — needed for games
+settings.keys.igdb-secret.placeholder = For games (Twitch)
 # ⚠ .caveat AND NOT .hint, DELIBERATELY. This one runs to 440 characters and the
 # 240-character dot budget measures .hint in both languages. It is a security
 # warning with a procedure in it — fragile, against Amazon's terms, grants
 # account access, and here is where the header is — and no clause in it can be
 # dropped to fit a cap, so it is named for what it is instead. Keep it that way.
 settings.keys.amazon-cookie.caveat = Optional: covers already work from an ASIN. The cookie adds descriptions and genres, but it breaks easily, is against Amazon's terms and gives access to your account; it is stored write-only. To get it, sign in to Amazon, open DevTools (F12) → Network, pick any amazon request and copy its whole "cookie:" header.
-settings.keys.amazon-cookie.placeholder = Amazon session cookie — optional
+settings.keys.amazon-cookie.placeholder = Optional
 # THE SUFFIX, NOT THE HOST. Every marketplace is www.amazon plus this, so the
 # host's first eleven characters are the same on every install and were the
 # widest thing on the card. The field takes a whole URL all the same and keeps

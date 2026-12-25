@@ -29,7 +29,7 @@ type statsTop struct {
 type recallTally struct {
 	Name string `json:"name"`
 	// CoverPath is the cover/poster of the entity's (first) work — set for the
-	// work kinds (books · films · shows), empty for people/series (people art
+	// work kinds (books · films · shows · games), empty for people/series (people art
 	// comes from the People console client-side).
 	CoverPath         string `json:"cover_path,omitempty"`
 	Works             int    `json:"works"`
@@ -153,6 +153,18 @@ func (s *Server) statsBreakdown(uid int64) (map[string]statsKind, error) {
 	seps := s.creditSeps(s.Store.DB, uid)
 	authors, books, series := newTallyMap(), newTallyMap(), newTallyMap()
 	films, shows, directors, actors := newTallyMap(), newTallyMap(), newTallyMap(), newTallyMap()
+	// A GAME IS NOT A FILM AND ITS STUDIO IS NOT A DIRECTOR (0040 keeps the studio in
+	// movies.director), so games and studios are tallied apart from both.
+	games, studios := newTallyMap(), newTallyMap()
+	screenTallies := func(mediaType string) (titles, makers *tallyMap) {
+		switch mediaType {
+		case "game":
+			return games, studios
+		case "show":
+			return shows, directors
+		}
+		return films, directors
+	}
 	// CHARACTERS ARE THEIR OWN TALLY, not a second reading of the actor one.
 	//
 	// They are a different KIND of thing and the counts differ: one actor plays
@@ -267,16 +279,13 @@ func (s *Server) statsBreakdown(uid int64) (map[string]statsKind, error) {
 		}
 		movieRefs[id] = mr
 		key := "screen:" + strconv.FormatInt(id, 10)
-		titles := films
-		if mr.mediaType == "show" {
-			titles = shows
-		}
+		titles, makers := screenTallies(mr.mediaType)
 		if row := titles.work(mr.title, key); row != nil && row.CoverPath == "" {
 			row.CoverPath = mr.poster
 		}
 		series.work(mr.series, key)
 		for _, d := range metadata.SplitCredits(mr.director, seps) {
-			directors.work(d, key)
+			makers.work(d, key)
 			people.work(d, key)
 		}
 	}
@@ -309,14 +318,11 @@ func (s *Server) statsBreakdown(uid int64) (map[string]statsKind, error) {
 		mr := movieRefs[movieID]
 		status := recallStatus(seen, stability, elapsedDays(lr), age, lastResult)
 		key := "screen:" + strconv.FormatInt(movieID, 10)
-		titles := films
-		if mr.mediaType == "show" {
-			titles = shows
-		}
+		titles, makers := screenTallies(mr.mediaType)
 		titles.quote(mr.title, key, status)
 		series.quote(mr.series, key, status)
 		for _, dd := range metadata.SplitCredits(mr.director, seps) {
-			directors.quote(dd, key, status)
+			makers.quote(dd, key, status)
 		}
 		for _, a := range metadata.SplitCredits(actor, seps) {
 			actors.quote(a, key, status)
@@ -392,7 +398,9 @@ func (s *Server) statsBreakdown(uid int64) (map[string]statsKind, error) {
 		"series":     series.finish(),
 		"films":      films.finish(),
 		"shows":      shows.finish(),
+		"games":      games.finish(),
 		"directors":  directors.finish(),
+		"studios":    studios.finish(),
 		"actors":     actors.finish(),
 		"characters": characters.finish(),
 		"speakers":   speakers.finish(),
@@ -941,8 +949,8 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Per-kind recall breakdown (authors · books · series · films · shows ·
-	// directors · actors · speakers · people), multi-author credits split.
+	// Per-kind recall breakdown (authors · books · series · films · shows · games ·
+	// directors · studios · actors · characters · speakers · people), multi-author credits split.
 	breakdown, err := s.statsBreakdown(uid)
 	if err != nil {
 		internalError(w, r, "recall breakdown", err)

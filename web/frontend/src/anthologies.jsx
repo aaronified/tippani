@@ -193,9 +193,11 @@ const CHIP_SWITCHES = ['hide_credit', 'hide_source', 'hide_commentary'].map((key
 // AUTHOR AND DIRECTOR ARE TWO ROWS. They are the same idea and a single switch
 // would have to pick one of the two words, so an anthology of films would offer
 // "Author". A mixed anthology turns both on and each entry shows the one it has.
+// The director row says "Director or studio": a game is filed with the films and
+// its studio is in the director's column, so the one switch shows either.
 const WORK_SWITCHES = [
   { key: 'author', work: true, label: 'common.field.author.label', eg: 'anthologies.eg.author' },
-  { key: 'director', work: true, label: 'common.field.director.label', eg: 'anthologies.eg.director' },
+  { key: 'director', work: true, label: 'anthologies.form.fields.director.label', eg: 'anthologies.eg.director' },
   { key: 'translator', work: true, label: 'common.field.translator.label', eg: 'anthologies.eg.translator' },
   { key: 'editor', work: true, label: 'common.field.editor.label', eg: 'anthologies.eg.editor' },
   { key: 'publisher', work: true, label: 'common.field.publisher.label', eg: 'anthologies.eg.publisher' },
