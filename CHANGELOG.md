@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A translation engine no longer keeps running after the server is killed** part-way through a
+  translation, on Linux (#241).
+
 - **“What would this take?” has its words on a phone,** in “What goes in it” on an anthology. It
   was a magnifier alone (#241).
 
