@@ -108,7 +108,7 @@ describe('the registry and the file hold the same entries', () => {
   it('there are entries, so this is measuring something', () => {
     // The sweep's own failure mode, and this file is a sweep.
     expect(ROWS.size).toBeGreaterThan(100)
-    expect(inFile().length).toBeGreaterThan(300)
+    expect(inFile().length).toBeGreaterThan(250)
   })
 
   it('every field a row declares has a string in en.txt', () => {

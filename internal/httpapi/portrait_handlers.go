@@ -169,7 +169,7 @@ func (s *Server) findPortrait(ctx context.Context, uid int64, kind, name string)
 	var f portraitFind
 	var imageURL, signatureURL string
 	var err error
-	f.source, f.sourceID, imageURL, f.bio, f.born, f.died, f.links, signatureURL, err = s.resolvePersonPortrait(ctx, uid, kind, name)
+	f.source, f.sourceID, imageURL, f.bio, f.born, f.died, f.links, signatureURL, _, err = s.resolvePersonPortrait(ctx, uid, kind, name)
 	if err != nil {
 		// Only the author (Open Library) path returns a hard error here — the
 		// actor/director paths degrade to best-effort. The client sees a generic
@@ -268,17 +268,20 @@ func persistPortraitOn(tx *sql.Tx, uid, personID int64, kind string, f portraitF
 // stored cast (no external call), an author via Open Library disambiguated by
 // the books they wrote, with a Wikidata fallback. Best-effort — empty
 // source/imageURL means nothing confident was found. A non-nil err is only a
-// hard author-lookup failure (the caller surfaces it as 502); actor resolution
-// never errors. Shared by the portrait endpoint and the bulk refetch.
-func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, name string) (source, sourceID, imageURL, bio, born, died string, links map[string]string, signatureURL string, err error) {
+// hard author-lookup failure (the caller surfaces it as 502). unanswered is set
+// when an actor's, director's or company's supplier was asked and did not answer:
+// the rest is what the library already held, which the portrait endpoint keeps
+// and a re-verify must not report as "no match" (W-215). Shared by the portrait
+// endpoint and the bulk refetch.
+func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, name string) (source, sourceID, imageURL, bio, born, died string, links map[string]string, signatureURL string, unanswered, err error) {
 	links = map[string]string{}
 	switch kind {
 	case "actor":
-		source, sourceID, imageURL, bio, born, died = s.resolveActorMeta(ctx, uid, name)
-		return source, sourceID, imageURL, bio, born, died, links, "", nil
+		source, sourceID, imageURL, bio, born, died, unanswered = s.resolveActorMeta(ctx, uid, name)
+		return source, sourceID, imageURL, bio, born, died, links, "", unanswered, nil
 	case "director":
-		source, sourceID, imageURL, bio, born, died = s.resolveDirectorMeta(ctx, uid, name)
-		return source, sourceID, imageURL, bio, born, died, links, "", nil
+		source, sourceID, imageURL, bio, born, died, unanswered = s.resolveDirectorMeta(ctx, uid, name)
+		return source, sourceID, imageURL, bio, born, died, links, "", unanswered, nil
 	case "studio", "publisher":
 		// A STUDIO IS NOT A PERSON, AND THIS IS THE PATH THAT WROTE THE ROW.
 		//
@@ -304,7 +307,7 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 		if igdb == nil {
 			// No key is not an error here: the caller reports resolved=false and
 			// offers the manual fields, exactly as an unfound author does.
-			return "", "", "", "", "", "", links, "", nil
+			return "", "", "", "", "", "", links, "", nil, nil
 		}
 		l, logo, id, cerr := igdb.CompanyLinks(ctx, name)
 		s.recordAsk(ctx, faultAreaPeople, "igdb", one(id > 0), "", cerr)
@@ -312,7 +315,7 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 			// Best-effort, like the actor and director paths. A studio whose
 			// logo could not be fetched is still a studio.
 			olog.Warnf(olog.CodePeopleLookupFailed, "[people] company %q (%s): %v", name, kind, cerr)
-			return "", "", "", "", "", "", links, "", nil
+			return "", "", "", "", "", "", links, "", cerr, nil
 		}
 		if l != nil {
 			links = l
@@ -323,7 +326,7 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 		// No bio, no born, no died: IGDB's company records carry none, and
 		// inventing a founding date for a studio is exactly the sort of
 		// confident wrongness this app refuses elsewhere.
-		return source, sourceID, metadata.IGDBCoverURL(logo), "", "", "", links, "", nil
+		return source, sourceID, metadata.IGDBCoverURL(logo), "", "", "", links, "", nil, nil
 	}
 	// Everything else falls to the Open Library author path, and WHICH COLUMN
 	// disambiguates it is the whole question. The titles are what turn a name into
@@ -339,12 +342,12 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 	}
 	titles, terr := s.creditBookTitles(uid, col, name)
 	if terr != nil {
-		return "", "", "", "", "", "", links, "", terr
+		return "", "", "", "", "", "", links, "", nil, terr
 	}
 	res, rerr := s.resolveAuthor(ctx, name, titles)
 	s.recordAsk(ctx, faultAreaPeople, "openlibrary", one(res.Key != ""), "", rerr)
 	if rerr != nil {
-		return "", "", "", "", "", "", links, "", rerr
+		return "", "", "", "", "", "", links, "", nil, rerr
 	}
 	if res.Key != "" {
 		source, sourceID, imageURL, bio, born, died = "openlibrary", res.Key, res.ImageURL, res.Bio, res.Born, res.Died
@@ -353,7 +356,7 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 			links = res.Links
 		}
 	}
-	return source, sourceID, imageURL, bio, born, died, links, signatureURL, nil
+	return source, sourceID, imageURL, bio, born, died, links, signatureURL, nil, nil
 }
 
 // resolveActorMeta resolves an actor's portrait, TMDB identity, biography and
@@ -365,11 +368,11 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 // person search, which is namesake-prone — so the stored id always wins. Degrades
 // to the stored headshot + identity when there is no TMDB key. This is the one
 // place the actor path reaches out to a provider (see the package comment).
-func (s *Server) resolveActorMeta(ctx context.Context, uid int64, name string) (source, sourceID, imageURL, bio, born, died string) {
+func (s *Server) resolveActorMeta(ctx context.Context, uid int64, name string) (source, sourceID, imageURL, bio, born, died string, unanswered error) {
 	source, sourceID, imageURL = s.actorPortraitFromCast(uid, name)
 	tmdb, _ := s.resolveTMDB()
 	if tmdb == nil {
-		return source, sourceID, imageURL, "", "", "" // no key — keep the stored headshot
+		return source, sourceID, imageURL, "", "", "", nil // no key — keep the stored headshot
 	}
 	id := ""
 	switch {
@@ -387,21 +390,22 @@ func (s *Server) resolveActorMeta(ctx context.Context, uid int64, name string) (
 		// (0048) rather than being labelled from the film's tmdb_id/tvdb_id. Under
 		// the blob every game credit was labelled "tvdb" — which took this same
 		// branch, so the behaviour is unchanged and the word is finally true.
-		return source, sourceID, imageURL, "", "", ""
+		return source, sourceID, imageURL, "", "", "", nil
 	default:
 		// Old TMDB film that stored no person id, or nothing stored → by-name search.
 		var serr error
 		id, serr = tmdb.PersonSearch(ctx, name)
 		s.recordAsk(ctx, faultAreaPeople, "tmdb", one(id != ""), "", serr)
+		unanswered = serr
 	}
 	if id == "" {
-		return source, sourceID, imageURL, "", "", ""
+		return source, sourceID, imageURL, "", "", "", unanswered
 	}
 	pm, err := tmdb.PersonDetails(ctx, id)
 	s.recordAsk(ctx, faultAreaPeople, "tmdb", one(pm != nil), "", err)
 	if err != nil || pm == nil {
 		olog.Tracef("[people] actor %q person details miss: %v", name, err)
-		return source, sourceID, imageURL, "", "", ""
+		return source, sourceID, imageURL, "", "", "", err
 	}
 	// Pin to the TMDB identity we used, fill a missing headshot, always take the
 	// freshly-fetched bio/born/died (the stored cast never had them).
@@ -409,7 +413,7 @@ func (s *Server) resolveActorMeta(ctx context.Context, uid int64, name string) (
 	if imageURL == "" {
 		imageURL = pm.ImageURL
 	}
-	return source, sourceID, imageURL, pm.Bio, pm.Born, pm.Died
+	return source, sourceID, imageURL, pm.Bio, pm.Born, pm.Died, nil
 }
 
 // actorPortraitFromCast finds an actor's portrait + supplier identity in the
@@ -493,32 +497,33 @@ func (s *Server) actorPortraitFromCast(uid int64, name string) (source, personID
 // manually-typed director, a TVDB-only show, or a TV creator not in credits.crew)
 // it falls back to a by-name person search — namesake-prone, so the pinned id
 // always wins. Degrades to the stored headshot + identity when there is no key.
-func (s *Server) resolveDirectorMeta(ctx context.Context, uid int64, name string) (source, sourceID, imageURL, bio, born, died string) {
+func (s *Server) resolveDirectorMeta(ctx context.Context, uid int64, name string) (source, sourceID, imageURL, bio, born, died string, unanswered error) {
 	source, sourceID, imageURL = s.directorPortraitFromCrew(uid, name)
 	tmdb, _ := s.resolveTMDB()
 	if tmdb == nil {
-		return source, sourceID, imageURL, "", "", "" // no key — keep the stored headshot
+		return source, sourceID, imageURL, "", "", "", nil // no key — keep the stored headshot
 	}
 	id := sourceID
 	if source != "tmdb" || id == "" {
 		var serr error
 		id, serr = tmdb.PersonSearch(ctx, name) // no pinned crew id → by-name search
 		s.recordAsk(ctx, faultAreaPeople, "tmdb", one(id != ""), "", serr)
+		unanswered = serr
 	}
 	if id == "" {
-		return source, sourceID, imageURL, "", "", ""
+		return source, sourceID, imageURL, "", "", "", unanswered
 	}
 	pm, err := tmdb.PersonDetails(ctx, id)
 	s.recordAsk(ctx, faultAreaPeople, "tmdb", one(pm != nil), "", err)
 	if err != nil || pm == nil {
 		olog.Tracef("[people] director %q person details miss: %v", name, err)
-		return source, sourceID, imageURL, "", "", ""
+		return source, sourceID, imageURL, "", "", "", err
 	}
 	source, sourceID = "tmdb", id
 	if imageURL == "" {
 		imageURL = pm.ImageURL
 	}
-	return source, sourceID, imageURL, pm.Bio, pm.Born, pm.Died
+	return source, sourceID, imageURL, pm.Bio, pm.Born, pm.Died, nil
 }
 
 // directorPortraitFromCrew finds a director's TMDB identity + headshot in the

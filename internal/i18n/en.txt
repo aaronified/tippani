@@ -62,10 +62,10 @@ settings.reset.all.confirm.body.one = One preference goes back to its default. N
 settings.reset.all.confirm.body.other = {count} settings return to their defaults, across all of Settings. Your library is not changed.
 settings.reset.all.confirm.verb = Reset them all
 settings.section.theme.info.body = Light or dark, the colours, the surface materials and the accent.
-settings.section.lang.info.body = The interface language, its fallback, and the fonts it uses.
+settings.section.lang.info.body = The interface language, the fonts, and the words you saved.
 settings.section.review.info.body = What the daily quiz draws from, how many cards, how hard, and how the schedule moves.
 settings.section.sections.info.body = Which parts of the app you use, and their order in the navigation.
-settings.section.server.info.body = Phones paired with your account, and for an admin the running version, backups, and what changed in each release.
+settings.section.server.info.body = Your Audiobookshelf, Grimmory and KOReader connections. For an admin, also updates, speech models and logs.
 settings.section.jobs.info.body = What is running, what is waiting its turn, and what finished in the last 30 days, each with its log. An admin also sees every reader's jobs and the app's own logs.
 
 settings.section.aria = Which settings to change
@@ -1005,7 +1005,7 @@ shell.drawer.role.admin.label = admin · self-hosted
 shell.drawer.role.user.label = self-hosted
 
 # --- the ＋ in both top bars, which reads the route it is standing on.
-shell.add.work.label = Add or import
+shell.add.work.label = Add or capture
 shell.add.film.label = Add a film or show
 shell.add.quote.label = Capture a quote
 shell.dock.sections.label = Sections
@@ -2440,7 +2440,7 @@ error.bulk.failed = bulk action failed
 # ---------------------------------------------------------------------------
 
 # The board.
-library.board.empty = no books yet — the ＋ in the top bar adds one, or imports a file of highlights
+library.board.empty = no books yet — the ＋ in the top bar adds one
 library.board.nomatch = no books match these filters
 
 # Sort, and group.
@@ -2717,7 +2717,7 @@ reverify.checking.prose = Checking each item against its linked source — nothi
 reverify.checking.progress = checking · {done}/{total}
 # Under the checking bar. The check is a job on the server since 3.1.0, so
 # closing the dialog does not stop it — Cancel does, and asks first.
-reverify.checking.away = Close this and it carries on — Settings → Jobs has it.
+reverify.checking.away = Closing does not stop the check. To return to it, press the same button on the same items before it ends.
 # Above the check when the selection was bigger than one check holds (500).
 # {kept} is that cap, {total} the selection's size; the rest are not checked.
 reverify.capped = A check holds {kept} at most, so this one has the first {kept} of {total}. Narrow the list for the rest.
@@ -2768,16 +2768,16 @@ reverify.flash.other = re-verify: {n} items updated
 reverify.flash.failed = {n} failed
 reverify.flash.skipped.one = {n} image skipped
 reverify.flash.skipped.other = {n} images skipped
-# Closing the dialog keeps the job; these toasts say where it went. Five words
-# or fewer, the house rule for a toast.
-reverify.kept.running = Still running · Settings → Jobs
-reverify.kept.review = Findings kept · Settings → Jobs
+# Closing the dialog keeps the job running; these toasts say what became of it.
+# Five words or fewer, the house rule for a toast.
+reverify.kept.running = Still running
+reverify.kept.review = Closed. Nothing was changed.
 # Cancel while the check runs STOPS it, which is why it asks.
 reverify.stop.confirm.title = Stop the check?
-reverify.stop.confirm.body = It stops at once and leaves the item in hand untouched, and it is kept in Settings → Jobs with its log.
+reverify.stop.confirm.body = It stops at once and leaves the item in hand untouched.
 # The same confirm over a check still in the queue: it has no item in hand, so
 # the server ends it before it starts.
-reverify.stop.confirm.body.waiting = It is stopped before it starts, and kept in Settings → Jobs with its log.
+reverify.stop.confirm.body.waiting = It is stopped before it starts, so nothing is checked.
 reverify.stop.confirm.verb = Stop it
 # Said in the dialog from the moment Stop it is pressed until the check reads stopped, which is a moment.
 reverify.stop.stopping = Stopping…
@@ -2869,6 +2869,9 @@ error.save.name = could not change name
 error.save.password = could not change password
 error.switch.account = could not switch account
 error.reindex.failed = could not rebuild the search index
+# A rebuild or an update pressed while a job runs. The server's own sentence names Settings → Jobs, which the web app
+# does not have.
+error.job.running = A job is running. Try this again when it has finished.
 error.open.person = could not open this person
 person.opening = Opening…
 
@@ -3278,10 +3281,10 @@ metadata.duplicates.none = no duplicate works found
 # shared head and a tail.
 metadata.duplicates.keep.label = keep
 metadata.duplicates.merge.label = Merge into keeper
-metadata.duplicates.merge.confirm.one = Merge {n} book into the one you keep? Its quotes move over and the other copy is deleted.
-metadata.duplicates.merge.confirm.other = Merge {n} books into the one you keep? Their quotes move over and the other copies are deleted.
-metadata.duplicates.merge.flash.one = merged {n} book
-metadata.duplicates.merge.flash.other = merged {n} books
+metadata.duplicates.merge.confirm.one = Merge {n} copy into the one you keep? Its quotes move over and the other copy is deleted.
+metadata.duplicates.merge.confirm.other = Merge {n} copies into the one you keep? Their quotes move over and the other copies are deleted.
+metadata.duplicates.merge.flash.one = merged {n} copy
+metadata.duplicates.merge.flash.other = merged {n} copies
 
 # --- SPEAKER & CHARACTER REMAP, one title at a time. RICK, Rick Blaine and
 # Bogart are one man; this maps each label onto a real cast member and fills the
@@ -4258,18 +4261,15 @@ book.help.hearts.what = Mark the book a favourite. It is stored per user.
 
 # The reading-state control: start, pause, abandon, finish.
 book.help.state-chip.term = State chip
-book.help.state-chip.what = The shelf: start, pause, abandon or finish, and while reading, your page or percentage. Finished books keep a re-read count.
+book.help.state-chip.what = The shelf: start, pause, abandon or finish. While reading, it shows how far you are.
 
 book.help.add-annotation.term = Add annotation
 book.help.add-annotation.what = Save a highlight: the quote, an optional note, the chapter and location, a colour and tags.
 
 book.help.colour-category.term = Colour category
 book.help.colour-category.what = The bar on the left of each quote card. Tags say what a quote is about; its colour says what kind of note it is.
-book.help.colour-category.more = Colours are named in Metadata › Colours, and those names are used everywhere. The first colour is what a quote gets when none is picked, so it has no name.
+book.help.colour-category.more = A colour’s name is used everywhere. The first colour is what a quote gets when none is picked, so it has no name.
 
-book.help.copy.term = Copy
-book.help.copy.what = Copies the quote and its credit as plain text, with no formatting.
-book.help.copy.more = The same text as the share sheet's plain format, without the page or timestamp and the date you saved it.
 
 book.help.share.term = Share
 book.help.share.what = Opens on a picture of the line, or share the words as Markdown, WhatsApp, plain text or Reddit.
@@ -4313,7 +4313,7 @@ film.help.counts.more = Breakdowns appear only when above zero, and count the wh
 
 # The watching-state control: start, pause, abandon, finish.
 film.help.state-chip.term = State chip
-film.help.state-chip.what = The shelf: start watching, pause, abandon, finish — with a ×N re-watch count.
+film.help.state-chip.what = The shelf: start watching, pause, abandon or finish.
 film.help.state-chip.more = Games talk about playing instead of watching, and three can be in progress at once instead of two.
 
 film.help.add-dialogue.term = Add a quote
@@ -4323,9 +4323,6 @@ film.help.add-dialogue.more = A game’s quote is placed by its act and its ques
 film.help.cast.term = Cast
 film.help.cast.what = Filled in when you fetch metadata, and used to fill the actor on new quotes.
 
-film.help.copy.term = Copy
-film.help.copy.what = Copies the quote and its credit as plain text, with no formatting.
-film.help.copy.more = The same text as the share sheet's plain format, without the timestamp and the date you saved it.
 
 film.help.share.term = Share
 film.help.share.what = Opens on a picture of the line, or share the words as Markdown, WhatsApp, plain text or Reddit.
@@ -4375,11 +4372,6 @@ search.help.arriving-narrowed.term = Arriving already narrowed
 search.help.arriving-narrowed.what = Searching from a filtered shelf searches that shelf; its filters arrive as chips.
 search.help.arriving-narrowed.more = Every chip can be removed, so widening is one click. The filter panel and these chips always agree.
 
-# Right-clicking the search button to make every search global.
-search.help.global-scope.term = A globe in the lens
-search.help.global-scope.what = Right-click the search button to make every search cover everything; a small globe on the magnifier shows it's on.
-search.help.global-scope.more = Right-click again to turn it off. The menu's Search always searches everything.
-
 # The row of chips that says where to look.
 search.help.scope-chips.term = Scope chips
 search.help.scope-chips.what = Where to search: everything, or only books, annotations, films, dialogues or quotes.
@@ -4426,7 +4418,7 @@ quotes.help.board-kind.more = A proverb board puts the language and translation 
 # The language short-list a proverb board offers its quote form.
 quotes.help.languages.term = Languages on a proverb board
 quotes.help.languages.what = The languages offered on the quote form for this board, so you don't retype them. Editable later.
-quotes.help.languages.more = Any language works. Grouping by language splits the board into a section per language; nothing moves.
+quotes.help.languages.more = Any language works.
 
 # The pinned row above the boards.
 quotes.help.all-quotes.term = All quotes
@@ -4461,21 +4453,15 @@ quotes.help.speaker-credit.term = Speaker credit
 quotes.help.speaker-credit.what = The name under a line opens that person, with their photo beside it.
 quotes.help.speaker-credit.more = A line credited to two people shows both faces and two doorways.
 
-quotes.help.copy.term = Copy
-quotes.help.copy.what = Copies the quote and its credit as plain text, with no formatting.
-quotes.help.copy.more = The same text as the share sheet's plain format, without the date you saved it.
 
 quotes.help.share.term = Share
 quotes.help.share.what = Opens on a picture of the quote, or share the words as Markdown, WhatsApp, plain text or Reddit.
 quotes.help.share.more = The image can show the speaker's photo faded in from the edge, tinted with the quote's colour. Two speakers take a side each.
 
 quotes.help.filters.term = Filters
-quotes.help.filters.what = Colour, favourites, tagged, has notes, then tag, speaker, kind or language — built from what you've saved.
-quotes.help.filters.more = On a phone they open as a full-screen sheet with a live result count.
+quotes.help.filters.what = Favourites, and a sort by recent or speaker. On a phone they are behind Filters.
+quotes.help.filters.more = On a phone they open in a sheet that says how many quotes are shown.
 
-quotes.help.group-by.term = Group by
-quotes.help.group-by.what = Break the grid into sections by speaker, kind, place or decade.
-quotes.help.group-by.more = Quotes missing the field go in a group named for what's missing.
 
 quotes.help.export.term = Export
 quotes.help.export.what = Exports the quotes in view as Markdown that imports back cleanly. It confirms the count first.
@@ -4525,10 +4511,10 @@ anthologies.help.delete.more = There is no Undo for this, so it asks first. Only
 anthologies.help.export.term = Export
 anthologies.help.export.what = The whole anthology as Markdown or EPUB: the introduction, then each entry with your note above and its credit below.
 
-# Turning the whole section off in Settings → Features.
-anthologies.help.feature-switch.term = Turning it off
-anthologies.help.feature-switch.what = Settings → Sections. Off by default.
-anthologies.help.feature-switch.more = Turning it off only removes the tab. Your anthologies stay, links still open them, and turning it back on brings everything back.
+# The Anthologies tab: off by default, and no web control switches it.
+anthologies.help.feature-switch.term = The Anthologies tab
+anthologies.help.feature-switch.what = Off by default, and this web app has no switch for it.
+anthologies.help.feature-switch.more = Your anthologies stay, links still open them, and Add to anthology works either way.
 
 # ---------------------------------------------------------------------------
 # tags.help.* — the "?" panel’s section for Tags & stickers.
@@ -4600,14 +4586,11 @@ cleanup.help.title = Stray marks
 
 # What the page is for.
 checks.help.what-is-here.term = What is here
-checks.help.what-is-here.what = The two lists that are waiting on you, on one screen: quotes imported from a file, and quotes something looks odd in.
+checks.help.what-is-here.what = What is waiting on you, on one screen: quotes something looks odd in, and what a file scan proposes for your works.
 checks.help.what-is-here.more = The count in the sidebar and the ☰ menu tells you when something is waiting; this screen is where you deal with it.
-checks.help.imports.term = Imports waiting
-checks.help.imports.what = Nothing you import goes straight into your library. It lands here and stays, for as long as you like, until you approve it.
-checks.help.imports.more = Approve a batch, a work or single rows, and edit anything first.
 checks.help.marks.term = Marks to look at
 checks.help.marks.what = Quotes carrying something that came from the page rather than the writer — a footnote number, a soft hyphen, a doubled space.
-checks.help.marks.more = They are invisible on a card but still in the search index, so a phrase you can see may not be found. Rows here only open the work, where you can edit the quote.
+checks.help.marks.more = They are invisible on a card but still in the search index, so a phrase you can see may not be found. Edit opens the quote here.
 cleanup.help.what-is-here.term = What is here
 cleanup.help.what-is-here.what = Every quote read once for anything that looks like it came from the page rather than the writer.
 cleanup.help.what-is-here.more = Text copied from an ebook, PDF or web page can bring footnote marks, pronunciation guides, double spaces or soft hyphens. They don't show on a card but do affect search, which is why a visible phrase sometimes can't be found.
@@ -4643,18 +4626,12 @@ cleanup.help.cap.more = Fix some, then check again for the rest.
 
 
 settings.help.appearance.term = Appearance
-settings.help.appearance.what = Light or dark, colours, material set, glass and cover sizes. Each user has their own.
+settings.help.appearance.what = Light or dark, the material set, colours and the accent. Each user has their own.
 settings.help.appearance.more = If your system asks for more contrast or less transparency, Tippani drops all textures and keeps the colours and layout.
 
 # Whether a control with a glyph also shows its words.
-settings.help.button-labels.term = Button labels
-settings.help.button-labels.what = Whether icon buttons also show their words. Auto shows them on desktop and hides them on a phone.
-settings.help.button-labels.more = It covers filter chips as well as buttons. Screen readers still read hidden words, and every icon names itself on hover or long-press. Main actions and delete confirmations always keep their words.
 
 # Which sections of the app are switched on.
-settings.help.features.term = Sections
-settings.help.features.what = Which sections of the app you want to see — the Library, the Catalogue, Quotes.
-settings.help.features.more = Turning one off removes its tab, its Home tile, its Search filter and its ＋ option. Nothing is deleted: your books, films and quotes stay, the quiz still uses them, and links still open them.
 
 # The guided tour card.
 
@@ -4670,17 +4647,12 @@ metadata.help.igdb.more = Register an app at dev.twitch.tv/console for the clien
 
 # The typography section — the faces the app draws with, not a media type.
 settings.help.type.term = Type
-settings.help.type.what = Every font the app uses, each shown doing its own job.
-settings.help.type.more = Each has two alternatives, bundled with the app — nothing is downloaded. Bold, italic, small caps, capitals and figures are set per font.
+settings.help.type.what = The built-in fonts and the ones you have added.
 
 # The mark a proverb card leads with in place of a face.
-metadata.help.language-marks.term = Language marks
-metadata.help.language-marks.what = A proverb has nobody to credit, so its card shows its language's mark instead of a face.
-metadata.help.language-marks.more = The default is a letter from the language's script. Flags are offered but never assumed — a language is not a country. Anything you can type works as a mark.
 
 settings.help.upload-font.term = Upload a font
-settings.help.upload-font.what = Add your own font next to the bundled ones. It is stored on your server and only read by the browser.
-settings.help.upload-font.more = Tippani checks whether the font draws that row's script and warns you if not — otherwise quotes in that script turn into boxes. It is only a warning; the font is still used.
+settings.help.upload-font.what = Add your own font next to the built-in ones. It is kept on your server and appears on every device.
 
 # Which characters split one author line into two people.
 metadata.help.credit-separators.term = Multi-author credits
@@ -4706,7 +4678,7 @@ profile.help.title = Profile
 
 
 profile.help.display-name.term = Display name
-profile.help.display-name.what = What the greeting and the user list call you.
+profile.help.display-name.what = Your username: the name you sign in with.
 
 profile.help.switch-account.term = Sign in to another account
 profile.help.switch-account.what = Sign in as another user on this server.
@@ -4771,7 +4743,7 @@ common.help.title = Everywhere
 # The ＋ in the top bar.
 common.help.topbar.add.term = Add (＋)
 common.help.topbar.add.what = Adds whatever fits where you are: a book on Library, a film or show on the Catalogue, a quote on an open work.
-common.help.topbar.add.more = Lookup, capture and import are tabs of one panel, and a badge counts imports waiting. The next capture keeps the last colour and tags, and the same work for half an hour; the words never carry over.
+common.help.topbar.add.more = The next capture keeps the last colour and tags, and the same work for half an hour; the words never carry over.
 
 # The magnifier in the top bar.
 common.help.topbar.search.term = Search
@@ -4783,7 +4755,7 @@ common.help.topbar.help.what = This list: the controls on the current screen, pl
 
 # The avatar chip at the end of the top bar.
 common.help.topbar.avatar.term = Avatar chip
-common.help.topbar.avatar.what = Opens your profile: photo, name, password, switching accounts and logging out — and for admins, user management and recovery tools.
+common.help.topbar.avatar.what = Opens your profile: name, password, switching accounts and logging out — and for admins, rebuilding the search index.
 
 # Favouriting one quote from its own menu.
 common.help.favourite.term = Favourite one thing
@@ -4809,18 +4781,17 @@ common.help.info-dots.more = On desktop, hover to open it or click to keep it op
 
 # Tippani added to a phone’s home screen.
 common.help.installed-app.term = Installed app
-common.help.installed-app.what = Add Tippani to your home screen, then long-press its icon for Capture a quote, Daily quiz or Pending imports.
-common.help.installed-app.more = Opening a .md, My Clippings.txt or Bookcision .json file sends it straight to import. The icon's badge shows cards due and imports waiting, updated when the app opens.
+common.help.installed-app.what = Add Tippani to your home screen, then long-press its icon for Capture a quote.
 
 # The ☰ drawer button, phone only.
 common.help.topbar.menu.term = Menu (☰)
 common.help.topbar.menu.what = The drawer: every screen, and your profile.
-common.help.topbar.menu.more = Its Add and Search always start empty, whatever page you came from. Swipe left or tap outside to close.
+common.help.topbar.menu.more = Its Search always starts empty, whatever page you came from. Swipe left or tap outside to close.
 
 # The floating phone nav.
 common.help.bottom-bar.term = Bottom bar
-common.help.bottom-bar.what = The main screens within thumb's reach — whichever you have turned on in Settings.
-common.help.bottom-bar.more = Search is in the top bar instead. The bar hides as you scroll down and returns as you scroll up.
+common.help.bottom-bar.what = Back, Search and Add within thumb’s reach, with this screen’s own keys beside them.
+common.help.bottom-bar.more = The bar hides as you scroll down and returns as you scroll up.
 
 # What holding a finger down does.
 common.help.long-press.term = Long press
@@ -4831,13 +4802,13 @@ common.help.long-press.more = On a card, it opens the card’s menu. On a contro
 
 # The shortcuts, and the sheet ? opens.
 common.help.keyboard.term = Keyboard
-common.help.keyboard.what = Press ? for the full list. / searches, N captures a quote, and G then H, L, C, Q or S goes to Home, Library, Catalogue, Quotes or Stats.
-common.help.keyboard.more = In a quiz, 1 and 2 grade and Space turns a flip card. Each shortcut is also shown on its button.
+common.help.keyboard.what = / searches, N captures a quote, and G then H, L, C or Q goes to Home, Library, Catalogue or Quotes.
+common.help.keyboard.more = G then A, M, P or a comma goes to Anthologies, Metadata, your profile or Settings.
 
 # The always-visible desktop tab strip that stands in for the drawer.
-common.help.tab-strip.term = Tab strip
-common.help.tab-strip.what = Every screen, always in the top bar: the ones you use, then the tools.
-common.help.tab-strip.more = Which screens appear is set in Settings. When space is short it shows icons only, and each names itself on hover.
+common.help.tab-strip.term = Sidebar
+common.help.tab-strip.what = Every screen, down the left edge: the ones you use, then the tools.
+common.help.tab-strip.more = In a narrower window it shows icons only, and each names itself on hover.
 
 # The bubble a glyph-only control shows on hover.
 common.help.hover-labels.term = Hover labels
@@ -4845,7 +4816,7 @@ common.help.hover-labels.what = Every icon-only control shows its name in a smal
 
 # The right-click menu on a quote card.
 common.help.card-menu.term = Right-click a card
-common.help.card-menu.what = Right-click a quote card for copy, share, edit and delete, opened where you clicked.
+common.help.card-menu.what = Right-click a quote card for share, edit, favourite and delete, opened where you clicked.
 common.help.card-menu.more = Shift+F10 or the Menu key opens it from the keyboard; Escape closes it. If you've selected text in the card, the browser's own menu opens instead.
 
 # ---------------------------------------------------------------------------
@@ -5511,8 +5482,8 @@ context.rule.title = Context size
 context.rule.before.label = Shown before a quote
 context.rule.after.label = Shown after a quote
 context.rule.reset = Reset to inherited
-context.rule.work.info = How much of the file shows around this work’s quotes. Inherited follows your setting in Settings. A quote’s own adjustment wins over this.
-context.rule.board.info = How much of the file shows around this board’s quotes. Inherited follows your setting in Settings. A quote’s own adjustment wins over this.
+context.rule.work.info = How much of the file shows around this work’s quotes. Inherited follows your own default. A quote’s own adjustment wins over this.
+context.rule.board.info = How much of the file shows around this board’s quotes. Inherited follows your own default. A quote’s own adjustment wins over this.
 context.rule.ask.title = Apply this to quotes already here?
 context.rule.ask.body = New quotes follow it either way. Quotes already adjusted can be brought down to it, and none is ever widened.
 context.rule.ask.clamp = Narrow quotes that show more
@@ -5611,7 +5582,6 @@ common.source.found = A file was found in {folder}
 common.source.found.attach = Attach
 common.source.found.refuse = Not this one
 common.source.scanning = Scanning your library folders.
-common.source.scanning.jobs = See it in Jobs
 common.source.why.nofolder = No library folder is set up, so there is nowhere to look for this work's file.
 common.source.why.notscanned = Your library folders have not been scanned yet.
 common.source.why.partial = The last scan did not finish, so this work's file may not have been looked for yet.
@@ -5643,7 +5613,6 @@ files.error.load = Could not read the source files. {why}
 files.folders.title = Library folders
 files.folders.info = The folders the administrator mounted for this server. Scan reads them for subtitle and ebook files of your works. Nothing is attached until you accept.
 files.folders.none = No library folders are set up.
-files.folders.settings = Add folders in Settings > Server
 files.folders.checks = Review found files on Checks
 files.counts = {with} with a file · {without} without
 files.filter.aria = Show works

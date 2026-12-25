@@ -47,11 +47,11 @@ const LINE = 'A friend once told me: never trust a proverb you cannot repeat twi
 it('a reader files a standalone quote through Add & capture, and it is still there after a reload', async () => {
   await app.goto('/quotes')
 
-  // "Add or import" is the same header control every screen carries; on Quotes
+  // "Add or capture" is the same header control every screen carries; on Quotes
   // it opens the same chooser the design pack calls Add & capture — "what are
   // you adding?" — with "A quote" as one of five tiles alongside a work, a
   // board, an anthology, and files.
-  await app.press('Add or import')
+  await app.press('Add or capture')
   await app.press('A quote')
 
   // A standalone quote still needs a kind, because nothing upstream (no work,

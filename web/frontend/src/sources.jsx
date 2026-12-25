@@ -346,14 +346,7 @@ export function SourceSection({ kind, item, quotes = 0, version, addAct, onChang
       {loaded && !held && !found.list.length && found.why && (
         <p className="microcopy" data-testid="source-why">{t(found.why)}</p>
       )}
-      {found.scanning && (
-        <p className="microcopy">
-          {t('common.source.scanning')}{' '}
-          <button type="button" className="tp-link" onClick={() => goTo('/settings/jobs')}>
-            {t('common.source.scanning.jobs')}
-          </button>
-        </p>
-      )}
+      {found.scanning && <p className="microcopy">{t('common.source.scanning')}</p>}
       <p className="microcopy">
         <button type="button" className="tp-link" onClick={() => goTo('/metadata/files')}>
           {t('common.source.to.metadata')}

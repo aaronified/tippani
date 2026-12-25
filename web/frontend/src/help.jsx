@@ -21,7 +21,6 @@ import {
   HelpList,
   HelpSheet,
   IconCalendar,
-  IconCopy,
   IconDelete,
   IconDetails,
   IconEdit,
@@ -29,7 +28,6 @@ import {
   IconFilter,
   IconHeart,
   IconHelp,
-  IconLanguages,
   IconSourceFile,
   IconMenu,
   IconMetadata,
@@ -126,7 +124,7 @@ function section(titleKey, entries) {
 //
 // TWO LISTS, because the two shells are not the same shell. A phone has a ☰
 // drawer and a floating bottom bar; a desktop or tablet has neither — it has an
-// always-visible tab strip instead. Describing the drawer to someone who cannot
+// sidebar instead (its key is still `tab-strip`). Describing the drawer to someone who cannot
 // see one is worse than saying nothing: they go looking for it. So the shared
 // controls live in SHELL_COMMON and each form factor adds only what it actually
 // has. helpFor() picks by the same breakpoint the components render against.
@@ -146,13 +144,13 @@ const SHELL_COMMON = [
 
 // Phone only: the drawer, the floating bottom bar, and the long-press label.
 const SHELL_TOUCH = [
-  entry('common.help.installed-app', { more: true }),
+  entry('common.help.installed-app'),
   entry('common.help.topbar.menu', { icon: <IconMenu />, more: true }),
   entry('common.help.bottom-bar', { more: true }),
   entry('common.help.long-press', { more: true }),
 ]
 
-// Pointer only: the tab strip that stands in for the drawer, hover labels, and
+// Pointer only: the sidebar that stands in for the drawer, hover labels, and
 // the keyboard.
 //
 // THE KEYBOARD ENTRY LIVES HERE, not on the Search screen where it started. It
@@ -160,7 +158,7 @@ const SHELL_TOUCH = [
 // from every "?" instead of only the one nobody opens looking for keys — and on a
 // phone it goes, along with every key cap the app used to draw. Telling somebody
 // with no keyboard to press ? for the full list is the same fault as describing the
-// drawer to somebody who has a tab strip.
+// drawer to somebody who has a sidebar.
 const SHELL_POINTER = [
   entry('common.help.keyboard', { more: true }),
   entry('common.help.tab-strip', { more: true }),
@@ -192,7 +190,6 @@ export const HELP = {
     entry('book.help.state-chip'),
     entry('book.help.add-annotation', { icon: <IconPlus /> }),
     entry('book.help.colour-category', { asset: <HelpSwatches />, more: true }),
-    entry('book.help.copy', { icon: <IconCopy />, more: true }),
     entry('book.help.share', { icon: <IconShare />, more: true }),
     entry('book.help.export', { icon: <IconExport /> }),
     entry('book.help.more-menu', { icon: <IconMore /> }),
@@ -206,7 +203,6 @@ export const HELP = {
     entry('film.help.state-chip', { more: true }),
     entry('film.help.add-dialogue', { icon: <IconPlus />, more: true }),
     entry('film.help.cast'),
-    entry('film.help.copy', { icon: <IconCopy />, more: true }),
     entry('film.help.share', { icon: <IconShare />, more: true }),
   ]),
   search: section('nav.tab.search.label', [
@@ -218,7 +214,6 @@ export const HELP = {
     entry('search.help.two-chips', { more: true }),
     entry('search.help.colour-names'),
     entry('search.help.arriving-narrowed', { more: true }),
-    entry('search.help.global-scope', { more: true }),
     entry('search.help.scope-chips'),
     entry('search.help.sections'),
     entry('search.help.characters', { how: 1, more: true }),
@@ -238,10 +233,8 @@ export const HELP = {
     entry('quotes.help.when'),
     entry('quotes.help.no-attribution'),
     entry('quotes.help.speaker-credit', { more: true }),
-    entry('quotes.help.copy', { icon: <IconCopy />, more: true }),
     entry('quotes.help.share', { icon: <IconShare />, more: true }),
     entry('quotes.help.filters', { icon: <IconFilter />, more: true }),
-    entry('quotes.help.group-by', { more: true }),
     entry('quotes.help.export', { icon: <IconExport /> }),
   ]),
   anthologies: section('nav.tab.anthologies.label', [
@@ -265,7 +258,6 @@ export const HELP = {
     entry('metadata.help.bulk-edit', { icon: <IconEdit /> }),
     entry('metadata.help.metadata-sources', { more: true }),
     entry('metadata.help.igdb', { more: true }),
-    entry('metadata.help.language-marks', { icon: <IconLanguages />, more: true }),
     entry('metadata.help.source-files', { icon: <IconSourceFile />, more: true }),
     entry('metadata.help.credit-separators', { more: true }),
   ]),
@@ -283,15 +275,12 @@ export const HELP = {
   // for and leaves what each list means to the pages that own them.
   checks: section('checks.title', [
     entry('checks.help.what-is-here', { more: true }),
-    entry('checks.help.imports', { more: true }),
     entry('checks.help.marks', { more: true }),
   ]),
   settings: section('nav.tab.settings.label', [
     entry('settings.help.appearance', { more: true }),
-    entry('settings.help.button-labels', { more: true }),
-    entry('settings.help.features', { more: true }),
-    entry('settings.help.type', { icon: <IconType />, more: true }),
-    entry('settings.help.upload-font', { more: true }),
+    entry('settings.help.type', { icon: <IconType /> }),
+    entry('settings.help.upload-font'),
     entry('settings.help.updates'),
   ]),
   profile: section('profile.help.title', [

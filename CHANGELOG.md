@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hand) it looked the same over an empty form as over a finished one. It now fills and counts
   what you have put in; a board already chosen for you is not counted.
 
+- **A person nobody answered for is not reported as unmatched.** When TMDB or IGDB could not be
+  reached, re-verifying a director, actor, studio or publisher said no confident match was
+  found; it now says the lookup failed. The error for an unknown role lists every role (#189).
+
+- **The web app’s help and messages name only what it has.** They no longer send you to Settings
+  pages, keys, shortcuts, a Copy button or an import list that the web app does not have, the
+  sidebar is called the sidebar, and merging two copies of a film no longer asks about books.
+  Closing a running re-check says it is still running, and the + button is called “Add or
+  capture” (#189).
+
 - **The menu prints one “v” before the version.** A build made with `make build VERSION=v1.2.3`
   said “vv1.2.3” (#201).
 
