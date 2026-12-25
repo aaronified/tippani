@@ -168,12 +168,13 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#206 | Chips and seed leftovers after #176 | medium | closed (tippani#231) |
 | tippani#208 | English literals and picker wording left after #178 | medium | open: W-255, W-256 need the owner (rest in tippani#231) |
 | tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | closed (tippani#232) |
-| tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open |
+| tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open: W-290 needs the owner (W-289 cannot happen) |
 | tippani#230 | Leftovers after #204: small Bengali labels, silent sign-on failures, squeezed search box (W-291..W-295) | medium | closed (tippani#236) |
-| tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | open |
-| tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open |
-| tippani#237 | Leftovers after tippani#230 (W-304..W-307) | medium | open |
+| tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | closed (tippani#238) |
+| tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open: only the stale CLAUDE.md and skill lines in W-302, the owner's to edit (rest in tippani#238) |
+| tippani#237 | Leftovers after tippani#230 (W-304..W-307) | medium | closed (tippani#238) |
 | tippani-app#429 | Small leftovers after tippani-app#428 (A-276, A-277; A-275 is a duplicate of A-252) | low | open |
+| tippani#239 | Small leftovers after tippani#238 (W-308..W-311) | low | open |
 
 ## Log
 
@@ -284,3 +285,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#426 merged (7fb83449): tippani-app#424, #391, #393, #394, #396 closed. An app release is needed before or with the next server release (statistics games). Filed tippani-app#427. App fixer started on tippani-app#400, #403, #398, #406, #427; A-231 needs the owner. Next free: W-304, A-275, ADR-0149.
 - 2026-12-25: tippani#236 merged (fe9c4e8e): tippani#230, #224 closed; #225 partly (W-284 waits on a test change in abs-card.test.jsx). Filed tippani#237. Server fixer started on tippani#237, #235, #233, #228. Next free: W-308, A-275, ADR-0149.
 - 2026-12-25: tippani-app#428 merged (b1cd2280): tippani-app#400, #403, #406 closed; #398, #413, #427 partly. Filed tippani-app#429. App fixer started on tippani-app#410, #408, #414, #416. Next free: W-308, A-278, ADR-0149.
+- 2026-12-25: tippani#238 merged (90de1fe7): tippani#237, #233 closed; #235, #228 partly. Filed tippani#239; server fixer started on it. Next free: W-312, A-278, ADR-0149 (app), ADR-0990 (server).
