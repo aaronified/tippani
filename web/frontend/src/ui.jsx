@@ -9769,7 +9769,10 @@ const iconStroke = { className: "tp-glyph", width: ICON_SIZE, height: ICON_SIZE,
 // one, the number formats exactly as it always did.
 export function Slider({ label, hideLabel = false, min, max, step, value, format = "", decimals = 0, readout = null, onCommit, onLive = null }) {
   const [v, setV] = useState(value);
-  useEffect(() => setV(value), [value]);
+  // Taken during the draw and not in an effect: an effect runs in a later task, and the one for the first draw wrote
+  // the stored value back over a stop chosen in between.
+  const [from, setFrom] = useState(value);
+  if (!Object.is(from, value)) { setFrom(value); setV(value); }
   const num = decimals ? v.toFixed(decimals) : String(v);
   const show = readout != null ? readout : format ? t(format, { n: num, count: v }) : num;
   return (

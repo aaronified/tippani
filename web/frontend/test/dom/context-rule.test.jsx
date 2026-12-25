@@ -7,7 +7,13 @@
 // presses (a labelled slider, the prompt's buttons), and the panel's one line. The fake
 // server below keeps a rule and answers the panel from it, so the panel's line moving is a
 // consequence of what the screen asked, not of a canned answer.
+//
+// DECLARED EXCEPTION, for the last case alone: it knows that React draws first and runs a
+// component's effects in a later task, and it draws outside act so that order is left as a
+// browser has it. A stop chosen between the two cannot be timed through a whole screen: the
+// gap is open on a busy machine and shut on an idle one (#202, W-241).
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 let rule
@@ -40,6 +46,7 @@ vi.mock('../../src/api.js', () => ({
 }))
 
 const { ContextRule, ContextDialog } = await import('../../src/sources.jsx')
+const { Slider } = await import('../../src/ui.jsx')
 
 beforeEach(() => {
   cleanup()
@@ -96,5 +103,44 @@ describe('a work’s context rule', () => {
     fireEvent.click(await screen.findByText('Cancel'))
     expect(puts).toEqual([])
     expect(rule).toEqual({ before: null, after: null })
+  })
+})
+
+describe('a slider', () => {
+  it('keeps a stop chosen the moment it is first drawn', async () => {
+    const committed = vi.fn()
+    const host = document.body.appendChild(document.createElement('div'))
+    const drawn = new Promise((resolve) => {
+      const seen = new MutationObserver(() => {
+        const input = host.querySelector('input')
+        if (!input) return
+        seen.disconnect()
+        resolve(input)
+      })
+      seen.observe(host, { childList: true, subtree: true })
+    })
+    const act = globalThis.IS_REACT_ACT_ENVIRONMENT
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false
+    const root = createRoot(host)
+    try {
+      root.render(<Slider label="Shown before a quote" min={-1} max={15} step={1} value={-1} onCommit={committed} />)
+      const input = await drawn
+      fireEvent.change(input, { target: { value: '4' } })
+      fireEvent.pointerUp(input)
+      expect(committed.mock.calls).toEqual([[4]])
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = act
+      root.unmount()
+      host.remove()
+    }
+  })
+})
+
+describe('a slider whose stored value changes under it', () => {
+  it('moves the thumb to the new value', () => {
+    const slider = (value) => <Slider label="Shown before a quote" min={-1} max={15} step={1} value={value} onCommit={() => {}} />
+    const { rerender } = render(slider(-1))
+    rerender(slider(7))
+    expect(screen.getByLabelText('Shown before a quote').value).toBe('7')
   })
 })
