@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The help for Add names games** among what it adds on the Catalogue.
+
 - **A tall picture of a person now keeps the head in its circle.** More is cut from the foot
   than from the head, on screen, in the share picture and where the framing dialog starts.
 

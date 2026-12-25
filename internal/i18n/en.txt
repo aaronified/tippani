@@ -4810,7 +4810,7 @@ common.help.title = Everywhere
 
 # The ＋ in the top bar.
 common.help.topbar.add.term = Add (＋)
-common.help.topbar.add.what = Adds whatever fits where you are: a book on Library, a film or show on the Catalogue, a quote on an open work.
+common.help.topbar.add.what = Adds whatever fits where you are: a book on Library, a film, show or game on the Catalogue, a quote on an open work.
 common.help.topbar.add.more = The next capture keeps the last colour and tags, and the same work for half an hour; the words never carry over.
 
 # The magnifier in the top bar.
