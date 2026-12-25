@@ -283,6 +283,8 @@ func (s *Server) handleMovieLookup(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(firstErr, metadata.ErrTVDBAuth):
 			writeErr(w, http.StatusBadGateway,
 				"TheTVDB rejected the key — re-check it in Metadata › Sources.")
+		case mediaType == "show":
+			writeErr(w, http.StatusBadGateway, showLookupFailed)
 		default:
 			writeErr(w, http.StatusBadGateway, "movie lookup failed")
 		}
