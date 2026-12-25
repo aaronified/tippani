@@ -112,6 +112,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | open |
 | tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | open |
 | tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | open |
+| tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -148,7 +149,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open (tippani#216 waits on the owner: one journey line) |
 | tippani#195 | Search and test leftovers after #164 | medium | closed (tippani#217) |
 | tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | closed (tippani#219) |
-| tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | open |
+| tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | closed (tippani#221) |
 | tippani#201 | Settings leftovers after #168 | medium | open |
 | tippani#202 | Flaky tests seen in CI | low | open |
 | tippani#204 | Sign-in and Bengali leftovers after #169 | medium | open |
@@ -245,3 +246,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#197 closed (tippani#219, 4f199061), filed tippani#220. tippani#213 and #216 still wait on the owner. Server fixer started on tippani#199. Next free: W-274, A-243.
 - 2026-12-25: tippani-app#346 closed (tippani-app#407, 30fa2b79), filed tippani-app#408. App fixer started on tippani-app#352. Next free: W-274, A-248.
 - 2026-12-25: tippani-app#352 closed (tippani-app#409, 6eb41de4), filed tippani-app#410. tippani#199 is in tippani#221, waiting on CI. Tell the owner: on short phones the shelf controls are one sliding row, and header and mini player text stop growing at 1.34x at large text (ADR-0143). Next free: W-274, A-252.
+- 2026-12-25: tippani#199 closed (tippani#221, 4d1aac2d), filed tippani#222. App fixer started on tippani-app#355 (and A-249). Server fixer started on tippani#201. Next free: W-277, A-252.
