@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { json, errText } from './api.js'
 import { Card, ErrorText, Field, GhostButton, IconKey, IconLogout, IconSwitchUser, InfoDot, MonoLabel, NameInput, StickerButton, toast } from './ui.jsx'
-import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey } from './secret.js'
+import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey, signOnProblemHere } from './secret.js'
 import { t, tNodes } from './i18n.js'
 import { UserAvatar } from './avatar.jsx'
 
@@ -300,8 +300,11 @@ function MaintenanceCard() {
 // it: who you are, then which account you are in, then your password, then (for
 // an admin) everyone else's accounts and the recovery tools.
 export function Profile({ user, onUser, logout }) {
+  // Read as the page first draws: the shell rewrites the address without its query straight after.
+  const [signOnRefusal] = useState(signOnProblemHere)
   return (
     <div className="screen-top space-y-5">
+      {signOnRefusal && <Card pad="p-5"><ErrorText>{t(signOnRefusal.key, signOnRefusal.vars)}</ErrorText></Card>}
       <Card pad="p-5"><NameForm user={user} onUser={onUser} /></Card>
       {/* Session: switching accounts and logging out. */}
       <Card pad="p-5">

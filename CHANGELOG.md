@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Too many tries at single sign-on are answered with a sentence.** The browser showed a line
+  of code instead (#230).
+
+- **A failed single sign-on account link says why on Profile** (#230).
+
 - **The reason a lookup failed is in Bengali when the app is.** It was printed in English
   (#225).
 

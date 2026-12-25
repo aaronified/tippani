@@ -123,7 +123,7 @@ import { PageHelp, ScreenHelpSheet } from './help.jsx'
 import { formatDate, t, tNodes } from './i18n.js'
 import ProxyNotice from './proxyNotice.jsx'
 import { UserAvatar } from './avatar.jsx'
-import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, restoreProblemKey, signInProblemKey, signOnProblem, sniffArchiveKey } from './secret.js'
+import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, restoreProblemKey, signInProblemKey, signOnProblemHere, sniffArchiveKey } from './secret.js'
 import { bookPasses, moviePasses } from './libraryGaps.js'
 
 // DEMO: the read-only GitHub Pages build (VITE_DEMO=1). A fetch shim (demo/
@@ -779,7 +779,7 @@ function BusyScreen({ code, onAnswered }) {
 // navigation rather than a fetch: the provider has to see the browser, and it
 // sends it back to "/" signed in, or with ?oidc_error=… saying why not.
 function SingleSignOnButton({ name }) {
-  const problem = signOnProblem(new URLSearchParams(globalThis.location?.search || '').get('oidc_error') || '')
+  const problem = signOnProblemHere()
   return (
     <div className="mt-3">
       <FilmButton type="button" className="w-full" onClick={() => globalThis.location.assign(apiURL('/auth/oidc/login'))}>

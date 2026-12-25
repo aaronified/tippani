@@ -140,20 +140,27 @@ func (s *Server) handleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "single sign-on is not configured")
 		return
 	}
+	// Every refusal from here on is a redirect: the browser came by navigation,
+	// and a JSON answer is what it would show the reader (W-293). A link goes back
+	// to Profile, where it was asked for.
+	link, back := r.URL.Query().Get("link") == "1", "/"
+	if link {
+		back = "/profile"
+	}
 	if !s.loginLimiter.Allow(s.clientIP(r) + "|oidc") {
-		writeErr(w, http.StatusTooManyRequests, "too many attempts; try again later")
+		oidcFail(w, r, back, "too many attempts; try again later")
 		return
 	}
 	var linkUID int64
-	if r.URL.Query().Get("link") == "1" {
+	if link {
 		c, err := r.Cookie(sessionCookie)
 		if err != nil {
-			oidcFail(w, r, "/profile", "sign in first to link an account")
+			oidcFail(w, r, back, "sign in first to link an account")
 			return
 		}
 		uid, _, _, err := s.Sessions.Validate(c.Value)
 		if err != nil {
-			oidcFail(w, r, "/profile", "sign in first to link an account")
+			oidcFail(w, r, back, "sign in first to link an account")
 			return
 		}
 		linkUID = uid
@@ -161,11 +168,11 @@ func (s *Server) handleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 	dest, login, err := s.OIDC.Begin(r.Context(), s.oidcRedirectURL(r))
 	if err != nil {
 		olog.Warnf(olog.CodeOIDC, "[oidc] begin: %v", err)
-		oidcFail(w, r, "/", "the sign-in provider could not be reached")
+		oidcFail(w, r, back, "the sign-in provider could not be reached")
 		return
 	}
 	if !s.oidc.put(oidcPending{login: login, linkUID: linkUID, exp: time.Now().Add(oidcLoginTTL)}) {
-		writeErr(w, http.StatusTooManyRequests, "too many sign-ins in progress; try again shortly")
+		oidcFail(w, r, back, "too many sign-ins in progress; try again shortly")
 		return
 	}
 	// The state rides a cookie as well as the URL, so a callback can only be
