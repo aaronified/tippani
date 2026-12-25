@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Why a re-verify skipped a work, and what its apply could not fetch or left alone, are said
+  in Bengali** in a Bengali app, as are TheTVDB’s notes under a character’s picture search. The
+  changes it lists for subtitle, publisher and pages now use the names on screen.
+
 - **A translation engine started by a wrapper script is now stopped with the script,** on Linux.
   Before, stopping the script left the engine running, and the translation never finished.
 

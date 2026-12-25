@@ -25,7 +25,7 @@
 // quote cards already do.
 
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { coverImgURL, errText, json, upload } from './api.js'
+import { coverImgURL, errText, inReadersWords, json, upload } from './api.js'
 import { registerSessionCache } from './sessionCaches.js'
 import { t } from './i18n.js'
 import { Face } from './characterRows.jsx'
@@ -667,14 +667,13 @@ export function usePicturePicker({
                   {t('cast.picture.tried.row', {
                     source: sourceName(a.supplier), n: a.hits, count: a.hits,
                   })}
-                  {/* THE NOTE IS THE SERVER'S OWN SENTENCE, rendered raw — the same
-                      treatment an error message gets, and for the same reason: it
-                      names a wiki slug, a media type and a record id, which are
-                      addresses rather than words and do not translate. Keeping it
-                      out of the locale string is also what keeps that string a
-                      simple plural instead of an ICU select this file has no other
-                      use for. */}
-                  {a.note ? ` — ${a.note}` : ''}
+                  {/* THE NOTE IS THE SERVER'S OWN SENTENCE, treated as an error
+                      message is: TheTVDB's two are said in the reader's words, and
+                      any other comes as it is, since what it names (a wiki slug, a
+                      page) does not translate. Keeping it out of the locale string
+                      is also what keeps that string a simple plural instead of an
+                      ICU select this file has no other use for. */}
+                  {a.note ? ` — ${inReadersWords(a.note)}` : ''}
                 </span>
               ))}
             </span>

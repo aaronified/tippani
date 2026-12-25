@@ -197,9 +197,41 @@ export const LOOKUP_SENTENCES = {
   'IGDB needs a Twitch client id AND secret (add both in Metadata › Sources)': 'error.lookup.no-igdb-key',
   'company links come from IGDB — add the IGDB client id and secret in Metadata › Sources first': 'error.lookup.company-links',
   'these links come from TMDB — add a TMDB key in Metadata › Sources first': 'error.lookup.people-links',
+  // Why a re-verify did not check a work, and what its apply says of a picture it could not get (W-319).
+  'games are looked up in IGDB, which needs its client id and secret — add them in Metadata › Sources': 'reverify.why.game-key',
+  'IGDB has no game called exactly this — use Look up to pin it': 'reverify.why.game-none',
+  'IGDB has several games called exactly this — use Look up to choose one': 'reverify.why.game-several',
+  'IGDB answered with an id this app cannot read — use Look up to pin it': 'reverify.why.game-id',
+  'the pinned source needs its key — add it in Metadata › Sources': 'reverify.why.pinned-key',
+  'no pinned identity (TMDB/TheTVDB id) — use Look up to pin this title first': 'reverify.why.unpinned',
+  'could not read this book — try again': 'reverify.why.unread.book',
+  'could not read this title — try again': 'reverify.why.unread.title',
+  'no re-checkable identity (isbn, asin or google id) — use Look up to re-pin this book first': 'reverify.why.book-unpinned',
+  'this book is pinned by ASIN — Amazon lookups need the cookie in Metadata › Sources': 'reverify.why.asin-cookie',
+  'the source no longer returns this identity': 'reverify.why.gone',
+  'nothing saved for this name yet — fetch it from the People console first': 'reverify.why.unsaved',
+  'no confident match found': 'reverify.why.no-match',
+  'could not read what is stored now — try again': 'reverify.why.unread.stored',
+  'cover: fetch failed — other fields applied': 'reverify.note.cover',
+  'poster: fetch failed — other fields applied': 'reverify.note.poster',
+  'portrait: fetch failed — other fields applied': 'reverify.note.portrait',
 }
-export const inReadersWords = (words) =>
-  Object.hasOwn(LOOKUP_SENTENCES, words) ? t(LOOKUP_SENTENCES[words]) : words
+// The server's sentences with a name or a supplier's own error in the middle: the shape, the key, and what goes in it.
+const LOOKUP_SHAPES = [
+  [/^IGDB's game by this title is already «(.*)» in your library — use Look up to choose another$/s,
+    'reverify.why.game-taken', ([title]) => ({ title })],
+  [/^TheTVDB refused: (.*)$/s, 'cast.picture.tried.tvdb-refused', ([why]) => ({ why })],
+  [/^no role matching (.*) on TheTVDB (movie|show) (\d+)$/s,
+    'cast.picture.tried.tvdb-no-role', ([role, kind, id]) => ({ role, kind: t(`vocab.kind.${kind}.label`), id })],
+]
+export const inReadersWords = (words) => {
+  if (Object.hasOwn(LOOKUP_SENTENCES, words)) return t(LOOKUP_SENTENCES[words])
+  for (const [shape, key, vars] of LOOKUP_SHAPES) {
+    const found = typeof words === 'string' && words.match(shape)
+    if (found) return t(key, vars(found.slice(1)))
+  }
+  return words
+}
 
 export function errText(res, fallback) {
   return inReadersWords(res.data && res.data.error) || fallback || t('error.generic')

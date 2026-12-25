@@ -2814,6 +2814,25 @@ reverify.flash.other = re-verify: {n} items updated
 reverify.flash.failed = {n} failed
 reverify.flash.skipped.one = {n} image skipped
 reverify.flash.skipped.other = {n} images skipped
+reverify.why.game-key = games are looked up in IGDB, which needs its client id and secret — add them in Metadata › Sources
+reverify.why.game-none = IGDB has no game called exactly this — use Look up to pin it
+reverify.why.game-several = IGDB has several games called exactly this — use Look up to choose one
+reverify.why.game-id = IGDB answered with an id this app cannot read — use Look up to pin it
+reverify.why.game-taken = IGDB's game by this title is already «{title}» in your library — use Look up to choose another
+reverify.why.pinned-key = the pinned source needs its key — add it in Metadata › Sources
+reverify.why.unpinned = no pinned identity (TMDB/TheTVDB id) — use Look up to pin this title first
+reverify.why.unread.book = could not read this book — try again
+reverify.why.unread.title = could not read this title — try again
+reverify.why.book-unpinned = no re-checkable identity (isbn, asin or google id) — use Look up to re-pin this book first
+reverify.why.asin-cookie = this book is pinned by ASIN — Amazon lookups need the cookie in Metadata › Sources
+reverify.why.gone = the source no longer returns this identity
+reverify.why.unsaved = nothing saved for this name yet — fetch it from the People console first
+reverify.why.no-match = no confident match found
+reverify.why.unread.stored = could not read what is stored now — try again
+reverify.note.cover = cover: fetch failed — other fields applied
+reverify.note.poster = poster: fetch failed — other fields applied
+reverify.note.portrait = portrait: fetch failed — other fields applied
+reverify.note.changed = changed since the check, so left as it is: {fields}
 # Closing the dialog keeps the job running; these toasts say what became of it.
 # Five words or fewer, the house rule for a toast.
 reverify.kept.running = Still running
@@ -2962,6 +2981,8 @@ cast.picture.pick.none = Nothing came back — try the actor's name, or paste an
 # names wiki slugs and record ids, which are addresses rather than words.
 cast.picture.tried.row.one = {source}: {n} picture
 cast.picture.tried.row.other = {source}: {n} pictures
+cast.picture.tried.tvdb-refused = TheTVDB refused: {why}
+cast.picture.tried.tvdb-no-role = no role matching {role} on TheTVDB {kind} {id}
 cast.picture.pick.use = Use this picture from {source}
 # The same strip on a cast row, where the picture is of a ROLE — an actor in
 # costume — rather than of a person. Only shown when a picture source is
