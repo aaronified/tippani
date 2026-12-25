@@ -43,8 +43,12 @@ it('the top of a tall portrait is inside the circle', async () => {
   // What is drawn a tenth of the way down the circle, straight under its top. The circle is found again each time:
   // the record draws it afresh as it finishes loading.
   const colourNearTheTop = async () => {
-    const face = await app.page.waitForSelector('::-p-aria([name="See Ottilie Brackenridge’s picture full screen"][role="button"])', { visible: true })
-    const shot = await face.screenshot({ encoding: 'base64' })
+    const face = await app.page.$('::-p-aria([name="See Ottilie Brackenridge’s picture full screen"][role="button"])')
+    const box = await face?.boundingBox().catch(() => null)
+    if (!box) return 'no circle yet'
+    const scrolled = await app.page.evaluate(() => ({ x: scrollX, y: scrollY }))
+    const clip = { x: box.x + scrolled.x, y: box.y + scrolled.y, width: box.width, height: box.height }
+    const shot = await app.page.screenshot({ encoding: 'base64', clip, captureBeyondViewport: false })
     const [red, , blue] = await app.page.evaluate(async (png) => {
       const img = new Image()
       img.src = `data:image/png;base64,${png}`
