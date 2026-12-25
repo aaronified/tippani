@@ -106,8 +106,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | closed (tippani-app#404) |
 | tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | closed (tippani-app#428) |
 | tippani-app#406 | Messages on the screens #344 did not wrap (A-241, A-242) | low | closed (tippani-app#428) |
-| tippani-app#408 | Large text leftovers after #346 (A-243..A-247) | low | open |
-| tippani-app#410 | Sideways phone, Quotes chip, add button over card controls, cut search hint (A-248..A-251) | medium | open |
+| tippani-app#408 | Large text leftovers after #346 (A-243..A-247) | low | closed (tippani-app#430) |
+| tippani-app#410 | Sideways phone, Quotes chip, add button over card controls, cut search hint (A-248..A-251) | medium | closed (tippani-app#430) |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | closed (tippani#232) |
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | closed (tippani#232) |
 | tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | closed (tippani#234) |
@@ -119,8 +119,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 | tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open: only the deleted-quote case, needs the owner (rest in tippani-app#428) |
-| tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | open |
-| tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open |
+| tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | closed (tippani-app#430) |
+| tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open: A-257 English server sentences need a server change (rest in tippani-app#430) |
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
 | tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | closed (tippani-app#421) |
 | tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | open |
@@ -175,6 +175,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#237 | Leftovers after tippani#230 (W-304..W-307) | medium | closed (tippani#238) |
 | tippani-app#429 | Small leftovers after tippani-app#428 (A-276, A-277; A-275 is a duplicate of A-252) | low | open |
 | tippani#239 | Small leftovers after tippani#238 (W-308..W-311) | low | open |
+| tippani-app#431 | A finished read's row overflows at large text (A-278) | medium | open |
 
 ## Log
 
@@ -286,3 +287,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#236 merged (fe9c4e8e): tippani#230, #224 closed; #225 partly (W-284 waits on a test change in abs-card.test.jsx). Filed tippani#237. Server fixer started on tippani#237, #235, #233, #228. Next free: W-308, A-275, ADR-0149.
 - 2026-12-25: tippani-app#428 merged (b1cd2280): tippani-app#400, #403, #406 closed; #398, #413, #427 partly. Filed tippani-app#429. App fixer started on tippani-app#410, #408, #414, #416. Next free: W-308, A-278, ADR-0149.
 - 2026-12-25: tippani#238 merged (90de1fe7): tippani#237, #233 closed; #235, #228 partly. Filed tippani#239; server fixer started on it. Next free: W-312, A-278, ADR-0149 (app), ADR-0990 (server).
+- 2026-12-25: tippani-app#430 merged (8f3a2de8): tippani-app#408, #410, #414 closed (A-250 on shelves kept by ADR-0144); #416 partly. Filed tippani-app#431. App fixer started on tippani-app#431, #418, #422, #425, #429. Next free: W-312, A-279, ADR-0150 (app), ADR-0990 (server).
