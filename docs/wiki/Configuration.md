@@ -135,8 +135,11 @@ Any OpenID Connect provider works: Authelia, Authentik, Keycloak, Pocket ID, Zit
      TIPPANI_TRUSTED_PROXY: "1"
    ```
 
-3. **Each reader links their account once:** sign in with your password, open Profile › Single sign-on, and press
-   **Link Authelia**. After that, "Sign in with Authelia" works. Your password keeps working too.
+3. **Each reader links their account once.** No screen has a button for it. Sign in with your password, then open
+   `https://<your tippani>/api/auth/oidc/login?link=1` in the same browser and sign in at Authelia. Profile says the
+   account is linked, and "Sign in with Authelia" works from then on. Your password keeps working too. A copy of
+   Tippani added to a phone's home screen has no address bar, so use the browser; the link belongs to the account.
+   The Android app cannot link one.
 
 Optional: `TIPPANI_OIDC_AUTO_CREATE=1` creates accounts for new identities, and `TIPPANI_OIDC_LINK_USERNAME=1`
 links an identity to the account with the same username. Only use the second if people can't choose their own

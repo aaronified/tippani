@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The message that the free Google Books quota is used up is in Bengali when the app is**
+  (#237).
+
+- **Linking single sign-on says that it worked.** A fault on the server during sign-in now shows
+  a sentence, where the browser showed a line of code (#237).
+
+- **Single sign-on now says how to link your account.** The sign-in screen and the setup guide
+  pointed at a button on Profile that is no longer there. They give the address to open instead
+  (#237).
+
 - **Small labels are easier to read in Bengali.** Those over the boxes on the sign-in and
   first-run screens, and elsewhere, are a size bigger (#230).
 

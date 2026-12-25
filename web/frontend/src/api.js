@@ -161,13 +161,16 @@ export async function downloadPost(url, body, filename) {
 // caller that names no failure still says something in the reader's language.
 // The server's own `error` string wins when there is one — that half is Go's and
 // is not this pass's.
-// The two sentences the server writes for a lookup that failed, said in the
+// The sentences the server writes for a lookup that failed, said in the
 // reader's language (W-282). The server keeps its English for programs, so they
-// are told apart by their words; test/rules/lookup-sentences.test.js holds them
-// to the Go. Any other words come back as they are.
+// are told apart by their words; test/rules/lookup-sentences.test.js and
+// book-lookup-sentences.test.js hold them to the Go. Any other words come back
+// as they are.
 export const LOOKUP_SENTENCES = {
   'lookup failed — try again in a moment': 'error.lookup.retry',
   "Google Books' shared quota is used up — add a free key in Metadata › Sources": 'error.lookup.quota',
+  "Google Books' free shared quota is used up for today, and Open Library had no match. Add your own free Google Books API key in Metadata › Sources — it's instant and gives you a private quota.": 'error.lookup.books-quota',
+  'Your Google Books API key was rejected or is out of quota, and Open Library had no match. Check the key in Metadata › Sources.': 'error.lookup.books-key',
 }
 export const inReadersWords = (words) =>
   Object.hasOwn(LOOKUP_SENTENCES, words) ? t(LOOKUP_SENTENCES[words]) : words

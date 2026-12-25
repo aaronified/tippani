@@ -5,8 +5,10 @@ package httpapi
 // THREE WAYS AN IDENTITY MEETS AN ACCOUNT, and the order is the security:
 //
 //  1. An account already linked to this `issuer|sub` signs in. Always.
-//  2. A reader who is SIGNED IN and presses "Link" on Profile attaches the
-//     identity to the account they are in. Proof of both halves at once.
+//  2. A reader who is SIGNED IN and opens /api/auth/oidc/login?link=1 attaches
+//     the identity to the account they are in. Proof of both halves at once.
+//     No screen has a button for it (ADR-0945), so the sign-in refusal and
+//     docs/wiki/Configuration.md give the address.
 //  3. Otherwise, only what the operator opted into: TIPPANI_OIDC_LINK_USERNAME
 //     links to an existing account whose username equals preferred_username,
 //     and TIPPANI_OIDC_AUTO_CREATE makes a new account. Both are off by default
@@ -135,6 +137,14 @@ func oidcFail(w http.ResponseWriter, r *http.Request, back, reason string) {
 	http.Redirect(w, r, back+"?oidc_error="+url.QueryEscape(reason), http.StatusFound)
 }
 
+// oidcServerFail is internalError for the callback: the same log line, then back
+// to the app with words, because a browser that navigated here would show the
+// JSON as the page (W-305).
+func oidcServerFail(w http.ResponseWriter, r *http.Request, back, ctx string, err error) {
+	olog.Errorf(olog.CodeHTTPInternal, "%s %s%s: %s: %v", r.Method, r.URL.Path, reqSuffix(r), ctx, err)
+	oidcFail(w, r, back, "single sign-on failed on the server; try again")
+}
+
 func (s *Server) handleOIDCLogin(w http.ResponseWriter, r *http.Request) {
 	if !s.OIDC.Enabled() {
 		writeErr(w, http.StatusNotFound, "single sign-on is not configured")
@@ -224,7 +234,7 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 			AND NOT EXISTS (SELECT 1 FROM users WHERE oidc_subject = ? AND id <> ?)`,
 			claims.Subject, p.linkUID, claims.Subject, p.linkUID)
 		if err != nil {
-			internalError(w, r, "link oidc", err)
+			oidcServerFail(w, r, back, "link oidc", err)
 			return
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
@@ -238,10 +248,10 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	id, uname, err := s.oidcAccount(claims)
 	switch {
 	case errors.Is(err, errOIDCNoAccount):
-		oidcFail(w, r, back, "no account is linked to this identity; sign in with a password and link it from Profile")
+		oidcFail(w, r, back, "no account is linked to this identity; sign in with a password, then open /api/auth/oidc/login?link=1")
 		return
 	case err != nil:
-		internalError(w, r, "oidc account", err)
+		oidcServerFail(w, r, back, "oidc account", err)
 		return
 	}
 	if old, err := r.Cookie(sessionCookie); err == nil && old.Value != "" {
@@ -249,7 +259,7 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	token, err := s.Sessions.Create(id)
 	if err != nil {
-		internalError(w, r, "create session", err)
+		oidcServerFail(w, r, back, "create session", err)
 		return
 	}
 	noteRequestUser(r, uname)

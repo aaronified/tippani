@@ -2210,6 +2210,9 @@
     text-transform: uppercase;
     color: var(--accent-ui);
   }
+  /* The same step up as .mono-label above, or a Bengali kicker is smaller than
+     the field labels under it (W-307). */
+  .kicker:where(:lang(bn)) { font-size: var(--type-mono-13); }
   /* PROSE IS THE INTERFACE FACE, AND THIS WAS MONO. The design system is explicit
      about which face does which job (docs/design/handoff/design-system.md:79-81):
      `ui` carries "prose 13.5/1.6, a sub 12.5/1.45", and `mono` is for

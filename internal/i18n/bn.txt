@@ -918,8 +918,9 @@ error.signin.sso.expired = লগ ইন-এর সময় পেরিয়�
 error.signin.sso.unverified = সাইন-অন সার্ভিসের উত্তর যাচাই করা গেল না।
 error.signin.sso.refused = সাইন-অন সার্ভিস ফিরিয়ে দিয়েছে: {code}
 error.signin.sso.taken = এই সাইন-অন পরিচয় আগে থেকেই অন্য একটা অ্যাকাউন্টের সঙ্গে জোড়া।
-error.signin.sso.no-account = এই সাইন-অন পরিচয়ের সঙ্গে কোনও অ্যাকাউন্ট জোড়া নেই। পাসওয়ার্ড দিয়ে লগ ইন করে প্রোফাইল থেকে জুড়ে নিন।
+error.signin.sso.no-account = এই সাইন-অন পরিচয়ের সঙ্গে কোনও অ্যাকাউন্ট জোড়া নেই। নিজেরটা জুড়তে পাসওয়ার্ড দিয়ে লগ ইন করুন, তারপর এই ব্রাউজারেই এই সার্ভারের ঠিকানার পরে /api/auth/oidc/login?link=1 লিখে খুলুন।
 error.signin.sso.failed = সিঙ্গল সাইন-অন হল না। আবার চেষ্টা করুন।
+error.signin.sso.server = সার্ভারের সমস্যার জন্য সিঙ্গল সাইন-অন হল না। আবার চেষ্টা করুন।
 shell.password.temporary.title = নিজের পাসওয়ার্ড বেছে নিন
 shell.password.temporary.prose = যে পাসওয়ার্ডে ঢুকলেন সেটা অ্যাডমিনের দেওয়া। লাইব্রেরি খুলতে এমন একটা পাসওয়ার্ড দিন যা শুধু আপনি জানেন।
 # The toast on a successful login. {name} is the account's username.
@@ -2211,6 +2212,8 @@ error.lookup.failed = খুঁজে পাওয়া গেল না
 # The server's two sentences for a lookup that failed, said again here so they follow the language.
 error.lookup.retry = খোঁজা গেল না — একটু পরে আবার চেষ্টা করুন
 error.lookup.quota = Google Books-এর ভাগ করা কোটা ফুরিয়ে গেছে — মেটাডেটা › সূত্র-এ একটা বিনামূল্যের চাবি যোগ করুন
+error.lookup.books-quota = Google Books-এর বিনামূল্যের ভাগ করা কোটা আজকের মতো ফুরিয়ে গেছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ নিজের বিনামূল্যের Google Books API চাবি যোগ করুন — সঙ্গে সঙ্গেই হয়ে যায়, আর কোটা হবে আপনার নিজের।
+error.lookup.books-key = আপনার Google Books API চাবিটা নেওয়া হয়নি বা তার কোটা ফুরিয়েছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ চাবিটা দেখে নিন।
 error.add.book = বই যোগ করা গেল না
 error.add.title = টাইটেল যোগ করা গেল না
 error.enrich.title = টাইটেলটার মেটাডেটা আনা গেল না
@@ -2774,6 +2777,7 @@ account.switch.password.label = পাসওয়ার্ড
 account.switch.submit = লগ ইন
 account.switch.busy = বদলানো হচ্ছে…
 
+account.sso.linked = {name}-এর সঙ্গে যুক্ত। যেকোনোটা দিয়ে লগ ইন করা যায়।
 account.logout.title = লগ আউট
 account.logout.info.title = লগ আউট
 account.logout.info.body = শুধু এই ব্রাউজার থেকে বেরোয়। অন্য ব্রাউজারে লগ ইন থেকে যায়।
