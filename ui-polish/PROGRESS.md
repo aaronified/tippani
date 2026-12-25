@@ -290,3 +290,19 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#238 merged (90de1fe7): tippani#237, #233 closed; #235, #228 partly. Filed tippani#239; server fixer started on it. Next free: W-312, A-278, ADR-0149 (app), ADR-0990 (server).
 - 2026-12-25: tippani-app#430 merged (8f3a2de8): tippani-app#408, #410, #414 closed (A-250 on shelves kept by ADR-0144); #416 partly. Filed tippani-app#431. App fixer started on tippani-app#431, #418, #422, #425, #429. Next free: W-312, A-279, ADR-0150 (app), ADR-0990 (server).
 - 2026-12-25: tippani#240 merged (b3f8db61): tippani#239 closed. Filed tippani#241; server fixer started on it. Next free: W-315, A-279, ADR-0150 (app), ADR-0990 (server).
+
+## Owner approval, 2026-12-25
+
+Asked: "May I change the existing test lines needed for those 21 fixes? One of them, W-290, also loosens the 300 ms limit for stopping a job."
+Owner: "yes, change the test lines needed for those fixes"
+
+Covers only these, and only the lines each fix needs:
+
+- App (13): A-156 (#357), A-165 (#358), A-181 (#368), A-185, A-186 (#370), A-188, A-189 (#372), A-205 (#380), A-211 (#385), A-217 (#389), A-229 (#398), A-252 (#413), A-270 (#425).
+- Server (8): W-239 (#202), W-255, W-256 (#208), W-274, W-275, W-276 (#222), W-284 (#225), W-290 (#228).
+
+Not covered: A-231 (new dependency), A-273 (translating log lines).
+
+Known test sites: A-156 `test/screens/large_text_shelf_test.dart:145-158`; A-165, A-229 `test/metadata/metadata_tools_test.dart:169`; A-181 boards/tags tests using byTooltip; A-185 `boards_extras_test.dart`; A-186 `bengali_screens_test.dart`; A-188 `work_details_test.dart`; A-189 `read_aloud_test.dart`; A-205 `test/listen/player_test.dart:281`; A-211 `dictionary_test.dart` 550, 554, 609; A-217 `stats_screen_test.dart:185-207`; A-252 `test/screens/bookmark_portion_test.dart` ~473-479; A-270 `test/library/series_sort_merge_test.dart:109`; W-239 `internal/httpapi/stop_kill_switch_test.go:1014`; W-290 `internal/jobs/runner_test.go:207`, `stop_kill_switch_test.go:109`, `import_stop_test.go:132,351`; W-255/256 journeys `the-tick-lights-on-a-new-thing` 110-111, `working-with-no-internet` 66, `a-bengali-reader-reads-each-medium` 63, 76, and `capture-sitting.test.jsx` 58; W-274, W-275 journeys; W-276 `test/rules/tick-pair.test.js`; W-284 `web/frontend/test/dom/abs-card.test.jsx` ~188-195.
+
+Order: A-270 given to the running app fixer. The other 12 app and 8 server items go to the next fixer in each lane.
