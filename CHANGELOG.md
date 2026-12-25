@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Hindi and other Devanagari words stay joined in the English app,** in small labels and on
+  the share picture (#230).
+
 - **The search box for people and characters stays usable on a phone at large text.** In Bengali
   it was squeezed to a sliver; it now takes a line of its own when there is no room (#230).
 

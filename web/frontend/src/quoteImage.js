@@ -1077,8 +1077,8 @@ export function drawQuoteCard(canvas, model, theme) {
   }
   const metaText = model.meta.join('  ·  ').toUpperCase()
   if (metaText) {
-    // Spacing is drawn for Latin capitals; it pulls Bengali off its headstroke.
-    const ls = BENGALI.test(metaText) ? '0px' : '1px'
+    // Spacing is drawn for Latin capitals; it pulls Bengali and Devanagari off their headline.
+    const ls = BENGALI.test(metaText) || DEVANAGARI.test(metaText) ? '0px' : '1px'
     const lead = actorFaces ? facesW + FACE_GAP : 0
     ctx.letterSpacing = ls
     const lines = flowRuns(ctx, [{ text: metaText, font: FONTS.meta }], innerW - lead)

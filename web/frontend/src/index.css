@@ -2585,11 +2585,19 @@
      Screens inside a session keep the tracking: they fit. */
   @media (max-width: 768px) { [data-screen-label="login"] .edge-row > span { letter-spacing: .12em; } }
 
-  /* Tracking is drawn for Latin capitals. Bengali is written joined along its
-     headstroke, and letter-spacing pulls each cluster away from the next, so a
-     word reads as loose pieces (W-139). !important because a few sites set it in
-     a style attribute, and they are Bengali sites too in this language. */
-  :lang(bn), :lang(bn)::before, :lang(bn)::after { letter-spacing: normal !important; }
+  /* Tracking is drawn for Latin capitals. Bengali and Devanagari are written
+     joined along a headline, and letter-spacing pulls each cluster away from the
+     next, so a word reads as loose pieces (W-139, W-295). und-Deva is what
+     bengaliText.js marks a reader's Devanagari words with; the four languages are
+     the ones written in it that an element may name itself. !important because a
+     few sites set the spacing in a style attribute, and they hold these scripts
+     too. */
+  :lang(bn), :lang(bn)::before, :lang(bn)::after,
+  :lang(und-Deva), :lang(und-Deva)::before, :lang(und-Deva)::after,
+  :lang(hi), :lang(hi)::before, :lang(hi)::after,
+  :lang(mr), :lang(mr)::before, :lang(mr)::after,
+  :lang(ne), :lang(ne)::before, :lang(ne)::after,
+  :lang(sa), :lang(sa)::before, :lang(sa)::after { letter-spacing: normal !important; }
 
   /* ---- v3 sticker layer (flow.jsx): an uploaded transparent image pinned to a
      quote's corner, the quote flowing around it (pretext computes per-line

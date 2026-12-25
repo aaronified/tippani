@@ -1,20 +1,33 @@
-// Bengali words on a page in another language are marked `lang="bn"`, so the
-// rules keyed on :lang(bn) reach them: no letter spacing pulling a word off its
-// headstroke (W-247). The words are a reader's own titles, chapters and names,
-// drawn in many places, so one watcher marks them rather than each call site.
+// Bengali and Devanagari words on a page in another language are marked with a
+// `lang`, so the rules keyed on :lang() reach them: no letter spacing pulling a
+// word off its headline (W-247, W-295). The words are a reader's own titles,
+// chapters and names, drawn in many places, so one watcher marks them rather
+// than each call site.
+//
+// Bengali is `bn`. Devanagari is Hindi, Marathi, Nepali and more, and the letters
+// do not say which, so it is `und-Deva`: the script, with no language claimed.
+// The danda (U+0964, U+0965) is left out of it: Bengali ends its sentences with
+// the same two.
 //
 // An element that already says what language it is in is left alone.
 
-const BENGALI = /[\u0980-\u09ff]/
-const MARK = 'data-bn-marked'
+const SCRIPTS = [
+  ['bn', /[\u0980-\u09ff]/],
+  ['und-Deva', /[\u0900-\u0963\u0966-\u097f\ua8e0-\ua8ff]/],
+]
+const ANY = new RegExp(SCRIPTS.map(([, re]) => re.source).join('|'))
+const MARK = 'data-script-marked'
 
-const holdsBengali = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && BENGALI.test(n.nodeValue))
+function langOf(el) {
+  const words = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(' ')
+  return SCRIPTS.find(([, re]) => re.test(words))?.[0]
+}
 
 function mark(el) {
-  if (!el) return
-  if (holdsBengali(el)) {
-    if (el.hasAttribute('lang')) return
-    el.setAttribute('lang', 'bn')
+  if (!el || (el.hasAttribute('lang') && !el.hasAttribute(MARK))) return
+  const lang = langOf(el)
+  if (lang) {
+    el.setAttribute('lang', lang)
     el.setAttribute(MARK, '')
   } else if (el.hasAttribute(MARK)) {
     el.removeAttribute('lang')
@@ -27,7 +40,7 @@ function markTree(node) {
   if (node.nodeType !== 1) return
   const walker = node.ownerDocument.createTreeWalker(node, 4 /* text nodes */)
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-    if (BENGALI.test(text.nodeValue)) mark(text.parentElement)
+    if (ANY.test(text.nodeValue)) mark(text.parentElement)
   }
 }
 
