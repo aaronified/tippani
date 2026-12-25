@@ -92,7 +92,6 @@ export function SavedWordsCard() {
           title={t('settings.savedwords.dialog.title', { word: editing.word })}
           maxWidth={460}
           dirty={false}
-          closeDanger
           saveTip={t('settings.savedwords.save.tip')}
         >
           {/* A CHILD, because useFormHost reads the context FormModal puts around its children. */}

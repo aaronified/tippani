@@ -221,7 +221,6 @@ export function AddToAnthologyDialog({ count = 0, busy, rule = '', onApply, onCl
       // The pair, and the count is one because this press changes one thing: which
       // anthology these passages are in.
       dirty={target ? 1 : 0}
-      closeDanger
     >
       <AnthologyPickerForm
         list={list}

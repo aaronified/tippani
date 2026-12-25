@@ -365,7 +365,6 @@ export function FieldPicker({ spec, busy = false, onClose, onSave }) {
       // rows: the tick lights and counts once the substance differs, and the cross
       // is red because it is the discarding half.
       dirty={changed}
-      closeDanger
       saveTip={spec.saveTip}
     >
       {spec.personKind ? (
