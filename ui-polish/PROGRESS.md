@@ -307,3 +307,14 @@ Known test sites: A-156 `test/screens/large_text_shelf_test.dart:145-158`; A-165
 
 Order: A-270 given to the running app fixer. The other 12 app and 8 server items go to the next fixer in each lane.
 - 2026-12-25: owner reported a phone bug (A-279, filed as the next tippani-app issue: pages cut off half way after the keyboard closes). It goes FIRST to the next app fixer, in its own PR, before the 12 approved test-change items. Next free app finding: A-280.
+
+## Owner's next release, 2026-12-25
+
+Owner: "These issues must get solved in the next release." (Not a request to release now.) Must be in it:
+
+- tippani-app#433 (A-279): pages cut off half way after the keyboard closes.
+- tippani#243 (W-315 fetch fails with SQLITE_BUSY during a sync, W-316 speaker lookup finds almost nothing). Server fixer redirected to it ahead of tippani#241.
+- tippani-app#434 (A-280): the app looks things up by itself, without the server. Scope question asked, not answered.
+- The NamedTile crash from tippani-app#430 (names with a number or "&" at large text): being fixed on tippani-app#432 before merge.
+
+Server release is needed too for #243; the app release goes first or together (games and studios).
