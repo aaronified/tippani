@@ -3,7 +3,7 @@
 // match, paste an image URL, or upload a file. Amazon covers are derived from
 // the ASIN with no cookie needed.
 import { useEffect, useState } from 'react'
-import { coverImgURL, json, upload, errText } from './api.js'
+import { coverImgURL, json, upload, errText, inReadersWords } from './api.js'
 import { t } from './i18n.js'
 // SectionHead comes from the character screens because that is where the pack's
 // section heading was first built; it is the app's one heading for "a named group
@@ -874,7 +874,7 @@ export function MovieLookupPicker({ title, year, mediaType = 'movie', tmdbId, tv
       // is never an error — the hits below it are real. Without it, a TheTVDB key
       // that does not work is indistinguishable from one that does: results
       // appear, and they are TMDB's.
-      setWarn(r.data.warning || '')
+      setWarn(inReadersWords(r.data.warning) || '')
     } else {
       setWarn('')
       setErr(errText(r, t('error.lookup.failed')))

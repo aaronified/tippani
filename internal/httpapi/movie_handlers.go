@@ -27,6 +27,9 @@ const tvdbKeyMissing = "TheTVDB API key not configured (set TIPPANI_TVDB_API_KEY
 // it has to say where to start rather than which of two named suppliers failed.
 const movieKeysMissing = "No film/show source is configured — add a TheTVDB key (the default) or a TMDB key in Metadata › Sources"
 
+// showLookupFailed: a film search and a show search share a handler, and each says which it was.
+const showLookupFailed = "show lookup failed"
+
 // igdbKeyMissing names BOTH halves, because the commonest failure is having
 // saved one of them: a client id with no secret is indistinguishable from no key
 // at all, and "IGDB key not configured" would send you looking at the field you
