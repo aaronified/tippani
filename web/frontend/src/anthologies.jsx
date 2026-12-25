@@ -45,6 +45,7 @@ import { languageClass } from './fonts.js'
 import { languageLabel } from './languages.jsx'
 import { ProseArea } from './proseField.jsx'
 import { categoryVar } from './theme.js'
+import { colourName } from './facets.js'
 import { SignatureInk } from './signature.jsx'
 import { useRowReorder } from './reorder.js'
 // THE SEARCH SCREEN'S OWN BOX, imported rather than rebuilt. See RuleDialog below:
@@ -430,7 +431,9 @@ export function fillSummary({ source, value, text, from, to } = {}) {
   if (!spec.field) return t(spec.label)
   // The NAME they chose, not the id it resolved to — `book=4` is the wire value and
   // "A book: 4" is not a sentence about anything.
-  return t('anthologies.fill.of', { what: t(spec.label), value: text || value })
+  // A stored colour rule has no name with it, only the slot's token.
+  const named = text || (spec.key === 'colour' ? colourName(value) : value)
+  return t('anthologies.fill.of', { what: t(spec.label), value: named })
 }
 
 // fillSpecFromRule — read a stored rule back into the chooser, or say it cannot be.
@@ -525,6 +528,9 @@ function FillFromDialog({ initial, backTo, onApply, onClose }) {
   )
 }
 
+// fillName — what a value of a pair list is called on the form.
+const fillName = (spec, row) => (spec.key === 'colour' ? colourName(String(row.key), row.name) : row.name)
+
 // The body, SEPARATE so `useFormHost` registers with THIS dialog — the gotcha
 // identityPicker.jsx states and every sheet in this file obeys.
 // `lead` and `extra` ARE HOW THE SECOND SURFACE GETS WHAT IT NEEDS WITHOUT A SECOND
@@ -539,7 +545,7 @@ function FillFromForm({ spec, source, setSource, value, setValue, text, setText,
   // A pair list comes back as {key, name}; everything else as bare strings. The combo
   // shows the name and the form keeps the key, which is what `book=4` needs.
   const rows = spec?.vocab ? (vocabulary[spec.vocab] || []) : []
-  const options = rows.map((r) => (spec.pairs ? { name: r.name, key: r.key } : { name: r }))
+  const options = rows.map((r) => (spec.pairs ? { name: fillName(spec, r), key: r.key } : { name: r }))
   return (
     <form
       id={host?.formId}
@@ -574,7 +580,10 @@ function FillFromForm({ spec, source, setSource, value, setValue, text, setText,
             // but the reader types a name, and until it matches one there is nothing
             // to send. The tick stays blocked in that state rather than the box
             // rewriting what they typed.
-            const hit = options.find((o) => String(o.name).toLowerCase() === v.trim().toLowerCase())
+            const typed = v.trim().toLowerCase()
+            const hit = options.find((o) => String(o.name).toLowerCase() === typed)
+              // `yellow` still finds its colour, whatever the slot is called.
+              || (spec.key === 'colour' ? options.find((o) => String(o.key) === typed) : undefined)
             setValue(spec.pairs ? (hit ? String(hit.key) : '') : v.trim())
           }}
           placeholder={t('anthologies.fill.pick.placeholder')}
@@ -661,7 +670,7 @@ function RuleDialog({ anthology, onClose, onFilled }) {
   useEffect(() => {
     if (!spec?.pairs || text || !value) return
     const hit = (vocabulary[spec.vocab] || []).find((r) => String(r.key) === String(value))
-    if (hit) setText(hit.name)
+    if (hit) setText(fillName(spec, hit))
   }, [spec, text, value, vocabulary])
 
   // A count left on screen under a rule that no longer produced it is a lie.

@@ -6660,8 +6660,8 @@
     border: 0;
   }
   /* EXCEPT WHERE THE BAR IS THE ONLY OTHER PLACE THE NAME IS SAID and it may be cut there: an
-     anthology under the reader's own poster (#197), and a board on a phone. Screen only; paper
-     has its running title. */
+     anthology under the reader's own poster (#197), and a board, at any width, since the desktop
+     crumb stops at 34ch (#235). Screen only; paper has its running title. */
   @media screen {
     .page-header h1.ph-name {
       position: static;

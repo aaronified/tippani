@@ -1702,12 +1702,8 @@ anthologies.delete.confirm.title = Delete {title}?
 anthologies.delete.confirm.body = The introduction and the notes on its {n} {noun} are deleted. The quotes themselves stay where they are.
 anthologies.delete.confirm.note = This cannot be undone.
 
-# THE ADD-TO-ANTHOLOGY SHEET, opened from the selection bar on three different
-# screens, so common.* rather than anthologies.*.
-common.anthology.add.title.one = Add this quote
-common.anthology.add.title.other = Add {n} quotes
-common.anthology.add.body.one = It goes to the end of the anthology. The quote itself does not move.
-common.anthology.add.body.other = All {n} go to the end of the anthology. The quotes themselves do not move.
+# THE ADD-TO-ANTHOLOGY SHEET, opened from a work's menu and from search results,
+# so common.* rather than anthologies.*.
 # THE BOX FINDS ONE OR MAKES ONE, so there is no longer an empty state to write:
 # `common.anthology.add.empty` used to name the Anthologies screen and the switch
 # that reveals it, because with no anthologies a closed list had nothing to offer

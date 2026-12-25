@@ -1022,7 +1022,7 @@ function BoardQuotes({ boardId, boards, reloadBoards, creditSeparators, onClose 
       backLabel={t('quotes.board.back.label')}
       notice={starters}
       title={isAll ? t('quotes.board.all.label') : openBoard?.name || t('nav.tab.quotes.label')}
-      showTitle={mobile && !isAll && !!openBoard}
+      showTitle={!isAll && !!openBoard}
       counts={rows ? [{ n: board.length, shown: shown.length, unit: 'unit.quote', icon: <IconNavQuotes /> }] : null}
       countsTail={openBoard?.description || ''}
       error={error}

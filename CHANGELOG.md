@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A long board name can be read at a desk.** The breadcrumb cuts it short, and the board’s
+  page now prints it in full (#235).
+
+- **A highlight colour you have not renamed is shown by its name** in Search’s filters and when
+  choosing what goes in an anthology. They showed the word “yellow” or “blue”, in Bengali too
+  (#235).
+
 - **The message that the free Google Books quota is used up is in Bengali when the app is**
   (#237).
 

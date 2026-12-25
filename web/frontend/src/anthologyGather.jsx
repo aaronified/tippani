@@ -51,43 +51,26 @@ export function useAnthologies() {
 // The repo's directive, in the owner's words: "similar things should act
 // similarly", and a control drawn on two screens has one behaviour living in one
 // function "not in a line each, which is how one of them goes on being right while
-// the other quietly stops". A work's menu, the search screen and the fill from a
-// search all ask this question, and the answer has three moving parts (make it if
-// it is new, add what is in hand, remember the query if asked).
+// the other quietly stops". A work's menu, the search screen and the create form
+// all ask this question, and the answer has two moving parts (make it if it is
+// new, then fill it from the query, remembering the query if asked).
 //
 // `target` IS `{ id }` OR `{ title }`, which is what the picker returns. Creating
 // on `{ title }` is a second call and not a server change: POST /anthologies takes
 // no rule (see its handler), so a rule is always the fill that follows — and the
 // fill endpoint needs an id, so a new anthology has to land first whichever route
 // asked for it.
-//
-// THE ORDER MATTERS AND IS NOT ARBITRARY. Entries in hand go in BEFORE the rule
-// runs, so a reader who gathered five passages and also asked to keep it fed gets
-// their five in the order they chose them and the query's matches after — rather
-// than the query's order with theirs buried in it. A fill never removes and never
-// reorders (anthology_fill.go says so), so this is stable.
-export async function gatherInto(target, { items = [], rule = '', auto = false } = {}) {
+export async function gatherInto(target, { rule = '', auto = false } = {}) {
   let id = target?.id
   if (!id) {
     const made = await json('POST', '/anthologies', { title: target?.title, intro: '' })
     if (!made.ok) return { ok: false, error: errText(made, t('error.add.generic')) }
     id = made.data?.id
   }
-  let added = 0
-  let skipped = 0
-  if (items.length) {
-    const r = await json('POST', `/anthologies/${id}/entries`, { items })
-    if (!r.ok) return { ok: false, id, error: errText(r, t('error.add.generic')) }
-    added += r.data?.added ?? 0
-    skipped += r.data?.skipped ?? 0
-  }
-  if (rule) {
-    const r = await json('POST', `/anthologies/${id}/fill`, { rule, auto })
-    if (!r.ok) return { ok: false, id, error: errText(r, t('error.add.generic')) }
-    added += r.data?.added ?? 0
-    skipped += r.data?.skipped ?? 0
-  }
-  return { ok: true, id, added, skipped }
+  if (!rule) return { ok: true, id, added: 0, skipped: 0 }
+  const r = await json('POST', `/anthologies/${id}/fill`, { rule, auto })
+  if (!r.ok) return { ok: false, id, error: errText(r, t('error.add.generic')) }
+  return { ok: true, id, added: r.data?.added ?? 0, skipped: r.data?.skipped ?? 0 }
 }
 
 // gatheredPhrase — what happened, in one of two sentences. Here because every
@@ -135,19 +118,17 @@ export const worksRule = (kind, ids = []) =>
 // A HOOK, so a card that opens it gets the state, the dialog and the report in one
 // line. A work's tile is the card that does.
 //
-// `open` TAKES WHAT TO GATHER — `{ items }` for passages in hand, `{ rule }` for a
-// query — and the caller renders `node` beside its own dialogs.
+// `open` TAKES WHAT TO GATHER, `{ rule }`, a query, and the caller renders `node`
+// beside its own dialogs.
 export function useGatherDoor() {
   const [pending, setPending] = useState(null)
-  const open = useCallback((what) => setPending(what || {}), [])
+  const open = useCallback((what) => setPending(what), [])
   const close = useCallback(() => setPending(null), [])
   const node = pending ? (
     <AddToAnthologyDialog
-      count={pending.count ?? (pending.items || []).length}
-      rule={pending.rule || ''}
       onApply={async (target, { auto }) => {
         setPending(null)
-        const r = await gatherInto(target, { items: pending.items || [], rule: pending.rule || '', auto })
+        const r = await gatherInto(target, { rule: pending.rule, auto })
         toast(r.ok ? gatheredPhrase(r) : r.error)
       }}
       onClose={close}
@@ -173,11 +154,11 @@ export function useGatherDoor() {
 // from the anthologies screen, never a thing a picker should do to you because of
 // your capitalisation.
 //
-// `rule` IS OPTIONAL AND IS WHAT THE SEARCH AND A WORK HAND IN. Where it is given
-// the dialog also offers to keep the anthology fed from that same query — the 0075
-// machinery, reached at last from the two places a reader actually has a question
-// in front of them rather than only from an anthology they already made.
-export function AddToAnthologyDialog({ count = 0, busy, rule = '', onApply, onClose }) {
+// `rule` IS WHAT THE SEARCH AND A WORK HAND IN, and the dialog offers to keep the
+// anthology fed from that same query — the 0075 machinery, reached from the two
+// places a reader actually has a question in front of them rather than only from
+// an anthology they already made.
+export function AddToAnthologyDialog({ busy, onApply, onClose }) {
   const { rows, error } = useAnthologies()
   const list = rows || []
   const [name, setName] = useState('')
@@ -192,10 +173,10 @@ export function AddToAnthologyDialog({ count = 0, busy, rule = '', onApply, onCl
     <FormModal
       open
       onClose={onClose}
-      title={rule ? t('common.anthology.gather.title') : t('common.anthology.add.title', { count, n: count })}
+      title={t('common.anthology.gather.title')}
       maxWidth={460}
       // The pair, and the count is one because this press changes one thing: which
-      // anthology these passages are in.
+      // anthology the passages go into.
       dirty={target ? 1 : 0}
     >
       <AnthologyPickerForm
@@ -205,10 +186,8 @@ export function AddToAnthologyDialog({ count = 0, busy, rule = '', onApply, onCl
         typed={typed}
         match={match}
         target={target}
-        rule={rule}
         auto={auto}
         setAuto={setAuto}
-        count={count}
         busy={busy}
         error={error}
         onApply={() => onApply(target, { auto })}
@@ -221,7 +200,7 @@ export function AddToAnthologyDialog({ count = 0, busy, rule = '', onApply, onCl
 // the context `FormModal` puts around its CHILDREN, so calling it in the component
 // that renders the modal registers with whatever surface is further out, and this
 // dialog would draw no ✓ at all.
-function AnthologyPickerForm({ list, name, setName, typed, match, target, rule, auto, setAuto, count, busy, error, onApply }) {
+function AnthologyPickerForm({ list, name, setName, typed, match, target, auto, setAuto, busy, error, onApply }) {
   const blocked = busy ? t('common.action.save.busy') : target ? '' : t('common.anthology.add.blocked')
   const host = useFormHost(blocked)
   return (
@@ -233,9 +212,7 @@ function AnthologyPickerForm({ list, name, setName, typed, match, target, rule, 
         if (!blocked) onApply()
       }}
     >
-      <p className="microcopy">
-        {rule ? t('common.anthology.gather.body') : t('common.anthology.add.body', { count, n: count })}
-      </p>
+      <p className="microcopy">{t('common.anthology.gather.body')}</p>
       <SuggestCombo
         label={t('common.field.anthology.label')}
         value={name}
@@ -252,20 +229,18 @@ function AnthologyPickerForm({ list, name, setName, typed, match, target, rule, 
           {match ? t('common.anthology.add.existing') : t('common.anthology.add.creating', { title: typed })}
         </p>
       )}
-      {rule && (
-        <div className="flex items-center justify-between gap-3">
-          <span className="min-w-0">
-            <MonoLabel>{t('anthologies.rule.auto.label')}</MonoLabel>
-            <p className="microcopy mt-0.5">{t('anthologies.rule.auto.hint')}</p>
-          </span>
-          <Toggle
-            ariaLabel={t('anthologies.rule.auto.label')}
-            value={auto ? 'on' : 'off'}
-            onChange={(v) => setAuto(v === 'on')}
-            options={[['off', t('common.toggle.off.label')], ['on', t('common.toggle.on.label')]]}
-          />
-        </div>
-      )}
+      <div className="flex items-center justify-between gap-3">
+        <span className="min-w-0">
+          <MonoLabel>{t('anthologies.rule.auto.label')}</MonoLabel>
+          <p className="microcopy mt-0.5">{t('anthologies.rule.auto.hint')}</p>
+        </span>
+        <Toggle
+          ariaLabel={t('anthologies.rule.auto.label')}
+          value={auto ? 'on' : 'off'}
+          onChange={(v) => setAuto(v === 'on')}
+          options={[['off', t('common.toggle.off.label')], ['on', t('common.toggle.on.label')]]}
+        />
+      </div>
       <ErrorText>{error}</ErrorText>
     </form>
   )

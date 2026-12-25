@@ -16,6 +16,7 @@
 
 import { t } from './i18n.js'
 import { editBudget, editDistance, foldText } from './text.js'
+import { categoryName } from './theme.js'
 
 // The fields you can name, and where the dropdown gets their values.
 //
@@ -298,12 +299,29 @@ export function facetOptions(field, vocabulary = {}, typed = '') {
     return /^-?\d{1,4}$/.test(n) ? [{ value: n, label: n }] : []
   }
   const raw = vocabulary[spec.vocab] || []
+  if (spec.vocab === 'colours') {
+    // `aka` keeps `colour:yellow` finding the slot whatever it is called, and
+    // `keep` is what a chip stores, so a saved chip follows a later change of
+    // language (W-300).
+    return raw.map((c) => {
+      const value = String(c.key)
+      return { value, label: colourName(value, c.name), keep: c.name || value, aka: [value] }
+    })
+  }
   if (PAIR_VOCABS.has(spec.vocab)) {
     return raw.map((c) => ({ value: String(c.key), label: c.name || c.key }))
   }
   // An entry may already be an option: the languages arrive grouped, one per
   // language with every spelling of it in `values` (see languageOptions).
   return raw.map((v) => (typeof v === 'string' ? { value: v, label: v } : v))
+}
+
+// colourName is what to call a colour slot. The server sends the reader's own
+// name for it, or the slot's token ("yellow") when they gave none, and the token
+// is not a word to show anybody: it is English, and the app calls that slot
+// something else everywhere else.
+export function colourName(key, name) {
+  return name && name !== key ? name : categoryName(key)
 }
 
 // bestDistance is the edit distance from `q` to the closest of: the whole
@@ -363,12 +381,12 @@ export function narrowFacetOptions(options, typed, limit = 8) {
 // entire reason the vocabulary endpoint returns pairs.
 
 export function makeChip(field, option) {
-  const chip = { field, value: option.value, label: option.label ?? option.value }
+  const chip = { field, value: option.value, label: option.keep ?? option.label ?? option.value }
   return option.values ? { ...chip, values: option.values } : chip
 }
 
 export function chipText(chip) {
-  return `${chip.field}:${chip.label}`
+  return `${chip.field}:${chip.field === 'colour' ? colourName(chip.value, chip.label) : chip.label}`
 }
 
 // sameChip compares by field and WIRE VALUE, never by label. Two colour chips
