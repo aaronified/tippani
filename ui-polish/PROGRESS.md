@@ -113,8 +113,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | closed (tippani#234) |
 | tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | closed (tippani#234) |
 | tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | open: W-274..W-276 need the owner (rest in tippani#234) |
-| tippani#224 | Edge version label, Theme doors wrap, Bengali saved word weight, stale comments (W-277..W-280) | low | open |
-| tippani#225 | Leftovers after #189: lost lookup failure, English reasons in Bengali, stale script, unused code (W-281..W-284) | low | open |
+| tippani#224 | Edge version label, Theme doors wrap, Bengali saved word weight, stale comments (W-277..W-280) | low | closed (tippani#236) |
+| tippani#225 | Leftovers after #189: lost lookup failure, English reasons in Bengali, stale script, unused code (W-281..W-284) | low | open: W-284 needs the owner (test change) |
 | tippani#226 | Leftovers after #193: capture memory lost on save, Checks count noun, dead code (W-285..W-288) | medium | closed (tippani#234) |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
@@ -169,9 +169,10 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#208 | English literals and picker wording left after #178 | medium | open: W-255, W-256 need the owner (rest in tippani#231) |
 | tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | closed (tippani#232) |
 | tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open |
-| tippani#230 | Leftovers after #204: small Bengali labels, silent sign-on failures, squeezed search box (W-291..W-295) | medium | open |
+| tippani#230 | Leftovers after #204: small Bengali labels, silent sign-on failures, squeezed search box (W-291..W-295) | medium | closed (tippani#236) |
 | tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | open |
 | tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open |
+| tippani#237 | Leftovers after tippani#230 (W-304..W-307) | medium | open |
 
 ## Log
 
@@ -280,3 +281,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#423 merged (9023f5f2): A-202..A-204, A-208, A-210, A-212..A-215; tippani-app#387 closed. Blocked by existing tests: A-205, A-211, A-217, A-270. Filed tippani-app#425. App fixer started on tippani-app#424, #391, #393, #394, #396. Next free: W-300, A-271, ADR-0148.
 - 2026-12-25: tippani#234 merged (849ae952): W-268..W-273, W-285..W-288; tippani#218, #220, #226 closed. Blocked by existing tests: also W-274..W-276. Filed tippani#235. Server fixer started on tippani#230, #224, #225. Next free: W-304, A-271, ADR-0148.
 - 2026-12-25: tippani-app#426 merged (7fb83449): tippani-app#424, #391, #393, #394, #396 closed. An app release is needed before or with the next server release (statistics games). Filed tippani-app#427. App fixer started on tippani-app#400, #403, #398, #406, #427; A-231 needs the owner. Next free: W-304, A-275, ADR-0149.
+- 2026-12-25: tippani#236 merged (fe9c4e8e): tippani#230, #224 closed; #225 partly (W-284 waits on a test change in abs-card.test.jsx). Filed tippani#237. Server fixer started on tippani#237, #235, #233, #228. Next free: W-308, A-275, ADR-0149.
