@@ -45,6 +45,7 @@ func (s *Server) goOn(j *jobs.Job, next int) bool {
 	if s.itemSeam != nil {
 		s.itemSeam(j, next)
 	}
+	s.Store.GiveWay()
 	return !j.Stopping()
 }
 

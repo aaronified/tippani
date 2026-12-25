@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"modernc.org/sqlite"
@@ -58,4 +59,61 @@ func (s *Store) WithLockWait(wait time.Duration, fn func(c *sql.Conn) error) err
 		_ = c.Raw(func(any) error { return driver.ErrBadConn })
 	}
 	return ferr
+}
+
+// ONE WRITER AT A TIME, AND NO QUEUE. SQLite gives the write lock to whoever
+// asks for it while it is free, and a connection that found it taken asks again
+// only every 100ms. A job that writes item after item leaves it free for
+// microseconds, so a reader's save beside one can ask fifty times, miss every
+// gap and fail at busy_timeout (#243: a fetch thrown away during a Grimmory
+// sync). So a request that writes says so (Writing), and a job stands aside
+// between its items until it is done (GiveWay).
+const (
+	giveWayMost = time.Second      // one item's wait, so a job slows and never stops
+	writingFor  = 15 * time.Second // past this a request is uploading or waiting, and no job waits for it
+)
+
+type writers struct {
+	mu    sync.Mutex
+	n     int
+	since time.Time     // when the latest of them began
+	none  chan struct{} // closed when n returns to 0; nil while it is 0
+}
+
+// Writing marks a request that may write, until done is called.
+func (s *Store) Writing() (done func()) {
+	w := &s.writers
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.n == 0 {
+		w.none = make(chan struct{})
+	}
+	w.n++
+	w.since = time.Now()
+	return func() {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		if w.n--; w.n == 0 {
+			close(w.none)
+			w.none = nil
+		}
+	}
+}
+
+// GiveWay waits for the requests that are writing, at most giveWayMost. A job
+// calls it between items, holding no transaction.
+func (s *Store) GiveWay() {
+	w := &s.writers
+	w.mu.Lock()
+	none, since := w.none, w.since
+	w.mu.Unlock()
+	if none == nil || time.Since(since) > writingFor {
+		return
+	}
+	t := time.NewTimer(giveWayMost)
+	defer t.Stop()
+	select {
+	case <-none:
+	case <-t.C:
+	}
 }

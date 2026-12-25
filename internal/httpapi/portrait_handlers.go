@@ -220,16 +220,18 @@ func (s *Server) findPortrait(ctx context.Context, uid int64, kind, name string)
 func (s *Server) persistPortrait(uid, personID int64, kind string, f portraitFind) error {
 	unlock := s.lockFoundSignature(&f)
 	defer unlock()
-	tx, err := s.Store.DB.Begin()
-	if err != nil {
-		s.removeCoverFile(f.image)
-		return err
-	}
-	defer tx.Rollback()
-	oldImage, err := persistPortraitOn(tx, uid, personID, kind, f)
-	if err == nil {
-		err = tx.Commit()
-	}
+	oldImage := ""
+	err := writeAgain(func() error {
+		tx, err := s.Store.DB.Begin()
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		if oldImage, err = persistPortraitOn(tx, uid, personID, kind, f); err != nil {
+			return err
+		}
+		return tx.Commit()
+	})
 	if err != nil {
 		s.removeCoverFile(f.image) // roll back the just-fetched file on write failure
 		return err
@@ -338,6 +340,19 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 		// confident wrongness this app refuses elsewhere.
 		return source, sourceID, metadata.IGDBCoverURL(logo), "", "", "", links, "", nil, nil
 	}
+	// A SPEAKER HAS NO BOOK TO BE TOLD APART BY, so Wikipedia and Wikidata are
+	// asked who the name is, and answer only for one clear person
+	// (metadata.ResolvePublicFigure). Without one, the Open Library path below
+	// still runs; when they did not answer at all, the caller is told.
+	var unasked error
+	if kind == "speaker" {
+		res, werr := s.resolveFigure(ctx, name)
+		s.recordAsk(ctx, faultAreaPeople, "wikidata", one(res.Key != ""), "", werr)
+		if res.Key != "" {
+			return "wikidata", res.Key, res.ImageURL, res.Bio, res.Born, res.Died, res.Links, res.SignatureURL, nil, nil
+		}
+		unasked = werr
+	}
 	// Everything else falls to the Open Library author path, and WHICH COLUMN
 	// disambiguates it is the whole question. The titles are what turn a name into
 	// one person rather than a list of namesakes, so a translator looked up against
@@ -366,7 +381,7 @@ func (s *Server) resolvePersonPortrait(ctx context.Context, uid int64, kind, nam
 			links = res.Links
 		}
 	}
-	return source, sourceID, imageURL, bio, born, died, links, signatureURL, nil, nil
+	return source, sourceID, imageURL, bio, born, died, links, signatureURL, unasked, nil
 }
 
 // resolveActorMeta resolves an actor's portrait, TMDB identity, biography and

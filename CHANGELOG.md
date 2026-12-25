@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fetching a speaker now finds their picture, birth and death years and a description on
+  Wikipedia and Wikidata, when the name clearly belongs to one person.
+
+- Saving while a long job runs, such as a Grimmory or Audiobookshelf sync, no longer fails with
+  "internal error": the job now pauses between items while you save, a person's Fetch tries its
+  save again, and pages no longer wait behind the job. If the database still cannot be written,
+  you are told Tippani is busy and to try again.
+
 - **A translation engine no longer keeps running after the server is killed** part-way through a
   translation, on Linux (#241).
 

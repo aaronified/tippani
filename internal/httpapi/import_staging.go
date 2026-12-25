@@ -1282,6 +1282,7 @@ func (s *Server) approveStaged(ctx context.Context, j *jobs.Job, uid int64, sel 
 	n := len(plan)
 	j.Progress(0, n)
 	for i, pw := range plan {
+		s.Store.GiveWay() // no transaction is open here
 		if importHalted(ctx, stopApproveWork, i) {
 			noteJob(ctx, jobs.LevelInfo, "stopped before %s; %s stay in the import queue",
 				countOf(n-i, "work", "works"), pronounFor(n-i))

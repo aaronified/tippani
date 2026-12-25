@@ -1188,5 +1188,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0987](ADR-0987-A-Phone-Draws-The-Search-Box-A-Screens-Top-Bar-Cannot-And-The-Top-Bars-Hint-Shortens-Before-It-Is-Cut.md): A phone draws the search box a screen's top bar cannot, and the top bar's hint shortens before it is cut
 - [ADR-0988](ADR-0988-A-Cross-Is-Red-When-It-Discards-And-A-Way-Out-Is-Plain.md): A cross is red when it discards, and a way out is plain
 - [ADR-0989](ADR-0989-A-Boards-Name-Is-Printed-On-Its-Page-At-Every-Width.md): A board's name is printed on its page at every width
+- [ADR-0990](ADR-0990-A-Speaker-Is-Looked-Up-By-Name-And-Only-One-Clear-Person-Answers.md): A speaker is looked up by name, and only one clear person answers
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

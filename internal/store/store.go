@@ -44,6 +44,9 @@ type Store struct {
 	// both; the one path that holds repairMu alone (an index rebuild) lets go of
 	// it before it escalates to a swap. See ReindexFTS.
 	logMu sync.RWMutex
+	// writers is the requests that are writing, which a job waits for between
+	// its items (Writing, GiveWay).
+	writers writers
 	// gen counts swaps. A consumer that noted a user id under one generation and
 	// finds another has no right to trust it any more: the file under it may be a
 	// restored one, where that id is somebody else.

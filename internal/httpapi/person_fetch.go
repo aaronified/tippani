@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"tippani/internal/jobs"
+	"tippani/internal/store"
 )
 
 // ONE PERSON'S FETCH, BY THE RECORD'S ID: POST /people/id/{id}/fetch.
@@ -153,9 +154,10 @@ func (s *Server) fetchKind(uid, id int64) string {
 
 // saveFetchedPerson writes what a record's fetch found onto record id of uid's,
 // in one transaction: the portrait, identity and facts when the resolve pinned
-// anything (persistPortraitOn), and the links folded into the record's links. It
-// removes the downloaded portrait when the write fails, and the portrait it
-// replaced once the write has committed.
+// anything (persistPortraitOn), and the links folded into the record's links. A
+// write that lost the lock is tried again (writeAgain). It removes the
+// downloaded portrait when the write fails, and the portrait it replaced once
+// the write has committed.
 //
 // THE LINKS ARE FOLDED INTO THE LINKS AS THEY ARE NOW, read inside the
 // transaction: a save of the record's links between the caller's read and this
@@ -163,33 +165,34 @@ func (s *Server) fetchKind(uid, id int64) string {
 func (s *Server) saveFetchedPerson(uid, id int64, kind string, f portraitFind, links map[string]string, linksFrom string) error {
 	unlock := s.lockFoundSignature(&f)
 	defer unlock()
-	tx, err := s.Store.DB.Begin()
-	if err != nil {
-		s.removeCoverFile(f.image)
-		return err
-	}
-	defer tx.Rollback()
 	oldImage := ""
-	if f.pinned() {
-		if oldImage, err = persistPortraitOn(tx, uid, id, kind, f); err != nil {
-			s.removeCoverFile(f.image)
+	err := writeAgain(func() error {
+		tx, err := s.Store.DB.Begin()
+		if err != nil {
 			return err
 		}
-	}
-	var cur, curSources string
-	if err := tx.QueryRow(`SELECT links, link_sources FROM people WHERE id = ? AND user_id = ?`, id, uid).Scan(&cur, &curSources); err == nil {
-		if merged := mergeLinks(cur, links); merged != "" && merged != cur {
-			// A fetched address is credited to the supplier that answered; the
-			// ones already there keep theirs.
-			merged = strings.TrimSpace(merged)
-			if _, err := tx.Exec(`UPDATE people SET links = ?, link_sources = ? WHERE id = ? AND user_id = ?`,
-				merged, relinkSources(cur, merged, readLinkSources(curSources), linksFrom), id, uid); err != nil {
-				s.removeCoverFile(f.image)
+		defer tx.Rollback()
+		oldImage = ""
+		if f.pinned() {
+			if oldImage, err = persistPortraitOn(tx, uid, id, kind, f); err != nil {
 				return err
 			}
 		}
-	}
-	if err := tx.Commit(); err != nil {
+		var cur, curSources string
+		if err := tx.QueryRow(`SELECT links, link_sources FROM people WHERE id = ? AND user_id = ?`, id, uid).Scan(&cur, &curSources); err == nil {
+			if merged := mergeLinks(cur, links); merged != "" && merged != cur {
+				// A fetched address is credited to the supplier that answered; the
+				// ones already there keep theirs.
+				merged = strings.TrimSpace(merged)
+				if _, err := tx.Exec(`UPDATE people SET links = ?, link_sources = ? WHERE id = ? AND user_id = ?`,
+					merged, relinkSources(cur, merged, readLinkSources(curSources), linksFrom), id, uid); err != nil {
+					return err
+				}
+			}
+		}
+		return tx.Commit()
+	})
+	if err != nil {
 		s.removeCoverFile(f.image)
 		return err
 	}
@@ -197,6 +200,20 @@ func (s *Server) saveFetchedPerson(uid, id int64, kind string, f portraitFind, l
 		s.removeCoverFile(oldImage) // best-effort; the new row is committed
 	}
 	return nil
+}
+
+// writeTries is how often a write that follows a provider's answers is tried.
+const writeTries = 3
+
+// writeAgain runs write, and again while SQLite's lock never came free: the
+// lookups before it took seconds and would be thrown away with it. Each try has
+// already waited busy_timeout inside SQLite, so there is no pause between them.
+func writeAgain(write func() error) error {
+	err := write()
+	for try := 1; try < writeTries && store.IsBusy(err); try++ {
+		err = write()
+	}
+	return err
 }
 
 // runPeople is the people job: a record's Fetch, for each record the job names,
@@ -270,6 +287,9 @@ func personFetchSaid(err error) (said, cause string) {
 	}
 	if ref, ok := asRefusal(err); ok {
 		return ref.msg, ref.msg
+	}
+	if store.IsBusy(err) {
+		return busySaid, busySaid + " " + err.Error()
 	}
 	return "internal error", "internal error: " + err.Error()
 }

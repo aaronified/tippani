@@ -310,7 +310,7 @@ Today a lookup fans out to whatever happens to be configured, in an order baked 
 
 - **A source picker on every metadata fetch.** Checkboxes for the sources that apply to what is being looked up, remembered per kind: books on Google Books, Open Library and Amazon, films and shows on TMDB and TheTVDB, games on IGDB and Wikidata, people on Open Library and TMDB. "Just Open Library" is also the honest answer to a source wrong about a particular book.
 - **A source with no key should read as inactive where you are asking.** Settings already says the state out loud — a chip for whether film lookups have a key at all, another for whether the last book lookup worked. What is still open is the same truth in the *lookup*: a source that cannot answer should be greyed out in the picker, with a link to the card that takes a key, rather than dropped silently from the fan-out.
-- **It matters most for people.** Looking up Subhas Chandra Bose should query Wikidata rather than the film database a speaker is sent to today — which means writing a Wikidata person client, not ticking a box over one that exists. An actor already goes to TMDB alone.
+- **It matters most for people.** A speaker's Fetch now asks Wikipedia and Wikidata by name ([ADR-0990](ADR-0990-A-Speaker-Is-Looked-Up-By-Name-And-Only-One-Clear-Person-Answers.md)); their reference links are still looked up in the film database, and choosing is still open. An actor already goes to TMDB alone.
 - Pairs with the re-verify flow that already exists: once you can choose sources, "re-check this show against TheTVDB only" becomes a sensible thing to ask for.
 
 ### §10 Collections & tag shelves ([#26](https://github.com/aaronified/tippani/issues/26))

@@ -203,6 +203,7 @@ type wdStatement struct {
 			Value json.RawMessage `json:"value"`
 		} `json:"datavalue"`
 	} `json:"qualifiers"`
+	Rank string `json:"rank"` // "preferred", "normal" or "deprecated"
 }
 
 // entityID reads a wikibase-entityid mainsnak's Q-id.

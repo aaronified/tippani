@@ -206,7 +206,7 @@ func runABSSync(s *Server, ctx context.Context, j *jobs.Job) error {
 	}
 	defer s.absEnd(uid)
 	j.Subject("Audiobookshelf")
-	r := &absRun{s: s, uid: uid, logf: j.Log, stopping: j.Stopping, progress: j.Progress}
+	r := &absRun{s: s, uid: uid, logf: j.Log, stopping: func() bool { s.Store.GiveWay(); return j.Stopping() }, progress: j.Progress}
 	err := r.run(ctx)
 	if serr := j.SetResult(r.res); serr != nil {
 		j.Log(jobs.LevelWarn, "the result could not be kept: %v", serr)
@@ -384,6 +384,7 @@ func (r *absRun) mirror(ctx context.Context, libraryIDs []string) error {
 				}
 				seen[it.ID] = true
 				seenCount++
+				r.s.Store.GiveWay()
 				if err := r.mirrorItem(ctx, it, known, taken, byTitle); err != nil {
 					if fatal(err) {
 						return err

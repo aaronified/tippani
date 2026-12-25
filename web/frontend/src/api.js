@@ -167,6 +167,7 @@ export async function downloadPost(url, body, filename) {
 // book-lookup-sentences.test.js hold them to the Go. Any other words come back
 // as they are.
 export const LOOKUP_SENTENCES = {
+  'Tippani is busy saving other changes and could not finish this. Try again in a minute.': 'error.busy',
   'lookup failed — try again in a moment': 'error.lookup.retry',
   'book lookup failed': 'error.lookup.book',
   'movie lookup failed': 'error.lookup.movie',

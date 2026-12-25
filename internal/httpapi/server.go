@@ -111,6 +111,7 @@ type Server struct {
 	authorLinks    func(ctx context.Context, name string) (map[string]string, error)
 	actorLinks     func(ctx context.Context, t *metadata.TMDB, name string) (map[string]string, error)
 	resolveAuthor  func(ctx context.Context, name string, bookTitles []string) (metadata.AuthorResolution, error)
+	resolveFigure  func(ctx context.Context, name string) (metadata.AuthorResolution, error) // a speaker, by name
 
 	// booksLookup remembers the most recent POST /books/lookup outcome for
 	// GET /metadata/status; nil = never tried. In-memory by design (§10).
@@ -260,6 +261,7 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 			return t.PersonLinks(ctx, name)
 		},
 		resolveAuthor: metadata.ResolveAuthor,
+		resolveFigure: metadata.ResolvePublicFigure,
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
 		grimHTTP:      abs.NewHTTPClient(),
@@ -904,7 +906,7 @@ func (s *Server) Handler() http.Handler {
 	// that has stopped giving connections; /healthz asks the same question and
 	// answers it for Docker (health.go).
 	root := http.NewServeMux()
-	root.Handle("/api/", s.admitDB(http.StripPrefix("/api", mux)))
+	root.Handle("/api/", s.admitDB(s.markWrites(http.StripPrefix("/api", mux))))
 	root.HandleFunc("GET /healthz", s.handleHealthz)
 	s.registerOPDS(root) // the OPDS catalogue, outside /api (ADR-0973)
 	root.Handle("/", s.spaHandler())
@@ -1091,7 +1093,27 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 // line. Prefer this over internalError in new/updated handlers.
 func codedError(w http.ResponseWriter, r *http.Request, code olog.Code, ctx string, err error) {
 	olog.Errorf(code, "%s %s%s: %s: %v", r.Method, r.URL.Path, reqSuffix(r), ctx, err)
+	// A lock held too long is not a fault, and the reader can do something about
+	// it: try again.
+	if store.IsBusy(err) {
+		writeErr(w, http.StatusServiceUnavailable, busySaid)
+		return
+	}
 	writeErr(w, http.StatusInternalServerError, "internal error")
+}
+
+// busySaid is what a reader is told when SQLite's write lock never came free.
+const busySaid = "Tippani is busy saving other changes and could not finish this. Try again in a minute."
+
+// markWrites tells the store that a request which may write is running, so a job
+// working beside it stands aside between items (store.Writing).
+func (s *Server) markWrites(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
+			defer s.Store.Writing()()
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // internalError is the generic 500 funnel — codedError with the catch-all

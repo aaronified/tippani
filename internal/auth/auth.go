@@ -89,11 +89,14 @@ func (s Sessions) Create(userID int64) (token string, err error) {
 func (s Sessions) Validate(token string) (userID int64, username string, isAdmin bool, err error) {
 	th := HashToken(token)
 	var expires string
+	var movable bool // the refresh below would change expires_at
 	err = s.DB.QueryRow(`
-		SELECT s.user_id, u.username, u.is_admin, s.expires_at
+		SELECT s.user_id, u.username, u.is_admin, s.expires_at,
+		       s.expires_at <> min(datetime('now', ?), datetime(s.created_at, ?))
 		FROM sessions s JOIN users u ON u.id = s.user_id
-		WHERE s.token_hash = ? AND s.expires_at >= datetime('now')`, th,
-	).Scan(&userID, &username, &isAdmin, &expires)
+		WHERE s.token_hash = ? AND s.expires_at >= datetime('now')`,
+		lifetimeModifier(SessionLifetime), lifetimeModifier(SessionMaxLifetime), th,
+	).Scan(&userID, &username, &isAdmin, &expires, &movable)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, "", false, ErrInvalidSession
 	}
@@ -105,13 +108,15 @@ func (s Sessions) Validate(token string) (userID int64, username string, isAdmin
 		return 0, "", false, fmt.Errorf("read session: %w", err)
 	}
 	if t, perr := time.Parse("2006-01-02 15:04:05", expires); perr == nil {
-		if time.Until(t) < sessionRefreshAt {
+		if movable && time.Until(t) < sessionRefreshAt {
 			// Slide the idle window forward, but never past the absolute cap
 			// created_at + SessionMaxLifetime — so a token can't renew forever
 			// (a stolen cookie stops working 90 d after login regardless of use).
-			// The `expires_at <> …` guard skips no-op writes once expiry is
-			// pinned at the cap, so a long-lived session doesn't turn every
-			// request into a redundant write on the single writer (PLAN §8).
+			// Asked in the read above, and again in the UPDATE: once expiry is
+			// pinned at the cap there is nothing to write, and an UPDATE that
+			// matches no row still waits for SQLite's write lock, so every
+			// request on a long-lived session stood behind whatever job was
+			// writing (#243).
 			_, _ = s.DB.Exec(
 				`UPDATE sessions SET expires_at = min(datetime('now', ?), datetime(created_at, ?))
 				 WHERE token_hash = ?
@@ -268,27 +273,32 @@ func (d DeviceTokens) ValidateScoped(token, scope string) (userID int64, usernam
 		return 0, "", false, 0, ErrInvalidSession
 	}
 	th := HashToken(token)
+	var stale bool // last_seen_at is due
 	err = d.DB.QueryRow(`
-		SELECT t.user_id, u.username, u.is_admin, t.id
+		SELECT t.user_id, u.username, u.is_admin, t.id,
+		       t.last_seen_at IS NULL OR t.last_seen_at < datetime('now', ?)
 		FROM device_tokens t JOIN users u ON u.id = t.user_id
-		WHERE t.token_hash = ? AND t.scope = ?`, th, scope,
-	).Scan(&userID, &username, &isAdmin, &deviceID)
+		WHERE t.token_hash = ? AND t.scope = ?`, agoModifier(lastSeenInterval), th, scope,
+	).Scan(&userID, &username, &isAdmin, &deviceID, &stale)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, "", false, 0, ErrInvalidSession
 	}
 	if err != nil { // see Sessions.Validate: a failed read is not an unpaired phone
 		return 0, "", false, 0, fmt.Errorf("read device token: %w", err)
 	}
-	// Throttled in SQL so it stays one statement: the write is a no-op unless
-	// last_seen_at is missing or older than the interval. Note the modifier is
+	// Written only when due: an UPDATE that matches no row still waits for
+	// SQLite's write lock, which put every request behind a running job (#243).
+	// The UPDATE keeps the same condition. Note the modifier is
 	// built with agoModifier, not lifetimeModifier — the latter always emits a
 	// leading '+', so a negative duration yields "+-1 hours", which SQLite
 	// rejects, making datetime() NULL and the comparison silently never true.
-	_, _ = d.DB.Exec(
-		`UPDATE device_tokens SET last_seen_at = datetime('now')
-		 WHERE token_hash = ?
-		   AND (last_seen_at IS NULL OR last_seen_at < datetime('now', ?))`,
-		th, agoModifier(lastSeenInterval))
+	if stale {
+		_, _ = d.DB.Exec(
+			`UPDATE device_tokens SET last_seen_at = datetime('now')
+			 WHERE token_hash = ?
+			   AND (last_seen_at IS NULL OR last_seen_at < datetime('now', ?))`,
+			th, agoModifier(lastSeenInterval))
+	}
 	return userID, username, isAdmin, deviceID, nil
 }
 
