@@ -101,11 +101,11 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#393 | Search calls a game studio a director | low | closed (tippani-app#426) |
 | tippani-app#394 | Untranslated words and machine timestamps left after #338 | medium | closed (tippani-app#426) |
 | tippani-app#396 | Cut-off names on Downloads and the cover picker left after #339 | low | closed (tippani-app#426) |
-| tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open |
-| tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | open |
+| tippani-app#398 | English left in the Bengali app and a BCE decade heading after #340 | low | open: A-228 title, A-229, A-231 need the owner (rest in tippani-app#428) |
+| tippani-app#400 | Shared picture footer cut off, unused card widget, after #342 | medium | closed (tippani-app#428) |
 | tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | closed (tippani-app#404) |
-| tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | open |
-| tippani-app#406 | Messages on the screens #344 did not wrap (A-241, A-242) | low | open |
+| tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | closed (tippani-app#428) |
+| tippani-app#406 | Messages on the screens #344 did not wrap (A-241, A-242) | low | closed (tippani-app#428) |
 | tippani-app#408 | Large text leftovers after #346 (A-243..A-247) | low | open |
 | tippani-app#410 | Sideways phone, Quotes chip, add button over card controls, cut search hint (A-248..A-251) | medium | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | closed (tippani#232) |
@@ -118,7 +118,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#226 | Leftovers after #193: capture memory lost on save, Checks count noun, dead code (W-285..W-288) | medium | closed (tippani#234) |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
-| tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open |
+| tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open: only the deleted-quote case, needs the owner (rest in tippani-app#428) |
 | tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | open |
 | tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open |
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
@@ -126,7 +126,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | open |
 | tippani-app#424 | Statistics must list games and studios before the next server release (A-268) | medium | closed (tippani-app#426) |
 | tippani-app#425 | Plural slips: people chips and the series merge message (A-269, A-270) | low | open |
-| tippani-app#427 | Small leftovers after tippani-app#426 (A-271..A-274) | low | open |
+| tippani-app#427 | Small leftovers after tippani-app#426 (A-271..A-274) | low | open: A-273 log lines are the owner's call (rest in tippani-app#428) |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -173,6 +173,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | open |
 | tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open |
 | tippani#237 | Leftovers after tippani#230 (W-304..W-307) | medium | open |
+| tippani-app#429 | Small leftovers after tippani-app#428 (A-276, A-277; A-275 is a duplicate of A-252) | low | open |
 
 ## Log
 
@@ -282,3 +283,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#234 merged (849ae952): W-268..W-273, W-285..W-288; tippani#218, #220, #226 closed. Blocked by existing tests: also W-274..W-276. Filed tippani#235. Server fixer started on tippani#230, #224, #225. Next free: W-304, A-271, ADR-0148.
 - 2026-12-25: tippani-app#426 merged (7fb83449): tippani-app#424, #391, #393, #394, #396 closed. An app release is needed before or with the next server release (statistics games). Filed tippani-app#427. App fixer started on tippani-app#400, #403, #398, #406, #427; A-231 needs the owner. Next free: W-304, A-275, ADR-0149.
 - 2026-12-25: tippani#236 merged (fe9c4e8e): tippani#230, #224 closed; #225 partly (W-284 waits on a test change in abs-card.test.jsx). Filed tippani#237. Server fixer started on tippani#237, #235, #233, #228. Next free: W-308, A-275, ADR-0149.
+- 2026-12-25: tippani-app#428 merged (b1cd2280): tippani-app#400, #403, #406 closed; #398, #413, #427 partly. Filed tippani-app#429. App fixer started on tippani-app#410, #408, #414, #416. Next free: W-308, A-278, ADR-0149.
