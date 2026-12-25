@@ -37,7 +37,7 @@
 //     of assuming every item landed.
 //   - the LIMITS below.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { DEMO, apiURL, errText, json, upload } from './api.js'
 import { t, tNodes } from './i18n.js'
 import { quoteKindLabel } from './quoteKind.js'
@@ -1700,6 +1700,7 @@ function SectionDialog({ initial, onSave, onCancel }) {
 // and a later rule run does too. The same rule the count came from, so the list is what the number was.
 function WaitingFields({ items, picked, toggle, busy, onSubmit }) {
   const host = useFormHost(busy ? t('common.action.save.busy') : '')
+  const id = useId()
   return (
     <form id={host?.formId} className="anthology-form" onSubmit={(e) => { e.preventDefault(); onSubmit() }}>
       <p className="microcopy">{t('anthologies.waiting.body')}</p>
@@ -1712,9 +1713,12 @@ function WaitingFields({ items, picked, toggle, busy, onSubmit }) {
                 type="checkbox"
                 checked={picked.has(key)}
                 aria-label={t('anthologies.waiting.pick.aria')}
+                // Every box has the same name, so each is described by its own passage:
+                // that is how a screen reader tells them apart.
+                aria-describedby={`${id}-${key}`}
                 onChange={() => toggle(key)}
               />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1" id={`${id}-${key}`}>
                 <p className="anthology-removed-quote" dir="auto">{p.quote}</p>
                 <p className="microcopy">{[p.source, p.credit].filter(Boolean).join(' · ')}</p>
               </div>

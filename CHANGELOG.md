@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A long board name can be read on a phone.** The bar at the top cuts it short, and the
   board’s page now prints it in full (#220).
 
+- **A screen reader tells the waiting passages apart.** Each tick box on an anthology’s waiting
+  list is now described by its own passage (#222).
+
 - **The hint in an empty supplier key box says what the box is for on a phone.** At large text
   it was cut off before it got there (#215).
 
