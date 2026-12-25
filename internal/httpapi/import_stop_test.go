@@ -125,11 +125,10 @@ func (h *stopAt) reachedAfter() []string {
 }
 
 // stoppedWithin presses Stop on job id while it is held, and fails unless the
-// press is answered 200 and the job reads stopped within 300 ms of it (three
-// times that under the race detector, race_on_test.go).
+// press is answered 200 and the job reads stopped within stopWithin of it.
 func stoppedWithin(t *testing.T, c *testClient, id int64) wireJob {
 	t.Helper()
-	bound := 300 * time.Millisecond * underRace
+	bound := stopWithin
 	pressed := time.Now()
 	answered := make(chan int, 1)
 	go func() { answered <- c.do("POST", fmt.Sprintf("/jobs/%d/stop", id), nil).Code }()
@@ -302,8 +301,8 @@ func TestAStoppedImportBreaksNothingWhereverTheStopLands(t *testing.T) {
 // switch" answering a press on a job that had not even started with a pause and,
 // past five seconds, an error. Here the import is held just before its staging
 // commits, inside that transaction, for as long as the test likes, and the job
-// waiting behind it is stopped. The press has to be answered 200 within 300 ms
-// (three times that under the race detector), and its answer, Current jobs and
+// waiting behind it is stopped. The press has to be answered 200 within
+// stopWithin, and its answer, Current jobs and
 // the summary have to read the job stopped while the import still holds the
 // lock. Once the import lets go it finishes, and the stopped job reads stopped,
 // never started, with no line of its run in its log.
@@ -348,7 +347,7 @@ func TestAStopOnAJobWaitingBehindARunningImportIsAnsweredAtOnce(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("the Stop on the waiting job was answered %d %s after %s", rec.Code, rec.Body, took)
 	}
-	if bound := 300 * time.Millisecond * underRace; took > bound {
+	if took > stopWithin {
 		t.Fatalf("the Stop on the waiting job was answered %s after the press, with the import's lock held", took)
 	}
 	if got := decode[struct {
