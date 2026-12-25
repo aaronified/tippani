@@ -216,6 +216,9 @@ func TestAQueueThatIsFullSaysBusy(t *testing.T) {
 func TestAWaitingRequestLeavesWhenItsCallerDoes(t *testing.T) {
 	e, _ := newEngine(t, false)
 	t.Setenv("STUB_DELAY", "800ms")
+	// The first request is never waited for, and a test binary that exits first leaves its engine running. A request
+	// made here gets its turn only once that engine has been stopped.
+	t.Cleanup(func() { _, _ = e.Translate(context.Background(), "bn", "en", "z") })
 	go func() { _, _ = e.Translate(context.Background(), "bn", "en", "x") }()
 	time.Sleep(200 * time.Millisecond)
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
