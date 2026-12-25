@@ -114,6 +114,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | open |
 | tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | open |
 | tippani#224 | Edge version label, Theme doors wrap, Bengali saved word weight, stale comments (W-277..W-280) | low | open |
+| tippani#225 | Leftovers after #189: lost lookup failure, English reasons in Bengali, stale script, unused code (W-281..W-284) | low | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -145,7 +146,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#184 | Delete, merge and re-verify leftovers | medium | closed (tippani#186) |
 | tippani#185 | Shared text doubles the page prefix | medium | closed (tippani#188) |
 | tippani#187 | Re-verify, help and merge leftovers | medium | closed (tippani#188) |
-| tippani#189 | Stale web help and messages | medium | open (tippani#213 waits on the owner: help-budget floor 300) |
+| tippani#189 | Stale web help and messages | medium | closed (tippani#213) |
 | tippani#191 | Picture-search errors and Sources phone layout | low | closed (tippani#214) |
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open (tippani#216 waits on the owner: one journey line) |
 | tippani#195 | Search and test leftovers after #164 | medium | closed (tippani#217) |
@@ -250,3 +251,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#199 closed (tippani#221, 4d1aac2d), filed tippani#222. App fixer started on tippani-app#355 (and A-249). Server fixer started on tippani#201. Next free: W-277, A-252.
 - 2026-12-25: tippani#201 closed (tippani#223, e9505073), filed tippani#224. Server fixer started on tippani#202. Next free: W-281, A-252.
 - 2026-12-25: tippani-app#355 closed (tippani-app#411), A-249 fixed with it. Owner approved the two test changes for tippani#213 and tippani#216; pushed, waiting on CI.
+- 2026-12-25: tippani#189 closed (tippani#213), filed tippani#225. tippani#216 merged main again (3419e6b8), waiting on CI. App fixer started on tippani-app#357 (with A-250, A-251). Next free: W-285, A-252.
