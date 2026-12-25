@@ -63,7 +63,7 @@ it('a reader with no internet adds a book by hand, and it is in the library afte
   // It defaults straight to "A work" and asks WHICH WORK with a search box —
   // the one a reader with a connection would use to look a title up.
   await app.press('Add or capture')
-  await app.type('search your books, films & shows…', TITLE)
+  await app.type('search your books, films, shows & games…', TITLE)
 
   // Nothing the (switched-off) provider would have answered comes back — no
   // suggestion tile appears bearing this invented title — and the app offers

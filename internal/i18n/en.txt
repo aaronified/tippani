@@ -2248,11 +2248,11 @@ capture.manual.game.title = Add a game manually
 
 # THE WORK PICKER — type to filter every book and title in the library. The
 # last row quick-creates the work from whatever you typed.
-capture.picker.placeholder = search your books, films & shows…
+capture.picker.placeholder = search your books, films, shows & games…
 capture.picker.change.label = change
 # {title} is what you typed, in quotes. The second form is for an empty box.
-capture.picker.create.label = ＋ Add {title} — book, film or show
-capture.picker.create.blank.label = ＋ Add a new work — book, film or show
+capture.picker.create.label = ＋ Add {title} — book, film, show or game
+capture.picker.create.blank.label = ＋ Add a new work — book, film, show or game
 
 # THE CAPTURE FORM.
 # The label above the work picker, and the chip that turns the picker off.
@@ -2280,7 +2280,7 @@ capture.toast.quote = quote captured
 # the greyed ✓, so each has to make sense on its own.
 error.validate.quote-words = A quote needs the words themselves
 error.validate.quote-or-note = Write a quote or a note
-error.validate.target-required = Pick a book, film or show
+error.validate.target-required = Pick a book, film, show or game
 error.validate.season-required = An episode needs its season
 
 error.lookup.failed = lookup failed

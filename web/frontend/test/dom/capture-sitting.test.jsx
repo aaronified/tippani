@@ -55,7 +55,7 @@ beforeEach(() => {
 // cannot save, and says so in `why`. That is the thing the memory exists to buy —
 // the next quote goes to the same book without being asked again — and unlike a
 // label it cannot be satisfied by rendering nothing.
-const TARGET_REQUIRED = 'Pick a book, film or show'
+const TARGET_REQUIRED = 'Pick a book, film, show or game'
 const open = () => {
   const state = {}
   render(<QuoteForm door="annotation" onSaved={() => {}} onSaveState={(v) => Object.assign(state, v)} />)

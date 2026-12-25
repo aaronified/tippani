@@ -12,7 +12,8 @@
 //   (1) the poster printing the word SHOW itself: no control is named "শো Tallow Watch".
 //   (2) `workFromMovie` handing every screen work the film's word: no row is named for the show.
 //   (3) `workFromBook` handing a book the film's word: no row is named for the book.
-//   (4) Search choosing only between the show's word and the film's: no "Tallow Questগেম".
+//   (4) Search choosing only between the show's word and the film's: no "Tallow Quest গেম".
+//   (5) Search printing the medium's word against the title with no space: no "Tallow Quest গেম".
 //
 // Its setup knows `POST /books` with `title` and `author`, `POST /movies` with `title`,
 // `media_type` and `release_year`, `POST /dialogues` with `movie_id` and `quote`, the `id` a
@@ -60,7 +61,7 @@ it('the Add picker says what each work is', async () => {
   ]) {
     await app.goto('/')
     await app.press('যোগ করুন বা তুলে রাখুন')
-    await app.type('বই, সিনেমা আর শো-র মধ্যে খুঁজুন', title)
+    await app.type('বই, সিনেমা, শো আর গেমের মধ্যে খুঁজুন', title)
     await app.press(row)
     // The form for that work: it takes its name from the work that was picked.
     await app.see(title)
@@ -72,8 +73,8 @@ it('Search says a game is a game', async () => {
   await arranged()
   await app.goto('/search')
   await app.type('খোঁজ', 'Quest')
-  // The name Chrome reads: the word stands beside the title with air and no space.
-  await app.press('Tallow Questগেম')
+  // The name Chrome reads, which is what a screen reader says: two words, not one (#208).
+  await app.press('Tallow Quest গেম')
   await app.see(GAME_LINE)
   expect(app.pageErrors(), 'the page threw while the reader was looking at it').toEqual([])
 })

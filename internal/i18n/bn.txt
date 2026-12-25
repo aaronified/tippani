@@ -2168,11 +2168,11 @@ capture.manual.game.title = গেম নিজে হাতে যোগ কর
 
 # THE WORK PICKER — type to filter every book and title in the library. The
 # last row quick-creates the work from whatever you typed.
-capture.picker.placeholder = বই, সিনেমা আর শো-র মধ্যে খুঁজুন…
+capture.picker.placeholder = বই, সিনেমা, শো আর গেমের মধ্যে খুঁজুন…
 capture.picker.change.label = বদলান
 # {title} is what you typed, in quotes. The second form is for an empty box.
-capture.picker.create.label = ＋ {title} যোগ করুন — বই, সিনেমা বা শো
-capture.picker.create.blank.label = ＋ নতুন বই, সিনেমা বা শো যোগ করুন
+capture.picker.create.label = ＋ {title} যোগ করুন — বই, সিনেমা, শো বা গেম
+capture.picker.create.blank.label = ＋ নতুন বই, সিনেমা, শো বা গেম যোগ করুন
 
 # THE CAPTURE FORM.
 # The label above the work picker, and the chip that turns the picker off.
@@ -2202,7 +2202,7 @@ capture.toast.quote = উক্তি তুলে রাখা হল
 # capture.form.missing.hint ("… — তবেই সেভ হবে।"), so each is an imperative.
 error.validate.quote-words = উদ্ধৃতির কথাগুলো লিখুন
 error.validate.quote-or-note = একটা উদ্ধৃতি বা একটা নোট লিখুন
-error.validate.target-required = একটা বই, সিনেমা বা শো বাছুন
+error.validate.target-required = একটা বই, সিনেমা, শো বা গেম বাছুন
 error.validate.season-required = এপিসোড দিলে সিজনটাও দিন
 
 error.lookup.failed = খুঁজে পাওয়া গেল না

@@ -107,8 +107,8 @@ it('lights on a board made from the + surface', async () => {
 // "Add manually" is reached through the look-up, which opens from the picker's last row.
 const byHand = async (door, kind) => {
   await app.press(door)
-  await app.type('search your books, films & shows…', 'zzz')
-  await app.press('＋ Add “zzz” — book, film or show')
+  await app.type('search your books, films, shows & games…', 'zzz')
+  await app.press('＋ Add “zzz” — book, film, show or game')
   if (kind) await app.press(kind)
   await app.press('＋ Skip the lookup — add manually')
   await app.see('manually')

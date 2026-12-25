@@ -31,7 +31,7 @@ it('a film with no source to ask and a show that was not reached say so in Benga
   await app.setup('PUT', '/admin/metadata-keys', { tmdb_key: 'a-key-nothing-answers' })
   await app.goto('/library')
   await app.press('যোগ করুন বা তুলে রাখুন')
-  await app.type('বই, সিনেমা আর শো-র মধ্যে খুঁজুন…', 'Quillfeather Harbour')
+  await app.type('বই, সিনেমা, শো আর গেমের মধ্যে খুঁজুন…', 'Quillfeather Harbour')
   await app.press('Quillfeather Harbour')
   await app.press('শো')
   await app.type('শো-র নাম', 'Quillfeather Harbour')
