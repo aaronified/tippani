@@ -1,16 +1,18 @@
 // The Filters panel heads each group with a word in the reader's language, and an anthology's switch
 // for a screen work's maker says a game's studio is what it shows too.
 //
-// WHY THIS EXISTS (#210, W-258 and W-259). The panel printed the field's own name, "director" and
-// "studio", in Bengali too, with "filter director" over a long list. The anthology switch said
-// "Director" while a game's entry printed its studio under it.
+// WHY THIS EXISTS (#210, W-258 and W-259; #212, W-262). The panel printed the field's own name,
+// "director" and "studio", in Bengali too, with "filter director" over a long list. The anthology
+// switch said "Director" while a game's entry printed its studio under it. And the Bengali anthology
+// form called every passage উক্তি, the word for a quote with no book or film behind it.
 //
 // SETUP KNOWS: `POST /movies` with `title`, `media_type` and `director`, `POST /dialogues` with
 // `movie_id` and `quote`, `POST /anthologies` with `title`, `POST /anthologies/{id}/entries` with
 // `items` of `kind` and `item_id`, and `PUT /auth/me/preferences` with `locale`.
 //
 // THE MUTATIONS, each built, run red and put back: the group's heading back to the field's own name
-// (the first case), and the switch back to the shared "Director" (the second).
+// (the first case); the switch back to the shared "Director" (the second); and the Bengali
+// group label back to উক্তি (the third).
 
 import { expect, it } from 'vitest'
 
@@ -58,5 +60,16 @@ it('an anthology’s switch names the studio beside the director', async () => {
   await app.press('Edit')
   await app.press('Also show about the book or film')
   await app.see('Director or studio')
+  nothingThrew()
+})
+
+it('the Bengali anthology form calls a passage উদ্ধৃতি', async () => {
+  const anthology = await arranged()
+  await speak('bn')
+  await app.goto(`/anthologies/${anthology.id}`)
+  await app.press('এই স্ক্রিনে যা যা করা যায়')
+  await app.press('এডিট')
+  await app.see('উদ্ধৃতি সম্পর্কে আরও দেখান')
+  await app.gone('উক্তি সম্পর্কে')
   nothingThrew()
 })

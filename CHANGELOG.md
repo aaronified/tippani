@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Pictures for a cast member are labelled Google Images and Amazon.** They were labelled
   “google” and “amazon” (#215).
 
+- **Bengali calls a passage উদ্ধৃতি.** In anthologies and a few other places it was called
+  উক্তি, which is the word for a quote with no book or film, or by the English word হাইলাইট
+  (#212).
+
 - **Long words fit at large text on a phone.** A character named in one long word no longer runs
   into the next work’s tile, and rows such as “Open the character’s page” wrap instead of fading
   off the edge (#210).
