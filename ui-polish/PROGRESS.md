@@ -82,7 +82,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#350 | Statistics breaks at large text and in Bengali | high | closed (tippani-app#354) |
 | tippani-app#352 | Library at 150%: add button covers the controls | medium | closed (tippani-app#409) |
 | tippani-app#355 | Selected chip layout check at 200% | low | closed (tippani-app#411) |
-| tippani-app#357 | Catalogue, Quotes board and Anthologies | medium | open |
+| tippani-app#357 | Catalogue, Quotes board and Anthologies | medium | open: only A-156, needs the owner (rest in tippani-app#412) |
 | tippani-app#358 | Lookup and server settings screens | medium | open |
 | tippani-app#360 | Continue listening cuts a long title | medium | open |
 | tippani-app#361 | A refused offline change is not shown | medium | open |
@@ -119,6 +119,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 | tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open |
+| tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -256,3 +257,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#189 closed (tippani#213), filed tippani#225. tippani#216 merged main again (3419e6b8), waiting on CI. App fixer started on tippani-app#357 (with A-250, A-251). Next free: W-285, A-252.
 - 2026-12-25: tippani#193 closed (tippani#216, c5d22fb7), filed tippani#226. App release 0.27.4 started (run 59). Next free: W-289, A-252.
 - 2026-12-25: app-v0.27.4 released at the user's request (run 59, APK published 04:03Z; fixes up to tippani-app#411, including #402). Filed tippani-app#413. Next free: W-289, A-253.
+- 2026-12-25: tippani-app#412 merged (a9441f8b): A-157..A-161, A-250, A-251. tippani-app#357 stays open for A-156 (title cut at two lines on the Catalogue at normal text; ADR-0142 and a test hold it; asked the owner). Filed tippani-app#414. App fixer next on tippani-app#358. Next free: W-289, A-256, ADR-0145.
