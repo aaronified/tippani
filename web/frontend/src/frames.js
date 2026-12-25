@@ -28,6 +28,10 @@ export function needsFrame(w, h, frame) {
   return lostShare(w, h, FRAMES[frame].ratio) > FRAME_SLACK
 }
 
+// Of what a circle cuts from a tall picture of a person, the share taken off the top: a head is near the top (W-321).
+// index.css says the same figure for the circles the screens draw.
+export const FACE_CROP_Y = 0.2
+
 // A placement is the picture's width as a share of the frame's width (`size`) and
 // where its centre sits, as offsets from the frame's centre in frame WIDTHS, both axes (`x`, `y`) —
 // resolution-free, so the small preview and the full-size save place it alike.
@@ -43,7 +47,10 @@ export function sizes(iw, ih, ratio) {
 }
 
 export function startPlacement(iw, ih, frame) {
-  return { size: sizes(iw, ih, FRAMES[frame].ratio).cover, x: 0, y: 0 }
+  const size = sizes(iw, ih, FRAMES[frame].ratio).cover
+  // A face starts where the screens already crop it, so keeping it unmoved changes nothing anyone sees.
+  const y = FRAMES[frame].round ? (0.5 - FACE_CROP_Y) * Math.max(0, size * ih / iw - 1) : 0
+  return { size, x: 0, y }
 }
 
 // Keep the picture from being dragged off the frame: where it is larger than the

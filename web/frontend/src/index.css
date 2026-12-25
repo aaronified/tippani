@@ -3414,6 +3414,14 @@
      it replaced. The wrapper is the box; the picture fills it. Each of these
      draws NOTHING when there is no picture — they are ornaments, and the design
      gives them no glyph — so there is no `.is-empty` rule to write. */
+  /* A HEAD IS NEAR THE TOP OF A TALL PICTURE, so a circle takes less off the top than off the foot (W-321). One rule
+     for every round face; a square picture (a framed one) is not moved by it. FACE_CROP_Y in frames.js is the same
+     figure, for the framing dialog and the share picture. */
+  :is(.person-portrait-round, .person-chip-face, .person-face-btn, .person-dup-face, .cast-face, .cred-face, .cs-face,
+      .cs-choose-face, .cs-pick-face, .cs-credit-face, .cs-tile-chip, .cs-face-round, .tp-media-pic.is-round, .user-chip) img {
+    object-position: 50% 20%;
+  }
+
   /* A SLOT THAT ADDS NOTHING. `Face` wraps the picture and its stand-in in one
      span so it can tell them apart; a caller whose stylesheet already dresses the
      picture — or the stand-in — keeps its rules and gives the wrapper this, which

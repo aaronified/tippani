@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A tall picture of a person now keeps the head in its circle.** More is cut from the foot
+  than from the head, on screen, in the share picture and where the framing dialog starts.
+
 - **Add now says when TheTVDB refused its key** and the film or show matches below came from
   TMDB instead.
 
