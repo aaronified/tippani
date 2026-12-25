@@ -861,6 +861,7 @@ common.toast.restored.label = ফিরিয়ে আনা হয়েছে
 # What errText says when the server sent no message and the caller named no
 # failure. The last resort, and it should read as one.
 error.generic = কিছু একটা গোলমাল হয়েছে
+error.busy = টিপ্পনী অন্য পরিবর্তন সেভ করতে ব্যস্ত, তাই এটা শেষ করা গেল না। এক মিনিট পরে আবার চেষ্টা করুন।
 
 # The one-word wait every screen shows while a fetch is in flight.
 common.state.loading = লোড হচ্ছে…

@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"tippani/internal/olog"
 )
@@ -902,6 +904,9 @@ func (s *Server) sweepOrphanParked() {
 	s.sweepOrphanParkedSources(referenced)
 }
 
+// purgeStampWait is how long a request waits for the lock to stamp the day.
+const purgeStampWait = 200 * time.Millisecond
+
 // purgeIfNewDay runs the sweep at most once a calendar day, from whichever request
 // happens to be first after midnight. Cheap enough to call on any request: one
 // settings read, and a string compare.
@@ -917,7 +922,16 @@ func (s *Server) purgeIfNewDay() {
 	// Stamp BEFORE sweeping, not after. Two requests can arrive in the same
 	// millisecond after midnight; stamping first means the loser does nothing
 	// instead of running a second concurrent sweep over the same rows.
-	if err := s.Store.SetSetting(purgeStampKey, today); err != nil {
+	//
+	// AND WAITING BRIEFLY FOR THE LOCK: this runs on reads too, and a job writing
+	// would hold the first page of the day, and every one after it until the
+	// stamp lands, for busy_timeout each (#243). A later request tries again.
+	if err := s.Store.WithLockWait(purgeStampWait, func(c *sql.Conn) error {
+		_, err := c.ExecContext(context.Background(),
+			`INSERT INTO settings (key, value) VALUES (?, ?)
+			 ON CONFLICT(key) DO UPDATE SET value = excluded.value`, purgeStampKey, today)
+		return err
+	}); err != nil {
 		olog.Warnf(olog.CodeTrashPurge, "[trash] purge: stamp the day: %v", err)
 		return
 	}

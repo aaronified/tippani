@@ -870,6 +870,8 @@ common.toast.restored.label = restored
 # What errText says when the server sent no message and the caller named no
 # failure. The last resort, and it should read as one.
 error.generic = something went wrong
+# The server's sentence for a write that never got the database's lock.
+error.busy = Tippani is busy saving other changes and could not finish this. Try again in a minute.
 
 # The one-word wait every screen shows while a fetch is in flight.
 common.state.loading = loading…

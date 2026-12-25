@@ -220,16 +220,18 @@ func (s *Server) findPortrait(ctx context.Context, uid int64, kind, name string)
 func (s *Server) persistPortrait(uid, personID int64, kind string, f portraitFind) error {
 	unlock := s.lockFoundSignature(&f)
 	defer unlock()
-	tx, err := s.Store.DB.Begin()
-	if err != nil {
-		s.removeCoverFile(f.image)
-		return err
-	}
-	defer tx.Rollback()
-	oldImage, err := persistPortraitOn(tx, uid, personID, kind, f)
-	if err == nil {
-		err = tx.Commit()
-	}
+	oldImage := ""
+	err := writeAgain(func() error {
+		tx, err := s.Store.DB.Begin()
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		if oldImage, err = persistPortraitOn(tx, uid, personID, kind, f); err != nil {
+			return err
+		}
+		return tx.Commit()
+	})
 	if err != nil {
 		s.removeCoverFile(f.image) // roll back the just-fetched file on write failure
 		return err

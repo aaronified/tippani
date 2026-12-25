@@ -319,7 +319,7 @@ func runGrimmorySync(s *Server, ctx context.Context, j *jobs.Job) error {
 	}
 	defer s.grimEnd(uid)
 	j.Subject("Grimmory")
-	r := &grimRun{s: s, uid: uid, logf: j.Log, stopping: j.Stopping, progress: j.Progress, listed: map[string]grimmory.Book{}}
+	r := &grimRun{s: s, uid: uid, logf: j.Log, stopping: func() bool { s.Store.GiveWay(); return j.Stopping() }, progress: j.Progress, listed: map[string]grimmory.Book{}}
 	err := r.run(ctx)
 	if serr := j.SetResult(r.res); serr != nil {
 		j.Log(jobs.LevelWarn, "the result could not be kept: %v", serr)
@@ -518,6 +518,7 @@ func (r *grimRun) mirror(ctx context.Context, libraryIDs []string) error {
 			}
 			listed[it.ID] = true
 			r.listed[it.ID] = it
+			r.s.Store.GiveWay()
 			if err := r.mirrorItem(ctx, it, known, taken, byTitle, byISBN); err != nil {
 				if grimFatal(err) {
 					return err
