@@ -271,8 +271,8 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
   const formRef = useRef(null)
   const publishedSave = useCallback(() => formRef.current?.requestSubmit(), [])
   useEffect(() => {
-    onSaveState?.({ canSave: !blocked, busy, why: blocked, save: publishedSave })
-  }, [onSaveState, publishedSave, blocked, busy])
+    onSaveState?.({ canSave: !blocked, busy, why: blocked, dirty: changed, save: publishedSave })
+  }, [onSaveState, publishedSave, blocked, busy, changed])
 
   // Checked here as well as by the server's 409, because the two answer different
   // questions. The server's is the one that is CORRECT — it sees every board,

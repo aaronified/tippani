@@ -7,7 +7,7 @@ It is generated from the glossary catalogue, `web/frontend/scripts/glossary/cata
 when a component has no entry, so a rename or a new control updates this page or fails the build. Each entry names the file
 that defines it.
 
-209 entries in 20 sections.
+210 entries in 20 sections.
 
 ## Shell
 
@@ -141,7 +141,13 @@ The **⋯ at the right of both top bars**, holding everything the screen you are
 
 *Defined in:* IconButton — ui.jsx
 
-A 44×44 circular ghost tactile button wrapping a line icon — the atom of every mobile bar (back, filter, add, ⋯). The **larger of the app’s two icon sizes, and the one that can be named:** pass `label` and it renders the same icon + `.btn-label` pair a worded button does, so it honours **Button labels** in both directions. `danger` and `ok` tint it; `ok` exists because its absence was being worked around — the Add sheet’s ✓ wore the 34px family’s colour class to go green, and one family borrowing another’s stylesheet is how two families stop being two.
+A 44×44 circular ghost tactile button wrapping a line icon — the atom of every mobile bar (back, filter, add, ⋯). The **larger of the app’s two icon sizes, and the one that can be named:** pass `label` and it renders the same icon + `.btn-label` pair a worded button does, so it honours **Button labels** in both directions. `danger` and `ok` tint it; `ok` exists so that a green confirm never has to borrow the 34px family’s colour class. A header’s ✓ takes neither: see **TickSlot**.
+
+### TickSlot
+
+*Defined in:* TickSlot — ui.jsx · .tp-tick-slot / .tp-tick-count — index.css
+
+The frame round every header ✓: on a dialog, a panel, the add surface and “Add manually”. The tick is plain while the form is as it opened, then takes the accent fill and a small figure, the number of fields the press will write. A form that cannot count its own draft fills with no figure. What a form opens with is the start: a board already chosen, or a colour carried over, is not counted.
 
 ### FieldIconButton
 
@@ -1291,21 +1297,23 @@ One row per DELETED THING, not per deleted row: a book and its forty quotes are 
 
 ## Stray marks (2.2.0 · answerable 2.2.1)
 
-What a page left in a quote that nobody typed. A page at `/cleanup`, reachable from the Settings tile and from nowhere else — the bin's shape exactly, and for the bin's reason. Eight rules are run over every quote, note and translation on every visit; nothing about a finding is stored, and the only thing written down is a &ldquo;no&rdquo;.
+What a page left in a quote that nobody typed. The *Stray marks* tab of Checks (`/checks/marks`; `/cleanup` opens the same page), counted on the rail's Checks row. Eight rules are run over every quote, note and translation on every visit; nothing about a finding is stored, and the only thing written down is a &ldquo;no&rdquo;.
 
 ### stray-mark row
 
-*Defined in:* CleanupPage.jsx (CleanupTile — Settings.jsx) · cleanup.go / cleanup_fix.go / cleanup_apply_handlers.go · .cleanup-list / .cleanup-row / .cleanup-finds / .cleanup-snippet / .cleanup-after / .cleanup-arrow / .cleanup-answers / .cleanup-kind / .cleanup-work — index.css
+*Defined in:* CleanupPage.jsx (ChecksPage.jsx) · cleanup.go / cleanup_fix.go / cleanup_handlers.go / cleanup_apply_handlers.go · .cleanup-groups / .cleanup-group / .cleanup-group-head / .cleanup-fold / .cleanup-poster / .cleanup-work / .cleanup-quotes / .cleanup-row / .cleanup-doors / .cleanup-finds / .cleanup-snippet / .cleanup-after / .cleanup-arrow / .cleanup-answers — index.css
 
-One row per QUOTE, and inside it one line per FINDING — which is one rule on one field, with a count rather than one line per match: a page's worth of double spaces in a long quote is one decision. Anatomy: the kind and where the quote lives, then per finding the rule's name, which text it was in, **the snippet with the find highlighted**, **what it would become**, and the two answers. 
+Finds are grouped **by work**: one card each, two abreast on a wide screen. The head has a fold, the work's cover — which opens the work, except for the quotes that have none of their own — its title, and the kind and number of quotes. Under it one row per quote, with **Edit** (the quote's own form) and, where the file it came from is attached, **In context**; then one line per **find**, which is one rule on one field, with a count rather than one line per match: a page's worth of double spaces in a long quote is one decision. Each find has a tick box, the rule and which text it was in, **the snippet with the find highlighted**, **what it would become**, and the two answers. 
  
-**The marker is the evidence.** Half of these rules find something with no appearance at all — a non-breaking space, a zero-width space, a soft hyphen — so a snippet that only showed the text would say nothing; the highlight is what makes &ldquo;there is something here&rdquo; visible, and a find with no width of its own is drawn as a bar. The server sends each snippet in three parts (before, match, after), so nothing is read back out of markers typed into the words. The CSS keeps whitespace rather than collapsing it, which is what makes two spaces look like two, and the arrow line is set in the same face for the same reason: the difference between the two lines has to be the only difference. 
+**The marker is the evidence.** Half of these rules find something with no appearance at all — a non-breaking space, a zero-width space, a soft hyphen — so a snippet that only showed the text would say nothing; the highlight is what makes &ldquo;there is something here&rdquo; visible, and a find with no width of its own is drawn as a bar. The server sends each snippet in three parts (before, match, after), so nothing is read back out of markers typed into the words. The CSS keeps whitespace rather than collapsing it, which is what makes two spaces look like two. 
  
-**Accept and Ignore, one finding at a time (2.2.1).** Accept rewrites that field by that rule and nothing else — the server applies the rule itself, so a client cannot hand this page a string to store. Ignore takes the finding off the list, leaves the words untouched, and is *remembered*: it is keyed on a fold of the exact spans the rule matched, so accepting a different finding on the same quote does not revive it, while editing those very words does. There is deliberately no accept-all: a press that rewrites five hundred fields with their diffs scrolled past is the control this page's own design note argues against. 
+**Accept and Ignore.** Accept rewrites that field by that rule and nothing else — the server applies the rule itself, so a client cannot hand this page a string to store. Ignore takes the find off the list, leaves the words untouched, and is *remembered*: it is keyed on a fold of the exact spans the rule matched, so accepting a different find on the same quote does not revive it, while editing those words does. 
  
-**Two buckets, one scan.** *To answer* and *Ignored (n)* are two partitions of one server-side walk, so the counts cannot disagree; the Ignored bucket offers *Offer it again* and no Accept, because a finding you have refused is not one you are being asked about. A rule with no SAFE rewrite shows its finding with no Accept at all: `reference-mark` and `pronunciation` are in that state on purpose, because a letter followed by digits is a footnote index in `conscience12` and a name in `Apollo11`, and two slashes with text between them are a fraction or a URL as often as they are IPA. 
+**Many at once.** **Select all** ticks every find the rule chip is showing, and the bar that appears accepts the ones with a rewrite, or ignores (in *Ignored*, offers again) the ticked lot. There is no one-press accept-all button: ticking is the step that says which. 
  
-**In no tab list, and no badge anywhere.** A standing count beside Library and Stats saying how much may be wrong with your library would make a permanent accusation out of an import somebody did once. The tile in Settings says it instead, in a place you came to on purpose.
+**Two buckets, one scan.** *To answer* and *Ignored (n)* are two partitions of one server-side walk, so the counts cannot disagree; the Ignored bucket offers *Offer it again* and no Accept. **Look again** reruns the scan, the rule chips narrow the list to one rule, and the search field narrows it by words. A rule with no safe rewrite shows its find with no Accept at all: `reference-mark` and `pronunciation` are in that state on purpose, because a letter followed by digits is a footnote index in `conscience12` and a name in `Apollo11`, and two slashes with text between them are a fraction or a URL as often as they are IPA. 
+ 
+**The badge.** The Checks row, on the rail and in the phone's drawer, carries the number of finds still to answer, counted once when the app loads.
 
 ## Saying which field you meant (1.14.0)
 

@@ -309,10 +309,12 @@ export function isIsbn(s) {
 // still goes through onSubmit and Enter in a field still saves.
 // ManualMovie has taken `title`/`setTitle` from its host all along; this is the
 // same arrangement, and now the two forms in that popup match.
-export function ManualTab({ onAdded, formId, title, setTitle, onBusy }) {
+export function ManualTab({ onAdded, formId, title, setTitle, onBusy, onDirty }) {
   const [author, setAuthor] = useState('')
   const [year, setYear] = useState('')
   const [isbn, setIsbn] = useState('')
+  // Every box starts empty, so what the ✓ counts is every box that holds something.
+  useReportChanges({ setDirty: onDirty }, { title: title.trim(), author: author.trim(), year: year.trim(), isbn: isbn.trim() })
   const [error, setError] = useState('')
   // A same-title book the server held for a decision: the look-alikes, until the reader chooses.
   const [held, setHeld] = useState(null)

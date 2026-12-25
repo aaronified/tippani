@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The /cleanup address says it is part of Checks.** The header named Stray marks and left
+  Checks out.
+
+- **The tick lights on a new thing.** On the add forms (a quote, a board, a book or film by
+  hand) it looked the same over an empty form as over a finished one. It now fills and counts
+  what you have put in; a board already chosen for you is not counted.
+
 - **A person nobody answered for is not reported as unmatched.** When TMDB or IGDB could not be
   reached, re-verifying a director, actor, studio or publisher said no confident match was
   found; it now says the lookup failed. The error for an unknown role lists every role (#189).
