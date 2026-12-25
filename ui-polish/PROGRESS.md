@@ -157,11 +157,12 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | closed (tippani#219) |
 | tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | closed (tippani#221) |
 | tippani#201 | Settings leftovers after #168 | medium | closed (tippani#223) |
-| tippani#202 | Flaky tests seen in CI | low | open |
+| tippani#202 | Flaky tests seen in CI | low | open: only W-239, needs the owner (rest in tippani#227) |
 | tippani#204 | Sign-in and Bengali leftovers after #169 | medium | open |
 | tippani#206 | Chips and seed leftovers after #176 | medium | open |
 | tippani#208 | English literals and picker wording left after #178 | medium | open |
 | tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | open |
+| tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open |
 
 ## Log
 
@@ -260,3 +261,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: app-v0.27.4 released at the user's request (run 59, APK published 04:03Z; fixes up to tippani-app#411, including #402). Filed tippani-app#413. Next free: W-289, A-253.
 - 2026-12-25: tippani-app#412 merged (a9441f8b): A-157..A-161, A-250, A-251. tippani-app#357 stays open for A-156 (title cut at two lines on the Catalogue at normal text; ADR-0142 and a test hold it; asked the owner). Filed tippani-app#414. App fixer next on tippani-app#358. Next free: W-289, A-256, ADR-0145.
 - 2026-12-25: tippani-app#415 merged (393b1cac): A-162..A-164, A-166..A-170. tippani-app#358 stays open for A-165 (needs a change to a test that presses 'google'; asked the owner with A-156). Filed tippani-app#416. App fixer next on tippani-app#360. Next free: W-289, A-259, ADR-0146.
+- 2026-12-25: tippani#227 merged (0893cc15): W-238, W-240, W-241, W-267. tippani#202 stays open for W-239. Filed tippani#228. Server fixer started on tippani#204; app fixer on tippani-app#360 and #361. Next free: W-291, A-259, ADR-0146.
