@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A list that opens above its box stays on it** as typing shortens it, such as Add’s list of
+  works on a phone. It was left hanging higher up, away from the box.
+
 - **The help for Add names games** among what it adds on the Catalogue.
 
 - **A tall picture of a person now keeps the head in its circle.** More is cut from the foot
