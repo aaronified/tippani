@@ -1,5 +1,5 @@
 import { ScanShortcuts } from './SourceFilesConsole.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { json, copyText } from './api.js'
 import { ACCENTS, GROUND_DEFAULT, GROUNDS, paletteFor, applyTheme, getResolvedTheme, MAT_SET_LABELS, MAT_SETS } from './theme.js'
 import PREF_DEFAULTS from './prefDefaults.json'
@@ -1214,6 +1214,13 @@ function PromptFrame({ title, closeLabel, closeTip, busy = false, maxWidth = 460
 
 // ---- 1. Appearance (§4, mockup 26) ----
 
+// What theme.js has on screen, and a redraw each time it applies something. A string, because
+// useSyncExternalStore compares snapshots by identity and getResolvedTheme builds a new object each call.
+const watchTheme = (redraw) => {
+  window.addEventListener('tippani:theme', redraw)
+  return () => window.removeEventListener('tippani:theme', redraw)
+}
+const appliedTheme = () => JSON.stringify(getResolvedTheme())
 
 // Appearance — the theme presets, the accent, the two size sliders, the label
 // density, and the door to Type.
@@ -1238,37 +1245,18 @@ function PromptFrame({ title, closeLabel, closeTip, busy = false, maxWidth = 460
 // preferences object and go through its one writer, so the screen passes which
 // half it wants IN; there is no second component holding a copy of the other.
 function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
-  // Seed from the appearance actually applied (getResolvedTheme reads the concrete
-  // material set off the DOM + the raw theme preference).
+  // The controls show the appearance actually applied (getResolvedTheme reads the concrete
+  // material set off the DOM + the raw theme preference). They read it on every apply and keep
+  // no copy of it: a copy made at mount went on showing the old choice after Reset section,
+  // and the next press saved the old choice back.
   //
-  // THE THEME PREFERENCE IS NOW THE CONTROL'S OWN VALUE, and that deleted two pieces
-  // of state. It used to be split into syncSystem + manualTheme because the four cards
-  // chose light or dark and a separate toggle chose whether to obey them — so 'system'
-  // had to be reassembled from two booleans on every save, and a card had to know
-  // whether clicking it should also turn syncing off. One three-way control maps
-  // 1:1 onto what is stored: light, dark, system.
-  const applied = getResolvedTheme()
-  const [materialSet, setMaterialSet] = useState(applied.materialSet)
-  const [themePref, setThemePref] = useState(applied.theme)
-  const [accent, setAccent] = useState(applied.accent)
-  // Read from what is APPLIED rather than from a prop, for the reason labelsPref
-  // exists: a control initialised from a prop can be a render behind what the
-  // reader is looking at.
-  
-  
-
-
-  
-  // Seeded from the appearance actually applied, like the material set above it,
-  // so the control mirrors the screen rather than a prop that may be stale.
-  
-  
-  
-  
-  
-  
-  
-  
+  // THE THEME PREFERENCE IS THE CONTROL'S OWN VALUE, and that deleted two pieces of state. It
+  // used to be split into syncSystem + manualTheme because the four cards chose light or dark
+  // and a separate toggle chose whether to obey them — so 'system' had to be reassembled from
+  // two booleans on every save, and a card had to know whether clicking it should also turn
+  // syncing off. One three-way control maps 1:1 onto what is stored: light, dark, system.
+  const { materialSet, theme: themePref, accent, groundLight, groundDark } =
+    JSON.parse(useSyncExternalStore(watchTheme, appliedTheme))
   // Its own writer, for the reason `saveContrast` documents: `persist` re-sends
   // every theme field on any change, so a preference travelling in that object is
   // wiped by an unrelated accent click.
@@ -1289,8 +1277,6 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
   // they ask the same question about three different things, and three components
   // would be three places for that question to drift.
   const [colourDoor, setColourDoor] = useState(null)
-  const [groundLight, setGroundLight] = useState(() => getResolvedTheme().groundLight)
-  const [groundDark, setGroundDark] = useState(() => getResolvedTheme().groundDark)
 
   // persist applies the change to the live DOM immediately (§4), lifts it to App so
   // the session user stays current, and PUTs it. Every field rides along so changing
@@ -1316,11 +1302,6 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
     // slot back on the set's own material.
     const { tileGround, tileShell, tileCard, tileCover } = getResolvedTheme()
     const s = { materialSet, theme: themePref, accent, groundLight, groundDark, tileGround, tileShell, tileCard, tileCover, ...next }
-    setMaterialSet(s.materialSet)
-    setThemePref(s.theme)
-    setAccent(s.accent)
-    setGroundLight(s.groundLight)
-    setGroundDark(s.groundDark)
     applyTheme(s)
     onPreferences?.(s)
     json('PUT', '/auth/me/preferences', s)

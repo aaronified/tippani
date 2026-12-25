@@ -19,6 +19,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Closing a running re-check says it is still running, and the + button is called “Add or
   capture” (#189).
 
+- **The menu prints one “v” before the version.** A build made with `make build VERSION=v1.2.3`
+  said “vv1.2.3” (#201).
+
+- **Saved words has space above each language heading.** A heading sat tight against the buttons
+  of the word above it (#201).
+
+- **Reset section and Reset settings show on the theme controls at once.** The light/dark
+  switch, the material and the colour doors went on showing the old choice until a reload, and
+  the next choice you made saved the old ones back (#201).
+
+- **An anthology’s waiting passages have one Add button.** The ✓ in the sheet’s head adds the
+  ticked passages, is lit from the start and counts them; the second “Add” button under the list
+  is gone (#199).
+
+- **A ✕ that only closes is no longer red.** Help, “Everything that needs work”, “Choose a
+  file”, the share window and other sheets with nothing to discard drew a red cross; it is now
+  plain. A sheet with a ✓ keeps its red ✕ (#199).
+
+- **New anthology, New board and Read aloud say what they do on a phone.** Each was a drawing
+  alone there. And an anthology with a poster of your own now prints its name on the page: the
+  top bar cuts a long one, and was the only place it could be read.
+
 - **A saved language filter shows as chosen.** One saved as a code such as `bn` filtered the
   results while Bengali stood unchosen under Filters; it is now that language’s filter and finds
   every spelling of it (#195).

@@ -795,8 +795,7 @@ const countShown = (rows, flags) => rows.filter((row) => shown(row, flags)).leng
 // turns something off.
 // A BACK KEY AND NOT A ✕ (`backTo`). This opened from the anthology form and returns
 // to it; a ✕ over a half-filled form reads as "discard the lot", which is not what
-// the press does. `closeDanger` went with it — the red belonged to the cross, and
-// there is no cross here now.
+// the press does.
 function SwitchGroupDialog({ group, flags, backTo, onApply, onClose }) {
   const [draft, setDraft] = useState(flags)
   const changed = group.rows.filter((row) => shown(row, draft) !== shown(row, flags)).length
@@ -1046,7 +1045,7 @@ function EntryNoteDialog({ entry, onSave, onCancel }) {
   }
 
   return (
-    <FormModal open title={t('anthologies.entry.note.title')} onClose={onCancel} dirty={note !== (entry.note || '') ? 1 : 0} closeDanger>
+    <FormModal open title={t('anthologies.entry.note.title')} onClose={onCancel} dirty={note !== (entry.note || '') ? 1 : 0}>
       <HostedForm busy={busy} onSubmit={save}>
         <p className="microcopy">{t('anthologies.entry.note.body')}</p>
         <label className="tp-field">
@@ -1329,7 +1328,7 @@ function AnthologyList({ rows, reload, onOpen }) {
         title={t('nav.tab.anthologies.label')}
         counts={<CountLine parts={[{ n: count, unit: 'unit.anthology', icon: <IconNavAnthologies /> }]} />}
         right={
-          <GhostButton icon={<IconPlus />} onClick={() => setEditing('new')}>
+          <GhostButton icon={<IconPlus />} keepLabel onClick={() => setEditing('new')}>
             {t('anthologies.list.new.label')}
           </GhostButton>
         }
@@ -1363,7 +1362,6 @@ function AnthologyList({ rows, reload, onOpen }) {
           title={t(editing === 'new' ? 'anthologies.form.new.title' : 'anthologies.form.edit.title')}
           onClose={() => setEditing(null)}
           saveLabel={t(editing === 'new' ? 'common.action.create.label' : 'common.action.save.label')}
-          closeDanger
         >
           <AnthologyForm
             initial={editing === 'new' ? null : editing}
@@ -1759,20 +1757,23 @@ function WaitingDialog({ anthology, onDone, onCancel }) {
     if (!r.ok) return setError(errText(r))
     onDone(r.data)
   }
-  const unticked = items ? items.length - picked.size : 0
+  // THE ✓ IS THE ONE CONTROL THAT ADDS, so it says how many: its name and its badge count the ticked
+  // passages. With none ticked a press still changes something (all of them go under Removed), so it
+  // stays lit, with no number to wear.
   return (
-    <FormModal open title={t('anthologies.waiting.title')} onClose={onCancel} dirty={unticked}>
+    <FormModal
+      open
+      title={t('anthologies.waiting.title')}
+      onClose={onCancel}
+      saveLabel={picked.size > 0 ? t('anthologies.waiting.add.label', { n: picked.size }) : undefined}
+      dirty={picked.size || (items?.length ? true : 0)}
+    >
       {items === null ? (
         <p className="microcopy">{error || t('anthologies.waiting.loading')}</p>
       ) : (
         <>
           <WaitingFields items={items} picked={picked} toggle={toggle} busy={busy} onSubmit={submit} />
           <ErrorText>{error}</ErrorText>
-          <div className="anthology-tools">
-            <button type="button" className="tp-btn tp-btn-primary tactile" disabled={busy || picked.size === 0} onClick={submit}>
-              {t('anthologies.waiting.add.label', { n: picked.size })}
-            </button>
-          </div>
         </>
       )}
     </FormModal>
@@ -1807,7 +1808,7 @@ function AnthologyReader({ anthology, slots, groupBy, onClose }) {
   return (
     <div className="anthology-reader" role="dialog" aria-modal="true" aria-label={t('anthologies.reader.aria', { title: anthology?.title || '' })}>
       <button type="button" className="anthology-reader-close" autoFocus aria-label={t('common.action.close.label')} onClick={onClose}>
-        <IconClose />
+        <IconClose plain />
       </button>
       <article className="anthology-reader-page">
         <h1>{anthology?.title}</h1>
@@ -2360,8 +2361,11 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
       {/* THE WAY BACK IS IN THE HEADER'S ROW, as on a board's page: on a row of its own
     above it, it sat 4px under the top bar while every other screen keeps the header's
     gap (#167). */}
+      {/* A POSTER OF THE READER'S OWN CARRIES NO NAME, where the set banner does, and the top bar cuts a
+    long one. So the heading is drawn under a poster, on the screen (#197). */}
       <PageHeader
         title={anthology?.title || t('anthologies.read.title.fallback')}
+        showTitle={!!anthology?.poster_path}
         lead={!mobile ? (
           <span className="no-print">
             <GhostButton icon={<IconBack />} onClick={onClose}>
@@ -2381,7 +2385,7 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
         {t('anthologies.reader.label')}
       </GhostButton>
       {/* READ ALOUD: the whole anthology in the order the page draws it. Not drawn without voices. */}
-      <RunButton id={`run:anthology:${id}`} keepLabel segments={() => anthologyRun(anthology, slots)} disabled={!anthology || rows.length === 0} />
+      <RunButton id={`run:anthology:${id}`} segments={() => anthologyRun(anthology, slots)} disabled={!anthology || rows.length === 0} />
     </span>
         }
       />
@@ -2602,7 +2606,7 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
       )}
 
       {editing && anthology && (
-        <FormModal open title={t('anthologies.form.edit.title')} onClose={() => setEditing(false)} closeDanger>
+        <FormModal open title={t('anthologies.form.edit.title')} onClose={() => setEditing(false)}>
           <AnthologyForm
             initial={anthology}
             onSubmit={save}

@@ -51,7 +51,6 @@ export function FrameDialog({ src, frame, name, what = WHAT[frame], reframing = 
       // start (accepting the centred crop is the commonest thing to do); one already kept is lit
       // only by a move, since leaving it as it is keeps nothing.
       dirty={reframing ? changed : 1}
-      closeDanger
       saveTip={t('frame.save.tip')}
     >
       {/* A CHILD, because useFormHost reads the context FormModal puts around its

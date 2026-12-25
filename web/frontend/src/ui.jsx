@@ -2475,7 +2475,7 @@ export function BulkBar({ n, onClear, children }) {
       <MonoLabel style={{ color: "var(--accent-ui)" }}>{t("common.selection.count", { count: n, n })}</MonoLabel>
       {children}
       <FieldIconButton
-        icon={<IconClose />}
+        icon={<IconClose plain />}
         ariaLabel={t("common.selection.clear.aria")}
         onClick={onClear}
         wrapClassName="ml-auto"
@@ -2731,12 +2731,13 @@ export function CountLine({ parts, tail = "" }) {
 }
 
 // PageHeader — Newsreader 24 title + mono counts + right-side actions (§7).
-export function PageHeader({ title, counts, right, lead = null }) {
+export function PageHeader({ title, counts, right, lead = null, showTitle = false }) {
   return (
     <header className="page-header">
       <div className="ph-left">
         {lead}
-        <h1>{title}</h1>
+        {/* The heading is off the screen (the top bar names the page) unless `showTitle`. */}
+        <h1 className={showTitle ? "ph-name" : undefined}>{title}</h1>
         {counts && <MonoLabel>{counts}</MonoLabel>}
       </div>
       {right && (
@@ -6370,10 +6371,9 @@ export function PanelHost({ stack }) {
 
                  NOT GATED ON `dirty`, AND IT WAS. Two surfaces drew this pair by
                  two rules: here the ✕ went red only once something had been
-                 typed, while `FormModal` and `MobileSheet` red it for any caller
-                 passing `closeDanger` — and all three of those callers pass it
-                 unconditionally. So one form's ✕ answered a different question
-                 from another's, on adjacent screens.
+                 typed, while `FormModal` red it for any form at all. So one
+                 form's ✕ answered a different question from another's, on
+                 adjacent screens. Both now ask only whether there is a ✓.
 
                  THE `dirty` GATE BELONGS TO THE TICK AND ONLY TO IT. The tick's
                  arming says SOMETHING HAS CHANGED; the cross's colour says WHAT
@@ -6382,7 +6382,7 @@ export function PanelHost({ stack }) {
                  question — and it means a reader who has typed nothing cannot
                  tell a form they may leave freely from a form at all. */
               <IconButton
-                icon={<IconClose />}
+                icon={<IconClose plain={blocked === null} />}
                 ariaLabel={t("common.action.close.label")}
                 tooltip={t("common.form.close.tip")}
                 onClick={() => slideOut(guard(close))}
@@ -6447,14 +6447,12 @@ export function PanelHost({ stack }) {
 // "Save" undersells it by half. A PROP rather than a second channel through the
 // form-host context: the dialog and the form that registers with it are written
 // in the same file at every call site, so the caller always knows.
-// `dirty` and `closeDanger` ARE THE STANDING TICK/CROSS RULE, arriving one caller
-// at a time. CLAUDE.md now states it: a tick lights — accent fill, and a badge
-// counting what the press will change — only once the substance differs from
-// what is stored, and the cross is red because it is the discarding half. Both
-// are OPTIONAL and default to the behaviour every existing modal already has, so
-// this commit changes no screen but the one it adds. Flipping the defaults is the
-// sweep the owner has deferred, and it belongs here rather than in each caller:
-// this component draws the pair for every form in the app.
+// `dirty` AND THE ✕'S COLOUR ARE THE STANDING TICK/CROSS RULE. CLAUDE.md states it: a
+// tick lights — accent fill, and a badge counting what the press will change — only
+// once the substance differs from what is stored, and the cross is red because it is
+// the discarding half. `dirty` is OPTIONAL and arrives one caller at a time. The
+// colour is not a prop: this component draws the pair for every form in the app, so
+// it asks itself whether there is a ✓ — a form registered — and reds the ✕ then.
 //
 // `dirty` is a COUNT, not a boolean, because the badge shows it. undefined means
 // "the caller does not track it" and the tick behaves as it always did.
@@ -6499,7 +6497,7 @@ export const backdropClose = (onClose, when = true) => (e) => {
 // round. On a desk it is the same centred card; on a phone it is the whole screen,
 // with a back key where a page has one, and no drag and no strip of page above —
 // see `.tp-screen`.
-export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip, saveLabel = t("common.action.save.label"), dirty, closeDanger = false, backTo = null, screen = false, children }) {
+export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip, saveLabel = t("common.action.save.label"), dirty, backTo = null, screen = false, children }) {
   const mobile = useIsMobileScreen();
   // A FORM OPENED FROM INSIDE A PANEL DOES NOT ESCALATE TO A SCREEN.
   //
@@ -6549,7 +6547,9 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // tick is lit and wears no badge, because a "1" that is always 1 says nothing about the form.
   const changes = dirty ?? reported;
   const armed = changes === true || (typeof changes === 'number' && changes > 0);
-  const save = blocked === null ? null : (
+  // Is there a ✓ for the ✕ to be the other half of?
+  const paired = blocked !== null;
+  const save = !paired ? null : (
     <span className={'tp-tick-slot' + (armed ? ' is-armed' : '')}>
       <IconButton
         icon={<IconCheck />}
@@ -6635,7 +6635,7 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // makes the device gesture agree with the arrow.
   if (sheet) {
     return createPortal(
-      <MobileSheet open={open} onClose={onClose} onBack={backTo ? onClose : undefined} title={title} actions={save} closeDanger={closeDanger}>
+      <MobileSheet open={open} onClose={onClose} onBack={backTo ? onClose : undefined} title={title} actions={save} closeDanger={paired}>
         <FormHostContext.Provider value={host}>{children}</FormHostContext.Provider>
       </MobileSheet>,
       document.body,
@@ -6674,11 +6674,11 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
           {save}
           {(!backTo || screen) && (
             <IconButton
-              icon={<IconClose />}
+              icon={<IconClose plain={!paired} />}
               ariaLabel={t("common.action.close.label")}
               tooltip={t("common.form.close.tip")}
               onClick={onClose}
-              style={closeDanger ? { color: 'var(--error)' } : undefined}
+              style={paired ? { color: 'var(--error)' } : undefined}
               wrapClassName="shrink-0"
             />
           )}
@@ -7540,7 +7540,7 @@ export function HelpSheet({ open, title, wide = false, onClose, children }) {
             {title || t("common.help.sheet.title")}
           </h2>
           <IconButton
-            icon={<IconClose />}
+            icon={<IconClose plain />}
             ariaLabel={t("common.action.close.label")}
             onClick={onClose}
           />
@@ -8772,7 +8772,7 @@ export function Lightbox({ path, src, title, onClose }) {
           in the one control that sits over a full-bleed image where a heavier
           stroke is least noticeable and least excusable. */}
       <button type="button" className="lightbox-close" aria-label={t("common.action.close.label")} onClick={onClose}>
-        <IconClose />
+        <IconClose plain />
       </button>
       <img
         src={src || coverImgURL(path)}
@@ -10045,11 +10045,15 @@ export function IconTextOrder({ order, size = ICON_SIZE }) {
     </svg>
   )
 }
-// EVERY CROSS IS RED — the owner's: "make all x buttons red as they should have been".
-// The colour is on the glyph itself (`.icon-x`), so it follows the drawing into a
-// close button, a chip's remove key and a ghost button alike, rather than each
-// site having to remember a danger class.
-export function IconClose({ size = ICON_SIZE }) { return <svg {...iconStroke} className="tp-glyph icon-x" width={size} height={size}><path d="M6 6l12 12M18 6 6 18"/></svg> }
+// A CROSS THAT DISCARDS IS RED — the owner's: "make all x buttons red as they should have
+// been". The colour is on the glyph itself (`.icon-x`), so it follows the drawing into a
+// chip's remove key, a row's refusal and a ghost button alike, rather than each site having
+// to remember a danger class.
+//
+// `plain` IS FOR A WAY OUT: a ✕ that closes something with no ✓ to be the other half of
+// discards nothing, so it takes its button's own colour. The shared closers decide it
+// (FormModal, MobileSheet, PanelHost, CloseButton), by whether they are drawing a ✓.
+export function IconClose({ size = ICON_SIZE, plain = false }) { return <svg {...iconStroke} className={plain ? "tp-glyph" : "tp-glyph icon-x"} width={size} height={size}><path d="M6 6l12 12M18 6 6 18"/></svg> }
 export function IconDownload({ size = ICON_SIZE }) { return <svg {...iconStroke} width={size} height={size}><path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v1A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-1"/></svg> }
 // THE PAIR THAT ACTS ON A WHOLE LIST, and they are two glyphs rather than the two
 // above because one picture may not hold two jobs.
@@ -11583,7 +11587,7 @@ export function CloseButton({ onClick, label, tooltip, disabled = false, classNa
   const word = label || t("common.action.close.label")
   return (
     <FieldIconButton
-      icon={<IconClose />}
+      icon={<IconClose plain />}
       ariaLabel={word}
       onClick={onClick}
       disabled={disabled}
@@ -11740,7 +11744,7 @@ export function MobileSheet({ open, onClose, onBack, title, titleOneLine = false
         aria-label={t("common.action.close.label")}
         style={closeDanger ? { color: "var(--error)" } : undefined}
       >
-        <IconClose />
+        <IconClose plain={!closeDanger} />
       </button>
     </Tooltip>
   );

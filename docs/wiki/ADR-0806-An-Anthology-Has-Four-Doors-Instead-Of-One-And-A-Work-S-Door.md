@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
-- **Status:** Accepted
+- **Status:** Accepted, then changed in part by [ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md): see [What the web has now](#what-the-web-has-now)
 
 The owner's three asks, one release: the add form "is too long", the fill-from-a-search
 rule "cannot be accessed from the anthology add menu and also not visible in the search
@@ -91,6 +91,20 @@ belongs there anyway: the hazard the callback guards is a control that is *"pres
 silently ineffective"*, which is a write whose result **this tile would have to redraw**. A
 gather writes somewhere else entirely. The test now states that rule and names the five
 writes that do qualify — the same refinement the file already made once, for Practise.
+
+## What the web has now
+
+The rest of this page records the decision as it was taken, when a quote card's menu (a highlight, a film line or a standalone
+quote) offered *Add to anthology* for that one passage, and so did the selection bar. The web strip
+([ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md)) removed both. Three ways in are left
+on the web:
+
+- an anthology's own *What goes in it*, on the new-anthology form and on the anthology's menu;
+- *Add to anthology* on the search results;
+- *Add to anthology* on a work's menu.
+
+Each of them fills by a rule, so nothing on the web adds one chosen passage by hand. The server still takes single passages
+(`POST /anthologies/{id}/entries`).
 
 <small>Unreleased — `web/frontend/src/anthologyGather.jsx`, `anthologies.jsx`,
 `SearchPage.jsx`, `actions.jsx`, `Library.jsx`, `Movies.jsx`, `works.jsx`, `Home.jsx`,
