@@ -77,6 +77,11 @@ func (s *Server) fetchPerson(ctx context.Context, uid int64, p personRow) (perso
 		s.removeCoverFile(found.image)
 		return personRow{}, nil, errStoppedItem
 	}
+	// Nothing at all, from a supplier that did not answer, is a failed lookup and
+	// not "nothing new found" (W-281).
+	if !found.pinned() && len(links) == 0 && found.unanswered != nil {
+		return personRow{}, nil, &refusal{http.StatusBadGateway, errPortraitLookup}
+	}
 	if err := s.saveFetchedPerson(uid, id, kind, found, links, linksFrom); err != nil {
 		return personRow{}, nil, err
 	}
