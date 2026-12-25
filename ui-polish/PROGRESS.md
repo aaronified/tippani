@@ -86,9 +86,9 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#358 | Lookup and server settings screens | medium | open: only A-165, needs the owner (rest in tippani-app#415) |
 | tippani-app#360 | Continue listening cuts a long title | medium | closed (tippani-app#417) |
 | tippani-app#361 | A refused offline change is not shown | medium | closed (tippani-app#417) |
-| tippani-app#368 | Tag and board leftovers after #324 | low | open |
-| tippani-app#370 | Speaker naming and right-to-left bars after #325 | low | open |
-| tippani-app#372 | Language codes and form errors after #326 | low | open |
+| tippani-app#368 | Tag and board leftovers after #324 | low | open: only A-181, needs the owner (rest in tippani-app#419) |
+| tippani-app#370 | Speaker naming and right-to-left bars after #325 | low | open: A-185, part of A-186, needs the owner (rest in tippani-app#419) |
+| tippani-app#372 | Language codes and form errors after #326 | low | open: A-188, A-189, need the owner (rest in tippani-app#419) |
 | tippani-app#374 | Large text on the share and context screens | low | open |
 | tippani-app#376 | Wording and insets on person pages after #328 | low | open |
 | tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | open |
@@ -122,6 +122,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | open |
 | tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open |
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
+| tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -266,3 +267,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#227 merged (0893cc15): W-238, W-240, W-241, W-267. tippani#202 stays open for W-239. Filed tippani#228. Server fixer started on tippani#204; app fixer on tippani-app#360 and #361. Next free: W-291, A-259, ADR-0146.
 - 2026-12-25: tippani-app#417 merged (4aebd265): A-171, A-172; tippani-app#360 and #361 closed. Filed tippani-app#418. App fixer started on tippani-app#368, #370, #372. Next free: W-291, A-262, ADR-0147. Waiting on the owner: A-156, A-165, W-239 (each needs an existing test changed).
 - 2026-12-25: tippani#229 merged (da832c2a): W-242..W-248; tippani#204 closed. Filed tippani#230. Server fixer started on tippani#206 and #208. Next free: W-296, A-262, ADR-0147.
+- 2026-12-25: tippani-app#419 merged (cb7ee87b): A-180, A-182..A-184, A-187, A-190. Blocked by existing tests: A-181, A-185, A-186 (bulk sheet), A-188, A-189 (with A-156, A-165, W-239). Filed tippani-app#420. App fixer started on tippani-app#420, #374, #376, #378. Next free: W-296, A-265, ADR-0147.
