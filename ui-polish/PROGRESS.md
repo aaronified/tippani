@@ -176,7 +176,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani-app#429 | Small leftovers after tippani-app#428 (A-276, A-277; A-275 is a duplicate of A-252) | low | closed (tippani-app#432) |
 | tippani#239 | Small leftovers after tippani#238 (W-308..W-311) | low | closed (tippani#240) |
 | tippani-app#431 | A finished read's row overflows at large text (A-278) | medium | closed (tippani-app#432) |
-| tippani#241 | English lookup messages, bare magnifier button, engine outlives a killed server (W-312..W-314) | low | open |
+| tippani#241 | English lookup messages, bare magnifier button, engine outlives a killed server (W-312..W-314) | low | closed (tippani#242) |
 
 ## Log
 
@@ -321,3 +321,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: owner reported A-281 (tippani-app#435: a bookmark line clips its first or last sound and the transcript loses the word). Also in the next release. Goes to the next app fixer with tippani-app#433, after tippani-app#432 merges. Next free: W-318, A-282.
 - 2026-12-25: merged tippani-app#432 (b82decfe); closed tippani-app#418, #422, #425, #429, #431. ADR-0150 used, next free 0151. Leftovers filed as tippani-app#436 (A-282..A-285). Next free: A-286, W-318. Next app fixer: tippani-app#433 and #435, one PR each; the 12 approved test-line items after that.
 - 2026-12-25: merged tippani-app#437 (c9054bbe, closes #433) and #438 (6c3c12ea, closes #435). Neither tried on a phone. Leftover A-286 filed as tippani-app#439. Unchecked report from the fixer: the shared proxy log showed lookup hosts while tests ran (may be the server agent's runs). Next app fixer: the 12 approved test-line items. Next free: A-287, W-318.
+- 2026-12-25: merged tippani#242 (6a55c743, closes #241). Leftovers filed as tippani#245 (W-318..W-322). tippani#244 (W-315, W-316) verified by reading, changelog clash resolved, waiting for CI. Server ADR-0990 used, next free 0991. Next free: A-287, W-323.
