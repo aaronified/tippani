@@ -24,7 +24,7 @@
 // add anything.
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { json, errText } from './api.js'
+import { json, errText, inReadersWords } from './api.js'
 import { CastCombo, LanguageCombo, OfferChip, SuggestCombo, useTagNames, useWorkSuggestions } from './suggest.jsx'
 import { QUOTE_TEXT, languageClass } from './fonts.js'
 import { t } from './i18n.js'
@@ -165,6 +165,7 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
   const [candidates, setCandidates] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [warn, setWarn] = useState('') // a supplier refused while another answered
   const [confirm, setConfirm] = useState(null) // movie same-name confirm {cand, existing}
   const [bookConfirm, setBookConfirm] = useState(null) // book same-title confirm {cand, existing}
   const [manual, setManual] = useState(false) // manual-entry popup open
@@ -243,7 +244,11 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
       r = await json('POST', '/movies/lookup', body)
     }
     setBusy(false)
-    if (r.ok) return setCandidates(r.data.candidates)
+    if (r.ok) {
+      // As the work's Look up says it (CoverPicker.jsx): without it, TMDB's hits read as TheTVDB's.
+      setWarn(inReadersWords(r.data.warning) || '')
+      return setCandidates(r.data.candidates)
+    }
     // No key → lookup 503s; steer to manual (which always works) instead of a
     // scary error. ONLY WHEN THE SUPPLIER REALLY HAS NO KEY: the /api door also
     // answers 503 when the database is not answering (#40), and read as "no key"
@@ -395,6 +400,7 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
         />
       )}
 
+      {!confirm && warn && <p className="microcopy" style={{ color: 'var(--error)' }}>{warn}</p>}
       {!confirm && candidates && candidates.length === 0 && <EmptyState>{t('capture.lookup.empty')}</EmptyState>}
       {!confirm && candidates && candidates.length > 0 && (
         <ul className="space-y-2.5">

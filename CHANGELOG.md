@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Add now says when TheTVDB refused its key** and the film or show matches below came from
+  TMDB instead.
+
 - **Why a re-verify skipped a work, and what its apply could not fetch or left alone, are said
   in Bengali** in a Bengali app, as are TheTVDB’s notes under a character’s picture search. The
   changes it lists for subtitle, publisher and pages now use the names on screen.
