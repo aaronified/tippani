@@ -168,6 +168,9 @@ export async function downloadPost(url, body, filename) {
 // as they are.
 export const LOOKUP_SENTENCES = {
   'lookup failed — try again in a moment': 'error.lookup.retry',
+  'book lookup failed': 'error.lookup.book',
+  'movie lookup failed': 'error.lookup.movie',
+  'game lookup failed': 'error.lookup.game',
   "Google Books' shared quota is used up — add a free key in Metadata › Sources": 'error.lookup.quota',
   "Google Books' free shared quota is used up for today, and Open Library had no match. Add your own free Google Books API key in Metadata › Sources — it's instant and gives you a private quota.": 'error.lookup.books-quota',
   'Your Google Books API key was rejected or is out of quota, and Open Library had no match. Check the key in Metadata › Sources.': 'error.lookup.books-key',

@@ -80,11 +80,23 @@ export function screenVerbs(getPage) {
   // word that comes back SHOUTING is still a word that came back.
   const fold = (s) => s.toLowerCase()
 
-  async function see(text, { timeout = DEFAULT_TIMEOUT } = {}) {
+  // `uncut` also asks that every place saying the words draws all of them: `innerText`
+  // reports a name an ellipsis has cut as though the whole of it were there.
+  async function see(text, { timeout = DEFAULT_TIMEOUT, uncut = false } = {}) {
     try {
-      await page().waitForFunction((t) => document.body.innerText.toLowerCase().includes(t), { timeout }, fold(text))
+      await page().waitForFunction((t, uncut) => {
+        if (!document.body.innerText.toLowerCase().includes(t)) return false
+        if (!uncut) return true
+        const holding = [...document.querySelectorAll('body *')].filter((el) => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && r.height > 0 && (el.innerText || '').toLowerCase().includes(t)
+        })
+        const smallest = holding.filter((el) => !holding.some((o) => o !== el && el.contains(o)))
+        // An inline box has no client width and cannot cut what it holds.
+        return smallest.every((el) => el.clientWidth === 0 || el.scrollWidth <= el.clientWidth)
+      }, { timeout }, fold(text), uncut)
     } catch {
-      throw new Error(`waited ${timeout}ms for "${text}" and it never appeared.\n\nThe screen said:\n\n${await onScreen()}`)
+      throw new Error(`waited ${timeout}ms for "${text}"${uncut ? ', drawn whole,' : ''} and it never appeared.\n\nThe screen said:\n\n${await onScreen()}`)
     }
   }
 
@@ -735,7 +747,10 @@ export function screenVerbs(getPage) {
   // slices: its middle is clear and the reader still sees half a button.
   // `every` — for two controls that share a name and both matter, a window's ✕ and its Close button: asks all the
   // controls named exactly this, and is true only if each one is in reach.
-  async function inReach(name, { whole = false, every = false, ...opts } = {}) {
+  // `sides` asks about its left and right edges, for a control a box cuts off (2px in, clear of a neighbour that
+  // abuts it). What is drawn there must be the control itself: where an edge is clipped away, the box that clipped
+  // it answers instead.
+  async function inReach(name, { whole = false, every = false, sides = false, ...opts } = {}) {
     const els = []
     if (every) {
       const found = await candidates('press')
@@ -746,16 +761,20 @@ export function screenVerbs(getPage) {
       if (!els.length) throw new Error(`nothing a person could press is named exactly "${name}".\n\nThe screen said:\n\n${await onScreen()}`)
     } else els.push(await find('press', name, opts))
     const ask = async (el) => {
-      return el.evaluate((node, whole) => {
+      return el.evaluate((node, whole, sides) => {
         const r = node.getBoundingClientRect()
         const x = r.left + r.width / 2
         const ys = [r.top + r.height / 2, ...(whole ? [r.top + 0.5, r.bottom - 0.5] : [])]
-        return ys.every((y) => {
+        const cut = sides && [r.left + 2, r.right - 2].some((sx) => {
+          const at = document.elementFromPoint(sx, r.top + r.height / 2)
+          return !at || !node.contains(at)
+        })
+        return !cut && ys.every((y) => {
           if (r.width === 0 || y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false
           const top = document.elementFromPoint(x, y)
           return !!top && (node === top || node.contains(top) || top.contains(node))
         })
-      }, whole)
+      }, whole, sides)
     }
     try {
       let all = true

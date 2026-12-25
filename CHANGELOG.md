@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Bengali KOReader steps name the menu entries as the device shows them,** in English:
+  Tippani, Pair with Tippani and Test connection (#239).
+
+- **“Keep it fed” shows both Off and On.** The switch was cut after “Off” when choosing what
+  goes in an anthology and when gathering a search into one. On a desk, the way back to the
+  anthology form is named in full (#239).
+
+- **A book, film or game search that reaches no source says so in Bengali** when the app is in
+  Bengali (#239).
+
 - **The Bengali app spells its own name টিপ্পনী throughout** and calls your note নোট (#233).
 
 - **Search’s filters and the anthology form name games** in the heading over films and shows,

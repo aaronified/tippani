@@ -6673,7 +6673,7 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
           {backTo && !screen && (
             <button
               type="button"
-              className="tp-panel-back tactile shrink-0"
+              className="tp-panel-back tactile shrink-0 in-dialog"
               aria-label={t("common.panel.back.aria", { title: backTo })}
               onClick={onClose}
             >

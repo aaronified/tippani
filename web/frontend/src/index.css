@@ -1311,6 +1311,10 @@
     color: var(--soft);
     flex: 0 1 auto;
   }
+  /* A DIALOG'S CARD ON A DESK HAS ONE BACK KEY AND A TITLE, not three equal slots, so the key is not held to
+     a panel slot's width: "New anthology" read "New ant…" with the room empty beside it (W-309). Still capped,
+     so a longer name ellipsises rather than pushing the title out. */
+  .tp-panel-back.in-dialog { max-width: min(24ch, 45%); }
   /* .name-scroll — the shared shape of a name that does not truncate. Written
      once here and worn by NameScroll (ui.jsx), which supplies the measurement:
      the fade only appears when something is actually behind the edge.

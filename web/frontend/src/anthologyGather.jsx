@@ -196,6 +196,28 @@ export function AddToAnthologyDialog({ busy, onApply, onClose }) {
   )
 }
 
+// KeepFedRow — "Keep it fed" and its switch, for both dialogs that ask it.
+//
+// THE LINE BREAKS BEFORE THE SWITCH IS CUT. The words take the slack and the switch keeps its own width; where
+// they cannot both have 16ch and the switch, it drops under them. In a row that could not break, the hint took
+// the room and the switch's well clipped "On" away (W-309).
+export function KeepFedRow({ auto, setAuto }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span className="min-w-0 flex-[1_1_16ch]">
+        <MonoLabel>{t('anthologies.rule.auto.label')}</MonoLabel>
+        <p className="microcopy mt-0.5">{t('anthologies.rule.auto.hint')}</p>
+      </span>
+      <Toggle
+        ariaLabel={t('anthologies.rule.auto.label')}
+        value={auto ? 'on' : 'off'}
+        onChange={(v) => setAuto(v === 'on')}
+        options={[['off', t('common.toggle.off.label')], ['on', t('common.toggle.on.label')]]}
+      />
+    </div>
+  )
+}
+
 // The body, SEPARATE for the reason identityPicker.jsx states: `useFormHost` reads
 // the context `FormModal` puts around its CHILDREN, so calling it in the component
 // that renders the modal registers with whatever surface is further out, and this
@@ -229,18 +251,7 @@ function AnthologyPickerForm({ list, name, setName, typed, match, target, auto, 
           {match ? t('common.anthology.add.existing') : t('common.anthology.add.creating', { title: typed })}
         </p>
       )}
-      <div className="flex items-center justify-between gap-3">
-        <span className="min-w-0">
-          <MonoLabel>{t('anthologies.rule.auto.label')}</MonoLabel>
-          <p className="microcopy mt-0.5">{t('anthologies.rule.auto.hint')}</p>
-        </span>
-        <Toggle
-          ariaLabel={t('anthologies.rule.auto.label')}
-          value={auto ? 'on' : 'off'}
-          onChange={(v) => setAuto(v === 'on')}
-          options={[['off', t('common.toggle.off.label')], ['on', t('common.toggle.on.label')]]}
-        />
-      </div>
+      <KeepFedRow auto={auto} setAuto={setAuto} />
       <ErrorText>{error}</ErrorText>
     </form>
   )

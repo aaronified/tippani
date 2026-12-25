@@ -85,7 +85,6 @@ import {
   IconNavAnthologies,
   IconNavQuotes,
   toast,
-  Toggle,
   useCrumb,
   useFormHost,
   useIsMobileScreen,
@@ -114,7 +113,7 @@ const sameEntry = (a, b) => a.kind === b.kind && a.item_id === b.item_id
 // calls to `useAnthologies` would be a ReferenceError at render with nothing in
 // the module graph looking wrong.
 export { AddToAnthologyDialog, workRule, worksRule } from './anthologyGather.jsx'
-import { gatherInto, useAnthologies } from './anthologyGather.jsx'
+import { KeepFedRow, gatherInto, useAnthologies } from './anthologyGather.jsx'
 import { actionsFor } from './actions.jsx'
 import { useInContext } from './sources.jsx'
 import { QuoteSpeakButton, RunButton } from './speak.jsx'
@@ -600,20 +599,7 @@ function FillFromForm({ spec, source, setSource, value, setValue, text, setText,
           anthologies should allow auto-expand as new quotes/annotations come in." An
           anthology of a tag is a standing question, so the offer to keep answering it
           belongs beside the question rather than somewhere else. */}
-      {source && (
-        <div className="flex items-center justify-between gap-3">
-          <span className="min-w-0">
-            <MonoLabel>{t('anthologies.rule.auto.label')}</MonoLabel>
-            <p className="microcopy mt-0.5">{t('anthologies.rule.auto.hint')}</p>
-          </span>
-          <Toggle
-            ariaLabel={t('anthologies.rule.auto.label')}
-            value={auto ? 'on' : 'off'}
-            onChange={(v) => setAuto(v === 'on')}
-            options={[['off', t('common.toggle.off.label')], ['on', t('common.toggle.on.label')]]}
-          />
-        </div>
-      )}
+      {source && <KeepFedRow auto={auto} setAuto={setAuto} />}
       <p className="microcopy opacity-80">{t('anthologies.rule.credits.note')}</p>
       {extra}
     </form>
