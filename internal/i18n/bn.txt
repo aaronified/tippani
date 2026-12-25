@@ -2094,8 +2094,6 @@ error.validate.title-required = একটা নাম দিতে হবে
 # ---------------------------------------------------------------------------
 
 # The ＋ surface's own title, per tab.
-capture.title.duplicate = এই উদ্ধৃতির নকল
-capture.form.duplicate.prose = প্রতিটা ঘরে আপনি যে উদ্ধৃতিতে চেপেছেন তার কপি আছে। সেভ করলে নতুন একটা লেখা হবে; মূলটা অপরিবর্তিত থাকবে।
 capture.dialog.aria = গ্রন্থাগারে যোগ করুন
 # The three tabs. The SHORT set is what fits a phone's three-segment slider —
 # keep those to one word.
@@ -2115,6 +2113,7 @@ add.mode.anthology.title = একটা সংকলন
 add.mode.quote.title = একটা উদ্ধৃতি
 add.mode.import.title = ফাইল
 add.mode.work.which.label = কোন উৎস
+add.mode.work.last.label = শেষবার
 add.mode.board.which.label = কোন বোর্ড
 add.mode.board.new.label = নতুন বোর্ড
 add.mode.board.none.prose = এখনও কোনও বোর্ড নেই — একটা বানান, উদ্ধৃতিগুলো সেখানেই জমা হবে।

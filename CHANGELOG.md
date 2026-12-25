@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The next capture remembers the last one.** The colour and tags you used were forgotten as
+  soon as you saved. They come back now, and when you press Add away from a book, the one you
+  were capturing from is offered under Last time for half an hour (#226).
+
+- **The number beside Checks counts quotes.** It counted each stray mark, so a quote with two
+  was counted twice (#226).
+
 - **The hint in an empty supplier key box says what the box is for on a phone.** At large text
   it was cut off before it got there (#215).
 

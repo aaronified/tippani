@@ -7,7 +7,7 @@ import { applyTypeScale } from './type.js'
 import { forgetSessionCaches } from './sessionCaches.js'
 import { pickEpigraph } from './epigraphs.js'
 import { installShortcuts, shortcutFor } from './keys.js'
-import AddSurface from './AddSurface.jsx'
+import AddSurface, { setSittingReader } from './AddSurface.jsx'
 // ---- one screen, one chunk -------------------------------------------------
 //
 // The app compiled to a single 1.8MB file, and a browser cannot render anything
@@ -218,6 +218,8 @@ export default function App() {
   // a category riding in that object would be wiped by an unrelated accent
   // click. Same reasoning as the label-density preference.
   useEffect(() => {
+    // What the last capture left in this browser belongs to one account.
+    setSittingReader(user?.id)
     // With nobody signed in the type is the designed size. Unset, `var(--type-*)`
     // draws at the inherited size, and after a logout the last reader's dials stay.
     if (!user) applyTypeScale({})
@@ -1852,14 +1854,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   const [addOpen, setAddOpen] = useState(false)
   const [addSec, setAddSec] = useState('book')
   const [addTarget, setAddTarget] = useState(null) // {type:'book'|'movie', id} | null
-  // A DRAFT THE SURFACE OPENS ON, and only Duplicate ever sets one. Everything
-  // else opens cold, deliberately — see the work picker's own note on why a
-  // silently pre-filled form invites mis-filed quotes.
-  const [addFields, setAddFields] = useState(null)
-  const openAdd = (sec = 'book', target = null, fields = null) => {
+  const openAdd = (sec = 'book', target = null) => {
     setAddSec(sec)
     setAddTarget(target)
-    setAddFields(fields)
     setAddOpen(true)
   }
   // dataNonce ticks whenever the shell's Add surface writes anything — a work, a
@@ -1884,7 +1881,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
     // does the scan and builds none of the findings — see handleCleanup. Fetched
     // once on mount for the same reason metaIssues is: it is a nudge towards a
     // screen, not a live readout, and the screen recounts when you get there.
-    json('GET', '/cleanup?counts=1').then((r) => { if (r.ok) setStrayCount(r.data?.counts?.open || 0) })
+    json('GET', '/cleanup?counts=1').then((r) => { if (r.ok) setStrayCount(r.data?.counts?.open_quotes || 0) })
   }, [])
   const [stats, setStats] = useState(null) // drawer counts + Home stat tiles
   // metaIssues — records with a gap in them, badged on the rail's Metadata row and
@@ -2168,9 +2165,8 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // the picker, and widening it is how a board id ends up pre-filling a book.
   //
   // Read from `detail` at render rather than carried through openAdd, because
-  // unlike a duplicate's seeded fields this is never anything but where the
-  // reader is. Every door into the surface therefore gets it, including the
-  // keyboard shortcut.
+  // this is never anything but where the reader is. Every door into the surface
+  // therefore gets it, including the keyboard shortcut.
   const addBoard = detail?.type === 'board' ? detail.id : null
   const addLabel = t(addKind === 'quote' ? 'shell.add.quote.label' : addKind === 'film' ? 'shell.add.film.label' : 'shell.add.work.label')
 
@@ -2684,7 +2680,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         initialSection={addSec}
         initialTarget={addTarget}
         initialBoard={addBoard}
-        initialFields={addFields}
         sections={sections}
         order={order}
         onClose={() => setAddOpen(false)}

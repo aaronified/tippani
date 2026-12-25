@@ -131,7 +131,7 @@ The **⋯ at the right of both top bars**, holding everything the screen you are
  
 **The items are built when it opens.** `useScreenBar({ actions })` takes a *builder*, not a list, and the builder is never published through the subscription the sub-line and the dock keys use. A menu bar’s rows carry state, and a published list would be stamped by its ids — the ids do not move when the sort does, nothing re-publishes, and the menu goes on ticking the view you left. The shell holds a pointer to the current builder and calls it at the moment the ⋯ opens, so nothing can be one render behind. 
  
-**Every builder on screen, not one.** Checks composes the staging queue and the stray-marks list, both `embedded` and both entitled to publish, so the registry is a Set and the menu concatenates in mount order. A single slot would have let whichever rendered last win silently, and the other half of the page would simply have looked like it had no actions. 
+**Every builder on screen, not one.** A screen can hold several `embedded` pages, as Checks does, and each is entitled to publish, so the registry is a Set and the menu concatenates in mount order. A single slot would have let whichever rendered last win silently, and the other half of the page would simply have looked like it had no actions. 
  
 **Three kinds of row.** A **heading** carries no role and takes no focus, so the arrow keys skip it for free. A **choice** is a `menuitemradio` with `aria-checked` and a ✓ at the far end — a plain menuitem with a tick drawn on it is a decoration a screen reader never mentions. A **verb** is a plain menuitem, tinted `var(--error)` when it destroys something. The keyboard handler reads `[role^=menuitem]`, because a selector naming only `menuitem` steps over exactly the rows that are a choice. 
  
@@ -1313,7 +1313,7 @@ Finds are grouped **by work**: one card each, two abreast on a wide screen. The 
  
 **Two buckets, one scan.** *To answer* and *Ignored (n)* are two partitions of one server-side walk, so the counts cannot disagree; the Ignored bucket offers *Offer it again* and no Accept. **Look again** reruns the scan, the rule chips narrow the list to one rule, and the search field narrows it by words. A rule with no safe rewrite shows its find with no Accept at all: `reference-mark` and `pronunciation` are in that state on purpose, because a letter followed by digits is a footnote index in `conscience12` and a name in `Apollo11`, and two slashes with text between them are a fraction or a URL as often as they are IPA. 
  
-**The badge.** The Checks row, on the rail and in the phone's drawer, carries the number of finds still to answer, counted once when the app loads.
+**The badge.** The Checks row, on the rail and in the phone's drawer, carries the number of quotes with a find still to answer (a quote with two finds is one), counted once when the app loads.
 
 ## Saying which field you meant (1.14.0)
 
@@ -1419,7 +1419,7 @@ The Home tab. Phosphor `house`. Nothing outside the rail drew it, so the tab’s
 
 *Defined in:* IconChecks — ui.jsx · rule 2 · names a place, not a job
 
-The rail's **Checks** row. Phosphor `note-pencil` — a page being marked up, which is what that screen is: imports waiting to be okayed and quotes with something odd left in them. A tick would have promised the app had already decided, and a tray would have said only that things had arrived.
+The rail's **Checks** row. Phosphor `note-pencil` — a page being marked up, which is what that screen is: quotes with something odd left in them, and what the files in the library folders have to say about your works. A tick would have promised the app had already decided, and a tray would have said only that things had arrived.
 
 ### IconBin
 
