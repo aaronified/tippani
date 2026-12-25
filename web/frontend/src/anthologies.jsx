@@ -1703,20 +1703,21 @@ function WaitingFields({ items, picked, toggle, busy, onSubmit }) {
       <ul className="anthology-removed-list">
         {items.map((p) => {
           const key = `${p.kind}:${p.item_id}`
+          const from = [p.source, p.credit].filter(Boolean).join(' · ')
           return (
             <li key={key} className="anthology-removed-row">
               <input
                 type="checkbox"
                 checked={picked.has(key)}
-                aria-label={t('anthologies.waiting.pick.aria')}
-                // Every box has the same name, so each is described by its own passage:
-                // that is how a screen reader tells them apart.
-                aria-describedby={`${id}-${key}`}
+                // Named by its own passage, so no two boxes sound alike, and described by where
+                // it is from. A bare note has no words, so where it is from names it.
+                aria-label={t('anthologies.waiting.pick.aria', { quote: p.quote || from })}
+                aria-describedby={p.quote ? `${id}-${key}` : undefined}
                 onChange={() => toggle(key)}
               />
-              <div className="min-w-0 flex-1" id={`${id}-${key}`}>
+              <div className="min-w-0 flex-1">
                 <p className="anthology-removed-quote" dir="auto">{p.quote}</p>
-                <p className="microcopy">{[p.source, p.credit].filter(Boolean).join(' · ')}</p>
+                <p className="microcopy" id={`${id}-${key}`}>{from}</p>
               </div>
             </li>
           )

@@ -27,7 +27,8 @@
 // about the cap rather than about the new line.
 //
 // THE MUTATIONS: force `auto` to false and the "Add 1 waiting" offer never appears;
-// skip the source and the ✓ is blocked, so the anthology comes out empty.
+// skip the source and the ✓ is blocked, so the anthology comes out empty; leave the
+// sheet's Add unpressed, or have it add nothing, and the offer is still there.
 
 import { expect, it } from 'vitest'
 
@@ -79,8 +80,13 @@ it('an anthology told to keep itself fed offers the quote written after it was m
   await app.press('Seneca, kept')
   await app.see('Add 1 waiting')
 
-  // Pressing it is what actually adds, and then the line is in the reading order.
+  // Pressing it shows what is waiting. Add on that sheet is what takes it, and then the
+  // offer is gone and the line is in the reading order.
   await app.press('Add 1 waiting')
+  await app.see('Untick any you do not want')
+  await app.press('Add 1')
+  await app.gone('Untick any you do not want')
+  await app.gone('Add 1 waiting')
   await app.see(LATER)
 
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])

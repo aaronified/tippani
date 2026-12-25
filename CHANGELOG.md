@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The boxes on an anthology's waiting passages can be told apart by a screen reader.** Each is
+  named “Add this passage” and then the passage itself (#222).
+
 - **A screen reader no longer runs a search result's name into its medium.** A game read as
   “Tallow QuestGAME” now reads “Tallow Quest GAME” (#208).
 
