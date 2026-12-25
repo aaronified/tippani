@@ -2176,8 +2176,6 @@ capture.picker.create.blank.label = ＋ নতুন বই, সিনেমা,
 
 # THE CAPTURE FORM.
 # The label above the work picker, and the chip that turns the picker off.
-capture.form.create.label = নতুন বই, সিনেমা বা শো যোগ করুন
-capture.form.create.cancel.label = বাতিল
 capture.form.quote.placeholder = রেখে দেওয়ার মতো বাক্যটা…
 capture.form.note.placeholder = মার্জিনে আপনার নোট (হাতের লেখায় দেখাবে)
 capture.form.timestamp.placeholder = যেমন 01:12:40

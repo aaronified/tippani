@@ -2256,8 +2256,6 @@ capture.picker.create.blank.label = ＋ Add a new work — book, film, show or g
 
 # THE CAPTURE FORM.
 # The label above the work picker, and the chip that turns the picker off.
-capture.form.create.label = Add a new book, film or show
-capture.form.create.cancel.label = cancel
 capture.form.quote.placeholder = the line worth keeping…
 capture.form.note.placeholder = your margin note (renders handwritten)
 capture.form.timestamp.placeholder = e.g. 01:12:40

@@ -2696,7 +2696,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
           refreshStats()
           bumpData()
         }}
-        onWorkCreated={refreshStats}
         onOpenMovie={openMovie}
       />
     </div>
