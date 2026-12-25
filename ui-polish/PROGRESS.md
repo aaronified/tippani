@@ -186,7 +186,8 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani-app#439 | Whole-portion Listen has no room at its ends (A-286) | low | closed (tippani-app#442) |
 | tippani-app#441 | Small leftovers after tippani-app#440 (A-287..A-290) | low | open: A-287 needs owner approval (stats_screen_test.dart 186, 212); A-288, A-289 left |
 | tippani#247 | Small leftovers after #246 (W-323..W-327) | low | open: W-324, W-327 need owner approval |
-| tippani#249 | Small leftovers after #248 (W-328, W-329) | low | open |
+| tippani#249 | Small leftovers after #248 (W-328, W-329) | low | closed (tippani#250) |
+| tippani#251 | Cast from TheTVDB says no match when there is no key (W-330) | low | open |
 
 ## Log
 
@@ -338,3 +339,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: merged tippani-app#442 (A-282, A-283, A-285, A-286, A-290). ADR-0152 used, next free 0153. Server fixer still on tippani#245 and #247.
 - 2026-12-25: merged tippani-app#443 (W-317). tippani#243 closed. App lane free; no app bug left that does not need the owner. Server fixer still on #245 and #247.
 - 2026-12-25: merged tippani#248 (b3fad81d; W-318..W-321, W-323, W-325, W-326). Next free: A-291, W-330.
+- 2026-12-25: merged tippani#250 (629217d3; W-328, W-329). Next free: A-291, W-331. App fixer on A-257 running.
