@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The search box for people and characters stays usable on a phone at large text.** In Bengali
+  it was squeezed to a sliver; it now takes a line of its own when there is no room (#230).
+
 - **Too many tries at single sign-on are answered with a sentence.** The browser showed a line
   of code instead (#230).
 

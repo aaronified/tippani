@@ -641,9 +641,10 @@ export function screenVerbs(getPage) {
   // edgesOf — WHERE A CONTROL BEGINS AND ENDS ACROSS THE SCREEN, in pixels from
   // the left. A control wider than the card it sits in still answers to its name
   // and can still be pressed, so only its sides against its neighbours' say that
-  // it has spilled.
-  async function edgesOf(name, opts) {
-    const el = await find('press', name, opts)
+  // it has spilled. `fill` asks about a box a person types in instead, which may
+  // be squeezed to a sliver and still take what is typed.
+  async function edgesOf(name, { fill = false, ...opts } = {}) {
+    const el = await find(fill ? 'fill' : 'press', name, opts)
     try {
       return await el.evaluate((node) => {
         const r = node.getBoundingClientRect()

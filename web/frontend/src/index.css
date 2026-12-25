@@ -11372,6 +11372,12 @@ html[data-theme="dark"] .ground-swatch { border: 1.4px solid var(--ink-border); 
    floor you set it is below where it was standing; the measurement is the only
    thing that says which. The 12px stays. */
 .console-filters > input { flex: 0 1 auto; min-width: 8ch; }
+/* A PHONE'S ROW HAS THE SEARCH BOX IN IT, and where the two choosers leave it no
+   room (Bengali at 175%, W-294) it takes a line of its own, the whole width,
+   rather than being squeezed to a sliver or pushed off the side. A desk's row
+   holds no input. */
+.console-filters:has(> input) { flex-wrap: wrap; }
+.console-filters:has(> input) > input { flex: 1 1 6em; }
 /* THE COUNT IS AN OUTCOME, NOT A HEADING, so it sits after the controls rather
    than leading them. It is a `Tally` — a figure wearing the glyph of what it
    counts, which is this app's drawing for a count everywhere else — and it never
