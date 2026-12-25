@@ -73,7 +73,7 @@ it('lights on a new highlight by the boxes filled, and saves it', async () => {
 it('counts nothing a board filled in for the reader, and leaving asks nothing', async () => {
   const board = await app.setup('POST', '/boards', { name: 'Ticked Sayings', kind: 'proverb' })
   await app.goto(`/quotes/${board.id}`)
-  await app.press('Add or import')
+  await app.press('Add or capture')
   // The board is already chosen: the reader answered by standing on it.
   await app.see('Show every field')
   await tickReads('')
@@ -88,7 +88,7 @@ it('counts nothing a board filled in for the reader, and leaving asks nothing', 
 
 it('lights on a board made from the + surface', async () => {
   await app.goto('/library')
-  await app.press('Add or import')
+  await app.press('Add or capture')
   await app.press('A board')
   await app.press('A new board')
   await app.see('What it holds')
@@ -116,7 +116,7 @@ const byHand = async (door, kind) => {
 
 it('lights on a book added by hand, and saves it', async () => {
   await app.goto('/library')
-  await byHand('Add or import')
+  await byHand('Add or capture')
   await tickReads('')
   const plain = await tick()
 
