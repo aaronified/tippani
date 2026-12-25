@@ -84,6 +84,15 @@ func (s *Server) handleCastFromTVDB(w http.ResponseWriter, r *http.Request) {
 		internalError(w, r, "tvdb cast: load work", err)
 		return
 	}
+	// ASKED BEFORE THE ID. A missing id is answered below with a search for one, and with no key that search has
+	// only TMDB's hits to drop, which reads as TheTVDB having no match (W-330).
+	client, _ := s.resolveTVDB()
+	if client == nil {
+		// The same 503 every TheTVDB path gives with no key: it is a configuration
+		// answer, not a failure of this request.
+		writeErr(w, http.StatusServiceUnavailable, "no TheTVDB key configured")
+		return
+	}
 	if tvdbID == 0 {
 		// A MATCH THE READER MADE IS NOT A SEARCH THIS HANDLER RAN. The paragraph
 		// above refuses to go and find the title itself, and it still does: the
@@ -117,14 +126,6 @@ func (s *Server) handleCastFromTVDB(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	client, _ := s.resolveTVDB()
-	if client == nil {
-		// The same 503 every TheTVDB path gives with no key: it is a configuration
-		// answer, not a failure of this request.
-		writeErr(w, http.StatusServiceUnavailable, "no TheTVDB key configured")
-		return
-	}
-
 	id := strconv.FormatInt(tvdbID, 10)
 	olog.Tracef("[tvdb] cast fetch uid=%v work=%d tvdb=%s media=%s", uid, workID, id, mediaType)
 	// A show's record lives under /series and a film's under /movies, and asking the

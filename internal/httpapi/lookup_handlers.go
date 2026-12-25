@@ -3,6 +3,7 @@ package httpapi
 import (
 	"cmp"
 	"errors"
+	"maps"
 	"net/http"
 	"strconv"
 	"strings"
@@ -262,6 +263,14 @@ func (s *Server) handleMovieLookup(w http.ResponseWriter, r *http.Request) {
 	olog.Tracef("[meta] movie lookup %q year=%d media=%s: tmdb=%t tvdb=%t -> %d candidate(s), err=%v",
 		req.Title, req.Year, mediaType, tmdb != nil, tvdb != nil, len(cands), firstErr)
 
+	// THETVDB NOT ANSWERING IS A FIELD OF ITS OWN, beside an error or beside TMDB's hits. The cast fill keeps only
+	// TheTVDB's hits, so without it that reads as no match (W-330). Not a warning: the lookup screens draw those, and
+	// this one is for a caller that wanted TheTVDB in particular. A refused key is said in words instead.
+	down := map[string]any{}
+	if tvdbErr != nil && !errors.Is(tvdbErr, metadata.ErrTVDBAuth) {
+		down["tvdb_failed"] = failureReason(tvdbErr)
+	}
+
 	// A lookup that was nothing but a pin has no search error to report, so the
 	// pin's own failure is the only thing left to say.
 	if len(cands) == 0 && firstErr == nil && pinMsg != "" {
@@ -283,6 +292,12 @@ func (s *Server) handleMovieLookup(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(firstErr, metadata.ErrTVDBAuth):
 			writeErr(w, http.StatusBadGateway,
 				"TheTVDB rejected the key — re-check it in Metadata › Sources.")
+		case len(down) > 0: // TheTVDB did not answer: the two sentences below, with the field beside them.
+			sentence := "movie lookup failed"
+			if mediaType == "show" {
+				sentence = showLookupFailed
+			}
+			writeErrDetail(w, http.StatusBadGateway, sentence, down)
 		case mediaType == "show":
 			writeErr(w, http.StatusBadGateway, showLookupFailed)
 		default:
@@ -291,6 +306,7 @@ func (s *Server) handleMovieLookup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := map[string]any{"candidates": cands}
+	maps.Copy(out, down)
 	// A SUPPLIER THAT WAS ASKED AND REFUSED, said out loud even though the other
 	// one answered.
 	//
