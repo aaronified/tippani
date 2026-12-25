@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Light, Dark and Accent buttons share one line on a phone.** Accent had dropped to a line
+  of its own on the Settings page (#224).
+
 - **A saved Bengali word is as bold as an English one.** Other bold Bengali text is heavier too
   (#224).
 

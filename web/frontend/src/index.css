@@ -12019,10 +12019,12 @@ button.work-pill:hover { color: var(--ink); }
    three of these rather than a palette laid out in the row
    (settings-restructured.dc.html:2590). It takes the 44px touch floor through
    its padding, so the swatch inside can stay the size it reads best at. */
-.colour-doors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* The gaps and the end padding are as tight as they are so the three doors fit one
+   line of the Settings card on a 390px phone (W-278). */
+.colour-doors { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .colour-door {
-  display: inline-flex; align-items: center; gap: 9px;
-  min-height: max(44px, 2.8em); padding: 5px 13px 5px 6px;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: max(44px, 2.8em); padding: 5px 9px 5px 5px;
   border: 1px solid var(--line); border-radius: 999px;
   background: var(--raised); color: var(--ink); cursor: pointer;
   box-shadow: inset 0 1px var(--bevel-mid);
@@ -12037,7 +12039,7 @@ button.work-pill:hover { color: var(--ink); }
    chooser rather than leaving it to be inferred from the panel's own heading
    (settings-restructured.dc.html:3126, 3152). */
 .colour-door.is-open {
-  border-color: var(--ink-border); border-width: 2px; padding: 4px 12px 4px 5px;
+  border-color: var(--ink-border); border-width: 2px; padding: 4px 8px 4px 4px;
   background: var(--card);
 }
 /* THE NAME UNDER THE SWATCH, which a tooltip cannot be: "Sepia" and "Tobacco"
