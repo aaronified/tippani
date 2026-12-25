@@ -84,8 +84,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#355 | Selected chip layout check at 200% | low | closed (tippani-app#411) |
 | tippani-app#357 | Catalogue, Quotes board and Anthologies | medium | open: only A-156, needs the owner (rest in tippani-app#412) |
 | tippani-app#358 | Lookup and server settings screens | medium | open: only A-165, needs the owner (rest in tippani-app#415) |
-| tippani-app#360 | Continue listening cuts a long title | medium | open |
-| tippani-app#361 | A refused offline change is not shown | medium | open |
+| tippani-app#360 | Continue listening cuts a long title | medium | closed (tippani-app#417) |
+| tippani-app#361 | A refused offline change is not shown | medium | closed (tippani-app#417) |
 | tippani-app#368 | Tag and board leftovers after #324 | low | open |
 | tippani-app#370 | Speaker naming and right-to-left bars after #325 | low | open |
 | tippani-app#372 | Language codes and form errors after #326 | low | open |
@@ -121,6 +121,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open |
 | tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | open |
 | tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open |
+| tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -262,3 +263,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#412 merged (a9441f8b): A-157..A-161, A-250, A-251. tippani-app#357 stays open for A-156 (title cut at two lines on the Catalogue at normal text; ADR-0142 and a test hold it; asked the owner). Filed tippani-app#414. App fixer next on tippani-app#358. Next free: W-289, A-256, ADR-0145.
 - 2026-12-25: tippani-app#415 merged (393b1cac): A-162..A-164, A-166..A-170. tippani-app#358 stays open for A-165 (needs a change to a test that presses 'google'; asked the owner with A-156). Filed tippani-app#416. App fixer next on tippani-app#360. Next free: W-289, A-259, ADR-0146.
 - 2026-12-25: tippani#227 merged (0893cc15): W-238, W-240, W-241, W-267. tippani#202 stays open for W-239. Filed tippani#228. Server fixer started on tippani#204; app fixer on tippani-app#360 and #361. Next free: W-291, A-259, ADR-0146.
+- 2026-12-25: tippani-app#417 merged (4aebd265): A-171, A-172; tippani-app#360 and #361 closed. Filed tippani-app#418. App fixer started on tippani-app#368, #370, #372. Next free: W-291, A-262, ADR-0147. Waiting on the owner: A-156, A-165, W-239 (each needs an existing test changed).
