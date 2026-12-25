@@ -121,11 +121,11 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open: only the deleted-quote case, needs the owner (rest in tippani-app#428) |
 | tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | closed (tippani-app#430) |
 | tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open: A-257 English server sentences need a server change (rest in tippani-app#430) |
-| tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
+| tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | closed (tippani-app#432) |
 | tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | closed (tippani-app#421) |
-| tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | open |
+| tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | closed (tippani-app#432) |
 | tippani-app#424 | Statistics must list games and studios before the next server release (A-268) | medium | closed (tippani-app#426) |
-| tippani-app#425 | Plural slips: people chips and the series merge message (A-269, A-270) | low | open |
+| tippani-app#425 | Plural slips: people chips and the series merge message (A-269, A-270) | low | closed (tippani-app#432) |
 | tippani-app#427 | Small leftovers after tippani-app#426 (A-271..A-274) | low | open: A-273 log lines are the owner's call (rest in tippani-app#428) |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
@@ -173,9 +173,9 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | closed (tippani#238) |
 | tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open: only the stale CLAUDE.md and skill lines in W-302, the owner's to edit (rest in tippani#238) |
 | tippani#237 | Leftovers after tippani#230 (W-304..W-307) | medium | closed (tippani#238) |
-| tippani-app#429 | Small leftovers after tippani-app#428 (A-276, A-277; A-275 is a duplicate of A-252) | low | open |
+| tippani-app#429 | Small leftovers after tippani-app#428 (A-276, A-277; A-275 is a duplicate of A-252) | low | closed (tippani-app#432) |
 | tippani#239 | Small leftovers after tippani#238 (W-308..W-311) | low | closed (tippani#240) |
-| tippani-app#431 | A finished read's row overflows at large text (A-278) | medium | open |
+| tippani-app#431 | A finished read's row overflows at large text (A-278) | medium | closed (tippani-app#432) |
 | tippani#241 | English lookup messages, bare magnifier button, engine outlives a killed server (W-312..W-314) | low | open |
 
 ## Log
@@ -319,3 +319,4 @@ Owner: "These issues must get solved in the next release." (Not a request to rel
 
 Server release is needed too for #243; the app release goes first or together (games and studios).
 - 2026-12-25: owner reported A-281 (tippani-app#435: a bookmark line clips its first or last sound and the transcript loses the word). Also in the next release. Goes to the next app fixer with tippani-app#433, after tippani-app#432 merges. Next free: W-318, A-282.
+- 2026-12-25: merged tippani-app#432 (b82decfe); closed tippani-app#418, #422, #425, #429, #431. ADR-0150 used, next free 0151. Leftovers filed as tippani-app#436 (A-282..A-285). Next free: A-286, W-318. Next app fixer: tippani-app#433 and #435, one PR each; the 12 approved test-line items after that.
