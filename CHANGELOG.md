@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The number beside Checks counts quotes.** It counted each stray mark, so a quote with two
   was counted twice (#226).
 
+- **Settings can be searched on a phone.** It has a box of its own there now (#218).
+
 - **The hint in an empty supplier key box says what the box is for on a phone.** At large text
   it was cut off before it got there (#215).
 
