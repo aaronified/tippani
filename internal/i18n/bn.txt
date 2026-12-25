@@ -711,6 +711,7 @@ common.group.none.label = নেই
 common.group.decade.label = {year}-র দশক
 # The tooltip on a group heading that names a person.
 common.person.open.tip = এঁর খুঁটিনাটি দেখুন
+common.person.details.tip = {name} — খুঁটিনাটি
 
 # --- the in-progress cap. Starting one more than the shelf holds asks first.
 # {verb} is the in-progress word for the medium — reading, watching, playing.
@@ -2492,6 +2493,7 @@ movies.export.count.games.other = {n}টা গেম
 
 # A LOOKUP THAT FOUND SOMETHING YOU ALREADY HAVE. The two ways out are named
 # rather than implied: fill the gaps in what you have, or keep them apart.
+movies.duplicate.lead = “{name}” নামে একটা টাইটেল আপনার আছে। এই মেটাডেটা দিয়ে সেটারই শূন্যস্থান পূরণ করুন (সংলাপগুলো থেকে যাবে), নয়তো “{title}” আলাদা টাইটেল হিসেবে যোগ করুন।
 movies.duplicate.poster.yes = পোস্টার আছে
 movies.duplicate.poster.no = পোস্টার নেই
 movies.duplicate.enrich.label = এটারই শূন্যস্থান পূরণ করুন

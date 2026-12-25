@@ -28,7 +28,7 @@ import { BoardHead } from './boardHead.jsx'
 import { sortAnnotations } from './boardOrder.js'
 import WorkDetail from './WorkDetail.jsx'
 import { QUOTE_TEXT } from './fonts.js'
-import { t } from './i18n.js'
+import { t, tNodes } from './i18n.js'
 import { ProseArea } from './proseField.jsx'
 import { quoteTexts } from './text.js'
 import { useTextOrder } from './textOrderHost.jsx'
@@ -319,8 +319,7 @@ export function DuplicateConfirm({ confirm, busy, onEnrich, onAddSeparate, onCan
   return (
     <div className="hand-card hc-r1 space-y-3 p-4" style={{ borderLeft: '4px solid var(--amber, var(--accent))' }}>
       <p className="text-sm">
-        You already have a title named <b>“{confirm.cand.title}”</b>. Enrich it with this metadata (keeps its
-        dialogues), or add “{confirm.cand.title}” as a separate title.
+        {tNodes('movies.duplicate.lead', { name: <b>{confirm.cand.title}</b>, title: confirm.cand.title })}
       </p>
       <ul className="space-y-2">
         {confirm.existing.map((e) => (
@@ -528,7 +527,7 @@ function EditWorkModal({ kind, id, title, onDone, onCancel }) {
       {err ? (
         <ErrorText>{err}</ErrorText>
       ) : !row ? (
-        <p className="microcopy">loading…</p>
+        <p className="microcopy">{t('common.state.loading')}</p>
       ) : (
         <EditMovie movie={row} onSaved={onDone} onCancel={onCancel} />
       )}
@@ -706,10 +705,10 @@ export function EditMovie({ movie, onSaved, onCancel }) {
         {/* Greyed until the must-fill field has a value: an empty title would
             be refused by the handler anyway, so the button says so first. */}
         <button className="tp-btn tp-btn-primary" disabled={busy || !title.trim()}>
-          Save
+          {t('common.action.save.label')}
         </button>
         <GhostButton type="button" onClick={onCancel}>
-          Cancel
+          {t('common.action.cancel.label')}
         </GhostButton>
       </div>
     </form>
@@ -1545,7 +1544,7 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
         {derivedActors.length > 0 && (
           <div className="mt-1.5 flex items-center gap-2">
             <CreditFaces names={derivedActors} map={actorMap} size={20} ring="var(--card)" />
-            <span style={{ ...amberMono, fontSize: 'var(--type-ui-11)' }}>played by {derivedActors.join(', ')}</span>
+            <span style={{ ...amberMono, fontSize: 'var(--type-ui-11)' }}>{t('capture.form.played-by.prose', { name: derivedActors.join(', ') })}</span>
           </div>
         )}
       </div>
@@ -1694,7 +1693,7 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
         <div className="flex items-center justify-end gap-2">
           {onCancel && (
             <GhostButton type="button" onClick={onCancel}>
-              Cancel
+              {t('common.action.cancel.label')}
             </GhostButton>
           )}
           <button className="tp-btn tp-btn-primary" disabled={busy || !!missing} title={missing || undefined}>

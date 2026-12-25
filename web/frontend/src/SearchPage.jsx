@@ -1860,7 +1860,7 @@ function ResultSection({ label, groups, group, view, isMovie, renderItem, people
             <div className="flex items-center gap-3">
               {portrait && <PersonPortrait person={portrait} size={28} />}
               {isPersonGroup && onOpenPerson ? (
-                <Tooltip label="Open this person's details" side="bottom" className="min-w-0">
+                <Tooltip label={t('common.person.open.tip')} side="bottom" className="min-w-0">
                   <button
                     type="button"
                     className="display-title"
@@ -1913,7 +1913,7 @@ function PeopleSection({ label, kind, entries, people, onOpenPerson, view, rende
         <div key={e.name} className="space-y-2">
           <div className="flex items-center gap-3">
             {people?.[e.name] && <PersonPortrait person={people[e.name]} size={28} />}
-            <Tooltip label="Open this person's details" side="bottom" className="min-w-0">
+            <Tooltip label={t('common.person.open.tip')} side="bottom" className="min-w-0">
               <button
                 type="button"
                 className="display-title"

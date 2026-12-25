@@ -3370,6 +3370,8 @@
     transition: color .18s ease, text-decoration-color .18s ease;
   }
   .facet-mini:hover { color: var(--accent-ui); text-decoration-color: currentColor; }
+  /* Search's character chip is a pill and a button, so it wears the control's edge (#206). */
+  button.tp-chip.facet-mini { border: 1px solid var(--ink-border); }
   .token-entry { flex: 1; min-width: 90px; border: none; background: none; outline: none; font-family: var(--font-ui);
  font-weight: var(--font-ui-weight);
  font-style: var(--font-ui-style);
@@ -6028,6 +6030,8 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
     transition: border-color .15s ease, background .15s ease;
   }
+  /* The pressable one wears the off chip's edge; the label form below keeps the hairline. */
+  button.person-chip { border-color: var(--ink-border); }
   .person-chip:hover, .person-chip:focus-visible { border-color: var(--accent-ui); }
   /* THE LABEL FORM of the same pill — every chip on an ensemble line but the
      linked speaker. It must not wear the hand cursor or light up on hover: a
@@ -6721,10 +6725,9 @@
   }
   /* An actionable chip (e.g. "Edit" beside a masked "saved" pill): same pill
      shape/size as .tp-chip, with a hover lift so it reads as clickable. */
-  .tp-chip-btn { cursor: pointer; color: var(--accent-ui); transition: color .18s ease, border-color .18s ease, background .18s ease; }
-  .tp-chip-btn:hover { color: var(--ink); border-color: var(--ink-border); background: var(--card); }
-  /* A chip that is picked or not wears the off chip's edge (#176). */
-  .tp-chip-btn[aria-pressed] { border-color: var(--ink-border); }
+  /* A pill that can be pressed wears the off chip's edge, not the hairline (#176, #206). */
+  .tp-chip-btn { cursor: pointer; color: var(--accent-ui); border-color: var(--ink-border); transition: color .18s ease, border-color .18s ease, background .18s ease; }
+  .tp-chip-btn:hover { color: var(--ink); background: var(--card); }
   /* AN OFFER, WHICH IS NOT A STATE — it is one press that has not happened yet.
      the retired entry-helpers plan (ADR-0827 records what shipped of it) state 3: the library knows an answer, what you
      typed disagrees with it, and nothing is written until you tap. It wears the
@@ -10469,7 +10472,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
     border: 1px solid var(--line); border-radius: 999px;
     background: var(--raised); color: var(--ink); cursor: pointer;
   }
-  .cs-pill:hover, .cs-pill:focus-visible { border-color: var(--ink-border); }
+  /* A link or a button wears the off chip's edge; a value with no page keeps the hairline. */
+  a.cs-pill, button.cs-pill { border-color: var(--ink-border); }
+  a.cs-pill:hover, button.cs-pill:hover { background: var(--card); }
   /* A PILL, LIKE THE ONES IT ADDS TO. This carried `border-radius: 9px` on the
      app's own "round means a value, 9px means something that acts" rule — but the
      rule is about a control that stands ON ITS OWN, and this one sits in a row of
@@ -11783,8 +11788,10 @@ html[data-theme="dark"] .issue-pill.active .issue-pill-count { background: color
   flex: 1 1 8ch; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
 }
 .work-pill { flex: none; }
-button.work-pill { cursor: pointer; }
-button.work-pill:hover { color: var(--ink); border-color: var(--ink-border); }
+button.work-pill { cursor: pointer; border-color: var(--ink-border); }
+button.work-pill:hover { color: var(--ink); }
+/* The people and character rows' chip is a span holding the doors. */
+.work-pill:has(button) { border-color: var(--ink-border); }
 
 /* THE ROW THAT SETS ONE PREFERENCE, and the group that holds a few of them.
    Written here rather than inline because unlike `.record-row` this one has a
