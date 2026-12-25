@@ -36,6 +36,9 @@ const tick = (name) => app.page.evaluate((name) => {
   return { lit: getComputedStyle(button).backgroundColor === accent, count: slot.innerText.trim() }
 }, name)
 
+// Waited for, not read once: the list is drawn first and its form registers the tick a moment after.
+const tickIs = (name, look) => expect.poll(() => tick(name), { timeout: 10000 }).toEqual(look)
+
 const boxes = () => app.page.$$('[role="dialog"] input[type="checkbox"]')
 
 it('the tick adds the ticked passages, and says how many', async () => {
@@ -52,17 +55,17 @@ it('the tick adds the ticked passages, and says how many', async () => {
   await app.press('Harbour lines')
   await app.press('Add 3 waiting')
   await app.see('The tide keeps its own hours.')
-  expect(await tick('Add 3')).toEqual({ lit: true, count: '3' })
+  await tickIs('Add 3', { lit: true, count: '3' })
 
   // With none ticked a press would still record all three as removed, so the tick stays lit, with no number.
   await app.pressAll('Add this passage')
-  expect(await tick('Save')).toEqual({ lit: true, count: '' })
+  await tickIs('Save', { lit: true, count: '' })
   await app.pressAll('Add this passage')
-  expect(await tick('Add 3')).toEqual({ lit: true, count: '3' })
+  await tickIs('Add 3', { lit: true, count: '3' })
 
   const [first] = await boxes()
   await first.click()
-  expect(await tick('Add 2')).toEqual({ lit: true, count: '2' })
+  await tickIs('Add 2', { lit: true, count: '2' })
 
   // Pressing by that name refuses if a second control wears it.
   await app.press('Add 2')

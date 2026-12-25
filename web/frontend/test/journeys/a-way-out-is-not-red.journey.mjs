@@ -36,6 +36,10 @@ const crosses = (app) => app.page.evaluate(() => {
     .map((b) => (getComputedStyle(b.querySelector('svg')).color === danger ? 'red' : 'plain'))
 })
 
+// WAITED FOR, NOT READ ONCE: a sheet is drawn first and its form registers the tick a moment after, so the ✕ of a
+// form is plain for that moment.
+const crossIs = (app, colour) => expect.poll(() => crosses(app), { timeout: 10000 }).toEqual([colour])
+
 let folder
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'tippani-journey-mount-'))
@@ -61,21 +65,21 @@ describe('on a phone', () => {
     await app.press('Everything this screen can do')
     await app.press('What’s on this screen')
     await app.see('Shelf state')
-    expect(await crosses(app)).toEqual(['plain'])
+    await crossIs(app, 'plain')
   })
 
   it('so does "Everything that needs work"', async () => {
     await app.goto('/metadata')
     await app.press('Everything that needs work')
     await app.see('low-res')
-    expect(await crosses(app)).toEqual(['plain'])
+    await crossIs(app, 'plain')
   })
 
   it('a form with a tick stays red', async () => {
     await app.goto('/anthologies')
     await app.press('New anthology')
     await app.see('Title')
-    expect(await crosses(app)).toEqual(['red'])
+    await crossIs(app, 'red')
   })
 
   it('"Choose a file" closes with a plain ✕', async () => {
@@ -83,7 +87,7 @@ describe('on a phone', () => {
     await app.goto('/metadata/files')
     await app.press('Attach from folder')
     await app.see('A Plain Book.epub')
-    expect(await crosses(app)).toEqual(['plain'])
+    await crossIs(app, 'plain')
     expect(app.pageErrors(), 'the page threw on the way').toEqual([])
   })
 })
@@ -95,14 +99,14 @@ describe('at a desk', () => {
     await app.goto('/library')
     await app.press('Help for Library')
     await app.see('Everywhere')
-    expect(await crosses(app)).toEqual(['plain'])
+    await crossIs(app, 'plain')
   })
 
   it('a form with a tick stays red', async () => {
     await app.goto('/anthologies')
     await app.press('New anthology')
     await app.see('Title')
-    expect(await crosses(app)).toEqual(['red'])
+    await crossIs(app, 'red')
   })
 
   it('so does an author’s panel, where nothing waits to be saved', async () => {
@@ -110,7 +114,7 @@ describe('at a desk', () => {
     await app.press('On the Shortness of Life')
     await app.press('Seneca')
     await app.see('Sort name')
-    expect(await crosses(app)).toEqual(['plain'])
+    await crossIs(app, 'plain')
   })
 
   it('"Choose a file" and the share window close with a plain ✕', async () => {
@@ -118,14 +122,14 @@ describe('at a desk', () => {
     await app.goto('/metadata/files')
     await app.press('Attach from folder')
     await app.see('A Plain Book.epub')
-    expect(await crosses(app)).toEqual(['plain'])
+    await crossIs(app, 'plain')
 
     await app.goto('/library')
     await app.press('A Plain Book')
     await app.see('A line to be shared.')
     await app.press('Share')
     await app.see('Format')
-    expect(await crosses(app)).toEqual(['plain'])
+    await crossIs(app, 'plain')
     expect(app.pageErrors(), 'the page threw on the way').toEqual([])
   })
 })
