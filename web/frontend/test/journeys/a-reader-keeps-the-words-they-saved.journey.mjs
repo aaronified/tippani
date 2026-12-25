@@ -13,6 +13,9 @@
 //
 // THE WORDS ARE SAVED THROUGH THE API, as the phone saves them: the app is what writes them, the web page only lists them.
 // Setup knows the address /saved-words and its fields language and word.
+//
+// THE SPACE ABOVE A HEADING has no word, so it is measured where it is drawn: from the buttons of the last English word to
+// the word "French", against the space between two English words. Removing the margin on the groups in the card reddens it.
 
 import { expect, it } from 'vitest'
 
@@ -36,6 +39,19 @@ it('a reader sees the words saved on their phone by language, adds a note, and d
   await app.said(/^English$/)
   await app.said(/^French$/)
   expect((await app.onScreen()).toLowerCase(), 'a tag is printed as a heading').not.toContain('en-us')
+
+  // A heading stands at least as far from the word above it as that word stands from the one before.
+  const air = await app.page.evaluate(() => {
+    const box = (name) => document.querySelector(`[aria-label="${name}"]`).getBoundingClientRect()
+    const heading = [...document.querySelectorAll('[aria-label="French"] *')].find((e) => e.innerText.trim().toLowerCase() === 'french')
+    const words = document.createRange()
+    words.selectNodeContents(heading)
+    return {
+      betweenWords: box('peregrination').top - box('gloaming').bottom,
+      aboveHeading: words.getBoundingClientRect().top - box('Delete word peregrination').bottom,
+    }
+  })
+  expect(air.aboveHeading, 'the French heading sits tight against the buttons above it').toBeGreaterThanOrEqual(air.betweenWords)
 
   await app.press('Edit note for peregrination')
   await app.type('Note', 'wandering far')
