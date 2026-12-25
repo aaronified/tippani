@@ -108,8 +108,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#406 | Messages on the screens #344 did not wrap (A-241, A-242) | low | open |
 | tippani-app#408 | Large text leftovers after #346 (A-243..A-247) | low | open |
 | tippani-app#410 | Sideways phone, Quotes chip, add button over card controls, cut search hint (A-248..A-251) | medium | open |
-| tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
-| tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | open |
+| tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | closed (tippani#232) |
+| tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | closed (tippani#232) |
 | tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | open |
 | tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | open |
 | tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | open |
@@ -124,6 +124,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
 | tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | closed (tippani-app#421) |
 | tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | open |
+| tippani-app#424 | Statistics must list games and studios before the next server release (A-268) | medium | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -164,9 +165,10 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#204 | Sign-in and Bengali leftovers after #169 | medium | closed (tippani#229) |
 | tippani#206 | Chips and seed leftovers after #176 | medium | closed (tippani#231) |
 | tippani#208 | English literals and picker wording left after #178 | medium | open: W-255, W-256 need the owner (rest in tippani#231) |
-| tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | open |
+| tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | closed (tippani#232) |
 | tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open |
 | tippani#230 | Leftovers after #204: small Bengali labels, silent sign-on failures, squeezed search box (W-291..W-295) | medium | open |
+| tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | open |
 
 ## Log
 
@@ -271,3 +273,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#419 merged (cb7ee87b): A-180, A-182..A-184, A-187, A-190. Blocked by existing tests: A-181, A-185, A-186 (bulk sheet), A-188, A-189 (with A-156, A-165, W-239). Filed tippani-app#420. App fixer started on tippani-app#420, #374, #376, #378. Next free: W-296, A-265, ADR-0147.
 - 2026-12-25: tippani#231 merged: W-249..W-254; tippani#206 closed. W-255, W-256 blocked by existing tests. Asked the owner to approve test changes for A-156, A-165, A-181, A-185, A-186, A-188, A-189, W-239 (no answer yet).
 - 2026-12-25: tippani-app#421 merged (3219658f): tippani-app#420, #374, #376, #378 closed. Filed tippani-app#422. App fixer started on tippani-app#380, #385, #387, #389; server fixer on tippani#210, #212, #215 still running. Next free: W-296, A-268, ADR-0148.
+- 2026-12-25: tippani#232 merged (1839da32): tippani#210, #212, #215 closed. Filed tippani#233 and tippani-app#424 (ship the app change before or with the next server release; the server changelog entry about it must be updated then). Server fixer started on tippani#226, #218, #220, #222. Next free: W-300, A-269, ADR-0148.
