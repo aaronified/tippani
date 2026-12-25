@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The line under a Grimmory sync no longer prints “.;”** after it says sending was switched
+  off.
+
+- **Cast from TheTVDB says when there is no TheTVDB key, or TheTVDB was not reached,** on a
+  title with no TheTVDB id. It said TheTVDB had no match for the title.
+
 - **The lines saying what a re-verify applied name each kind in your language,** as film, show,
   game or the person’s role. They showed the English words movie and person.
 

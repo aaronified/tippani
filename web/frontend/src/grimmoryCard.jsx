@@ -234,7 +234,9 @@ export function GrimmoryCard() {
                 })
               ) : t('settings.grimmory.never')}
             </p>
-            {!status.syncing && status.last_outcome === 'ok' && status.last_message && <p style={soft}>{status.last_message}</p>}
+            {/* The server joins the run's clauses with "; ", and one of them can be a whole sentence (W-331). Tidied here,
+                not there: the Android app reads the summary by its exact clauses. */}
+            {!status.syncing && status.last_outcome === 'ok' && status.last_message && <p style={soft}>{status.last_message.replaceAll('.; ', '. ')}</p>}
             {!status.syncing && status.last_outcome === 'failed' && status.last_message && (
               <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.grimmory.last.failed', { message: status.last_message })}</p>
             )}
