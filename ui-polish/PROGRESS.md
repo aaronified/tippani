@@ -318,3 +318,4 @@ Owner: "These issues must get solved in the next release." (Not a request to rel
 - The NamedTile crash from tippani-app#430 (names with a number or "&" at large text): being fixed on tippani-app#432 before merge.
 
 Server release is needed too for #243; the app release goes first or together (games and studios).
+- 2026-12-25: owner reported A-281 (tippani-app#435: a bookmark line clips its first or last sound and the transcript loses the word). Also in the next release. Goes to the next app fixer with tippani-app#433, after tippani-app#432 merges. Next free: W-318, A-282.
