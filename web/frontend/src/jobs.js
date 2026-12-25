@@ -22,7 +22,7 @@
 // they stand still while the tab is hidden.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
-import { apiURL, errText, json } from './api.js'
+import { apiURL, errText, inReadersWords, json } from './api.js'
 import { formatDate, t } from './i18n.js'
 import { registerSessionCache } from './sessionCaches.js'
 
@@ -1073,7 +1073,7 @@ export function peopleFlash(job) {
   if (failed > 0) {
     // The joining space is CODE: the parser trims a value that starts with one.
     parts.push(t('metadata.people.fetch.flash.failed', { count: failed, n: failed }) +
-      (firstError ? ' ' + t('metadata.people.fetch.flash.reason', { error: firstError }) : ''))
+      (firstError ? ' ' + t('metadata.people.fetch.flash.reason', { error: inReadersWords(firstError) }) : ''))
   }
   return parts.join(' · ')
 }

@@ -2217,6 +2217,9 @@ error.validate.target-required = একটা বই, সিনেমা বা 
 error.validate.season-required = এপিসোড দিলে সিজনটাও দিন
 
 error.lookup.failed = খুঁজে পাওয়া গেল না
+# The server's two sentences for a lookup that failed, said again here so they follow the language.
+error.lookup.retry = খোঁজা গেল না — একটু পরে আবার চেষ্টা করুন
+error.lookup.quota = Google Books-এর ভাগ করা কোটা ফুরিয়ে গেছে — মেটাডেটা › সূত্র-এ একটা বিনামূল্যের চাবি যোগ করুন
 error.add.book = বই যোগ করা গেল না
 error.add.title = টাইটেল যোগ করা গেল না
 error.enrich.title = টাইটেলটার মেটাডেটা আনা গেল না

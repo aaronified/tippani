@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The reason a lookup failed is in Bengali when the app is.** It was printed in English
+  (#225).
+
 - **Fetching one person while the source is down says the lookup failed.** It ended with nothing
   said (#225).
 

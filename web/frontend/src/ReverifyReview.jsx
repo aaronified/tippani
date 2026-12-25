@@ -8,7 +8,7 @@
 // defaults to unticked — reviewing is the point. One component serves both form
 // factors: a MobileSheet on phones, a centered scrollable overlay on desktop.
 import { useEffect, useRef, useState } from 'react'
-import { coverImgURL, errText, json } from './api.js'
+import { coverImgURL, errText, inReadersWords, json } from './api.js'
 import { t } from './i18n.js'
 import { isLive, jobStateLabel, jobTitle, jobWaitingText, limitJob, peopleFlash, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob, useKindJob } from './jobs.js'
 import { creditNounFor } from './works.jsx'
@@ -305,7 +305,7 @@ function uncheckedGroups(items) {
     const supplier = it.status === 'no_source' ? String(it.source || '').toUpperCase() : ''
     const failed = it.status !== 'unpinned' && !unmatched && !supplier
     const person = it.type === 'person' && it.status === 'unpinned'
-    const reason = it.error || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)
+    const reason = inReadersWords(it.error) || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)
     const key = person ? 'person' : unmatched ? 'unmatched' : supplier ? `no-source|${supplier}`
       : `${failed ? 'failed' : 'skipped'}|${reason}`
     if (!groups.has(key)) groups.set(key, { key, person, unmatched, supplier, failed, reason, items: [] })
@@ -819,7 +819,7 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
                 ? x.note
                   ? t('reverify.result.applied-note', { note: x.note })
                   : t('reverify.result.applied')
-                : x.error}
+                : inReadersWords(x.error)}
             </p>
           ))}
         </div>

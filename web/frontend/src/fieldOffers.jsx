@@ -27,7 +27,7 @@
 // machinery for a gesture that is one field at a time by design. The cost is two
 // provider requests, which is what pressing Re-verify has always cost.
 import { useEffect, useState } from 'react'
-import { errText, json } from './api.js'
+import { errText, inReadersWords, json } from './api.js'
 import { t } from './i18n.js'
 import { ValueCell } from './ReverifyReview.jsx'
 import { EmptyState, ErrorText, MonoLabel, ProviderMark, sourceName, toast } from './ui.jsx'
@@ -119,7 +119,7 @@ function FieldOffers({ kind, item, field, label, storedSource, onChanged, onDone
       // A WORK WITH NOTHING PINNED IS NOT AN ERROR, and its own sentence says
       // what to do about it — the same one the reviewer shows, because it is the
       // same fact and a second wording would be a second thing to learn.
-      if (it.status !== 'ok') return setState({ phase: 'unpinned', error: it.error || '' })
+      if (it.status !== 'ok') return setState({ phase: 'unpinned', error: inReadersWords(it.error) || '' })
       const row = (it.offers || []).find((o) => o.field === field)
       setState({ phase: 'ready', row, source: it.source })
     })()
@@ -144,7 +144,7 @@ function FieldOffers({ kind, item, field, label, storedSource, onChanged, onDone
     setBusy(false)
     const res = r.ok ? r.data?.results?.[0] : null
     if (!res?.ok) {
-      setState((s) => ({ ...s, error: res?.error || errText(r, t('error.reverify.apply')) }))
+      setState((s) => ({ ...s, error: inReadersWords(res?.error) || errText(r, t('error.reverify.apply')) }))
       return
     }
     toast(t('offers.taken.toast', { field: label, source: sourceName(alt.source) }))

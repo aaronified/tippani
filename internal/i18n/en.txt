@@ -2293,6 +2293,9 @@ error.validate.target-required = Pick a book, film or show
 error.validate.season-required = An episode needs its season
 
 error.lookup.failed = lookup failed
+# The server's two sentences for a lookup that failed, said again here so they follow the language.
+error.lookup.retry = lookup failed — try again in a moment
+error.lookup.quota = Google Books' shared quota is used up — add a free key in Metadata › Sources
 error.add.book = could not add book
 error.add.title = could not add title
 error.enrich.title = could not enrich that title

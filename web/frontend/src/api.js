@@ -161,8 +161,19 @@ export async function downloadPost(url, body, filename) {
 // caller that names no failure still says something in the reader's language.
 // The server's own `error` string wins when there is one — that half is Go's and
 // is not this pass's.
+// The two sentences the server writes for a lookup that failed, said in the
+// reader's language (W-282). The server keeps its English for programs, so they
+// are told apart by their words; test/rules/lookup-sentences.test.js holds them
+// to the Go. Any other words come back as they are.
+export const LOOKUP_SENTENCES = {
+  'lookup failed — try again in a moment': 'error.lookup.retry',
+  "Google Books' shared quota is used up — add a free key in Metadata › Sources": 'error.lookup.quota',
+}
+export const inReadersWords = (words) =>
+  Object.hasOwn(LOOKUP_SENTENCES, words) ? t(LOOKUP_SENTENCES[words]) : words
+
 export function errText(res, fallback) {
-  return (res.data && res.data.error) || fallback || t('error.generic')
+  return inReadersWords(res.data && res.data.error) || fallback || t('error.generic')
 }
 
 // copyText copies text to the clipboard, returning true on success. The async
