@@ -76,7 +76,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#340 | Bengali interface has English strings | medium | closed (tippani-app#397) |
 | tippani-app#342 | The share picture changes with the phone's text size | medium | closed (tippani-app#399) |
 | tippani-app#344 | The message bar covers the mini player, and one with an action stays until swiped | medium | closed (tippani-app#405) |
-| tippani-app#346 | Shelf cards and filters at very large text | low | open |
+| tippani-app#346 | Shelf cards and filters at very large text | low | closed (tippani-app#407) |
 | tippani-app#348 | "Confirm each answer" does nothing | high | closed (tippani-app#353) |
 | tippani-app#349 | Sharing a quote from the app does not count as seeing it | medium | closed (tippani-app#356) |
 | tippani-app#350 | Statistics breaks at large text and in Bengali | high | closed (tippani-app#354) |
@@ -106,6 +106,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#402 | Synced bookmark cannot be added once the phone has written its words (A-234) | high | closed (tippani-app#404) |
 | tippani-app#403 | Bookmark leftovers after #382 (A-235..A-237) | low | open |
 | tippani-app#406 | Messages on the screens #344 did not wrap (A-241, A-242) | low | open |
+| tippani-app#408 | Large text leftovers after #346 (A-243..A-247) | low | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | open |
 | tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | open |
@@ -241,3 +242,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani#195 is in tippani#217 (63c73058), verified (diff, pictures); added W-267 (card test race) to tippani#202. Merge when CI is green. Server fixer started on tippani#197. Next free: W-268, A-243.
 - 2026-12-24: tippani#195 closed (tippani#217), filed tippani#218. Next free: W-270, A-243.
 - 2026-12-25: tippani#197 closed (tippani#219, 4f199061), filed tippani#220. tippani#213 and #216 still wait on the owner. Server fixer started on tippani#199. Next free: W-274, A-243.
+- 2026-12-25: tippani-app#346 closed (tippani-app#407, 30fa2b79), filed tippani-app#408. App fixer started on tippani-app#352. Next free: W-274, A-248.
