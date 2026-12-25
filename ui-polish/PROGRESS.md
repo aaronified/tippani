@@ -120,7 +120,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 | tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | closed (tippani-app#440) |
 | tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | closed (tippani-app#430) |
-| tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open: A-257 English server sentences need a server change (rest in tippani-app#430) |
+| tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | closed (tippani-app#430, #444) |
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | closed (tippani-app#432) |
 | tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | closed (tippani-app#421) |
 | tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | closed (tippani-app#432) |
@@ -188,6 +188,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#247 | Small leftovers after #246 (W-323..W-327) | low | open: W-324, W-327 need owner approval |
 | tippani#249 | Small leftovers after #248 (W-328, W-329) | low | closed (tippani#250) |
 | tippani#251 | Cast from TheTVDB says no match when there is no key (W-330) | low | open |
+| tippani#252 | Sync summary prints .; after a full-sentence clause (W-331) | low | open |
 
 ## Log
 
@@ -340,3 +341,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: merged tippani-app#443 (W-317). tippani#243 closed. App lane free; no app bug left that does not need the owner. Server fixer still on #245 and #247.
 - 2026-12-25: merged tippani#248 (b3fad81d; W-318..W-321, W-323, W-325, W-326). Next free: A-291, W-330.
 - 2026-12-25: merged tippani#250 (629217d3; W-328, W-329). Next free: A-291, W-331. App fixer on A-257 running.
+- 2026-12-25: merged tippani-app#444 (A-257; also the database spelling, and a lost answer to apply update in Bengali). ADR-0153 used, next free 0154. Next free: W-332.
