@@ -38,12 +38,12 @@ it('the top of a tall portrait is inside the circle', async () => {
   }, id)
   await app.goto('/metadata/people')
 
-  // Their own record, where the picture is drawn large.
-  await app.press('Ottilie Brackenridge')
+  // Searched for, so that theirs is the one row and it is on the screen.
+  await app.type('Search people in this library', 'Ottilie')
   // What is drawn a tenth of the way down the circle, straight under its top. The circle is found again each time:
-  // the record draws it afresh as it finishes loading.
+  // the list may draw it afresh as it finishes loading.
   const colourNearTheTop = async () => {
-    const face = await app.page.$('::-p-aria([name="See Ottilie Brackenridge’s picture full screen"][role="button"])')
+    const face = await app.page.$('::-p-aria([name="Portrait for Ottilie Brackenridge"][role="button"])')
     const box = await face?.boundingBox().catch(() => null)
     if (!box) return 'no circle yet'
     const scrolled = await app.page.evaluate(() => ({ x: scrollX, y: scrollY }))
@@ -60,7 +60,7 @@ it('the top of a tall portrait is inside the circle', async () => {
     }, shot)
     return red > 180 && blue < 80 ? 'the band' : `red ${red}, blue ${blue}`
   }
-  // Polled: the picture is still arriving, and the sheet still sliding in.
+  // Polled: the list and then the picture are still arriving.
   await expect.poll(colourNearTheTop, { timeout: 15000, message: 'the band near the top of the picture is drawn' }).toBe('the band')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })
