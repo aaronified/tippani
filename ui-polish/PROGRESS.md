@@ -177,6 +177,13 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#239 | Small leftovers after tippani#238 (W-308..W-311) | low | closed (tippani#240) |
 | tippani-app#431 | A finished read's row overflows at large text (A-278) | medium | closed (tippani-app#432) |
 | tippani#241 | English lookup messages, bare magnifier button, engine outlives a killed server (W-312..W-314) | low | closed (tippani#242) |
+| tippani#243 | A person fetch fails during a sync, and finds little for a speaker (W-315..W-317) | high | W-315, W-316 done (tippani#244); W-317 open |
+| tippani#245 | Small leftovers after #241 and #243 (W-318..W-322) | low | open |
+| tippani-app#433 | Page stays cut in half after the keyboard closes (A-279) | high | closed (tippani-app#437), not tried on a phone |
+| tippani-app#434 | The app looks things up itself (A-280) | enhancement | open: owner to choose the scope |
+| tippani-app#435 | Playing a line clips its first or last sound (A-281) | high | closed (tippani-app#438), not tried on a phone |
+| tippani-app#436 | Small leftovers (A-282..A-285) | low | open |
+| tippani-app#439 | Whole-portion Listen has no room at its ends (A-286) | low | open |
 
 ## Log
 
