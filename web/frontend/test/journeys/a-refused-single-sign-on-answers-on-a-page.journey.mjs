@@ -28,6 +28,9 @@ const app = openApp({
 })
 
 it('a failed account link says why on Profile', async () => {
+  // The reader starts on Profile, with the app loaded, as somebody linking does.
+  await app.goto('/profile')
+  await app.see('Display name')
   await app.goto('/api/auth/oidc/login?link=1')
   await app.see('Display name')
   await app.see('Could not reach the sign-on provider.')
