@@ -2176,8 +2176,6 @@ capture.picker.create.blank.label = ＋ নতুন বই, সিনেমা,
 
 # THE CAPTURE FORM.
 # The label above the work picker, and the chip that turns the picker off.
-capture.form.create.label = নতুন বই, সিনেমা বা শো যোগ করুন
-capture.form.create.cancel.label = বাতিল
 capture.form.quote.placeholder = রেখে দেওয়ার মতো বাক্যটা…
 capture.form.note.placeholder = মার্জিনে আপনার নোট (হাতের লেখায় দেখাবে)
 capture.form.timestamp.placeholder = যেমন 01:12:40
@@ -2731,6 +2729,25 @@ reverify.flash.other = আবার মিলিয়ে দেখা: {n}ট�
 reverify.flash.failed = {n} পারা গেল না
 reverify.flash.skipped.one = {n}টা ছবি বাদ
 reverify.flash.skipped.other = {n}টা ছবি বাদ
+reverify.why.game-key = গেম খোঁজা হয় IGDB-তে, তার client id আর secret লাগে — মেটাডেটা › সূত্র-এ দিন
+reverify.why.game-none = IGDB-তে ঠিক এই নামে কোনও গেম নেই — খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.game-several = IGDB-তে ঠিক এই নামে একাধিক গেম আছে — খুঁজে নিয়ে একটা বেছে নিন
+reverify.why.game-id = IGDB এমন একটা id দিল যা এই অ্যাপ পড়তে পারে না — খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.game-taken = এই নামের IGDB-র গেমটা আপনার সংগ্রহে আগেই «{title}» নামে আছে — খুঁজে নিয়ে অন্যটা বেছে নিন
+reverify.why.pinned-key = বাঁধা সূত্রটার চাবি লাগে — মেটাডেটা › সূত্র-এ দিন
+reverify.why.unpinned = কোনও বাঁধা id নেই (TMDB/TheTVDB) — আগে খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.unread.book = বইটা পড়া গেল না — আবার চেষ্টা করুন
+reverify.why.unread.title = টাইটেলটা পড়া গেল না — আবার চেষ্টা করুন
+reverify.why.book-unpinned = বইটা মিলিয়ে দেখার মতো কোনও id নেই (isbn, asin বা google id) — আগে খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.asin-cookie = বইটা ASIN দিয়ে বাঁধা — Amazon-এ খুঁজতে কুকি লাগে, মেটাডেটা › সূত্র-এ দিন
+reverify.why.gone = সূত্রে এই id-তে আর কিছু নেই
+reverify.why.unsaved = এই নামে এখনও কিছু রাখা নেই — আগে মেটাডেটা › মানুষ থেকে আনুন
+reverify.why.no-match = নিশ্চিত কোনও মিল পাওয়া যায়নি
+reverify.why.unread.stored = এখন যা রাখা আছে তা পড়া গেল না — আবার চেষ্টা করুন
+reverify.note.cover = কভার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.poster = পোস্টার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.portrait = মুখের ছবি আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.changed = মিলিয়ে দেখার পরে বদলে গেছে, তাই যেমন ছিল রাখা হল: {fields}
 # Closing the dialog keeps the job running; these toasts say what became of it.
 # Five words or fewer, the house rule for a toast.
 reverify.kept.running = এখনও চলছে
@@ -2875,6 +2892,8 @@ cast.picture.pick.none = কিছুই এল না — অভিনেতা
 # বাক্য আর সেটা যেমন আছে তেমনই দেখানো হয় — ওতে উইকির নাম আর রেকর্ডের আইডি থাকে।
 cast.picture.tried.row.one = {source}: {n}টি ছবি
 cast.picture.tried.row.other = {source}: {n}টি ছবি
+cast.picture.tried.tvdb-refused = TheTVDB-তে খোঁজা গেল না: {why}
+cast.picture.tried.tvdb-no-role = TheTVDB-র {kind} {id}-এ {role} নামে কোনও চরিত্র মেলেনি
 cast.picture.pick.use = {source} থেকে এই ছবিটা নিন
 # Two lines of example, joined by the code — the file format is one value per
 # line, so a two-line placeholder is two keys. URLs, so unchanged in any
@@ -4611,7 +4630,7 @@ common.help.title = সবখানে
 
 # The ＋ in the top bar.
 common.help.topbar.add.term = যোগ করুন (＋)
-common.help.topbar.add.what = আপনি যেখানে আছেন সেই বুঝে যোগ করে: গ্রন্থাগারে বই, ক্যাটালগে সিনেমা বা শো, কোনো বই-সিনেমা খোলা থাকলে উদ্ধৃতি।
+common.help.topbar.add.what = আপনি যেখানে আছেন সেই বুঝে যোগ করে: গ্রন্থাগারে বই, ক্যাটালগে সিনেমা, শো বা গেম, কোনো বই-সিনেমা খোলা থাকলে উদ্ধৃতি।
 common.help.topbar.add.more = পরেরটা রাখার সময় আগের রং আর ট্যাগ থেকে যায়, আধ ঘণ্টা পর্যন্ত একই বই-সিনেমাও; লেখাটা কখনো থেকে যায় না।
 
 # The magnifier in the top bar.

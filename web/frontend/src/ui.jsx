@@ -7161,7 +7161,8 @@ export function useAnchoredPosition(open, anchorRef, opts = {}) {
       setPos(null);
       return undefined;
     }
-    const place = () => {
+    let side = prefer; // the side it is on, once placed
+    const place = (want = prefer) => {
       const a = anchorRef?.current;
       const p = popRef.current;
       if (!p || (!a && !at)) return;
@@ -7175,24 +7176,31 @@ export function useAnchoredPosition(open, anchorRef, opts = {}) {
       // scrollHeight, not offsetHeight: once a cap has been applied the
       // element's own height IS the capped one, so re-measuring it would
       // ratchet the popup smaller on every scroll event until it vanished.
-      setPos(
-        placeAnchored(r, { w: window.innerWidth, h: window.innerHeight }, p.scrollHeight, p.offsetWidth, {
-          prefer,
-          matchWidth,
-          align,
-          gap,
-          minHeight,
-        }),
-      );
+      const next = placeAnchored(r, { w: window.innerWidth, h: window.innerHeight }, p.scrollHeight, p.offsetWidth, {
+        prefer: want,
+        matchWidth,
+        align,
+        gap,
+        minHeight,
+      });
+      side = next.down ? "below" : "above";
+      setPos(next);
     };
     place();
+    // A list that typing filters changes its height, and one that stands above its
+    // box has to move with it (W-326). It stays on the side it is on where it can,
+    // rather than crossing its box mid-word.
+    const again = () => place();
+    const watch = typeof ResizeObserver === "function" && popRef.current ? new ResizeObserver(() => place(side)) : null;
+    watch?.observe(popRef.current);
     // `true` captures scrolls in any ancestor, not just the window — these
     // triggers live inside scrollable sheets, cards and tables.
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
+    window.addEventListener("scroll", again, true);
+    window.addEventListener("resize", again);
     return () => {
-      window.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
+      watch?.disconnect();
+      window.removeEventListener("scroll", again, true);
+      window.removeEventListener("resize", again);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, anchorRef, prefer, matchWidth, align, gap, minHeight, at?.x, at?.y]);

@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A list that opens above its box stays on it** as typing shortens it, such as Add’s list of
+  works on a phone. It was left hanging higher up, away from the box.
+
+- **The help for Add names games** among what it adds on the Catalogue.
+
+- **A tall picture of a person now keeps the head in its circle.** More is cut from the foot
+  than from the head, on screen, in the share picture and where the framing dialog starts.
+
+- **Add now says when TheTVDB refused its key** and the film or show matches below came from
+  TMDB instead.
+
+- **Why a re-verify skipped a work, and what its apply could not fetch or left alone, are said
+  in Bengali** in a Bengali app, as are TheTVDB’s notes under a character’s picture search. The
+  changes it lists for subtitle, publisher and pages now use the names on screen.
+
+- **A translation engine started by a wrapper script is now stopped with the script,** on Linux.
+  Before, stopping the script left the engine running, and the translation never finished.
+
 - **The boxes on an anthology's waiting passages can be told apart by a screen reader.** Each is
   named “Add this passage” and then the passage itself (#222).
 

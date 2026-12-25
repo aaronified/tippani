@@ -166,6 +166,8 @@ func (e *Engine) run(ctx context.Context, from, to, text string) (string, error)
 	var tail bytes.Buffer
 	cmd.Stderr = &limited{w: &tail, max: 4096}
 	cmd.Stdout = io.Discard
+	// Wait also waits for every holder of that pipe, and a wrapper's child is one. This stops it waiting for good.
+	cmd.WaitDelay = 2 * time.Second
 	if err := os.MkdirAll(e.Dir, 0o755); err != nil {
 		return "", err
 	}

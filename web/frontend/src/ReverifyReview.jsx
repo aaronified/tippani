@@ -73,6 +73,9 @@ const FIELD_KEYS = {
   tmdb_id: 'common.field.tmdb-id.label',
   tvdb_id: 'common.field.tvdb-id.label',
   igdb_id: 'common.field.igdb-id.label',
+  subtitle: 'common.field.subtitle.label',
+  publisher: 'common.field.publisher.label',
+  pages: 'common.field.pages.label',
 }
 
 // fieldName — the reader's word for a diff row. The fallback is the old
@@ -83,6 +86,18 @@ const fieldName = (field, mediaType) => {
   if (field === 'director') return creditNounFor(mediaType)
   return FIELD_KEYS[field] ? t(FIELD_KEYS[field]) : String(field).replace(/_/g, ' ')
 }
+
+// The words the server's note lists a field by, where they are not the field's own name (jobs_runs.go).
+const NOTED_AS = { year: 'published_year', 'series number': 'series_index', ISBN: 'isbn', 'TMDB id': 'tmdb_id', 'TheTVDB id': 'tvdb_id', 'igdb id': 'igdb_id' }
+const CHANGED_NOTE = 'changed since the check, so left as it is: '
+
+// noteText — an applied item's note in the reader's words. The server joins its notes with "; ".
+const noteText = (note, mediaType) =>
+  note.split('; ').map((part) => {
+    if (!part.startsWith(CHANGED_NOTE)) return inReadersWords(part)
+    const fields = part.slice(CHANGED_NOTE.length).split(', ').map((word) => fieldName(NOTED_AS[word] || word, mediaType))
+    return t('reverify.note.changed', { fields: fields.join(', ') })
+  }).join('; ')
 
 // STATUS_KEYS — why an item had nothing checked, or could not be.
 const STATUS_KEYS = {
@@ -817,7 +832,7 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
               {x.type} {x.id || x.name}:{' '}
               {x.ok
                 ? x.note
-                  ? t('reverify.result.applied-note', { note: x.note })
+                  ? t('reverify.result.applied-note', { note: noteText(x.note, items.find((it) => it.type === x.type && it.id === x.id)?.media_type) })
                   : t('reverify.result.applied')
                 : inReadersWords(x.error)}
             </p>

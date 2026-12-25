@@ -1,5 +1,6 @@
 import { cssName, fontChoice, languageFamily } from './fonts.js'
 import { t } from './i18n.js'
+import { FACE_CROP_Y } from './frames.js'
 
 // Quote-card images (ROADMAP §10). Render a highlight as a shareable PNG,
 // styled in the current light/dark palette, entirely in the browser — no server, no
@@ -370,8 +371,8 @@ export function loadFaceImages(urls) {
 }
 
 // drawImageCover paints img into the dx,dy,dw,dh box with object-fit: cover
-// (centre-cropped to fill), used inside a circular clip for each face.
-function drawImageCover(ctx, img, dx, dy, dw, dh) {
+// (cropped to fill). `top` is the share of a tall picture's cut taken off the top: the middle, unless a face.
+function drawImageCover(ctx, img, dx, dy, dw, dh, top = 0.5) {
   const ir = img.width / img.height
   const r = dw / dh
   let sw, sh, sx, sy
@@ -384,7 +385,7 @@ function drawImageCover(ctx, img, dx, dy, dw, dh) {
     sw = img.width
     sh = sw / r
     sx = 0
-    sy = (img.height - sh) / 2
+    sy = (img.height - sh) * top
   }
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)
 }
@@ -1269,7 +1270,7 @@ export function drawQuoteCard(canvas, model, theme) {
       ctx.arc(cx, cy, fs / 2, 0, Math.PI * 2)
       ctx.closePath()
       ctx.clip()
-      if (img) drawImageCover(ctx, img, x, y0, fs, fs)
+      if (img) drawImageCover(ctx, img, x, y0, fs, fs, FACE_CROP_Y)
       else {
         ctx.fillStyle = hexToRgba(theme.ink, 0.08)
         ctx.fillRect(x, y0, fs, fs)

@@ -24,7 +24,7 @@
 // add anything.
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { json, errText } from './api.js'
+import { json, errText, inReadersWords } from './api.js'
 import { CastCombo, LanguageCombo, OfferChip, SuggestCombo, useTagNames, useWorkSuggestions } from './suggest.jsx'
 import { QUOTE_TEXT, languageClass } from './fonts.js'
 import { t } from './i18n.js'
@@ -146,10 +146,9 @@ export function workFromMovie(m) {
 // lookup entirely) and steps forward when a lookup fails or finds nothing.
 // Used standalone inside AddSurface AND embedded in the capture form.
 // `onAdded(what)` fires after any add; `onCreated(work)` additionally hands
-// back the normalised work so an embedder can target it. `initialQuery` seeds
-// (and, for books, auto-runs) the search; `hideManual` drops the manual
-// affordances where the host offers its own.
-export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQuery = '', hideManual = false, sections, lockKind = false }) {
+// back the normalised work so an embedder can target it; `hideManual` drops the
+// manual affordances where the host offers its own.
+export function AddLookup({ initialKind = 'book', onAdded, onCreated, hideManual = false, sections }) {
   const kinds = kindsFor(sections)
   const [kind, setKind] = useState(() => {
     const want = initialKind === 'film' || initialKind === 'show' || initialKind === 'game' ? initialKind : 'book'
@@ -160,11 +159,12 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
     // section cannot be hidden.
     return kinds.some(([k]) => k === want) ? want : (kinds[0]?.[0] || 'book')
   })
-  const [q, setQ] = useState(initialQuery || '')
+  const [q, setQ] = useState('')
   const [year, setYear] = useState('')
   const [candidates, setCandidates] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [warn, setWarn] = useState('') // a supplier refused while another answered
   const [confirm, setConfirm] = useState(null) // movie same-name confirm {cand, existing}
   const [bookConfirm, setBookConfirm] = useState(null) // book same-title confirm {cand, existing}
   const [manual, setManual] = useState(false) // manual-entry popup open
@@ -204,6 +204,7 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
     setKind(k)
     setCandidates(null)
     setError('')
+    setWarn('')
     setConfirm(null)
     setOpenGroup(-1)
   }
@@ -216,19 +217,12 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
     onAdded?.(what)
   }
 
-  // Auto-run the search when opened with a seeded query — but only for books,
-  // whose look-up needs no key (a keyless film/show search 503s straight into
-  // the manual popup, which is jarring on open).
-  useEffect(() => {
-    if (initialQuery && initialQuery.trim() && kind === 'book') doSearch()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   async function doSearch() {
     const v = q.trim()
     if (!v) return
     setBusy(true)
     setError('')
+    setWarn('')
     setConfirm(null)
     setCandidates(null)
     setOpenGroup(-1)
@@ -243,7 +237,11 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
       r = await json('POST', '/movies/lookup', body)
     }
     setBusy(false)
-    if (r.ok) return setCandidates(r.data.candidates)
+    if (r.ok) {
+      // As the work's Look up says it (CoverPicker.jsx): without it, TMDB's hits read as TheTVDB's.
+      setWarn(inReadersWords(r.data.warning) || '')
+      return setCandidates(r.data.candidates)
+    }
     // No key → lookup 503s; steer to manual (which always works) instead of a
     // scary error. ONLY WHEN THE SUPPLIER REALLY HAS NO KEY: the /api door also
     // answers 503 when the database is not answering (#40), and read as "no key"
@@ -325,15 +323,7 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
       {/* One kind left is not a choice — the Catalogue alone still needs its
           Film / Show / Game toggle, but a lone "Book" segment is a label
           pretending to be a control. */}
-      {/* THE KIND TOGGLE IS GONE WHEN THE CHOOSER HAS ALREADY ANSWERED. `lockKind`
-          is set by every door that names a kind — Book, Film, Show, Game — and by
-          the inline create inside a quote form, where the door decided which kind
-          of work the quote needs. Drawing it anyway would be the question asked
-          twice, which is field-model §1's argument about the Kind chips applied
-          one surface over.
-          It stays for a caller that opens the card cold, which is what the
-          embedded lookup used to be and what a future entry point may be. */}
-      {!lockKind && kinds.length > 1 && <Toggle ariaLabel={t('capture.lookup.kind.aria')} value={kind} onChange={switchKind} options={kinds} />}
+      {kinds.length > 1 && <Toggle ariaLabel={t('capture.lookup.kind.aria')} value={kind} onChange={switchKind} options={kinds} />}
       <form onSubmit={(e) => { e.preventDefault(); doSearch() }} className="flex flex-wrap gap-2">
         <input
           className="tp-input min-w-0 flex-1"
@@ -395,6 +385,7 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, initialQue
         />
       )}
 
+      {!confirm && warn && <p className="microcopy" style={{ color: 'var(--error)' }}>{warn}</p>}
       {!confirm && candidates && candidates.length === 0 && <EmptyState>{t('capture.lookup.empty')}</EmptyState>}
       {!confirm && candidates && candidates.length > 0 && (
         <ul className="space-y-2.5">
@@ -1084,9 +1075,8 @@ function asSent({ target, ...fields }) {
 // POST here is full-state; a field the door hard-dropped must be absent from the
 // body rather than sent empty, or a value that arrived by import would be cleared
 // by a reader who never saw a box for it. `showsField` is the gate, in one place.
-export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onWorkCreated, onSaveState }) {
+export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveState }) {
   useBodyScrollLock(true)
-  const [creating, setCreating] = useState(null)
   const [showAll, setShowAll] = useState(false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -1349,14 +1339,6 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onWorkCr
   useEffect(() => {
     onSaveState?.({ canSave: !missing && !busy, busy, why: missing, dirty: changes, save: publishedSave })
   }, [onSaveState, publishedSave, missing, busy, door, changes])
-
-  function targetCreated(work) {
-    // No list to prepend to: the work created here becomes this quote's target
-    // and the next form's fetch will find it like any other.
-    set({ target: work })
-    setCreating(null)
-    onWorkCreated?.()
-  }
 
   // ---- one renderer per field key -------------------------------------------
   //
@@ -1662,19 +1644,6 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onWorkCr
 
           The surface's OWN picker is untouched (AddChooser): that one asks before
           there is a header to answer, and its onChange is what moves the header. */}
-      {creating && !draft.target && (
-        <div className="space-y-2.5" style={{ border: '1.4px dashed var(--ink-border)', borderRadius: 10, padding: '10px 12px' }}>
-          <div className="flex items-center justify-between gap-2">
-            <MonoLabel>{t('capture.form.create.label')}</MonoLabel>
-            <button type="button" className="tp-link" onClick={() => setCreating(null)}>{t('capture.form.create.cancel.label')}</button>
-          </div>
-          {/* DELIBERATELY UNGATED by `sections`, unlike the chooser: this is reached
-              only after the reader has said the work they are quoting is not in
-              their library, so it is a step inside a form rather than a door into a
-              section they put away. */}
-          <AddLookup initialKind={door === 'annotation' ? 'book' : 'film'} initialQuery={creating.title} onCreated={targetCreated} lockKind />
-        </div>
-      )}
       {main.map(row)}
       {/* THE SOFT DROP. The owner's shape: "soft drop (behind a show all buttons
           button) all fields which are not frequently used." A disclosure and not a
@@ -1748,7 +1717,6 @@ export default function AddSurface({
   onAdded,
   onOpenMovie,
   onCaptured,
-  onWorkCreated,
   sections,
 }) {
   const { boards } = useBoards()
@@ -2022,7 +1990,6 @@ export default function AddSurface({
       initialTarget={mode === 'work' ? target : null}
       initialBoard={mode === 'board' ? target?.id ?? null : initialBoard}
       onSaved={() => onCaptured?.()}
-      onWorkCreated={onWorkCreated}
       onSaveState={setSaveState}
     />
   ) : (
