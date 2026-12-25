@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A build from a branch has no “v” before its name** beside Settings in the menu (#224).
+
 - **The Light, Dark and Accent buttons share one line on a phone.** Accent had dropped to a line
   of its own on the Settings page (#224).
 
