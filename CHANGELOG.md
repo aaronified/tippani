@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The menu prints one “v” before the version.** A build made with `make build VERSION=v1.2.3`
+  said “vv1.2.3” (#201).
+
+- **Saved words has space above each language heading.** A heading sat tight against the buttons
+  of the word above it (#201).
+
+- **Reset section and Reset settings show on the theme controls at once.** The light/dark
+  switch, the material and the colour doors went on showing the old choice until a reload, and
+  the next choice you made saved the old ones back (#201).
+
 - **An anthology’s waiting passages have one Add button.** The ✓ in the sheet’s head adds the
   ticked passages, is lit from the start and counts them; the second “Add” button under the list
   is gone (#199).
