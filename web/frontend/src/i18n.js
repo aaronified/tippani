@@ -661,6 +661,24 @@ export const localeActive = () => active
 // and '' otherwise.
 export const localeMissing = () => (pref && !isInstalled(pref) ? pref : '')
 
+// ---- dates -----------------------------------------------------------------
+
+// formatDate writes a date in the interface's language. Where the browser's own
+// locale is that language it is used whole, so a reader keeps their region's
+// order. The digits are Western, as every count in the app is.
+export function formatDate(date, options) {
+  const own = globalThis.navigator?.language || ''
+  let locale = own
+  if (own.toLowerCase().split('-')[0] !== active) {
+    try {
+      locale = Intl.DateTimeFormat.supportedLocalesOf(active)[0]
+    } catch {
+      locale = undefined // a data/Locales code Intl cannot read
+    }
+  }
+  return new Intl.DateTimeFormat(locale || undefined, { numberingSystem: 'latn', ...options }).format(date)
+}
+
 // ---- the applier -----------------------------------------------------------
 
 function invalidate() {

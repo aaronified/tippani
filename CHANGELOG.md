@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A failed restore or single sign-on says why in your language.** The first-run and sign-in
+  screens printed the server's English (#204).
+
+- **Dates follow the language you chose.** The backup date on first run, quote dates, job times
+  and the search date followed the browser's language instead (#204).
+
+- **Bengali stays joined in an English interface and on share images.** Your own Bengali titles,
+  chapters and names were spaced apart in small labels and on the picture you share (#204).
+
+- **Metadata › People no longer slides sideways on a phone.** In Bengali with large text,
+  “Re-verify saved” was wider than the screen; it now wraps (#204).
+
 - **The /cleanup address says it is part of Checks.** The header named Stray marks and left
   Checks out.
 
@@ -106,6 +118,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   credentials”. On a phone the film strip’s caption stays on one line, Bengali text is no longer
   spread into separate letters, quote cards name a language in Bengali, and the few Bengali
   lines that had Bengali numerals use the same digits as the rest (#169).
+
+### Changed
+
+- **The sign-in and first-run screens use the app's normal text sizes.** Before anyone signed in
+  they drew larger small text and smaller headings; after signing out they kept the last
+  reader's size (#204).
 
 ## [3.23.3] - 2026-12-24
 

@@ -14,7 +14,7 @@ import { withShortcut } from "./keys.js";
 // as a loader prop it would be a capability absent wherever a call site forgot it,
 // which is the failure `personOpen.jsx` documents at length.
 import { coverImgURL, json } from "./api.js";
-import { t } from "./i18n.js";
+import { formatDate, t } from "./i18n.js";
 import { anchorsFor, clampDrag, landing } from "./sheetAnchors.js";
 import { PROVIDER_MARKS } from "./providerMarks.js";
 import { Silhouette } from "./silhouette.jsx";
@@ -8021,7 +8021,7 @@ export const STATUS_META = {
 };
 
 // fmtDate writes a stored "YYYY-MM-DD HH:MM:SS" (or a bare date) the way this
-// app writes dates everywhere: the reader's own locale, month by name.
+// app writes dates everywhere: the interface's language, month by name.
 //
 // IT MOVED HERE FROM `Library.jsx`, which used it and re-exported it to three
 // more (Home, Quotes, Search). The
@@ -8032,7 +8032,7 @@ export function fmtDate(s) {
   if (!s) return "";
   const d = new Date(String(s).replace(" ", "T"));
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return formatDate(d, { year: "numeric", month: "short", day: "numeric" });
 }
 
 // fmtHalfLife renders a memory half-life (days) compactly: hours under a day,

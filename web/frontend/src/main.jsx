@@ -13,6 +13,7 @@ import App from './App.jsx'
 import { applyColors, applyLabels, applyTheme } from './theme.js'
 import { applyLocale, DEFAULT_LOCALE, ensureBuiltin, ensureBuiltins, loadLocaleFiles, localeActive } from './i18n.js'
 import { initTactile } from './ui.jsx'
+import { markBengaliText } from './bengaliText.js'
 
 async function boot() {
   applyTheme({}) // defaults until /auth/me preferences load (§4)
@@ -49,6 +50,7 @@ async function boot() {
   // being paid for before it. Not awaited, for the reason loadLocaleFiles is not.
   ensureBuiltins()
   initTactile() // "press where you clicked" for .tactile toggles + buttons
+  markBengaliText() // lang="bn" on Bengali words in a page of another language
   createRoot(document.getElementById('root')).render(<App />)
 }
 

@@ -23,7 +23,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { apiURL, errText, json } from './api.js'
-import { t } from './i18n.js'
+import { formatDate, t } from './i18n.js'
 import { registerSessionCache } from './sessionCaches.js'
 
 // ---- the vocabulary ----------------------------------------------------------
@@ -257,7 +257,7 @@ export function formatClock(ms) {
 }
 export function formatWhen(ms) {
   if (!ms) return ''
-  return new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDate(new Date(ms), { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 // ---- a job changed: who else needs to look again ----------------------------

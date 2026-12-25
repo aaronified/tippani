@@ -63,6 +63,43 @@ export function signInProblemKey(status, words) {
   return SIGN_IN_PROBLEMS[words] || ''
 }
 
+// signOnProblem — the same for single sign-on, which answers with a redirect
+// carrying its words in ?oidc_error=. Every reason oidcFail can send is here
+// (test/rules/sign-on-reasons.test.js). Words that are none of them get the
+// general sentence: they came off the address bar, which anybody can write.
+const SIGN_ON_PROBLEMS = {
+  'sign in first to link an account': 'error.signin.sso.link-first',
+  'the sign-in provider could not be reached': 'error.signin.sso.unreachable',
+  'the sign-in expired or was started in another browser; try again': 'error.signin.sso.elsewhere',
+  'the sign-in expired; try again': 'error.signin.sso.expired',
+  "the provider's answer could not be verified": 'error.signin.sso.unverified',
+  'that identity is already linked to another account': 'error.signin.sso.taken',
+  'no account is linked to this identity; sign in with a password and link it from Profile': 'error.signin.sso.no-account',
+}
+
+export function signOnProblem(words) {
+  if (!words) return null
+  // The provider's own error code, such as access_denied.
+  const refused = /^the provider refused: ([\w.-]{1,64})$/.exec(words)
+  if (refused) return { key: 'error.signin.sso.refused', vars: { code: refused[1] } }
+  return { key: SIGN_ON_PROBLEMS[words] || 'error.signin.sso.failed' }
+}
+
+// restoreProblemKey — why a restore on the first-run screen was refused, by the
+// status and, where one status covers several refusals, the server's words.
+export function restoreProblemKey(status, words = '') {
+  if (status === 429) return 'error.signin.too-many'
+  if (status === 401) return 'error.restore.wrong-key'
+  if (status === 408) return 'error.restore.stalled'
+  if (status === 413) return 'error.restore.too-large'
+  if (words === 'a backup or restore is already running') return 'error.restore.running'
+  if (/onboarding/.test(words)) return 'error.signin.closed'
+  if (status !== 400 || words === 'the upload could not be read') return 'error.restore.failed'
+  if (/newer Tippani/.test(words)) return 'error.restore.newer'
+  if (/^no backup on the server/.test(words)) return 'error.validate.backup-absent'
+  return 'error.restore.damaged'
+}
+
 export function passphraseProblem(v) {
   return secretProblem(v, { min: PASSPHRASE_MIN, max: PASSPHRASE_MAX, stem: 'error.validate.passphrase' })
 }
