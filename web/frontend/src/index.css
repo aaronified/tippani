@@ -2194,6 +2194,11 @@
     text-transform: uppercase;
     color: var(--faint);
   }
+  /* 11px is drawn for spaced Latin capitals. Bengali has no capitals and takes no
+     spacing (below), so a Bengali label at that size is too small to read on a
+     phone: one step up the mono scale (W-291). :where() keeps this one class
+     strong, so a place that sets its own label size still does. */
+  .mono-label:where(:lang(bn)) { font-size: var(--type-mono-13); }
   .kicker {
     font-family: var(--font-mono);
     font-style: var(--font-mono-style);

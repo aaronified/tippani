@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Small labels are easier to read in Bengali.** Those over the boxes on the sign-in and
+  first-run screens, and elsewhere, are a size bigger (#230).
+
 - **Hindi and other Devanagari words stay joined in the English app,** in small labels and on
   the share picture (#230).
 
