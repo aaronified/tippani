@@ -2205,8 +2205,11 @@ error.validate.target-required = একটা বই, সিনেমা বা 
 error.validate.season-required = এপিসোড দিলে সিজনটাও দিন
 
 error.lookup.failed = খুঁজে পাওয়া গেল না
-# The server's two sentences for a lookup that failed, said again here so they follow the language.
+# The server's sentences for a lookup that failed, said again here so they follow the language.
 error.lookup.retry = খোঁজা গেল না — একটু পরে আবার চেষ্টা করুন
+error.lookup.book = বই খোঁজা গেল না
+error.lookup.movie = সিনেমা খোঁজা গেল না
+error.lookup.game = গেম খোঁজা গেল না
 error.lookup.quota = Google Books-এর ভাগ করা কোটা ফুরিয়ে গেছে — মেটাডেটা › সূত্র-এ একটা বিনামূল্যের চাবি যোগ করুন
 error.lookup.books-quota = Google Books-এর বিনামূল্যের ভাগ করা কোটা আজকের মতো ফুরিয়ে গেছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ নিজের বিনামূল্যের Google Books API চাবি যোগ করুন — সঙ্গে সঙ্গেই হয়ে যায়, আর কোটা হবে আপনার নিজের।
 error.lookup.books-key = আপনার Google Books API চাবিটা নেওয়া হয়নি বা তার কোটা ফুরিয়েছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ চাবিটা দেখে নিন।

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A book, film or game search that reaches no source says so in Bengali** when the app is in
+  Bengali (#239).
+
 - **The Bengali app spells its own name টিপ্পনী throughout** and calls your note নোট (#233).
 
 - **Search’s filters and the anthology form name games** in the heading over films and shows,
