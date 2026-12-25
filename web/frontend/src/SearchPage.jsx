@@ -475,7 +475,7 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
       {groups.map(({ f, typed, shown, narrowable }) => (
         <div key={f.name} className="space-y-1.5">
           <div className="flex items-baseline gap-2">
-            <MonoLabel>{f.name}</MonoLabel>
+            <MonoLabel>{t(f.label)}</MonoLabel>
             {/* The combining rule, written down rather than discovered. Two
                 tags narrow; two authors widen. facets.js has carried `combine`
                 since 1.10.0 as "the copy the help screen quotes" — this is
@@ -494,9 +494,9 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
             <input
               className="tp-input"
               style={{ fontSize: 'var(--type-ui-13)', padding: '5px 9px' }}
-              placeholder={t('search.filters.narrow.placeholder', { field: f.name })}
+              placeholder={t('search.filters.narrow.placeholder', { field: t(f.label).toLowerCase() })}
               value={typed}
-              aria-label={t('search.filters.narrow.aria', { field: f.name })}
+              aria-label={t('search.filters.narrow.aria', { field: t(f.label).toLowerCase() })}
               onChange={(e) => setFilters((m) => ({ ...m, [f.name]: e.target.value }))}
             />
           )}

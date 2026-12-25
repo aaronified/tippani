@@ -1551,6 +1551,7 @@ anthologies.form.fields.locator.label = অধ্যায়, পৃষ্ঠ�
 anthologies.form.fields.date.label = যেদিন তুলে রেখেছিলেন
 anthologies.form.fields.commentary.label = আপনার নিজের কথা
 anthologies.form.fields.colour.label = রঙের পটি
+anthologies.form.fields.director.label = পরিচালক বা স্টুডিও
 anthologies.form.fields.work.label = বই বা ছবি সম্পর্কেও দেখান
 anthologies.form.fields.work.hint = প্রতিটা অংশ যে বই বা সিনেমা থেকে, তার তথ্য। শুরুতে বন্ধ; যার যেটুকু তথ্য আছে সেটুকুই দেখায়।
 anthologies.form.fields.person.label = মানুষটি সম্পর্কেও দেখান

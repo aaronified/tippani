@@ -15,6 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Pictures for a cast member are labelled Google Images and Amazon.** They were labelled
   “google” and “amazon” (#215).
 
+- **Long words fit at large text on a phone.** A character named in one long word no longer runs
+  into the next work’s tile, and rows such as “Open the character’s page” wrap instead of fading
+  off the edge (#210).
+
+- **The anthology switch for a director says “Director or studio”.** It shows a game’s studio
+  too (#210).
+
+- **Search filters are headed in your language.** The groups under Filters were headed by the
+  field’s own English name, such as “director” or “studio” (#210).
+
+- **A game is no longer counted as a film in your statistics.** Games and their studios are now
+  listed apart from films and directors. The Android app does not show these two new lists yet,
+  so games are missing from its lists by title until it is updated (#210).
+
 - **Editing is asked in your language.** The Save and Cancel buttons on a book or film, “played
   by”, the question about a title you already have, and the hover text on a person’s name were
   in English (#208).

@@ -156,7 +156,7 @@ var anthologyRegistry = []anthologyField{
 	// "Director". A field that means different things per kind gets a row per kind;
 	// a mixed anthology turns on both and each entry shows the one it has.
 	{Key: "author", Kinds: []string{kindBook}, Binding: "author", Label: "common.field.author.label"},
-	{Key: "director", Kinds: []string{kindScreen}, Binding: "director", Label: "common.field.director.label"},
+	{Key: "director", Kinds: []string{kindScreen}, Binding: "director", Label: "anthologies.form.fields.director.label"},
 	{Key: "translator", Kinds: []string{kindBook}, Binding: "translator", Label: "common.field.translator.label"},
 	{Key: "editor", Kinds: []string{kindBook}, Binding: "editor", Label: "common.field.editor.label"},
 	{Key: "publisher", Kinds: workKinds, Binding: "publisher", Label: "common.field.publisher.label"},

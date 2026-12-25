@@ -1571,6 +1571,8 @@ anthologies.form.fields.locator.label = Chapter, page or timestamp
 anthologies.form.fields.date.label = The day you saved it
 anthologies.form.fields.commentary.label = Your commentary
 anthologies.form.fields.colour.label = The colour bar
+# The switch for a screen work's maker: a film or show has a director, a game a studio.
+anthologies.form.fields.director.label = Director or studio
 
 # FROM THE WORK (0074). The six above are parts of the document; these are facts
 # about the book or the film the passage came out of, and they take the app's own
