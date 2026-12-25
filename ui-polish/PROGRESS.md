@@ -89,9 +89,9 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#368 | Tag and board leftovers after #324 | low | open: only A-181, needs the owner (rest in tippani-app#419) |
 | tippani-app#370 | Speaker naming and right-to-left bars after #325 | low | open: A-185, part of A-186, needs the owner (rest in tippani-app#419) |
 | tippani-app#372 | Language codes and form errors after #326 | low | open: A-188, A-189, need the owner (rest in tippani-app#419) |
-| tippani-app#374 | Large text on the share and context screens | low | open |
-| tippani-app#376 | Wording and insets on person pages after #328 | low | open |
-| tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | open |
+| tippani-app#374 | Large text on the share and context screens | low | closed (tippani-app#421) |
+| tippani-app#376 | Wording and insets on person pages after #328 | low | closed (tippani-app#421) |
+| tippani-app#378 | Pending import and Stray marks leftovers after #329 | medium | closed (tippani-app#421) |
 | tippani-app#380 | Downloads totals, failure reason and wording after #332 | medium | open |
 | tippani-app#382 | A bookmark clip with no words cannot be reached to type them | medium | closed (tippani-app#401) |
 | tippani-app#385 | Dictionary sheet leftovers after #334 | medium | open |
@@ -122,7 +122,8 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#414 | Leftovers after #357: anthology clear button, a button's name, Home add button (A-253..A-255) | low | open |
 | tippani-app#416 | Leftovers after #358: field names, English server text, speech page padding (A-256..A-258) | low | open |
 | tippani-app#418 | Leftovers after #360 and #361: silent preference drop, a cut title, anthology refusals (A-259..A-261) | low | open |
-| tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | open |
+| tippani-app#420 | Tag sheet does not scroll at large text; pending import slide; plain errors (A-262..A-264) | medium | closed (tippani-app#421) |
+| tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -269,3 +270,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani#229 merged (da832c2a): W-242..W-248; tippani#204 closed. Filed tippani#230. Server fixer started on tippani#206 and #208. Next free: W-296, A-262, ADR-0147.
 - 2026-12-25: tippani-app#419 merged (cb7ee87b): A-180, A-182..A-184, A-187, A-190. Blocked by existing tests: A-181, A-185, A-186 (bulk sheet), A-188, A-189 (with A-156, A-165, W-239). Filed tippani-app#420. App fixer started on tippani-app#420, #374, #376, #378. Next free: W-296, A-265, ADR-0147.
 - 2026-12-25: tippani#231 merged: W-249..W-254; tippani#206 closed. W-255, W-256 blocked by existing tests. Asked the owner to approve test changes for A-156, A-165, A-181, A-185, A-186, A-188, A-189, W-239 (no answer yet).
+- 2026-12-25: tippani-app#421 merged (3219658f): tippani-app#420, #374, #376, #378 closed. Filed tippani-app#422. App fixer started on tippani-app#380, #385, #387, #389; server fixer on tippani#210, #212, #215 still running. Next free: W-296, A-268, ADR-0148.
