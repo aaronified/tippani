@@ -60,10 +60,6 @@ export const ROUTE_TABS = ['search', 'quotes', 'anthologies', 'metadata', 'setti
 // the bottom bar, while the ☰ menu — the one surface that is supposed to list
 // everything — did not mention it. routes.test.js now asserts the invariant.
 //
-// The third element of a strip/bar row is the hover label: those two collapse
-// to icon-only, so each tab has to be able to name itself. Five words or fewer,
-// like every other label. Drawer rows always show their words and need none.
-//
 // THE ROWS HOLD KEYS RATHER THAN WORDS, and they have to: this module is
 // evaluated at import, which is before the reader's language is known, so a word
 // baked in here would be the one word in the app that never changed. The shell
@@ -72,15 +68,15 @@ export const ROUTE_TABS = ['search', 'quotes', 'anthologies', 'metadata', 'setti
 
 // CONTENT_TABS / UTILITY_TABS — the desktop strip, content then tools.
 export const CONTENT_TABS = [
-  ['home', 'nav.tab.home.label', 'nav.tab.home.tip'],
-  ['library', 'nav.tab.library.label', 'nav.tab.library.tip'],
-  ['movies', 'nav.tab.movies.label', 'nav.tab.movies.tip'],
-  ['quotes', 'nav.tab.quotes.label', 'nav.tab.quotes.tip'],
-  ['anthologies', 'nav.tab.anthologies.label', 'nav.tab.anthologies.tip'],
+  ['home', 'nav.tab.home.label'],
+  ['library', 'nav.tab.library.label'],
+  ['movies', 'nav.tab.movies.label'],
+  ['quotes', 'nav.tab.quotes.label'],
+  ['anthologies', 'nav.tab.anthologies.label'],
 ]
 export const UTILITY_TABS = [
-  ['metadata', 'nav.tab.metadata.label', 'nav.tab.metadata.tip'],
-  ['settings', 'nav.tab.settings.label', 'nav.tab.settings.tip'],
+  ['metadata', 'nav.tab.metadata.label'],
+  ['settings', 'nav.tab.settings.label'],
 ]
 
 // DRAWER_TABS — the ☰ menu, and on a phone the ONLY list of destinations there

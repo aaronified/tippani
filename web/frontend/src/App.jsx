@@ -1844,12 +1844,9 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
     return () => root.removeAttribute('data-scroll')
   }, [screenOwnsScroll])
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // Whether the top bar's Search ignores where you are. A standing preference,
-  // so it is persisted rather than per-visit: a reader who searches everything
-  // does so every time, and having to re-declare it after each reload would
-  // make the gesture worse than the behaviour it replaces. Toggled by
-  // right-clicking the search button — see toggleGlobalSearch.
-  const [globalSearch, setGlobalSearch] = usePersistedState('tippani:search:global', false)
+  // Whether the Search button ignores where you are. The right-click that set it
+  // is gone (ADR-0687), so it is only read: a browser that stored it keeps it.
+  const [globalSearch] = usePersistedState('tippani:search:global', false)
   // The single "＋ Add" surface (§7 One "＋ Add"): book · film · quote · import.
   // 1.4.1 made it the ONLY one — the Library and Catalogue page headers had their
   // own ＋, and a book's own page had a separate "Add annotation" modal, so there
@@ -2126,19 +2123,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       default: break
     }
   }), [tab, detail, globalSearch]) // eslint-disable-line react-hooks/exhaustive-deps
-  // RIGHT-CLICK ONLY, WITH NO ON-SCREEN AFFORDANCE, and that cost is accepted
-  // rather than overlooked: a visible switch for this would be a permanent
-  // control in the busiest row of the app, answering a question most readers
-  // never ask. It is documented where the app documents its other invisible
-  // gestures — help.jsx and the UI glossary. The globe is the feedback: once it
-  // is on, the button says so every time you look at it.
-  const toggleGlobalSearch = () => {
-    setGlobalSearch((g) => {
-      toast(g ? 'searching where you are' : 'searching everything')
-      return !g
-    })
-  }
-
   const logout = () => signOut(onLogout)
 
   // Which sections this reader has left switched on (Settings → Features),

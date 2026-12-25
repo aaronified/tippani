@@ -135,8 +135,8 @@ locale.pseudo.name = সিউডো
 # ===========================================================================
 
 # ---------------------------------------------------------------------------
-# nav.* — routes.js. The tab names, the desktop strip's hover labels, the phone
-# bar's screen-reader names, and the four Settings → Features rows.
+# nav.* — routes.js. The tab names, the phone bar's screen-reader names, and the
+# four Settings → Features rows.
 #
 # One tab has ONE name: four hand-maintained lists in routes.js, help.jsx's
 # section titles, the Settings Features card and the bin's back link all point
@@ -144,23 +144,14 @@ locale.pseudo.name = সিউডো
 # ---------------------------------------------------------------------------
 
 nav.tab.home.label = হোম
-# Hover label on the desktop strip, which collapses to icons.
-nav.tab.home.tip = আজকের অনুশীলন
 nav.tab.library.label = গ্রন্থাগার
-nav.tab.library.tip = বইয়ের সংগ্রহ
 # The films / shows / games section. Its URL is /catalogue.
 nav.tab.movies.label = ক্যাটালগ
-nav.tab.movies.tip = সিনেমা, শো আর গেম
 nav.tab.quotes.label = উক্তি
-nav.tab.quotes.tip = বই-সিনেমার বাইরের কথা
 nav.tab.anthologies.label = সংকলন
-nav.tab.anthologies.tip = বেছে বেছে জড়ো করা উদ্ধৃতি
 nav.tab.tags.label = ট্যাগ
 nav.tab.metadata.label = মেটাডেটা
-nav.tab.metadata.tip = কভার, মানুষ আর ডুপ্লিকেট
 nav.tab.settings.label = সেটিংস
-# bn: "keys" here is the API-key card, not the keyboard.
-nav.tab.settings.tip = চেহারা, API চাবি, ব্যাকআপ
 nav.tab.search.label = খোঁজ
 
 # The floating phone nav is icon-only, so each row's name is read aloud rather
