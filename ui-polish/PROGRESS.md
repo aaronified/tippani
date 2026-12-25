@@ -118,6 +118,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#226 | Leftovers after #193: capture memory lost on save, Checks count noun, dead code (W-285..W-288) | medium | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
+| tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -254,3 +255,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#355 closed (tippani-app#411), A-249 fixed with it. Owner approved the two test changes for tippani#213 and tippani#216; pushed, waiting on CI.
 - 2026-12-25: tippani#189 closed (tippani#213), filed tippani#225. tippani#216 merged main again (3419e6b8), waiting on CI. App fixer started on tippani-app#357 (with A-250, A-251). Next free: W-285, A-252.
 - 2026-12-25: tippani#193 closed (tippani#216, c5d22fb7), filed tippani#226. App release 0.27.4 started (run 59). Next free: W-289, A-252.
+- 2026-12-25: app-v0.27.4 released at the user's request (run 59, APK published 04:03Z; fixes up to tippani-app#411, including #402). Filed tippani-app#413. Next free: W-289, A-253.
