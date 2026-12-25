@@ -81,7 +81,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#349 | Sharing a quote from the app does not count as seeing it | medium | closed (tippani-app#356) |
 | tippani-app#350 | Statistics breaks at large text and in Bengali | high | closed (tippani-app#354) |
 | tippani-app#352 | Library at 150%: add button covers the controls | medium | closed (tippani-app#409) |
-| tippani-app#355 | Selected chip layout check at 200% | low | open |
+| tippani-app#355 | Selected chip layout check at 200% | low | closed (tippani-app#411) |
 | tippani-app#357 | Catalogue, Quotes board and Anthologies | medium | open |
 | tippani-app#358 | Lookup and server settings screens | medium | open |
 | tippani-app#360 | Continue listening cuts a long title | medium | open |
@@ -249,3 +249,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#352 closed (tippani-app#409, 6eb41de4), filed tippani-app#410. tippani#199 is in tippani#221, waiting on CI. Tell the owner: on short phones the shelf controls are one sliding row, and header and mini player text stop growing at 1.34x at large text (ADR-0143). Next free: W-274, A-252.
 - 2026-12-25: tippani#199 closed (tippani#221, 4d1aac2d), filed tippani#222. App fixer started on tippani-app#355 (and A-249). Server fixer started on tippani#201. Next free: W-277, A-252.
 - 2026-12-25: tippani#201 closed (tippani#223, e9505073), filed tippani#224. Server fixer started on tippani#202. Next free: W-281, A-252.
+- 2026-12-25: tippani-app#355 closed (tippani-app#411), A-249 fixed with it. Owner approved the two test changes for tippani#213 and tippani#216; pushed, waiting on CI.
