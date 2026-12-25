@@ -1514,7 +1514,7 @@ anthologies.fill.blocked = Choose which one.
 anthologies.fill.pick.placeholder = start typing
 anthologies.fill.all.label = Everything in the library
 anthologies.fill.book.label = A book
-anthologies.fill.movie.label = A film or show
+anthologies.fill.movie.label = A film, show or game
 anthologies.fill.tag.label = A tag
 anthologies.fill.author.label = An author
 anthologies.fill.colour.label = A colour
@@ -2346,7 +2346,7 @@ search.field.favourite.label = Favourite
 search.field.note.label = Has a note
 search.field.wishlist.label = On the wishlist
 search.field.book.label = Book
-search.field.movie.label = Film or show
+search.field.movie.label = Film, show or game
 # The dropdown's "show me another five" row.
 search.box.more.label = More ({n})
 # A facet already applied, as a removable pill.

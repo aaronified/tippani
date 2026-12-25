@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Bengali app spells its own name টিপ্পনী throughout** and calls your note নোট (#233).
+
+- **Search’s filters and the anthology form name games** in the heading over films and shows,
+  which already listed them (#233).
+
+- **The re-verify review names a source properly:** “TheTVDB” where it printed “tvdb” (#233).
+
+- **Game studios are no longer counted as people in statistics,** so a studio cannot be your
+  favourite person (#233).
+
 - **A long board name can be read at a desk.** The breadcrumb cuts it short, and the board’s
   page now prints it in full (#235).
 
