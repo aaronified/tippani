@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The lines saying what a re-verify applied name each kind in your language,** as film, show,
+  game or the person’s role. They showed the English words movie and person.
+
+- **Cast from TheTVDB now says when TheTVDB refused its key,** instead of saying TheTVDB has no
+  match for the title.
+
 - **A list that opens above its box stays on it** as typing shortens it, such as Add’s list of
   works on a phone. It was left hanging higher up, away from the box.
 

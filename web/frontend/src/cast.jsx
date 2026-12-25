@@ -1201,7 +1201,12 @@ export function CastFills({ item, onFilled }) {
           media_type: item.media_type || 'movie',
         })
         setBusy('')
-        if (!l.ok) return setErr(errText(r, t('error.load.tvdb-cast')))
+        // The lookup's one warning is TheTVDB refusing its key: its hits are then all TMDB's, and the filter below
+        // would leave none and report no match (W-329). With no TMDB hits either, the same refusal fails the lookup.
+        if (!l.ok || l.data?.warning) {
+          setMatches(null)
+          return setErr(l.ok ? t('error.lookup.tvdb-rejected.stop') : errText(l, t('error.load.tvdb-cast')))
+        }
         setMatches((l.data?.candidates || []).filter((c) => c.source === 'tvdb'))
         return
       }

@@ -114,6 +114,11 @@ const kindLabel = (item) =>
     ? t(`common.field.${item.kind}.label`)
     : t(`vocab.kind.${item.media_type || item.type}.label`)
 
+// resultWord — the noun an apply's results line opens with: a work's medium, a person's role (W-328).
+const MEDIA_UNIT = { book: 'unit.book', movie: 'unit.film', show: 'unit.show', game: 'unit.game' }
+const resultWord = (result, mediaType) =>
+  t(result.type === 'person' ? `unit.role.${result.kind}` : MEDIA_UNIT[mediaType || result.type], { count: 1 })
+
 // itemKey identifies one previewed item across the approval state maps.
 const itemKey = (it) => (it.type === 'person' ? `person:${it.kind}:${it.name}` : `${it.type}:${it.id}`)
 
@@ -827,16 +832,19 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
         ))}
       {phase === 'done' && results && (
         <div className="space-y-1">
-          {results.map((x, i) => (
-            <p key={i} className="microcopy" style={x.ok ? undefined : { color: 'var(--error)' }}>
-              {x.type} {x.id || x.name}:{' '}
-              {x.ok
-                ? x.note
-                  ? t('reverify.result.applied-note', { note: noteText(x.note, items.find((it) => it.type === x.type && it.id === x.id)?.media_type) })
-                  : t('reverify.result.applied')
-                : inReadersWords(x.error)}
-            </p>
-          ))}
+          {results.map((x, i) => {
+            const mediaType = items.find((it) => it.type === x.type && it.id === x.id)?.media_type
+            return (
+              <p key={i} className="microcopy" style={x.ok ? undefined : { color: 'var(--error)' }}>
+                {resultWord(x, mediaType)} {x.id || x.name}:{' '}
+                {x.ok
+                  ? x.note
+                    ? t('reverify.result.applied-note', { note: noteText(x.note, mediaType) })
+                    : t('reverify.result.applied')
+                  : inReadersWords(x.error)}
+              </p>
+            )
+          })}
         </div>
       )}
     </div>
