@@ -109,6 +109,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | open |
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | open |
 | tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | open |
+| tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | open |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 
@@ -144,7 +145,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#191 | Picture-search errors and Sources phone layout | low | closed (tippani#214) |
 | tippani#193 | Breadcrumb, add-form tick and glossary after #163 | low | open (tippani#216 waits on the owner: one journey line) |
 | tippani#195 | Search and test leftovers after #164 | medium | closed (tippani#217) |
-| tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | open |
+| tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | closed (tippani#219) |
 | tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | open |
 | tippani#201 | Settings leftovers after #168 | medium | open |
 | tippani#202 | Flaky tests seen in CI | low | open |
@@ -239,3 +240,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-24: tippani-app#344 closed (tippani-app#405, 34b89643), filed tippani-app#406. Tell the owner: ADR-0141 makes the page move for a message, reversing one point of ADR-0128. App fixer started on tippani-app#346. Next free: W-267, A-243.
 - 2026-12-24: tippani#195 is in tippani#217 (63c73058), verified (diff, pictures); added W-267 (card test race) to tippani#202. Merge when CI is green. Server fixer started on tippani#197. Next free: W-268, A-243.
 - 2026-12-24: tippani#195 closed (tippani#217), filed tippani#218. Next free: W-270, A-243.
+- 2026-12-25: tippani#197 closed (tippani#219, 4f199061), filed tippani#220. tippani#213 and #216 still wait on the owner. Server fixer started on tippani#199. Next free: W-274, A-243.
