@@ -606,6 +606,19 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
           straight into the tab row (settings-restructured.dc.html:120-122), and
           the shell's own breadcrumb already says Settings. A role is not a page
           title, and the users list is where somebody looks up who is an admin. */}
+      {/* A PHONE DRAWS NO SHELL FIELD, so the filter brings its own box, on the index and on a
+          section alike, as the desk's field is on both. Not where the word goes to the system
+          logs, which have a box of their own. */}
+      {mobile && !logsHere && (
+        <input
+          className="tp-input screen-top"
+          type="search"
+          aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.settings') })}
+          placeholder={t('metadata.search.placeholder')}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      )}
       {/* SAY SO RATHER THAN GO BLANK. A page that empties under a typed word looks
           like a page that broke, and the reader's next move is to reload rather than
           to correct the word. */}

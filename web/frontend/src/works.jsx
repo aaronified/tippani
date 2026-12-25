@@ -53,7 +53,7 @@ import {
   useCardMenu,
 } from './ui.jsx'
 import { actionsFor } from './actions.jsx'
-import { ANTHOLOGY_KIND, useGatherDoor, workRule } from './anthologyGather.jsx'
+import { useGatherDoor, workRule } from './anthologyGather.jsx'
 import { useSourceDoor } from './sources.jsx'
 
 // ---- how much of a board is mounted at once --------------------------------
@@ -1450,6 +1450,8 @@ export function pinInProgress(list, kind) {
 export function WorkListScaffold({
   mobile,
   title,
+  // Print the title on the page too, for a name the reader chose: the bar cuts a long one.
+  showTitle = false,
   // The counts under the name, as CountLine's parts, so this shell can say them in
   // the header on a desk and under the screen's name on a phone. `countsTail` is
   // words after them.
@@ -1536,6 +1538,7 @@ export function WorkListScaffold({
           exports them. They were three mostly empty rows above the quotes (#165). */}
       <PageHeader
         title={title}
+        showTitle={showTitle}
         lead={!mobile && onBack ? <GhostButton icon={<IconBack />} onClick={onBack}>{backLabel}</GhostButton> : null}
         counts={mobile ? null : countLine}
         right={mobile ? null : (

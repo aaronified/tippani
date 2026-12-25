@@ -65,7 +65,7 @@ export default function MountedFilePicker({ kind, item, mounts, onClose, onDone 
 
   const label = mounts.find((m) => m.id === mount)?.label || ''
   return (
-    <FormModal open onClose={onClose} title={t('files.pick.title', { title: item.title })} maxWidth={520} dirty={episode.trim() ? 1 : 0}>
+    <FormModal open onClose={onClose} title={t('files.pick.title', { title: item.title })} maxWidth={520}>
       <div className="flex flex-col gap-3" data-testid="mounted-picker">
         {show && (
           <Field

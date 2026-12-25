@@ -2959,19 +2959,6 @@
   /* Each held quote keeps its colour bar, because that is how the same quote reads
      everywhere else in the app — the bin is the last place to invent a new way of
      showing one. */
-  /* STRAY MARKS. The row shape is the bin's — a header line, then the detail
-     under it — because both pages are a worklist read top to bottom. What is
-     different is the snippet: it carries the evidence, so it gets the mono face
-     and it is the one thing on the page allowed to scroll sideways rather than
-     wrap a marked find across two lines. */
-  .cleanup-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
   /* STRAY MARKS, GROUPED BY WORK. One card per work, its poster at the head as the way into
      the work, and the quotes with something wrong under it. Two columns where there is
      room for two readable ones (a snippet is the reason to look, so a column under about
@@ -3078,13 +3065,6 @@
     border-top: 1px solid var(--line);
   }
   .cleanup-row:first-child { border-top: none; }
-  .cleanup-kind {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    color: var(--faint);
-  }
-  .cleanup-kind svg { width: 15px; height: 15px; }
   /* Takes the slack so the door stays pinned right, and ellipsises rather than
      pushing it off the card. */
   .cleanup-work {
@@ -6664,7 +6644,8 @@
     border: 0;
   }
   /* EXCEPT WHERE THE BAR IS THE ONLY OTHER PLACE THE NAME IS SAID and it may be cut there: an
-     anthology under the reader's own poster (#197). Screen only; paper has its running title. */
+     anthology under the reader's own poster (#197), and a board on a phone. Screen only; paper
+     has its running title. */
   @media screen {
     .page-header h1.ph-name {
       position: static;
@@ -8370,6 +8351,9 @@ html[data-theme="dark"] .mobile-sheet-header {
   border-top: 1px solid var(--line);
   background: linear-gradient(0deg, var(--topbar-bottom), var(--topbar-top));
   box-shadow: 0 -3px 14px -6px rgba(41,38,29,.22);
+  /* At large type, or in a language with long words, the footer's controls take a second line
+     rather than pushing Done off the side of the phone. */
+  flex-wrap: wrap;
 }
 html[data-theme="dark"] .mobile-sheet-footer {
   box-shadow: 0 -4px 16px -6px rgba(0,0,0,.55);

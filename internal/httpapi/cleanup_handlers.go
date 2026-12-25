@@ -65,7 +65,8 @@ type cleanupResp struct {
 	Truncated bool `json:"truncated"`
 	// Counts is how many findings are in each bucket, over the WHOLE scan rather
 	// than the returned page: the page needs to say "3 ignored" on a chip while
-	// showing the other bucket.
+	// showing the other bucket. "open_quotes" is how many quotes hold the open
+	// ones, which is what the Checks badge says: a quote with two marks is one.
 	Counts map[string]int `json:"counts"`
 
 	// ---- not serialised: the walk's own working state ------------------------
@@ -118,7 +119,7 @@ func (s *Server) handleCleanup(w http.ResponseWriter, r *http.Request) {
 	out := cleanupResp{
 		Rules:      make([]string, 0, len(cleanupRules)),
 		Items:      []cleanupItem{},
-		Counts:     map[string]int{"open": 0, "ignored": 0},
+		Counts:     map[string]int{"open": 0, "ignored": 0, "open_quotes": 0},
 		bucket:     bucket,
 		ignored:    ignored,
 		countsOnly: cleanupCountsOnly(r),
@@ -206,6 +207,7 @@ func (s *Server) scanCleanupRows(rows *sql.Rows, kind string, fields []string, o
 		// to save that would be a second place the bucket rule is written, which
 		// is a worse trade than the slice.
 		var found []cleanupFinding
+		open := out.Counts["open"]
 		for i, field := range fields {
 			for _, f := range scanCleanup(field, texts[i]) {
 				// Counted in the bucket it belongs to, always, and returned only in the
@@ -221,6 +223,9 @@ func (s *Server) scanCleanupRows(rows *sql.Rows, kind string, fields []string, o
 					found = append(found, f)
 				}
 			}
+		}
+		if out.Counts["open"] > open {
+			out.Counts["open_quotes"]++
 		}
 		if out.countsOnly || len(found) == 0 {
 			continue

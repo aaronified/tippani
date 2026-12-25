@@ -2154,8 +2154,6 @@ error.validate.title-required = a title is required
 # ---------------------------------------------------------------------------
 
 # The ＋ surface's own title, per tab.
-capture.title.duplicate = Duplicate this quote
-capture.form.duplicate.prose = Every box holds a copy of the quote you pressed. Save writes a new one; the original is untouched.
 capture.dialog.aria = Add to your library
 # The three tabs. The SHORT set is what fits a phone's three-segment slider —
 # keep those to one word.
@@ -2181,6 +2179,9 @@ add.mode.anthology.title = An anthology
 add.mode.quote.title = A quote
 add.mode.import.title = Files
 add.mode.work.which.label = Which work
+# Over one button under the picker: the work the last quote was captured into, offered
+# for half an hour.
+add.mode.work.last.label = Last time
 add.mode.board.which.label = Which board
 add.mode.board.new.label = A new board
 add.mode.board.none.prose = No boards yet — make one and its quotes land there.

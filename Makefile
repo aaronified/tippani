@@ -25,9 +25,8 @@ build:
 frontend:
 	cd web/frontend && npm ci && npm run build
 
-## glossary: regenerate docs/wiki/UI-Glossary.md from the glossary catalogue. Needs a built web/dist (it inlines the shipped stylesheet)
-## and web/frontend's node_modules (it renders the real components through Vite), so
-## it runs after `make frontend`, not instead of it.
+## glossary: regenerate docs/wiki/UI-Glossary.md from the glossary catalogue. It reads only the
+## catalogue, so it needs neither a built web/dist nor node_modules.
 glossary:
 	cd web/frontend && npm run glossary
 

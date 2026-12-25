@@ -9,9 +9,9 @@
 // answered.
 //
 // NOBODY IS ASKED TWICE. A work's own plus opens the highlight or dialogue form
-// with that work filled in; a proverb board's plus opens the proverb form; a
-// duplicate opens on the kind it copies. The chooser appears only when nothing
-// else has answered — a bare plus on the Quotes screen, or a plain board.
+// with that work filled in; a proverb board's plus opens the proverb form. The
+// chooser appears only when nothing else has answered — a bare plus on the Quotes
+// screen, or a plain board.
 //
 // WHICH FIELDS A FORM DRAWS IS DATA, not markup: addFields.js holds what each of
 // the eleven forms shows, hides behind "Show all fields", and hard-drops. A POST
@@ -64,7 +64,6 @@ import {
   partialDateValue,
   Toggle,
   toast,
-  usePersistedState,
   useIsMobileScreen,
   useBodyScrollLock,
   useAnchoredPosition,
@@ -780,13 +779,41 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
 const SITTING_KEY = 'tippani:lastCapture'
 const SITTING_MS = 30 * 60 * 1000
 
+// WRITTEN IN THE PRESS ITSELF, NOT BY AN EFFECT. Save closes the surface in the
+// same render, so an effect that wrote the new value never ran and every capture
+// was forgotten.
+//
+// AND STAMPED WITH WHOSE IT IS, because this lives in the browser and a browser is
+// shared: another account must not open a form holding this one's tags, or be
+// offered whatever book of theirs happens to share the number.
+let sittingReader
+export function setSittingReader(id) {
+  sittingReader = id
+}
+function readSitting() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SITTING_KEY))
+    if (!s || typeof s !== 'object') return null
+    return s.by != null && s.by !== sittingReader ? null : s
+  } catch {
+    return null
+  }
+}
+function writeSitting(s) {
+  try {
+    localStorage.setItem(SITTING_KEY, JSON.stringify({ ...s, by: sittingReader }))
+  } catch {
+    /* private mode or storage off: the next capture just starts fresh */
+  }
+}
+// The work a sitting still holds, or null once it has gone cold.
+const heldTarget = (s) => (s && typeof s.at === 'number' && Date.now() - s.at < SITTING_MS ? s.targetKey || null : null)
+
 // asTags takes either shape a seed can arrive in. The token input needs an array;
 // the previous release's capture card kept its tags in a comma box and wrote the
-// string it held — into localStorage for a sitting, and through `duplicateSeed`
-// for a duplicate. `duplicateSeed` now hands back the array, but a sitting written
-// by that release is still on disk in somebody's browser, so the tolerance has to
-// live where both producers meet. Reading only the array dropped them silently,
-// which is the one thing a sitting exists not to do.
+// string it held into localStorage, and that sitting may still be on disk in
+// somebody's browser. Reading only the array dropped them silently, which is the
+// one thing a sitting exists not to do.
 const asTags = (v) => (Array.isArray(v) ? v : String(v || '').split(',').map((x) => x.trim()).filter(Boolean))
 
 const DOOR_POST = { annotation: '/annotations', dialogue: '/dialogues' }
@@ -921,6 +948,11 @@ export function AddChooser({
 }) {
   const works = useWorks()
   const wantsTarget = modeNeedsTarget(mode)
+  // THE LAST WORK CAPTURED INTO, OFFERED AND NOT CHOSEN. Six quotes off one page
+  // are one press each, and a ＋ pressed to add a different book is not walked
+  // into a quote form for the old one.
+  const [heldKey] = useState(() => heldTarget(readSitting()))
+  const last = heldKey ? (works || []).find((w) => `${w.kind}:${w.id}` === heldKey) : null
   return (
     <div className="flex flex-col gap-4">
       {/* THE SENTENCE INTRODUCES THE FIRST QUESTION AND THEN ITS WORK IS DONE.
@@ -962,6 +994,14 @@ export function AddChooser({
         <div className="tp-field">
           <MonoLabel>{t('add.mode.work.which.label')}</MonoLabel>
           <WorkPicker works={works || []} value={target} onChange={onTarget} onCreate={onCreateWork} />
+        </div>
+      )}
+      {wantsTarget && mode === 'work' && !target && last && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="microcopy">{t('add.mode.work.last.label')}</span>
+          <button type="button" className={choiceFace(false)} onClick={() => onTarget(last)}>
+            {last.title}
+          </button>
         </div>
       )}
 
@@ -1044,13 +1084,12 @@ function asSent({ target, ...fields }) {
 // POST here is full-state; a field the door hard-dropped must be absent from the
 // body rather than sent empty, or a value that arrived by import would be cleared
 // by a reader who never saw a box for it. `showsField` is the gate, in one place.
-export function QuoteForm({ door, initialTarget, initialBoard, initialFields, onSaved, onWorkCreated, onSaveState }) {
+export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onWorkCreated, onSaveState }) {
   useBodyScrollLock(true)
   const [creating, setCreating] = useState(null)
   const [showAll, setShowAll] = useState(false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sitting, setSitting] = usePersistedState(SITTING_KEY, null)
   const { boards } = useBoards()
   const tagPool = useTagNames()
   const { stickers, reload: reloadStickers } = useStickers()
@@ -1058,8 +1097,8 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
   // Read once, at mount: a capture writes this on the way out, and re-reading it
   // mid-edit would change the form under somebody's hands.
   const [seed] = useState(() => {
-    if (!sitting || typeof sitting !== 'object') return { color: 'yellow', tags: [], targetKey: null }
-    const fresh = typeof sitting.at === 'number' && Date.now() - sitting.at < SITTING_MS
+    const sitting = readSitting()
+    if (!sitting) return { color: 'yellow', tags: [], targetKey: null }
     return {
       color: sitting.color || 'yellow',
       // BOTH SHAPES, AND THE STRING IS THE OLD ONE. The card this form replaces
@@ -1074,7 +1113,7 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
       // spellings for a release is cheaper than writing something that has to
       // run. The split matches what the old box did on save.
       tags: asTags(sitting.tags),
-      targetKey: fresh ? sitting.targetKey || null : null,
+      targetKey: heldTarget(sitting),
     }
   })
 
@@ -1088,19 +1127,10 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
     region: '', recipient: '', work_title: '', locator: '', source_author: '',
     board: initialBoard ?? null,
     tags: seed.tags, color: seed.color, sticker_id: null,
-    // A DUPLICATE ARRIVES SEEDED, applied last so it beats the sitting: the reader
-    // is copying a particular quote, not continuing a session. At initialisation
-    // rather than in an effect, because an effect lands a frame after the first
-    // paint — a form you can start typing into and then watch overwrite itself.
-    ...(initialFields || {}),
-    // AFTER the spread, so a seed's own tags go through the normaliser too — a
-    // duplicate made by this release hands an array and one made by the last
-    // hands a string, and neither may reach the token input unconverted.
-    ...(initialFields ? { tags: asTags(initialFields.tags) } : {}),
   }))
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }))
   // WHAT THE TICK COUNTS FROM: the form as it opened — empty boxes, the colour and tags
-  // the sitting carried over, the board it was opened on, a duplicate's copied words. Not
+  // the sitting carried over, the board it was opened on. Not
   // the work: it is settled before the form exists, and it lands here from a fetch, so
   // counting it would arm a form nobody has touched.
   const opened = useRef(draft)
@@ -1269,7 +1299,7 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
     // What the next capture in this sitting starts from. THE QUOTE IS DELIBERATELY
     // NOT HERE: the words are the one thing never the same twice, and a form that
     // came back holding the last quote is a form somebody saves twice by accident.
-    setSitting({
+    writeSitting({
       at: Date.now(),
       color: draft.color,
       tags: draft.tags,
@@ -1613,9 +1643,6 @@ export function QuoteForm({ door, initialTarget, initialBoard, initialFields, on
 
   return (
     <div className="flex flex-col gap-3.5">
-      {initialFields && (
-        <p className="microcopy" style={{ color: 'var(--accent-ui)' }}>{t('capture.form.duplicate.prose')}</p>
-      )}
       {/* NO "WHICH BOOK" ROW. The header above already names the work and its
           author, so this was the same fact twice — and worse, the two were read
           from different places: the header from the SURFACE's `target`, this row
@@ -1717,7 +1744,6 @@ export default function AddSurface({
   initialSection = 'book',
   initialTarget = null,
   initialBoard = null,
-  initialFields = null,
   onClose,
   onAdded,
   onOpenMovie,
@@ -1767,9 +1793,8 @@ export default function AddSurface({
   // twice. A work's own ＋ knows the work, so it knows the mode AND the container
   // AND — because a book reaches exactly one form — the door. A proverb board's ＋
   // knows all three too (0037 gives a board two kinds and one has behaviour behind
-  // it). A duplicate arrives with a draft and must land on the form that draft
-  // came from. What is left over is a bare ＋, where nothing is known and the
-  // chooser asks.
+  // it). What is left over is a bare ＋, where nothing is known and the chooser
+  // asks.
   const opening = useMemo(() => {
     const none = { mode: null, target: null, door: null }
     if (initialTarget) {
@@ -1783,16 +1808,13 @@ export default function AddSurface({
       // board already and the surface has nothing to ask them.
       return { mode: 'board', target: board || null, door: board ? soleDoor('board', board) : null }
     }
-    if (initialFields?.kind && QUOTE_KIND_DOORS.includes(initialFields.kind)) {
-      return { mode: 'quote', target: null, door: initialFields.kind }
-    }
     // 'book' and 'film' are the Library's and the Catalogue's own Add buttons.
     // They used to open a provider look-up door of their own; the owner folded that
     // into the work picker — "one picker: choose yours, or look up a new one" — so
     // they now open the work mode with nothing named, which is that picker.
     if (initialSection === 'book' || initialSection === 'film') return { mode: 'work', target: null, door: null }
     return none
-  }, [initialSection, initialTarget, initialBoard, initialFields?.kind, boards])
+  }, [initialSection, initialTarget, initialBoard, boards])
 
   const mode = pickedMode ?? opening.mode
   // THE OPENING TARGET IS AN ID, NOT A WORK, and the header had nothing to print.
@@ -1874,15 +1896,12 @@ export default function AddSurface({
   // So the title is the CONTAINER once there is one — the book's title, the board's
   // name — and not the form's word. It is the answer to "where am I", which on a
   // surface three steps deep is the question worth answering; the form under it
-  // already says what it is. Where there is no container the mode names itself, and
-  // a duplicate overrides everything: every box is full of another quote's words,
-  // and any other title over that reads like editing the thing you copied.
-  const containerName =
+  // already says what it is. Where there is no container the mode names itself.
+  const title =
     mode === 'work' && target ? target.title
       : mode === 'board' && target ? target.name
         : mode ? t(`add.mode.${mode}.title`)
           : t('add.chooser.title')
-  const title = initialFields ? t('capture.title.duplicate') : containerName
 
   // THE SUB-LINE IS WHO MADE THE THING, and the door only where there is nobody.
   //
@@ -1898,7 +1917,7 @@ export default function AddSurface({
   // named by the fields under it, and a sub-line carrying two facts is the row that
   // talks.
   const doorLine = settledDoor && doors.length > 1 ? DOOR_LABEL(settledDoor) : ''
-  const subLine = initialFields ? '' : (target?.credit || doorLine)
+  const subLine = target?.credit || doorLine
 
   const saveBtn = saveState && (
     <TickSlot changes={saveState.dirty}>
@@ -2002,7 +2021,6 @@ export default function AddSurface({
       door={settledDoor}
       initialTarget={mode === 'work' ? target : null}
       initialBoard={mode === 'board' ? target?.id ?? null : initialBoard}
-      initialFields={initialFields}
       onSaved={() => onCaptured?.()}
       onWorkCreated={onWorkCreated}
       onSaveState={setSaveState}
@@ -2035,7 +2053,7 @@ export default function AddSurface({
         onBack={back || undefined}
         title={title}
         // A CONTAINER'S NAME STAYS ON ONE LINE (ADR-0798); a sentence may take two.
-        titleOneLine={!initialFields && !!target && (mode === 'work' || mode === 'board')}
+        titleOneLine={!!target && (mode === 'work' || mode === 'board')}
         sub={subLine || undefined}
         // WHICH KIND OF SUB-LINE IT IS, because the slot holds two different things
         // and one of them is a person. See .mobile-sheet-sub.is-name.

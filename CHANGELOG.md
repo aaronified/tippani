@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The next capture remembers the last one.** The colour and tags you used were forgotten as
+  soon as you saved. They come back now, and when you press Add away from a book, the one you
+  were capturing from is offered under Last time for half an hour (#226).
+
+- **The number beside Checks counts quotes.** It counted each stray mark, so a quote with two
+  was counted twice (#226).
+
+- **Settings can be searched on a phone.** It has a box of its own there now (#218).
+
+- **Done stays on the screen in a filter sheet.** With large text in Bengali it ran off the
+  right of a phone (#220).
+
+- **A long board name can be read on a phone.** The bar at the top cuts it short, and the
+  board’s page now prints it in full (#220).
+
+- **A screen reader tells the waiting passages apart.** Each tick box on an anthology’s waiting
+  list is now described by its own passage (#222).
+
 - **The hint in an empty supplier key box says what the box is for on a phone.** At large text
   it was cut off before it got there (#215).
 
