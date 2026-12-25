@@ -118,7 +118,6 @@ export function SignatureSlot({ id, name, path, busy, onChanged, onError }) {
           title={t('identity.signature.dialog.title', { name })}
           maxWidth={460}
           dirty={true}
-          closeDanger
           saveTip={t('identity.signature.save.tip')}
         >
           {/* A CHILD, because useFormHost reads the context FormModal puts around its

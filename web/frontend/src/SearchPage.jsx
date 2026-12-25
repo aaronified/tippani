@@ -306,7 +306,7 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
           {mobile && (
             <li>
               <button type="button" className="token-opt token-close" onClick={closeMenu}>
-                <IconClose size="1em" />
+                <IconClose size="1em" plain />
                 <span>{t('common.action.close.label')}</span>
               </button>
             </li>

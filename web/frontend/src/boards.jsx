@@ -835,7 +835,6 @@ export function BoardList({ boards, total, loadError = '', reload, onOpen }) {
           title={t(editing === 'new' ? 'quotes.board.form.new.title' : 'quotes.board.form.edit.title')}
           onClose={() => setEditing(null)}
           saveLabel={t(editing === 'new' ? 'common.action.create.label' : 'common.action.save.label')}
-          closeDanger
         >
           <BoardForm
             initial={editing === 'new' ? null : editing}

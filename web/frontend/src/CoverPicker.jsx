@@ -771,7 +771,7 @@ export function BookLookupPicker({ isbn, title, author, asin, onPick, auto = fal
           </MonoLabel>
           {onClose && (
             <FieldIconButton
-              icon={<IconClose />}
+              icon={<IconClose plain />}
               ariaLabel={t('cover.editions.close.aria')}
               onClick={onClose}
             />

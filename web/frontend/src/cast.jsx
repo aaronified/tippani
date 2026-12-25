@@ -384,7 +384,7 @@ export function CastSection({ kind, item, onCastChanged, onOpenCharacter }) {
           disabled={!!busy}
         />
         <FieldIconButton
-          icon={<IconClose />}
+          icon={<IconClose plain />}
           ariaLabel={t('common.action.close.label')}
           onClick={() => setOpen(false)}
         />
