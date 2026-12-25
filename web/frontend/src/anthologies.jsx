@@ -721,7 +721,8 @@ function RuleDialog({ anthology, onClose, onFilled }) {
               </p>
             )}
             <ErrorText>{error}</ErrorText>
-            <GhostButton type="button" icon={<IconSearch />} onClick={() => run(true)} disabled={busy || !rule}>
+            {/* `keepLabel`: a phone clips a button's words to its glyph, and a lone magnifier does not ask this (#241). */}
+            <GhostButton type="button" icon={<IconSearch />} keepLabel onClick={() => run(true)} disabled={busy || !rule}>
               {t('anthologies.rule.preview.action')}
             </GhostButton>
           </div>

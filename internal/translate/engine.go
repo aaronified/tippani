@@ -169,6 +169,8 @@ func (e *Engine) run(ctx context.Context, from, to, text string) (string, error)
 	if err := os.MkdirAll(e.Dir, 0o755); err != nil {
 		return "", err
 	}
+	// the cancel below needs this process alive to run; a server that is killed takes the engine with it this way
+	defer dieWithServer(cmd)()
 	if err := cmd.Start(); err != nil {
 		return "", fmt.Errorf("translate: the engine would not start: %w", err)
 	}
