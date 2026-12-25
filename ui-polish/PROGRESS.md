@@ -182,9 +182,9 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani-app#433 | Page stays cut in half after the keyboard closes (A-279) | high | closed (tippani-app#437), not tried on a phone |
 | tippani-app#434 | The app looks things up itself (A-280) | enhancement | open: owner to choose the scope |
 | tippani-app#435 | Playing a line clips its first or last sound (A-281) | high | closed (tippani-app#438), not tried on a phone |
-| tippani-app#436 | Small leftovers (A-282..A-285) | low | open |
-| tippani-app#439 | Whole-portion Listen has no room at its ends (A-286) | low | open |
-| tippani-app#441 | Small leftovers after tippani-app#440 (A-287..A-290) | low | open |
+| tippani-app#436 | Small leftovers (A-282..A-285) | low | open: only A-284 (left, not worth its cost) |
+| tippani-app#439 | Whole-portion Listen has no room at its ends (A-286) | low | closed (tippani-app#442) |
+| tippani-app#441 | Small leftovers after tippani-app#440 (A-287..A-290) | low | open: A-287 needs owner approval (stats_screen_test.dart 186, 212); A-288, A-289 left |
 | tippani#247 | Small leftovers after #246 (W-323..W-327) | low | open |
 
 ## Log
@@ -334,3 +334,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: merged tippani#244 (c8bc2230; W-315, W-316). Whole fetch against live Wikipedia not run (429 here). W-317 stays open on tippani#243. Next server fixer: the 8 approved test-line items (W-239, W-255, W-256, W-274, W-275, W-276, W-284, W-290).
 - 2026-12-25: merged tippani-app#440 (e9452ec6; the 12 approved app items). ADR-0151 used, next free 0152. Stopped three flutter_tester processes left by earlier fixers. Next free: A-291, W-323.
 - 2026-12-25: merged tippani#246 (43bc6810; the 8 approved server items). All 21 approved items are done. Next free: A-291, W-328.
+- 2026-12-25: merged tippani-app#442 (A-282, A-283, A-285, A-286, A-290). ADR-0152 used, next free 0153. Server fixer still on tippani#245 and #247.
