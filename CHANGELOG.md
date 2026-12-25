@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **“What would this take?” has its words on a phone,** in “What goes in it” on an anthology. It
+  was a magnifier alone (#241).
+
 - **More of what a search or a fetch could not get is said in Bengali** when the app is in
   Bengali: a film, show or game source that failed, rejected the key or has none, the TheTVDB
   warning above the matches, and the refusals when fetching links or a cast. A failed show
