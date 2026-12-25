@@ -174,8 +174,9 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open: only the stale CLAUDE.md and skill lines in W-302, the owner's to edit (rest in tippani#238) |
 | tippani#237 | Leftovers after tippani#230 (W-304..W-307) | medium | closed (tippani#238) |
 | tippani-app#429 | Small leftovers after tippani-app#428 (A-276, A-277; A-275 is a duplicate of A-252) | low | open |
-| tippani#239 | Small leftovers after tippani#238 (W-308..W-311) | low | open |
+| tippani#239 | Small leftovers after tippani#238 (W-308..W-311) | low | closed (tippani#240) |
 | tippani-app#431 | A finished read's row overflows at large text (A-278) | medium | open |
+| tippani#241 | English lookup messages, bare magnifier button, engine outlives a killed server (W-312..W-314) | low | open |
 
 ## Log
 
@@ -288,3 +289,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#428 merged (b1cd2280): tippani-app#400, #403, #406 closed; #398, #413, #427 partly. Filed tippani-app#429. App fixer started on tippani-app#410, #408, #414, #416. Next free: W-308, A-278, ADR-0149.
 - 2026-12-25: tippani#238 merged (90de1fe7): tippani#237, #233 closed; #235, #228 partly. Filed tippani#239; server fixer started on it. Next free: W-312, A-278, ADR-0149 (app), ADR-0990 (server).
 - 2026-12-25: tippani-app#430 merged (8f3a2de8): tippani-app#408, #410, #414 closed (A-250 on shelves kept by ADR-0144); #416 partly. Filed tippani-app#431. App fixer started on tippani-app#431, #418, #422, #425, #429. Next free: W-312, A-279, ADR-0150 (app), ADR-0990 (server).
+- 2026-12-25: tippani#240 merged (b3f8db61): tippani#239 closed. Filed tippani#241; server fixer started on it. Next free: W-315, A-279, ADR-0150 (app), ADR-0990 (server).
