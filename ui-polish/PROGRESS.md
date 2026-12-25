@@ -112,9 +112,9 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | closed (tippani#232) |
 | tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | closed (tippani#234) |
 | tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | closed (tippani#234) |
-| tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | open: W-274..W-276 need the owner (rest in tippani#234) |
+| tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | closed (tippani#246) |
 | tippani#224 | Edge version label, Theme doors wrap, Bengali saved word weight, stale comments (W-277..W-280) | low | closed (tippani#236) |
-| tippani#225 | Leftovers after #189: lost lookup failure, English reasons in Bengali, stale script, unused code (W-281..W-284) | low | open: W-284 needs the owner (test change) |
+| tippani#225 | Leftovers after #189: lost lookup failure, English reasons in Bengali, stale script, unused code (W-281..W-284) | low | closed (tippani#246) |
 | tippani#226 | Leftovers after #193: capture memory lost on save, Checks count noun, dead code (W-285..W-288) | medium | closed (tippani#234) |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
@@ -163,12 +163,12 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#197 | Release-blocking glossary entry and anthology leftovers after #166 | low | closed (tippani#219) |
 | tippani#199 | Plain closing crosses are red, and the waiting-quotes dialog has two Add controls | low | closed (tippani#221) |
 | tippani#201 | Settings leftovers after #168 | medium | closed (tippani#223) |
-| tippani#202 | Flaky tests seen in CI | low | open: only W-239, needs the owner (rest in tippani#227) |
+| tippani#202 | Flaky tests seen in CI | low | closed (tippani#246) |
 | tippani#204 | Sign-in and Bengali leftovers after #169 | medium | closed (tippani#229) |
 | tippani#206 | Chips and seed leftovers after #176 | medium | closed (tippani#231) |
-| tippani#208 | English literals and picker wording left after #178 | medium | open: W-255, W-256 need the owner (rest in tippani#231) |
+| tippani#208 | English literals and picker wording left after #178 | medium | closed (tippani#246) |
 | tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | closed (tippani#232) |
-| tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open: W-290 needs the owner (W-289 cannot happen) |
+| tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | closed (tippani#246) |
 | tippani#230 | Leftovers after #204: small Bengali labels, silent sign-on failures, squeezed search box (W-291..W-295) | medium | closed (tippani#236) |
 | tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | closed (tippani#238) |
 | tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open: only the stale CLAUDE.md and skill lines in W-302, the owner's to edit (rest in tippani#238) |
@@ -185,6 +185,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani-app#436 | Small leftovers (A-282..A-285) | low | open |
 | tippani-app#439 | Whole-portion Listen has no room at its ends (A-286) | low | open |
 | tippani-app#441 | Small leftovers after tippani-app#440 (A-287..A-290) | low | open |
+| tippani#247 | Small leftovers after #246 (W-323..W-327) | low | open |
 
 ## Log
 
@@ -332,3 +333,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: merged tippani#242 (6a55c743, closes #241). Leftovers filed as tippani#245 (W-318..W-322). tippani#244 (W-315, W-316) verified by reading, changelog clash resolved, waiting for CI. Server ADR-0990 used, next free 0991. Next free: A-287, W-323.
 - 2026-12-25: merged tippani#244 (c8bc2230; W-315, W-316). Whole fetch against live Wikipedia not run (429 here). W-317 stays open on tippani#243. Next server fixer: the 8 approved test-line items (W-239, W-255, W-256, W-274, W-275, W-276, W-284, W-290).
 - 2026-12-25: merged tippani-app#440 (e9452ec6; the 12 approved app items). ADR-0151 used, next free 0152. Stopped three flutter_tester processes left by earlier fixers. Next free: A-291, W-323.
+- 2026-12-25: merged tippani#246 (43bc6810; the 8 approved server items). All 21 approved items are done. Next free: A-291, W-328.
