@@ -827,7 +827,6 @@ function ProviderLinkDialog({ open, onClose, onAdd, busy, credits = [] }) {
       // THE STANDING PAIR: the tick lights, and counts, only once there is an
       // address to write; the cross is red because it discards.
       dirty={url ? 1 : 0}
-      closeDanger
       saveTip={t('identity.link.id.save.tip')}
     >
       {/* THE FORM IS A CHILD, and it has to be. useFormHost reads the context
@@ -2541,7 +2540,6 @@ function AddWork({ open, busy, have, onAdd, onClose }) {
       onClose={onClose}
       title={t('identity.character.works.add.label')}
       maxWidth={460}
-      closeDanger
     >
     <div style={FIELDS}>
       <input

@@ -918,7 +918,8 @@ export function navBadge(key, { stats, metaIssues, version } = {}) {
   }
   // A build with no release number says nothing: "vdev" is a build's name, not a
   // thing about the reader's settings.
-  if (key === 'settings' && version && version !== 'dev') return t('shell.drawer.settings.version.label', { version })
+  // The label writes the "v", and a build stamped VERSION=v1.2.3 (the Makefile's own example) already carries one.
+  if (key === 'settings' && version && version !== 'dev') return t('shell.drawer.settings.version.label', { version: version.replace(/^v(?=\d)/, '') })
   return null
 }
 

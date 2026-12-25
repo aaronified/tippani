@@ -169,7 +169,6 @@ export function FontsCard() {
           title={t('settings.fonts.dialog.title', { name: next.name })}
           maxWidth={460}
           dirty={true}
-          closeDanger
           saveTip={t('settings.fonts.save.tip')}
         >
           {/* A CHILD, because useFormHost reads the context FormModal puts around its children. */}

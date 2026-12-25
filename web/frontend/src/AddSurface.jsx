@@ -1965,7 +1965,7 @@ export default function AddSurface({
   // one spelling: a form is registered exactly when `saveState` is.
   const closeBtn = (
     <IconButton
-      icon={<IconClose />}
+      icon={<IconClose plain={!saveState} />}
       ariaLabel={t('common.action.close.label')}
       tooltip={t('capture.close.tip')}
       danger={!!saveState}

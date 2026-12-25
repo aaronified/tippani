@@ -59,8 +59,9 @@ export function SavedWordsCard() {
       {confirmDialog}
       <PrefGroup title={t('settings.savedwords.title')} sub={t('settings.savedwords.sub')}>
         {words.length === 0 && <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--soft)' }}>{t('settings.savedwords.empty')}</p>}
-        {groupByLanguage(words).map((g) => (
-          <section key={g.name} aria-label={g.name}>
+        {groupByLanguage(words).map((g, i) => (
+          // A heading stands off the buttons above it, or it reads as the foot of that word.
+          <section key={g.name} aria-label={g.name} style={{ marginTop: i ? 'var(--row)' : 0 }}>
             <MonoLabel>{g.name}</MonoLabel>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--row)' }}>
                 {g.items.map((w) => (
@@ -92,7 +93,6 @@ export function SavedWordsCard() {
           title={t('settings.savedwords.dialog.title', { word: editing.word })}
           maxWidth={460}
           dirty={false}
-          closeDanger
           saveTip={t('settings.savedwords.save.tip')}
         >
           {/* A CHILD, because useFormHost reads the context FormModal puts around its children. */}
