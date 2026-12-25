@@ -7,7 +7,7 @@
 // DECLARED EXCEPTION: HOW THE TICK IS DRAWN, AND ONE BOX TICKED BY PLACE. "Lit" is a filled button and the number is a
 // badge beside it, neither of which the vocabulary reads; `tick` reads both off the control of the given name on the
 // dialog in front, against the theme's accent (`--accent-ui`, the one thing here this file knows about the styling).
-// The three boxes share one name ("Add this passage"), so one is unticked by its place in the list.
+// Each box is named by its passage, and one is still unticked by its place in the list, whichever that is.
 //
 // SETUP KNOWS: POST /books {title,authors}, POST /annotations {book_id,quote,tags}, POST /anthologies {title},
 // POST /anthologies/{id}/fill {rule,auto}. The two writes after the fill are what is left waiting.
@@ -58,9 +58,14 @@ it('the tick adds the ticked passages, and says how many', async () => {
   await tickIs('Add 3', { lit: true, count: '3' })
 
   // With none ticked a press would still record all three as removed, so the tick stays lit, with no number.
-  await app.pressAll('Add this passage')
+  const pressEach = async () => {
+    for (const line of ['Nobody argues with fog.', 'A rope remembers every knot.', 'The tide keeps its own hours.']) {
+      await app.press(`Add this passage: ${line}`)
+    }
+  }
+  await pressEach()
   await tickIs('Save', { lit: true, count: '' })
-  await app.pressAll('Add this passage')
+  await pressEach()
   await tickIs('Add 3', { lit: true, count: '3' })
 
   const [first] = await boxes()

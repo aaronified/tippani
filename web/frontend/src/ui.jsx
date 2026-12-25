@@ -7168,6 +7168,10 @@ export function useAnchoredPosition(open, anchorRef, opts = {}) {
       const r = at
         ? { top: at.y, bottom: at.y, left: at.x, right: at.x, width: 0, height: 0 }
         : a.getBoundingClientRect();
+      // The trigger's width goes on before the height is read: a row that wraps at that
+      // width is taller than at its own, and a popup put above the trigger by the shorter
+      // height covers it.
+      if (matchWidth === true) p.style.width = `${r.width}px`;
       // scrollHeight, not offsetHeight: once a cap has been applied the
       // element's own height IS the capped one, so re-measuring it would
       // ratchet the popup smaller on every scroll event until it vanished.

@@ -27,7 +27,7 @@ it('a search that reached nothing says so in the reader’s language', async () 
   await app.setup('PUT', '/admin/metadata-keys', { tmdb_key: 'a-key-nothing-answers', igdb_client_id: 'nobody', igdb_secret: 'nothing' })
   await app.goto('/library')
   await app.press('যোগ করুন বা তুলে রাখুন')
-  await app.type('বই, সিনেমা আর শো-র মধ্যে খুঁজুন…', TITLE)
+  await app.type('বই, সিনেমা, শো আর গেমের মধ্যে খুঁজুন…', TITLE)
   await app.press(TITLE)
 
   for (const [kind, box, said] of [

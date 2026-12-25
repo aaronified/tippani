@@ -35,8 +35,7 @@ export function when(stamp, now = Date.now()) {
 
 const books = (n) => (n === 1 ? t('settings.abs.linked.one') : t('settings.abs.linked.other', { n }))
 
-// AudiobookshelfCard. `onJobs` opens Settings > Jobs, where the sync job is.
-export function AudiobookshelfCard({ onJobs = null }) {
+export function AudiobookshelfCard() {
   const [status, setStatus] = useState(null)
   const [libs, setLibs] = useState(null) // null while unasked, [] when ABS has none
   const [picked, setPicked] = useState([])
@@ -230,21 +229,15 @@ export function AudiobookshelfCard({ onJobs = null }) {
             </fieldset>
 
             <p style={soft}>
-              {status.syncing ? (
-                <>
-                  {t('settings.abs.syncing')}{' '}
-                  {onJobs && <button type="button" className="tp-link" onClick={onJobs}>{t('settings.abs.job.link')}</button>}
-                </>
-              ) : hasRun ? (
-                <>
-                  {t('settings.abs.last', {
-                    when: when(status.last_run_at),
-                    linked: books(status.linked || 0),
-                    missing: status.missing || 0,
-                  })}{' '}
-                  {onJobs && <button type="button" className="tp-link" onClick={onJobs}>{t('settings.abs.job.link')}</button>}
-                </>
-              ) : t('settings.abs.never')}
+              {status.syncing
+                ? t('settings.abs.syncing')
+                : hasRun
+                  ? t('settings.abs.last', {
+                      when: when(status.last_run_at),
+                      linked: books(status.linked || 0),
+                      missing: status.missing || 0,
+                    })
+                  : t('settings.abs.never')}
             </p>
             {!status.syncing && status.last_outcome === 'failed' && status.last_message && (
               <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.abs.last.failed', { message: status.last_message })}</p>

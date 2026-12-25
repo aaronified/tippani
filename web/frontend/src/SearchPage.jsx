@@ -1546,8 +1546,12 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
                 sets it a step larger, and an inline size would beat that rule. */}
             <p className="display-title text-[length:var(--type-display-17)] leading-snug">
               <Highlight text={title} terms={terms} />
+              {/* A space that is a character, and not margin alone: the button's name is this run
+                  of text, and a screen reader heard "Tallow QuestGAME" (#208). The margins are
+                  what is left of the 8px beside it. */}
+              {mediaTag && ' '}
               {mediaTag && (
-                <span className="mono-label" style={{ marginLeft: 8, fontSize: 'var(--type-ui-9)', color: 'var(--amber)', verticalAlign: 'middle' }}>
+                <span className="mono-label" style={{ marginLeft: 4, fontSize: 'var(--type-ui-9)', color: 'var(--amber)', verticalAlign: 'middle' }}>
                   {mediaTag}
                 </span>
               )}
@@ -1558,8 +1562,9 @@ function MediaGroup({ kind, item, cover, title, mediaTag, credits, genres = [], 
                   Guarded rather than left to QuizSkipMark's own null, because the
                   wrapper carries the gap — an empty span with a margin on it is
                   8px of nothing after every unmarked title. */}
+              {skipReason(item) && ' '}
               {skipReason(item) && (
-                <span style={{ marginLeft: 8, verticalAlign: 'middle' }}>
+                <span style={{ marginLeft: 4, verticalAlign: 'middle' }}>
                   <QuizSkipMark item={item} quiet />
                 </span>
               )}

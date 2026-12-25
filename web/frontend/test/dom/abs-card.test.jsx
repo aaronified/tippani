@@ -185,13 +185,10 @@ describe('the Audiobookshelf card', () => {
     }
   })
 
-  it('a running sync says so and links to Jobs', async () => {
+  it('a running sync says so', async () => {
     STATUS = connected({ syncing: true, job_id: 7 })
-    const onJobs = vi.fn()
-    render(<AudiobookshelfCard onJobs={onJobs} />)
+    render(<AudiobookshelfCard />)
     expect(await screen.findByText(/Syncing now\./)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'See it in Jobs' }))
-    expect(onJobs).toHaveBeenCalledTimes(1)
   })
 
   it('a refused Sync now stays on the screen in the server\'s words', async () => {

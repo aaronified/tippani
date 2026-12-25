@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The boxes on an anthology's waiting passages can be told apart by a screen reader.** Each is
+  named “Add this passage” and then the passage itself (#222).
+
+- **A screen reader no longer runs a search result's name into its medium.** A game read as
+  “Tallow QuestGAME” now reads “Tallow Quest GAME” (#208).
+
+- **The Add window names games beside books, films and shows,** in its search box, its two add
+  rows and the line asking you to pick a work, in English and Bengali. A list that opens above
+  its box no longer covers it when one of its rows takes two lines (#208).
+
 - Fetching a speaker now finds their picture, birth and death years and a description on
   Wikipedia and Wikidata, when the name clearly belongs to one person.
 
