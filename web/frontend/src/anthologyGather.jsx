@@ -11,9 +11,9 @@
 // modules to finish evaluating — which is to say, intermittently, at runtime, on
 // whichever screen happened to load first.
 //
-// So the four things every gathering surface needs sit here, importing nothing
-// that could point back: the vocabulary map, the list hook, the request, and the
-// dialog. `anthologies.jsx` reads them from here like everybody else.
+// So the three things every gathering surface needs sit here, importing nothing
+// that could point back: the list hook, the request, and the dialog.
+// `anthologies.jsx` reads them from here like everybody else.
 import { useCallback, useEffect, useState } from 'react'
 
 import { errText, json } from './api.js'
@@ -25,21 +25,8 @@ import { t } from './i18n.js'
 import { SuggestCombo } from './suggest.jsx'
 import { ErrorText, FormModal, MonoLabel, Toggle, toast, useFormHost } from './ui.jsx'
 
-// ANTHOLOGY_KIND maps a SELECTION's kind to the entry vocabulary. Two vocabularies
-// for the same three things, and both are load-bearing: the selection bar speaks
-// annotation / dialogue / quote (the tables), the anthology routes speak book /
-// screen / utterance (the item_reviews vocabulary). Exported so a surface can ask
-// whether what it is holding is gatherable at all rather than guessing.
-//
-// A WORK IS NOT IN IT, AND THAT IS THE SERVER'S RULE RATHER THAN A GAP HERE:
-// `quoteOwned` accepts book, screen and utterance and returns false for anything
-// else, so a book or a film cannot BE an entry. A work's menu gathers the passages
-// it holds — see workRule below.
-export const ANTHOLOGY_KIND = { annotation: 'book', dialogue: 'screen', quote: 'utterance' }
-
-// useAnthologies is the list plus its reload, in one place, because four things
-// need it: the list screen, the picker, a work's menu and the reading view's way
-// back to a fresh count.
+// useAnthologies is the list plus its reload, in one place, because the list
+// screen and the picker both need it.
 //
 // `rows` starts null and becomes an array, so an empty state can be gated on
 // "loaded AND empty" rather than flashing "nothing here yet" while the request is
@@ -64,11 +51,9 @@ export function useAnthologies() {
 // The repo's directive, in the owner's words: "similar things should act
 // similarly", and a control drawn on two screens has one behaviour living in one
 // function "not in a line each, which is how one of them goes on being right while
-// the other quietly stops". Four surfaces now ask this question — the selection
-// bar, a work's menu, an annotation's menu and the search screen — and the answer
-// has three moving parts (make it if it is new, add what is in hand, remember the
-// query if asked). Three of those surfaces getting two parts right each is exactly
-// the failure the directive describes.
+// the other quietly stops". A work's menu, the search screen and the fill from a
+// search all ask this question, and the answer has three moving parts (make it if
+// it is new, add what is in hand, remember the query if asked).
 //
 // `target` IS `{ id }` OR `{ title }`, which is what the picker returns. Creating
 // on `{ title }` is a second call and not a server change: POST /anthologies takes
@@ -105,9 +90,8 @@ export async function gatherInto(target, { items = [], rule = '', auto = false }
   return { ok: true, id, added, skipped }
 }
 
-// gatheredToast — what happened, in the two sentences the selection bar already
-// used. Here rather than there because three surfaces now report the same result
-// and a duplicate is a duplicate.
+// gatheredPhrase — what happened, in one of two sentences. Here because every
+// door reports the same result and a duplicate is a duplicate.
 //
 // A DUPLICATE IS A SKIP AND NOT AN ERROR — the server ignores a passage already in
 // the anthology — so this reports what the response says rather than assuming the
@@ -135,12 +119,10 @@ export function gatheredPhrase({ added = 0, skipped = 0 }) {
 // book can share a name and only an id says which one was meant — see workSeedChip.
 export const workRule = (kind, id) => worksRule(kind, [id])
 
-// worksRule — the same question over a SELECTION of works.
+// worksRule — the same question over several works.
 //
 // `book` and `movie` both combine as OR (facets.js), so several ids in one rule mean
-// "the passages in any of these", which is what selecting ten books and gathering
-// them means. One function for one and for many, because a bar that selected one
-// book would otherwise take a different path from the card menu on that same book.
+// "the passages in any of these".
 export const worksRule = (kind, ids = []) =>
   searchQueryString({
     scope: 'all',
@@ -150,14 +132,8 @@ export const worksRule = (kind, ids = []) =>
 // useGatherDoor — the state, the dialog and the reporting, for any surface with
 // something to gather.
 //
-// ONE HOOK AND NOT A COPY PER CARD. Four card kinds can open this now (a
-// highlight, a film line, a standalone quote, a work) and each of them already
-// owns a menu, an edit form and a dialog or two — so "just add the three lines" is
-// four copies of the same three lines, which is exactly the shape the repo's
-// directive names: "a control drawn by one component on two screens has ONE
-// behaviour, and it lives in one function that both screens call — not in a line
-// each, which is how one of them goes on being right while the other quietly
-// stops".
+// A HOOK, so a card that opens it gets the state, the dialog and the report in one
+// line. A work's tile is the card that does.
 //
 // `open` TAKES WHAT TO GATHER — `{ items }` for passages in hand, `{ rule }` for a
 // query — and the caller renders `node` beside its own dialogs.

@@ -16,7 +16,7 @@
 // and-edit, same delete dialog that says what is actually lost — because a second
 // vocabulary for the same shape is how two screens start drifting apart.
 //
-// THE DOORS IN ARE ELSEWHERE, AND THERE ARE FOUR OF THEM NOW. Nothing on this
+// THE DOORS IN ARE ELSEWHERE, AND THERE ARE TWO OF THEM. Nothing on this
 // screen adds an entry, because the server has no route that would: POST
 // /anthologies/{id}/entries takes (kind, item_id) pairs the reader has to have
 // picked somewhere the passages are. So composing happens where they are — a work's
@@ -104,16 +104,15 @@ const NOTE_MAX = 8000
 const entryRef = (e) => ({ kind: e.kind, item_id: e.item_id })
 const sameEntry = (a, b) => a.kind === b.kind && a.item_id === b.item_id
 
-// ANTHOLOGY_KIND, the list hook, the request and the picker all live in
-// anthologyGather.jsx now — see that file's header for why: four surfaces ask the
-// same question and the search screen is one of them, so the picker cannot live in
-// a module the search screen would have to import back.
+// The list hook, the request and the picker all live in anthologyGather.jsx — see
+// that file's header for why: the search screen asks the same question, so the
+// picker cannot live in a module the search screen would have to import back.
 //
 // IMPORTED AS WELL AS RE-EXPORTED, and the two lines are not redundant: `export
 // … from` sets up a pass-through and creates NO local binding, so this file's own
 // calls to `useAnthologies` would be a ReferenceError at render with nothing in
 // the module graph looking wrong.
-export { ANTHOLOGY_KIND, AddToAnthologyDialog, workRule, worksRule } from './anthologyGather.jsx'
+export { AddToAnthologyDialog, workRule, worksRule } from './anthologyGather.jsx'
 import { gatherInto, useAnthologies } from './anthologyGather.jsx'
 import { actionsFor } from './actions.jsx'
 import { useInContext } from './sources.jsx'

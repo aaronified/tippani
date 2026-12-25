@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Settings can be searched on a phone.** It has a box of its own there now (#218).
 
+- **Done stays on the screen in a filter sheet.** With large text in Bengali it ran off the
+  right of a phone (#220).
+
+- **A long board name can be read on a phone.** The bar at the top cuts it short, and the
+  board’s page now prints it in full (#220).
+
 - **The hint in an empty supplier key box says what the box is for on a phone.** At large text
   it was cut off before it got there (#215).
 

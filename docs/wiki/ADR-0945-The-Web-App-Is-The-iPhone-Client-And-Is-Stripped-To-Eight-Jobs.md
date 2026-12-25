@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
-- **Status:** Accepted (nothing built yet; the work is [Plan: the web app, stripped](Plan-Phone-Web.md))
+- **Status:** Accepted and mostly built in 3.13.0; what was left is listed in [Plan: the web app, stripped](Plan-Phone-Web.md)
 - **The owner, 23 November 2026:** "Pwa should be about basic stuff for iphone users. Android users will have the app."
 
 **What was decided.** The web app keeps eight jobs: add a quote or work, edit them, check and edit context, search and edit

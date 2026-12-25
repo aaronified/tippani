@@ -6644,7 +6644,8 @@
     border: 0;
   }
   /* EXCEPT WHERE THE BAR IS THE ONLY OTHER PLACE THE NAME IS SAID and it may be cut there: an
-     anthology under the reader's own poster (#197). Screen only; paper has its running title. */
+     anthology under the reader's own poster (#197), and a board on a phone. Screen only; paper
+     has its running title. */
   @media screen {
     .page-header h1.ph-name {
       position: static;
@@ -8350,6 +8351,9 @@ html[data-theme="dark"] .mobile-sheet-header {
   border-top: 1px solid var(--line);
   background: linear-gradient(0deg, var(--topbar-bottom), var(--topbar-top));
   box-shadow: 0 -3px 14px -6px rgba(41,38,29,.22);
+  /* At large type, or in a language with long words, the footer's controls take a second line
+     rather than pushing Done off the side of the phone. */
+  flex-wrap: wrap;
 }
 html[data-theme="dark"] .mobile-sheet-footer {
   box-shadow: 0 -4px 16px -6px rgba(0,0,0,.55);
