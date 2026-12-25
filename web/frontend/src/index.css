@@ -2580,10 +2580,9 @@
     text-transform: uppercase;
     color: color-mix(in srgb, var(--amber) 55%, transparent);
   }
-  /* The sign-in screen is drawn before there is an account, so no type size has
-     been set and this print is at the inherited size: at .3em the caption and its
-     frame code are wider than a phone's strip (W-059). The air comes in and the
-     size does not. Screens inside a session keep the tracking: they fit. */
+  /* On the sign-in screen's narrow strip, at .3em the caption and its frame code
+     are wider than a phone (W-059). The air comes in and the size does not.
+     Screens inside a session keep the tracking: they fit. */
   @media (max-width: 768px) { [data-screen-label="login"] .edge-row > span { letter-spacing: .12em; } }
 
   /* Tracking is drawn for Latin capitals. Bengali is written joined along its
@@ -11551,6 +11550,10 @@ button.credit-pill-person:hover, button.credit-pill-work:hover { color: var(--in
 .meta-found { color: var(--soft); }
 .console-verbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .console-verbs:empty { display: none; }
+/* A verb in words can be longer than a phone is wide (W-248): it wraps. The
+   !important beats the fixed height IconButton sets on the element. */
+.console-verbs > .tp-tip-wrap { max-width: 100%; min-width: 0; }
+.console-verbs .tp-btn.has-fixed-label { height: auto !important; max-width: 100%; min-width: 0; flex-shrink: 1 !important; white-space: normal; overflow-wrap: anywhere; text-align: start; }
 /* THE APP'S OWN COLOUR ON A RADIO; the platform's blue was the one foreign mark on the screen. */
 .tp-radio {
   flex: none; margin: 0; cursor: pointer; accent-color: var(--accent-ui);

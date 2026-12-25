@@ -18,7 +18,7 @@ import {
   sameChip,
   searchQueryString,
 } from './facets.js'
-import { t, tNodes } from './i18n.js'
+import { formatDate, t, tNodes } from './i18n.js'
 import { specFor } from './workKinds.js'
 import { usePersonOpener } from './personOpen.jsx'
 // A REAL IMPORT BESIDE THE RE-EXPORT BELOW. `export … from` is not a local
@@ -879,7 +879,7 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
             <FacetSection
               d={results.date_added}
               heading={(n) => t('search.section.date.title', {
-                date: new Date(results.date_added.date + 'T00:00:00').toLocaleDateString(undefined, { dateStyle: 'long' }),
+                date: formatDate(new Date(results.date_added.date + 'T00:00:00'), { dateStyle: 'long' }),
                 n,
               })}
               view={view} terms={terms} renderBook={renderBook} renderMovie={renderMovie}

@@ -120,10 +120,10 @@ import {
 import { takeSearchSeed } from './facets.js'
 import { PasswordForm, Profile } from './Account.jsx'
 import { PageHelp, ScreenHelpSheet } from './help.jsx'
-import { t, tNodes } from './i18n.js'
+import { formatDate, t, tNodes } from './i18n.js'
 import ProxyNotice from './proxyNotice.jsx'
 import { UserAvatar } from './avatar.jsx'
-import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey, sniffArchiveKey } from './secret.js'
+import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, restoreProblemKey, signInProblemKey, signOnProblem, sniffArchiveKey } from './secret.js'
 import { bookPasses, moviePasses } from './libraryGaps.js'
 
 // DEMO: the read-only GitHub Pages build (VITE_DEMO=1). A fetch shim (demo/
@@ -218,7 +218,10 @@ export default function App() {
   // a category riding in that object would be wiped by an unrelated accent
   // click. Same reasoning as the label-density preference.
   useEffect(() => {
-    if (user) {
+    // With nobody signed in the type is the designed size. Unset, `var(--type-*)`
+    // draws at the inherited size, and after a logout the last reader's dials stay.
+    if (!user) applyTypeScale({})
+    else {
       applyTheme(user.preferences || {})
       applyColors(user.preferences || {})
       // §6 access. Beside applyTheme rather than inside it for the reason applyLabels
@@ -461,7 +464,8 @@ export function Onboarding({ onDone, backup }) {
   const [fileKey, setFileKey] = useState(null)
   const [phase, setPhase] = useState('idle') // idle | uploading | restoring
   const [pct, setPct] = useState(0)
-  const [error, setError] = useState('')
+  // The refusal, not its sentence: this screen has the language picker on it.
+  const [failure, setFailure] = useState(null)
   // Credentials, asked for according to what the chosen archive wants. No account
   // field: since 1.4.2 the key is the password alone, and the name in the header
   // is a label saying whose password to reach for.
@@ -481,7 +485,7 @@ export function Onboarding({ onDone, backup }) {
 
   async function chooseFile(f) {
     setFile(f)
-    setError('')
+    setFailure(null)
     setFileKey(f ? await sniffArchiveKey(f) : null)
   }
 
@@ -497,7 +501,7 @@ export function Onboarding({ onDone, backup }) {
 
   async function restore() {
     if (missing || phase !== 'idle') return
-    setError('')
+    setFailure(null)
     setPhase(source === 'file' ? 'uploading' : 'restoring')
     setPct(0)
     try {
@@ -515,7 +519,7 @@ export function Onboarding({ onDone, backup }) {
       }
       if (!r.ok) {
         setPhase('idle')
-        return setError((r.data && r.data.error) || t('error.restore.failed'))
+        return setFailure(restoreProblemKey(r.status, r.data?.error))
       }
       toast(t('shell.restore.toast.done'))
       // Reload → /auth/status now reports onboarding closed → the login screen.
@@ -567,14 +571,14 @@ export function Onboarding({ onDone, backup }) {
         <Toggle
           ariaLabel={t('shell.restore.source.aria')}
           value={source}
-          onChange={(v) => { setSource(v); setError('') }}
+          onChange={(v) => { setSource(v); setFailure(null) }}
           options={[['server', t('shell.restore.source.server.label')], ['file', t('shell.restore.source.file.label')]]}
         />
         {source === 'server' && (
           <p className="microcopy mt-2">
             {backup
               ? tNodes('shell.restore.server.dated.prose', {
-                  date: <b>{new Date(backup.created).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</b>,
+                  date: <b>{formatDate(new Date(backup.created), { dateStyle: 'medium', timeStyle: 'short' })}</b>,
                 })
               : t('shell.restore.server.empty.prose')}
           </p>
@@ -600,7 +604,7 @@ export function Onboarding({ onDone, backup }) {
               type="password"
               value={passphrase}
               maxLength={PASSPHRASE_MAX}
-              onChange={(e) => { setPassphrase(e.target.value); setError('') }}
+              onChange={(e) => { setPassphrase(e.target.value); setFailure(null) }}
             />
           </div>
         )}
@@ -613,7 +617,7 @@ export function Onboarding({ onDone, backup }) {
               value={password}
               autoComplete="current-password"
               maxLength={PASSWORD_MAX}
-              onChange={(e) => { setPassword(e.target.value); setError('') }}
+              onChange={(e) => { setPassword(e.target.value); setFailure(null) }}
             />
             {/* On a box that still holds the recovery key — a factory reset leaves
                 it — any password of the era or since will do, because the key does
@@ -632,7 +636,7 @@ export function Onboarding({ onDone, backup }) {
         </GhostButton>
         {missing && <p className="microcopy mt-2 text-center">{t('common.form.reason.sentence', { reason: missing })}</p>}
         <div className="mt-2">
-          <ErrorText>{error}</ErrorText>
+          <ErrorText>{failure && t(failure)}</ErrorText>
         </div>
       </div>
     </main>
@@ -773,13 +777,13 @@ function BusyScreen({ code, onAnswered }) {
 // navigation rather than a fetch: the provider has to see the browser, and it
 // sends it back to "/" signed in, or with ?oidc_error=… saying why not.
 function SingleSignOnButton({ name }) {
-  const error = new URLSearchParams(globalThis.location?.search || '').get('oidc_error') || ''
+  const problem = signOnProblem(new URLSearchParams(globalThis.location?.search || '').get('oidc_error') || '')
   return (
     <div className="mt-3">
       <FilmButton type="button" className="w-full" onClick={() => globalThis.location.assign(apiURL('/auth/oidc/login'))}>
         {t('shell.login.sso.cta', { name })}
       </FilmButton>
-      {error && <div className="mt-2"><ErrorText>{error}</ErrorText></div>}
+      {problem && <div className="mt-2"><ErrorText>{t(problem.key, problem.vars)}</ErrorText></div>}
     </div>
   )
 }

@@ -1077,12 +1077,14 @@ export function drawQuoteCard(canvas, model, theme) {
   }
   const metaText = model.meta.join('  ·  ').toUpperCase()
   if (metaText) {
+    // Spacing is drawn for Latin capitals; it pulls Bengali off its headstroke.
+    const ls = BENGALI.test(metaText) ? '0px' : '1px'
     const lead = actorFaces ? facesW + FACE_GAP : 0
-    ctx.letterSpacing = '1px'
+    ctx.letterSpacing = ls
     const lines = flowRuns(ctx, [{ text: metaText, font: FONTS.meta }], innerW - lead)
     ctx.letterSpacing = '0px'
     const textH = lines.length * MLH
-    push({ kind: 'text', lines, lh: MLH, color: inks.soft, px: fontPx(FONTS.meta), ls: '1px', gap: 6, textH, lead, leadFaces: actorFaces, height: Math.max(textH, lead ? FACE_SIZE : 0) })
+    push({ kind: 'text', lines, lh: MLH, color: inks.soft, px: fontPx(FONTS.meta), ls, gap: 6, textH, lead, leadFaces: actorFaces, height: Math.max(textH, lead ? FACE_SIZE : 0) })
   }
   if (model.note) {
     const lines = flowRuns(ctx, [{ text: model.note, font: FONTS.note }], innerW - 12)

@@ -1,6 +1,6 @@
 // THE WHOLE VOCABULARY A JOURNEY GETS: see, gone, press, hold, type, valueOf,
 // chosen, onScreen, and the measurements a person makes by looking (sideways,
-// splitWords, linesOf, letterGap, edgesOf, offTheLine).
+// splitWords, linesOf, letterGap, textSize, edgesOf, offTheLine).
 //
 // IT IS DELIBERATELY SMALL, and what it leaves out is the point. There is no
 // `click('.tp-filter-chip')`, no `$('[data-testid=…]')`, no `evaluate(() =>
@@ -622,6 +622,22 @@ export function screenVerbs(getPage) {
     return Math.max(...smallest.map((el) => parseFloat(getComputedStyle(el).letterSpacing) || 0))
   }, words)
 
+  // textSize — HOW BIG THESE WORDS ARE DRAWN, in pixels. A screenshot shows one
+  // size and cannot say it is the size the same words wear somewhere else. The
+  // words are found as `linesOf` finds them; where several places say them, the
+  // largest answers.
+  const textSize = (words) => page().evaluate((want) => {
+    const fold = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase()
+    const w = fold(want)
+    const holding = [...document.querySelectorAll('body *')].filter((el) => {
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 && fold(el.innerText || '').includes(w)
+    })
+    const smallest = holding.filter((el) => !holding.some((o) => o !== el && el.contains(o)))
+    if (smallest.length === 0) throw new Error(`nothing on this screen says ${JSON.stringify(want)}`)
+    return Math.max(...smallest.map((el) => parseFloat(getComputedStyle(el).fontSize)))
+  }, words)
+
   // edgesOf — WHERE A CONTROL BEGINS AND ENDS ACROSS THE SCREEN, in pixels from
   // the left. A control wider than the card it sits in still answers to its name
   // and can still be pressed, so only its sides against its neighbours' say that
@@ -800,5 +816,5 @@ export function screenVerbs(getPage) {
     }
   }
 
-  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, linesOf, letterGap, edgesOf, offTheLine, inReach, said }
+  return { onScreen, see, gone, press, pressAll, pressKey, hold, type, choose, upload, valueOf, chosen, sideways, splitWords, linesOf, letterGap, textSize, edgesOf, offTheLine, inReach, said }
 }

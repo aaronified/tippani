@@ -926,6 +926,16 @@ error.signin.too-many = Too many tries. Wait a minute, then try again.
 error.signin.closed = An account already exists. Ask an admin to add you.
 error.signin.restoring = A backup is being restored. Try again shortly.
 error.signin.username = A username can’t have spaces, and is at most 64 characters.
+# Why single sign-on did not sign the reader in. {code} is the provider's own error code, such as access_denied.
+error.signin.sso.link-first = Sign in first, then link the account.
+error.signin.sso.unreachable = Could not reach the sign-on provider.
+error.signin.sso.elsewhere = The sign-in expired or was started in another browser. Try again.
+error.signin.sso.expired = The sign-in expired. Try again.
+error.signin.sso.unverified = The sign-on provider’s answer could not be verified.
+error.signin.sso.refused = The sign-on provider refused: {code}
+error.signin.sso.taken = That sign-on identity is already linked to another account.
+error.signin.sso.no-account = No account is linked to this sign-on identity. Sign in with a password, then link it from Profile.
+error.signin.sso.failed = Single sign-on did not work. Try again.
 shell.password.temporary.title = Choose your own password
 shell.password.temporary.prose = An admin set the password you signed in with. Pick one only you know to open your library.
 # The toast on a successful login. {name} is the account's username.
@@ -1057,6 +1067,13 @@ error.validate.backup-absent = No backup on this server
 error.validate.archive-passphrase-required = Enter the archive’s passphrase
 error.validate.archive-password-required = Enter the password it was sealed with
 error.restore.failed = The restore failed.
+# Why a restore on the first-run screen was refused.
+error.restore.wrong-key = That password or passphrase does not open this backup.
+error.restore.running = A backup or restore is already running. Try again shortly.
+error.restore.stalled = The upload stopped arriving and nothing was changed. Try again.
+error.restore.too-large = That backup file is too large to upload.
+error.restore.newer = A newer Tippani made this backup. Update this server, then restore.
+error.restore.damaged = That file could not be read as a Tippani backup. It may be damaged or incomplete.
 
 # ---------------------------------------------------------------------------
 # settings.* — Settings.jsx. The cards migrated in this pass: multi-author
