@@ -8,6 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"tippani/internal/store"
@@ -192,7 +193,18 @@ func TestAFinishedJobsLastLinesAreThereWhenItSaysItFinished(t *testing.T) {
 // would wait thirty seconds for the lines of a job that finished by itself: the
 // person who pressed Stop is watching that row. Its lines, the press's included,
 // are all there once the log is let go.
+//
+// THE 300 MS IS COUNTED ON A synctest BUBBLE'S CLOCK, which moves only while
+// every goroutine in the test is waiting. So it is the sum of what the stopped
+// job's end waited for (the flush it gave up on, a sleep, a timeout) and none of
+// what the runner spent running it: on the wall clock a CI runner read 301.3 ms
+// with nothing held (#202). A Stop that is slow by computing, or by a slow disk,
+// is the wall clock's to catch (httpapi's stop_kill_switch_test.go).
 func TestAStoppedJobsEndIsNotHeldForItsLog(t *testing.T) {
+	synctest.Test(t, aStoppedJobsEndIsNotHeldForItsLog)
+}
+
+func aStoppedJobsEndIsNotHeldForItsLog(t *testing.T) {
 	st := openStoreInternal(t)
 	if _, err := st.DB.Exec(`INSERT INTO users (id, username, password_hash) VALUES (2, 'mitra', 'x')`); err != nil {
 		t.Fatal(err)

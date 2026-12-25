@@ -146,10 +146,14 @@ describe('the Grimmory card', () => {
     expect(screen.getByLabelText('Server address').value).toBe('https://grimmory.example.com')
     expect(screen.getByLabelText('Username').value).toBe('aro')
     fill('Password', 'new-secret')
+    // The libraries are not asked for while the sign-in is dead: the server would refuse. Filling a box has run
+    // whatever the card does on its first draw, so a request it was going to make then has been made.
+    expect(sent('GET', '/integrations/grimmory/libraries').length).toBe(0)
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByText('Connected')).toBeTruthy()
+    // "Connected" is drawn before the libraries are asked for, so the count waits for the list they bring.
+    await screen.findByLabelText('Books')
     expect(sent('PUT', '/integrations/grimmory')[0].body).toEqual({ address: 'https://grimmory.example.com', username: 'aro', password: 'new-secret' })
-    // The libraries are not asked for while the sign-in is dead: the server would refuse.
     expect(sent('GET', '/integrations/grimmory/libraries').length).toBe(1)
   })
 
