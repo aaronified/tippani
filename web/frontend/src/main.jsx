@@ -6,6 +6,9 @@ import { createRoot } from 'react-dom/client'
 // subset is only downloaded when a codepoint in its range is drawn.
 import '@fontsource/noto-serif-bengali/400.css'
 import '@fontsource/noto-serif-bengali/600.css'
+// 700 is what <b> and a heading's bold ask for. Without it a bold Bengali word is drawn semibold and reads as
+// plain beside a bold Latin one (W-279).
+import '@fontsource/noto-serif-bengali/700.css'
 // The ebook faces Libron, Atkinson Hyperlegible and Literata, self-hosted (ADR-0969).
 import './fonts/builtin.css'
 import './index.css'
