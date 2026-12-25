@@ -335,3 +335,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: merged tippani-app#440 (e9452ec6; the 12 approved app items). ADR-0151 used, next free 0152. Stopped three flutter_tester processes left by earlier fixers. Next free: A-291, W-323.
 - 2026-12-25: merged tippani#246 (43bc6810; the 8 approved server items). All 21 approved items are done. Next free: A-291, W-328.
 - 2026-12-25: merged tippani-app#442 (A-282, A-283, A-285, A-286, A-290). ADR-0152 used, next free 0153. Server fixer still on tippani#245 and #247.
+- 2026-12-25: merged tippani-app#443 (W-317). tippani#243 closed. App lane free; no app bug left that does not need the owner. Server fixer still on #245 and #247.
