@@ -3456,7 +3456,6 @@ settings.abs.never = এখনও সিঙ্ক হয়নি। প্র�
 settings.abs.linked.one = 1টি বই যুক্ত
 settings.abs.linked.other = {n}টি বই যুক্ত
 settings.abs.syncing = এখন সিঙ্ক হচ্ছে।
-settings.abs.job.link = কাজের তালিকায় দেখুন
 settings.abs.last.failed = শেষ সিঙ্ক শেষ হয়নি: {message}
 settings.abs.ago.now = এইমাত্র
 settings.abs.ago.minutes = {n} মিনিট আগে
