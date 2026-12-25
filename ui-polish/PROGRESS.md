@@ -161,8 +161,8 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#201 | Settings leftovers after #168 | medium | closed (tippani#223) |
 | tippani#202 | Flaky tests seen in CI | low | open: only W-239, needs the owner (rest in tippani#227) |
 | tippani#204 | Sign-in and Bengali leftovers after #169 | medium | closed (tippani#229) |
-| tippani#206 | Chips and seed leftovers after #176 | medium | open |
-| tippani#208 | English literals and picker wording left after #178 | medium | open |
+| tippani#206 | Chips and seed leftovers after #176 | medium | closed (tippani#231) |
+| tippani#208 | English literals and picker wording left after #178 | medium | open: W-255, W-256 need the owner (rest in tippani#231) |
 | tippani#210 | Games in Statistics, filter headings, large-type leftovers after #180 | medium | open |
 | tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open |
 | tippani#230 | Leftovers after #204: small Bengali labels, silent sign-on failures, squeezed search box (W-291..W-295) | medium | open |
@@ -268,3 +268,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#417 merged (4aebd265): A-171, A-172; tippani-app#360 and #361 closed. Filed tippani-app#418. App fixer started on tippani-app#368, #370, #372. Next free: W-291, A-262, ADR-0147. Waiting on the owner: A-156, A-165, W-239 (each needs an existing test changed).
 - 2026-12-25: tippani#229 merged (da832c2a): W-242..W-248; tippani#204 closed. Filed tippani#230. Server fixer started on tippani#206 and #208. Next free: W-296, A-262, ADR-0147.
 - 2026-12-25: tippani-app#419 merged (cb7ee87b): A-180, A-182..A-184, A-187, A-190. Blocked by existing tests: A-181, A-185, A-186 (bulk sheet), A-188, A-189 (with A-156, A-165, W-239). Filed tippani-app#420. App fixer started on tippani-app#420, #374, #376, #378. Next free: W-296, A-265, ADR-0147.
+- 2026-12-25: tippani#231 merged: W-249..W-254; tippani#206 closed. W-255, W-256 blocked by existing tests. Asked the owner to approve test changes for A-156, A-165, A-181, A-185, A-186, A-188, A-189, W-239 (no answer yet).
