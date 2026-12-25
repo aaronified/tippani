@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { json, errText } from './api.js'
 import { Card, ErrorText, Field, GhostButton, IconKey, IconLogout, IconSwitchUser, InfoDot, MonoLabel, NameInput, StickerButton, toast } from './ui.jsx'
-import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey, signOnProblemHere } from './secret.js'
+import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey, signOnLinkedHere, signOnProblemHere } from './secret.js'
 import { t, tNodes } from './i18n.js'
 import { UserAvatar } from './avatar.jsx'
 
@@ -302,9 +302,13 @@ function MaintenanceCard() {
 export function Profile({ user, onUser, logout }) {
   // Read as the page first draws: the shell rewrites the address without its query straight after.
   const [signOnRefusal] = useState(signOnProblemHere)
+  const [justLinked] = useState(signOnLinkedHere)
   return (
     <div className="screen-top space-y-5">
       {signOnRefusal && <Card pad="p-5"><ErrorText>{t(signOnRefusal.key, signOnRefusal.vars)}</ErrorText></Card>}
+      {justLinked && user?.oidc_linked && user?.oidc && (
+        <Card pad="p-5"><p role="status" className="text-sm">{t('account.sso.linked', { name: user.oidc.name })}</p></Card>
+      )}
       <Card pad="p-5"><NameForm user={user} onUser={onUser} /></Card>
       {/* Session: switching accounts and logging out. */}
       <Card pad="p-5">

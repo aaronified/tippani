@@ -7,7 +7,7 @@ It is generated from the glossary catalogue, `web/frontend/scripts/glossary/cata
 when a component has no entry, so a rename or a new control updates this page or fails the build. Each entry names the file
 that defines it.
 
-210 entries in 20 sections.
+210 entries in 19 sections.
 
 ## Shell
 
@@ -850,6 +850,82 @@ A box that fades at whichever end still has content, and the fade is the **only*
  
 **Press-and-drag comes with it.** `overflow` alone is a touch-only affordance — a plain mouse has no sideways gesture — so the box also follows a press, with a drag past 3px swallowing the click that ends it, so pulling a row along never opens what you let go on. The listeners sit on the box and use pointer capture rather than on the document: nothing in the app listens at rest. *(This demo sets the attribute by hand so the fade is visible standing still; in the app the hook computes it.)*
 
+### FilterChip · search scopes (1.11.2)
+
+*Defined in:* FilterChip — ui.jsx · SCOPES — SearchPage.jsx · .tp-filter-chip.has-btn-icon — index.css
+
+Six controls above a search box, which on a 320px phone is six words that do not fit. Both rows above are the same markup under the two values of `html[data-labels="off"]` — see **Button labels** for the mechanism, which this reuses rather than restating. 
+ 
+**Books, Movies and Quotes borrow their own tabs' glyphs**, so a scope looks like the screen it searches. The two quote kinds with no tab to borrow from are the release's two new drawings: **IconHighlight**, a page with a marker's nib — deliberately not a page with three lines of text, which is IconDetails and means a record card — and **IconDialogue**, two bubbles, told apart from IconQuote by the *count* rather than by any detail: one bubble carrying filled quote marks is a quotation, two bubbles are an exchange. The scope row is the one place both are on screen at once, and there they are the two things they look like. 
+ 
+**All keeps its word** at every width (`keepLabel`, and therefore no `has-btn-icon`, or it would be crushed to a glyph's width with its words still inside). It is the default scope and the way back from a narrowed search — not something to have had to learn a glyph for. A collapsible chip also carries its own **Tooltip**: with the words clipped, the bubble is the only label left, and a phone is exactly where the clipping happens.
+
+### Button labels (1.6.0 · filter chips 1.11.2)
+
+*Defined in:* html[data-labels] &#183; theme.js (applyLabels / labelsPref) &#183; .btn-label / .btn-label-fixed / .has-btn-icon &#8212; index.css &#183; LabelDensity &#8212; Settings.jsx
+
+A button given an `icon` prop renders a **.btn-icon** glyph and wraps its words in **.btn-label**, and one CSS rule under `html[data-labels="off"]` clips that span &#8212; so a whole row collapses to glyphs with no JavaScript at any call site. 
+ 
+**Clipped, not display:none.** The words stay in the accessibility tree, so an icon-only row still reads as "Edit fields, Move to" rather than two unnamed buttons, and no `aria-label` has to be bolted on and then kept in sync with visible text that might change. Every glyph also still names itself on hover, on focus, and on a 500ms long press. 
+ 
+**What is allowed to collapse.** Only a button that opts in. `keepLabel` is the opt-out and works by having *no rule at all* &#8212; primary submits and destructive confirms take it, because a glyph is something you have to have learned already and "delete everything on this server" is not a thing to find out by trying. Note which condition sets `has-btn-icon`, the class that squares a collapsed button to 44px: it is `icon && !keepLabel`, marking a button whose words *can* disappear rather than one that merely has a glyph. Set on the wrong condition &#8212; as it was, briefly &#8212; a keepLabel button carrying an icon is crushed to icon width with its words still rendered inside it. 
+ 
+**The setting** sits in Appearance beside the two cover-size sliders and, like them, is device-local rather than per-account: how much room a row of buttons has is a property of the screen you are looking at, not of the reader. Auto resolves against the same 768px breakpoint the CSS uses &#8212; words on a desktop, glyphs on a phone &#8212; and the override works in both directions, because both are real. 
+ 
+**Filter chips answer the same question (1.11.2).** **FilterChip** renders the identical two spans, so the one clip rule already serves it &#8212; which is exactly why `html[data-labels="off"] .btn-label` is *not* scoped to `.tp-btn`. A chip row that collapsed on its own measured width, or behind a media query of its own, would look identical the day it landed and disagree with every button in the app the day either was touched. All a chip needs of its own is the shape: 34px rather than a button's 44, because a chip is 34 at rest and squaring it taller would make the search screen's scope row stand higher than the controls beside it &#8212; and 44 inside the phone block, where the chips are already at thumb size and a 34×44 glyph is not a square. **keepLabel** works on a chip as it does on a button, and search's **All** takes it: the default scope and the way back from a narrowed search is not something to have had to learn a glyph for.
+
+### InfoDot
+
+*Defined in:* InfoDot — ui.jsx · `.info-dot`
+
+A 16px circled *i* carrying the paragraph that used to sit under the control. It is a real ``, not a hoverable span: on a phone there is no hover, which quietly made "move it into an info dot" a non-answer on the device this app is built for. A transparent `::after` grows the tap target to 30px without moving any neighbouring text, and the click `preventDefault`s — these sit inside rows and labels that are themselves clickable, and asking for help must never also trigger the thing behind it. Second chip shows the open state. 
+ 
+**How it opens, since 1.4.2.** On a pointer device, **hovering** opens it and moving away closes it: an explanation should cost a glance, not a click and then a dismissal. A **click pins** it, and a pinned popover stays until it is clicked again, because text you want to re-read or select must not evaporate when the mouse drifts. Reaching across the 12px gap into the card keeps it open — there is a 140ms grace period the card itself cancels, or the thing you were reaching for would close as you reached. On touch, a tap toggles, and every touch-opened popover behaves as pinned, since a tap is the only thing it has. An unpinned popover gets no click-catcher behind it, so a hover-opened card never swallows a click aimed at the page underneath. 
+ 
+**And it carries no tooltip.** It had one until 1.4.2 — the dot's hover label read "About ISBN" — which on a phone was two mechanisms answering the same question: hold the dot to be told it explains the ISBN, tap it to be told what an ISBN is. The first is a label for a control whose entire content is a label. It only confused people.
+
+### InfoPopover
+
+*Defined in:* InfoPopover — ui.jsx · `.info-pop` / `.info-pop-anchored` / `.info-pop-centred`
+
+What an info dot opens, and deliberately **not** the full-screen help sheet — that is right for a screen's whole glossary and absurd for one sentence. On a pointer device it is **anchored** to the dot: below it, flipped above when the bottom of the window is nearer, clamped inside the viewport, with a caret at the dot's own centre (`--caret-x`) because several dots often sit within a few pixels of each other and "which one was that" is a real question. On a phone it is a **compact centred card** over a scrim — a 40px anchor on a 360px screen gives no useful direction, and the finger is already covering it. Repositions on scroll in any ancestor, not just the window, since these live inside scrollable cards and sheets.
+
+### Help button
+
+*Defined in:* HelpButton / PageHelp — ui.jsx + help.jsx · `.help-btn`
+
+A 44px "?" in the **top bar**, matching `IconButton` and `.tp-btn`'s minimum so it never reads as the odd control in a row. It opens the help panel for whichever screen you are on, resolved from the route (see `helpScreen` in App.jsx). It was drawn per screen until 1.4.1 — eleven call sites, in each page's own header — which made it a property of eleven pages instead of one thing in one place, and on a phone it competed for the single row a page title also needs. Two exceptions remain, both because the shell bar is not there: the **work-detail** screens put it in their ⋯ menu (that phone bar already carries a back arrow, a filter, a ＋ and a ⋯ , and a fifth 44px control would leave a book title about eighty pixels to live in), and the full-screen **Profile** page carries its own. In the phone bars it drops its ring and lets the glyph carry the affordance.
+
+### Help panel
+
+*Defined in:* HelpList / HelpSheet — ui.jsx · `.help-list` / `.help-row` / `.help-row-icon`; copy in help.jsx
+
+One row per control: the screen's own glyph, the control's name, and what it does. The copy lives in **one registry keyed by screen** (`help.jsx`) rather than beside each component, so a control explained in one place cannot contradict itself in another — and each screen's list has the shell's own controls (☰ · ＋ · Search · the bottom bar · the avatar chip) appended, so the phone bars are explained wherever you happen to ask. Full-screen on a phone, a centred dialog on desktop: unlike a single-sentence info dot, a twelve-row list earns the whole viewport.
+
+### InlineField
+
+*Defined in:* InlineField — ui.jsx · `.inline-field` / `.inline-field-value` / `.field-icon-btn`
+
+Read at rest, edit in place. Every field that used to live in a modal behind an *Edit* button and save with a *Save* one: the value reads as plain text with a pencil beside it, the pencil swaps in an input with ✓ / ✕ discs, and ✓ saves **that one field**. A blank shows its placeholder in italic `--faint` rather than an empty row. Two details that matter: **Enter does not save when the editor is a token list** (Enter is how you add a genre, and committing on it would close the row on your first tag), and a **failed save keeps the editor open with your text intact** — closing first is snappier and throws away what you typed the moment the request fails. Discs are 34px on desktop, 42px on a phone. Rows holding a **name or a title** (`nameCase`) capitalise the first letter of each word *as you type*, so the row saves the string you can see — and only ever promote, never lower-casing what you typed, so "McEwan" and "eBay" survive where the genre rule would return "Mcewan" and "Ebay". Re-case a word by hand and the field stops correcting you for the rest of that edit, which is what keeps "bell hooks" typeable. A row can also read as something other than its stored value: the **TMDB / TheTVDB id** rows show a link to the record they name rather than a bare number, while still editing as one — they spent a release read-only, on the reasoning that an id is written by picking a match, until it became clear a title search cannot tell two films of the same name apart and typing the id is the only way to say which you meant. The **IMDb id** joined them in 1.14.2 and is the odd one of the three: nothing is FETCHED with it, because IMDb has no public API. It is stored as `tt0111161` rather than as a number — the leading zeros are part of it, so a numeric column would give back a URL that 404s — and it accepts a pasted URL, because copying an address bar is how anybody actually gets one. A TMDB fetch fills it in from the `external_ids` appendix that rides along on the call the credits already needed, so it costs no extra request; a re-sync that finds none leaves a hand-typed one alone, since a supplier is the authority on what it knows and never on what it does not.
+
+### Metadata merge (Details → Fetch metadata)
+
+*Defined in:* MergeScreen — WorkDetails.jsx · `.merge-row` / `.merge-check` / `.merge-old` / `.merge-new`
+
+The answer to "it fetched metadata and clobbered my author". A chosen match is no longer *applied*, it is **proposed**: every field it would change, yours and theirs, with a toggle you own. Fields you have nothing in are **ticked for you** — filling a blank is never a loss; anything already filled starts **unticked**, because overwriting what you typed is, so it asks first. Rows that would change nothing are not shown at all. Stacked rather than columned: the phone is the first target and two ~150px columns of prose turn a description into a ribbon. The old value strikes through only *while* its row is taken — that is the moment it is actually about to be replaced.
+
+### ReadingBadge (redrawn 1.4.0)
+
+*Defined in:* ReadingBadge — ui.jsx · `.reading-badge`
+
+The open book / play triangle on a work you are part-way through. It used to be a bare blue glyph carrying a dark blur halo, which is the trick that fails at exactly the size it mattered: a halo is a soft gradient, so at the ~18px a phone cover gives it, it ate the thin strokes it existed to protect and the mark read as a smudge on anything but plain artwork. Now it is an **opaque disc** in the shelf blue with a white glyph and a hard rim — contrast from an edge that does not scale away, legible over busy art and pale art alike, and consistent with every other coloured chip instead of being the one thing with a glow. The rim flips light in dark mode, or a dark edge vanishes against a dark cover. 22px, growing to 24px on phones where covers shrink and this is the only in-progress signal.
+
+### Textured nav surfaces
+
+*Defined in:* `.drawer::before` / `.mobile-dock::before` — index.css
+
+The two nav surfaces a phone actually touches — the ☰ drawer and the floating bottom bar — were the last bare ones in the app: every card, button, toggle thumb and select thumb already wears a tile, and these two read as plastic beside them. They take the **shell** material (wood on paper, brushed metal on film), the same tile the nav toggle's thumb wears, not the card material — the shell is a different substance from the things sitting on it. Same recipe as `.hand-card`: `isolation:isolate` plus a `z-index:-1` `::before`, so the grain sits above the surface's own background and below its content, and the blend flips to `screen` in dark mode where multiplying a grey tile just makes mud.
+
 ## People
 
 Authors and actors are clickable everywhere (`people.jsx`). Clicking a name opens a **redirect link menu** of that person's external reference pages — IMDb · TMDB · TheTVDB · Wikipedia · Open Library — auto-fetched on first open; bio/photo details sit behind a secondary view. The Metadata tab's **People console** manages the links in bulk.
@@ -1198,86 +1274,6 @@ Every level is a legal stopping point: pick a year and you have a year, carry on
 *Defined in:* dialogues.season / dialogues.episode — migration 0025
 
 A film is one runtime, so a timestamp locates a line completely. A show is not: `01:12:40` says nothing without the episode it is 01:12:40 *of*. Shows only, and **null** is the only "unset" — **season 0 is a real season**, the specials strand, so S0E1 has to be storable and distinguishable from "no episode recorded". A season with no episode is fine; an episode with no season is refused, because it cannot be ordered against a numbered season. Sort order is season, episode, timestamp, id — with specials first and un-episoded lines last. Two occurrences of a recurring line in different episodes are **two quotes**, not one, since the occasion is part of what identifies a line.
-
-## Pending imports (1.2.0)
-
-Every import parses into a holding area and stays there — indefinitely, across sessions, books and films mixed together — until it is explicitly approved.
-
-### FilterChip · search scopes (1.11.2)
-
-*Defined in:* FilterChip — ui.jsx · SCOPES — SearchPage.jsx · .tp-filter-chip.has-btn-icon — index.css
-
-Six controls above a search box, which on a 320px phone is six words that do not fit. Both rows above are the same markup under the two values of `html[data-labels="off"]` — see **Button labels** for the mechanism, which this reuses rather than restating. 
- 
-**Books, Movies and Quotes borrow their own tabs' glyphs**, so a scope looks like the screen it searches. The two quote kinds with no tab to borrow from are the release's two new drawings: **IconHighlight**, a page with a marker's nib — deliberately not a page with three lines of text, which is IconDetails and means a record card — and **IconDialogue**, two bubbles, told apart from IconQuote by the *count* rather than by any detail: one bubble carrying filled quote marks is a quotation, two bubbles are an exchange. The scope row is the one place both are on screen at once, and there they are the two things they look like. 
- 
-**All keeps its word** at every width (`keepLabel`, and therefore no `has-btn-icon`, or it would be crushed to a glyph's width with its words still inside). It is the default scope and the way back from a narrowed search — not something to have had to learn a glyph for. A collapsible chip also carries its own **Tooltip**: with the words clipped, the bubble is the only label left, and a phone is exactly where the clipping happens.
-
-### Button labels (1.6.0 · filter chips 1.11.2)
-
-*Defined in:* html[data-labels] &#183; theme.js (applyLabels / labelsPref) &#183; .btn-label / .btn-label-fixed / .has-btn-icon &#8212; index.css &#183; LabelDensity &#8212; Settings.jsx
-
-A button given an `icon` prop renders a **.btn-icon** glyph and wraps its words in **.btn-label**, and one CSS rule under `html[data-labels="off"]` clips that span &#8212; so a whole row collapses to glyphs with no JavaScript at any call site. 
- 
-**Clipped, not display:none.** The words stay in the accessibility tree, so an icon-only row still reads as "Edit fields, Move to" rather than two unnamed buttons, and no `aria-label` has to be bolted on and then kept in sync with visible text that might change. Every glyph also still names itself on hover, on focus, and on a 500ms long press. 
- 
-**What is allowed to collapse.** Only a button that opts in. `keepLabel` is the opt-out and works by having *no rule at all* &#8212; primary submits and destructive confirms take it, because a glyph is something you have to have learned already and "delete everything on this server" is not a thing to find out by trying. Note which condition sets `has-btn-icon`, the class that squares a collapsed button to 44px: it is `icon && !keepLabel`, marking a button whose words *can* disappear rather than one that merely has a glyph. Set on the wrong condition &#8212; as it was, briefly &#8212; a keepLabel button carrying an icon is crushed to icon width with its words still rendered inside it. 
- 
-**The setting** sits in Appearance beside the two cover-size sliders and, like them, is device-local rather than per-account: how much room a row of buttons has is a property of the screen you are looking at, not of the reader. Auto resolves against the same 768px breakpoint the CSS uses &#8212; words on a desktop, glyphs on a phone &#8212; and the override works in both directions, because both are real. 
- 
-**Filter chips answer the same question (1.11.2).** **FilterChip** renders the identical two spans, so the one clip rule already serves it &#8212; which is exactly why `html[data-labels="off"] .btn-label` is *not* scoped to `.tp-btn`. A chip row that collapsed on its own measured width, or behind a media query of its own, would look identical the day it landed and disagree with every button in the app the day either was touched. All a chip needs of its own is the shape: 34px rather than a button's 44, because a chip is 34 at rest and squaring it taller would make the search screen's scope row stand higher than the controls beside it &#8212; and 44 inside the phone block, where the chips are already at thumb size and a 34×44 glyph is not a square. **keepLabel** works on a chip as it does on a button, and search's **All** takes it: the default scope and the way back from a narrowed search is not something to have had to learn a glyph for.
-
-### InfoDot
-
-*Defined in:* InfoDot — ui.jsx · `.info-dot`
-
-A 16px circled *i* carrying the paragraph that used to sit under the control. It is a real ``, not a hoverable span: on a phone there is no hover, which quietly made "move it into an info dot" a non-answer on the device this app is built for. A transparent `::after` grows the tap target to 30px without moving any neighbouring text, and the click `preventDefault`s — these sit inside rows and labels that are themselves clickable, and asking for help must never also trigger the thing behind it. Second chip shows the open state. 
- 
-**How it opens, since 1.4.2.** On a pointer device, **hovering** opens it and moving away closes it: an explanation should cost a glance, not a click and then a dismissal. A **click pins** it, and a pinned popover stays until it is clicked again, because text you want to re-read or select must not evaporate when the mouse drifts. Reaching across the 12px gap into the card keeps it open — there is a 140ms grace period the card itself cancels, or the thing you were reaching for would close as you reached. On touch, a tap toggles, and every touch-opened popover behaves as pinned, since a tap is the only thing it has. An unpinned popover gets no click-catcher behind it, so a hover-opened card never swallows a click aimed at the page underneath. 
- 
-**And it carries no tooltip.** It had one until 1.4.2 — the dot's hover label read "About ISBN" — which on a phone was two mechanisms answering the same question: hold the dot to be told it explains the ISBN, tap it to be told what an ISBN is. The first is a label for a control whose entire content is a label. It only confused people.
-
-### InfoPopover
-
-*Defined in:* InfoPopover — ui.jsx · `.info-pop` / `.info-pop-anchored` / `.info-pop-centred`
-
-What an info dot opens, and deliberately **not** the full-screen help sheet — that is right for a screen's whole glossary and absurd for one sentence. On a pointer device it is **anchored** to the dot: below it, flipped above when the bottom of the window is nearer, clamped inside the viewport, with a caret at the dot's own centre (`--caret-x`) because several dots often sit within a few pixels of each other and "which one was that" is a real question. On a phone it is a **compact centred card** over a scrim — a 40px anchor on a 360px screen gives no useful direction, and the finger is already covering it. Repositions on scroll in any ancestor, not just the window, since these live inside scrollable cards and sheets.
-
-### Help button
-
-*Defined in:* HelpButton / PageHelp — ui.jsx + help.jsx · `.help-btn`
-
-A 44px "?" in the **top bar**, matching `IconButton` and `.tp-btn`'s minimum so it never reads as the odd control in a row. It opens the help panel for whichever screen you are on, resolved from the route (see `helpScreen` in App.jsx). It was drawn per screen until 1.4.1 — eleven call sites, in each page's own header — which made it a property of eleven pages instead of one thing in one place, and on a phone it competed for the single row a page title also needs. Two exceptions remain, both because the shell bar is not there: the **work-detail** screens put it in their ⋯ menu (that phone bar already carries a back arrow, a filter, a ＋ and a ⋯ , and a fifth 44px control would leave a book title about eighty pixels to live in), and the full-screen **Profile** page carries its own. In the phone bars it drops its ring and lets the glyph carry the affordance.
-
-### Help panel
-
-*Defined in:* HelpList / HelpSheet — ui.jsx · `.help-list` / `.help-row` / `.help-row-icon`; copy in help.jsx
-
-One row per control: the screen's own glyph, the control's name, and what it does. The copy lives in **one registry keyed by screen** (`help.jsx`) rather than beside each component, so a control explained in one place cannot contradict itself in another — and each screen's list has the shell's own controls (☰ · ＋ · Search · the bottom bar · the avatar chip) appended, so the phone bars are explained wherever you happen to ask. Full-screen on a phone, a centred dialog on desktop: unlike a single-sentence info dot, a twelve-row list earns the whole viewport.
-
-### InlineField
-
-*Defined in:* InlineField — ui.jsx · `.inline-field` / `.inline-field-value` / `.field-icon-btn`
-
-Read at rest, edit in place. Every field that used to live in a modal behind an *Edit* button and save with a *Save* one: the value reads as plain text with a pencil beside it, the pencil swaps in an input with ✓ / ✕ discs, and ✓ saves **that one field**. A blank shows its placeholder in italic `--faint` rather than an empty row. Two details that matter: **Enter does not save when the editor is a token list** (Enter is how you add a genre, and committing on it would close the row on your first tag), and a **failed save keeps the editor open with your text intact** — closing first is snappier and throws away what you typed the moment the request fails. Discs are 34px on desktop, 42px on a phone. Rows holding a **name or a title** (`nameCase`) capitalise the first letter of each word *as you type*, so the row saves the string you can see — and only ever promote, never lower-casing what you typed, so "McEwan" and "eBay" survive where the genre rule would return "Mcewan" and "Ebay". Re-case a word by hand and the field stops correcting you for the rest of that edit, which is what keeps "bell hooks" typeable. A row can also read as something other than its stored value: the **TMDB / TheTVDB id** rows show a link to the record they name rather than a bare number, while still editing as one — they spent a release read-only, on the reasoning that an id is written by picking a match, until it became clear a title search cannot tell two films of the same name apart and typing the id is the only way to say which you meant. The **IMDb id** joined them in 1.14.2 and is the odd one of the three: nothing is FETCHED with it, because IMDb has no public API. It is stored as `tt0111161` rather than as a number — the leading zeros are part of it, so a numeric column would give back a URL that 404s — and it accepts a pasted URL, because copying an address bar is how anybody actually gets one. A TMDB fetch fills it in from the `external_ids` appendix that rides along on the call the credits already needed, so it costs no extra request; a re-sync that finds none leaves a hand-typed one alone, since a supplier is the authority on what it knows and never on what it does not.
-
-### Metadata merge (Details → Fetch metadata)
-
-*Defined in:* MergeScreen — WorkDetails.jsx · `.merge-row` / `.merge-check` / `.merge-old` / `.merge-new`
-
-The answer to "it fetched metadata and clobbered my author". A chosen match is no longer *applied*, it is **proposed**: every field it would change, yours and theirs, with a toggle you own. Fields you have nothing in are **ticked for you** — filling a blank is never a loss; anything already filled starts **unticked**, because overwriting what you typed is, so it asks first. Rows that would change nothing are not shown at all. Stacked rather than columned: the phone is the first target and two ~150px columns of prose turn a description into a ribbon. The old value strikes through only *while* its row is taken — that is the moment it is actually about to be replaced.
-
-### ReadingBadge (redrawn 1.4.0)
-
-*Defined in:* ReadingBadge — ui.jsx · `.reading-badge`
-
-The open book / play triangle on a work you are part-way through. It used to be a bare blue glyph carrying a dark blur halo, which is the trick that fails at exactly the size it mattered: a halo is a soft gradient, so at the ~18px a phone cover gives it, it ate the thin strokes it existed to protect and the mark read as a smudge on anything but plain artwork. Now it is an **opaque disc** in the shelf blue with a white glyph and a hard rim — contrast from an edge that does not scale away, legible over busy art and pale art alike, and consistent with every other coloured chip instead of being the one thing with a glow. The rim flips light in dark mode, or a dark edge vanishes against a dark cover. 22px, growing to 24px on phones where covers shrink and this is the only in-progress signal.
-
-### Textured nav surfaces
-
-*Defined in:* `.drawer::before` / `.mobile-dock::before` — index.css
-
-The two nav surfaces a phone actually touches — the ☰ drawer and the floating bottom bar — were the last bare ones in the app: every card, button, toggle thumb and select thumb already wears a tile, and these two read as plastic beside them. They take the **shell** material (wood on paper, brushed metal on film), the same tile the nav toggle's thumb wears, not the card material — the shell is a different substance from the things sitting on it. Same recipe as `.hand-card`: `isolation:isolate` plus a `z-index:-1` `::before`, so the grain sits above the surface's own background and below its content, and the blend flips to `screen` in dark mode where multiplying a grey tile just makes mud.
 
 ## The bin (1.8.0 · a page of its own 1.11.2)
 

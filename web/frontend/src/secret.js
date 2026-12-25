@@ -74,9 +74,10 @@ const SIGN_ON_PROBLEMS = {
   'the sign-in expired; try again': 'error.signin.sso.expired',
   "the provider's answer could not be verified": 'error.signin.sso.unverified',
   'that identity is already linked to another account': 'error.signin.sso.taken',
-  'no account is linked to this identity; sign in with a password and link it from Profile': 'error.signin.sso.no-account',
+  'no account is linked to this identity; sign in with a password, then open /api/auth/oidc/login?link=1': 'error.signin.sso.no-account',
   'too many attempts; try again later': 'error.signin.too-many',
   'too many sign-ins in progress; try again shortly': 'error.signin.too-many',
+  'single sign-on failed on the server; try again': 'error.signin.sso.server',
 }
 
 export function signOnProblem(words) {
@@ -92,6 +93,12 @@ export function signOnProblem(words) {
 // /profile (W-292).
 export const signOnProblemHere = () =>
   signOnProblem(new URLSearchParams(globalThis.location?.search || '').get('oidc_error') || '')
+
+// signOnLinkedHere — whether this page's address says an account link was just
+// made (W-305). Anybody can write an address, so Profile also asks the account
+// whether it is linked.
+export const signOnLinkedHere = () =>
+  new URLSearchParams(globalThis.location?.search || '').get('oidc_linked') === '1'
 
 // restoreProblemKey — why a restore on the first-run screen was refused, by the
 // status and, where one status covers several refusals, the server's words.

@@ -286,7 +286,10 @@ func (s *Server) statsBreakdown(uid int64) (map[string]statsKind, error) {
 		series.work(mr.series, key)
 		for _, d := range metadata.SplitCredits(mr.director, seps) {
 			makers.work(d, key)
-			people.work(d, key)
+			// A game's maker is a studio, which is not a person (W-296).
+			if mr.mediaType != "game" {
+				people.work(d, key)
+			}
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -337,7 +340,7 @@ func (s *Server) statsBreakdown(uid int64) (map[string]statsKind, error) {
 		// counting the same line under both of his credits would give him twice
 		// the quotes he has — the one place where merging the roles can double
 		// count, because a dialogue is the only quote that carries two.
-		for _, name := range distinctCredits(seps, mr.director, actor) {
+		for _, name := range distinctCredits(seps, personMaker(mr.mediaType, mr.director), actor) {
 			people.quote(name, key, status)
 		}
 	}
@@ -498,6 +501,15 @@ func (s *Server) timelineYears(uid int64) ([]yearBucket, error) {
 	return out, rows.Err()
 }
 
+// personMaker is a screen work's director credit where it names people, and
+// nothing for a game, whose credit is its studio.
+func personMaker(mediaType, director string) string {
+	if mediaType == "game" {
+		return ""
+	}
+	return director
+}
+
 // favouritePerson is the person whose quotes you have hearted most.
 //
 // Not derivable from the breakdown: tallyMap counts quotes and recall states and
@@ -549,18 +561,18 @@ func (s *Server) favouritePerson(uid int64, seps metadata.CreditSeps) (*statsTop
 
 	// A dialogue carries two, and they can be the same person.
 	rows, err := s.Store.DB.Query(`
-		SELECT COALESCE(m.director, ''), COALESCE(d.actor, '')
+		SELECT m.media_type, COALESCE(m.director, ''), COALESCE(d.actor, '')
 		  FROM dialogues d JOIN movies m ON m.id = d.movie_id
 		 WHERE m.user_id = ? AND d.favorite = 1`, uid)
 	if err != nil {
 		return nil, err
 	}
 	for rows.Next() {
-		var director, actor string
-		if err := rows.Scan(&director, &actor); err != nil {
+		var mediaType, director, actor string
+		if err := rows.Scan(&mediaType, &director, &actor); err != nil {
 			continue
 		}
-		for _, name := range distinctCredits(seps, director, actor) {
+		for _, name := range distinctCredits(seps, personMaker(mediaType, director), actor) {
 			add(name)
 		}
 	}

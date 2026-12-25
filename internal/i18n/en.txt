@@ -928,8 +928,9 @@ error.signin.sso.expired = The sign-in expired. Try again.
 error.signin.sso.unverified = The sign-on provider’s answer could not be verified.
 error.signin.sso.refused = The sign-on provider refused: {code}
 error.signin.sso.taken = That sign-on identity is already linked to another account.
-error.signin.sso.no-account = No account is linked to this sign-on identity. Sign in with a password, then link it from Profile.
+error.signin.sso.no-account = No account is linked to this sign-on identity. To link yours, sign in with your password, then open this server’s address followed by /api/auth/oidc/login?link=1 in the same browser.
 error.signin.sso.failed = Single sign-on did not work. Try again.
+error.signin.sso.server = Single sign-on failed because of a problem on the server. Try again.
 shell.password.temporary.title = Choose your own password
 shell.password.temporary.prose = An admin set the password you signed in with. Pick one only you know to open your library.
 # The toast on a successful login. {name} is the account's username.
@@ -1513,7 +1514,7 @@ anthologies.fill.blocked = Choose which one.
 anthologies.fill.pick.placeholder = start typing
 anthologies.fill.all.label = Everything in the library
 anthologies.fill.book.label = A book
-anthologies.fill.movie.label = A film or show
+anthologies.fill.movie.label = A film, show or game
 anthologies.fill.tag.label = A tag
 anthologies.fill.author.label = An author
 anthologies.fill.colour.label = A colour
@@ -1701,12 +1702,8 @@ anthologies.delete.confirm.title = Delete {title}?
 anthologies.delete.confirm.body = The introduction and the notes on its {n} {noun} are deleted. The quotes themselves stay where they are.
 anthologies.delete.confirm.note = This cannot be undone.
 
-# THE ADD-TO-ANTHOLOGY SHEET, opened from the selection bar on three different
-# screens, so common.* rather than anthologies.*.
-common.anthology.add.title.one = Add this quote
-common.anthology.add.title.other = Add {n} quotes
-common.anthology.add.body.one = It goes to the end of the anthology. The quote itself does not move.
-common.anthology.add.body.other = All {n} go to the end of the anthology. The quotes themselves do not move.
+# THE ADD-TO-ANTHOLOGY SHEET, opened from a work's menu and from search results,
+# so common.* rather than anthologies.*.
 # THE BOX FINDS ONE OR MAKES ONE, so there is no longer an empty state to write:
 # `common.anthology.add.empty` used to name the Anthologies screen and the switch
 # that reveals it, because with no anthologies a closed list had nothing to offer
@@ -2285,9 +2282,11 @@ error.validate.target-required = Pick a book, film or show
 error.validate.season-required = An episode needs its season
 
 error.lookup.failed = lookup failed
-# The server's two sentences for a lookup that failed, said again here so they follow the language.
+# The server's sentences for a lookup that failed, said again here so they follow the language.
 error.lookup.retry = lookup failed — try again in a moment
 error.lookup.quota = Google Books' shared quota is used up — add a free key in Metadata › Sources
+error.lookup.books-quota = Google Books' free shared quota is used up for today, and Open Library had no match. Add your own free Google Books API key in Metadata › Sources — it's instant and gives you a private quota.
+error.lookup.books-key = Your Google Books API key was rejected or is out of quota, and Open Library had no match. Check the key in Metadata › Sources.
 error.add.book = could not add book
 error.add.title = could not add title
 error.enrich.title = could not enrich that title
@@ -2347,7 +2346,7 @@ search.field.favourite.label = Favourite
 search.field.note.label = Has a note
 search.field.wishlist.label = On the wishlist
 search.field.book.label = Book
-search.field.movie.label = Film or show
+search.field.movie.label = Film, show or game
 # The dropdown's "show me another five" row.
 search.box.more.label = More ({n})
 # A facet already applied, as a removable pill.
@@ -2855,6 +2854,8 @@ account.switch.password.label = Password
 account.switch.submit = Sign in
 account.switch.busy = Switching…
 
+# Shown on Profile when a reader has just linked their account to the single sign-on provider. {name} is its name.
+account.sso.linked = Linked to {name}. You can sign in with either.
 account.logout.title = Log out
 account.logout.info.title = Log out
 account.logout.info.body = Signs out this browser only. Other browsers stay signed in.

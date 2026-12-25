@@ -260,7 +260,7 @@ function ReverifyItemCard({ item, open, onToggleOpen, approvals, onToggleField, 
           <NameScroll className="min-w-0 font-semibold" style={{ fontFamily: 'var(--font-quote-base)', fontWeight: 'var(--font-quote-base-weight)', fontStyle: 'var(--font-quote-base-style)', fontVariantCaps: 'var(--font-quote-base-caps)', textTransform: 'var(--font-quote-base-case)', fontVariantNumeric: 'var(--font-quote-base-figures)', fontSize: 'var(--type-display-15)' }}>
             {item.title || item.name}
           </NameScroll>
-          <MonoLabel style={{ fontSize: 'var(--type-display-9)', flex: 'none' }}>{kindChip}{item.source ? ` · ${item.source}` : ''}</MonoLabel>
+          <MonoLabel style={{ fontSize: 'var(--type-display-9)', flex: 'none' }}>{kindChip}{item.source ? ` · ${sourceName(item.source)}` : ''}</MonoLabel>
           <MonoLabel className="ml-auto" style={{ fontSize: 'var(--type-ui-11)', color: 'var(--accent-ui)', flex: 'none' }}>
             {t('reverify.item.approved', { n: approvedCount, total: item.diffs.length })}{' '}
             <IconChevron open={open} size={13} />
@@ -302,7 +302,7 @@ function uncheckedGroups(items) {
   for (const it of items) {
     if (!['unpinned', 'fetch_failed', 'not_found', 'no_source'].includes(it.status)) continue
     const unmatched = it.type === 'person' && it.status === 'not_found'
-    const supplier = it.status === 'no_source' ? String(it.source || '').toUpperCase() : ''
+    const supplier = it.status === 'no_source' ? sourceName(it.source) : ''
     const failed = it.status !== 'unpinned' && !unmatched && !supplier
     const person = it.type === 'person' && it.status === 'unpinned'
     const reason = inReadersWords(it.error) || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)

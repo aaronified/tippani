@@ -508,7 +508,7 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
                 type="button"
                 className={'facet-pill' + (on ? ' on' : '')}
                 aria-pressed={on}
-                onClick={() => (on ? onRemove(chip) : onAdd(f.name, o.value, o.label, o.values))}
+                onClick={() => (on ? onRemove(chip) : onAdd(f.name, o.value, o.keep ?? o.label, o.values))}
               >
                 {o.label}
                 {n !== null && <span className="facet-n">{n}</span>}
@@ -1119,7 +1119,6 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
 
       {gathering && (
         <AddToAnthologyDialog
-          rule={gatherRule}
           onApply={gatherSearch}
           onClose={() => setGathering(false)}
         />
