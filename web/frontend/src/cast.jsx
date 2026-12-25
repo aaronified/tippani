@@ -680,23 +680,25 @@ export function usePicturePicker({
             </span>
           ) : null}
           <span className="flex flex-wrap gap-2">
-            {pics.map((im) => (
+            {/* NAMED AS THE COVER STRIP NAMES THEM: a web search's "google" is Google
+                Images, not Google Books, and the picture is credited to that slug. */}
+            {pics.map((im) => ({ ...im, slug: im.source === 'google' ? 'google-images' : im.source })).map((im) => (
               <button
                 key={im.url}
                 type="button"
                 className="cover-pick"
-                aria-label={t('cast.picture.pick.use', { source: im.source })}
+                aria-label={t('cast.picture.pick.use', { source: sourceName(im.slug) })}
                 disabled={busy || framer.previewing}
                 onClick={async () => {
                   // The full-size original is stored; the thumbnail was only ever
                   // what the page was allowed to draw.
                   setPics(null)
                   setUrlOpen(false)
-                  await picked(im.url, im.source === 'google' ? 'google-images' : im.source)
+                  await picked(im.url, im.slug)
                 }}
               >
                 <img src={im.thumb || im.url} alt="" loading="lazy" />
-                <span className="microcopy">{im.source}</span>
+                <span className="microcopy">{sourceName(im.slug)}</span>
               </button>
             ))}
           </span>

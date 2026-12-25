@@ -3627,17 +3627,17 @@ settings.keys.noun.domain = ডোমেন
 settings.keys.noun.pin = PIN
 
 settings.keys.google.hint = ঐচ্ছিক; দিনে মোটামুটি 1,000-এর বেশি খোঁজ হলে তবেই লাগে। console.cloud.google.com → Books API চালু করুন → একটা চাবি তৈরি করুন।
-settings.keys.google.placeholder = Google Books API চাবি — ঐচ্ছিক
+settings.keys.google.placeholder = ঐচ্ছিক
 settings.keys.tmdb.hint = সিনেমা আর শো-এর জন্য, TheTVDB-র পরে চেষ্টা হয়। themoviedb.org → Settings → API → বিনামূল্যের v3 চাবি (v4 টোকেনেও চলে)। অ্যাপের ভেতরের ভাগ করা চাবির বদলে এটা খাটে।
-settings.keys.tmdb.placeholder = TMDB v3 চাবি বা v4 টোকেন — সঙ্গে আসাটাকে সরিয়ে দেয়
+settings.keys.tmdb.placeholder = ভেতরের চাবির বদলে — v3 চাবি বা v4 টোকেন
 settings.keys.tvdb.hint = সিনেমা আর শো-এর জন্য প্রথমেই এটা চেষ্টা হয়; চরিত্রের ছবি শুধু এখানেই মেলে। thetvdb.com → Dashboard → API keys। বিনামূল্যের চাবি হলে নিচের পিনও লাগবে।
 settings.keys.tvdb-pin.hint = শুধু বিনামূল্যের TheTVDB চাবির জন্য — পিন ছাড়া ওটা কাজ করে না। thetvdb.com → আপনার অ্যাকাউন্ট → Subscriber PIN।
-settings.keys.tvdb-pin.placeholder = TheTVDB subscriber PIN — শুধু বিনা পয়সার চাবির জন্য
-settings.keys.tvdb.placeholder = TheTVDB v4 API চাবি — ঐচ্ছিক
+settings.keys.tvdb-pin.placeholder = শুধু বিনামূল্যের চাবিতে
+settings.keys.tvdb.placeholder = v4 চাবি — ঐচ্ছিক
 settings.keys.igdb-id.hint = শুধু গেমের জন্য; IGDB-তে ঢুকতে হয় Twitch দিয়ে। dev.twitch.tv/console → Register Your Application → client ID কপি করুন। নিচের সিক্রেটও লাগবে।
-settings.keys.igdb-id.placeholder = Twitch client id — গেমের জন্য লাগে
+settings.keys.igdb-id.placeholder = গেমের জন্য (Twitch)
 settings.keys.igdb-secret.hint = একই Twitch অ্যাপ্লিকেশন থেকে: “New Secret” চাপুন। একবারই দেখায়।
-settings.keys.igdb-secret.placeholder = Twitch client secret — গেমের জন্য লাগে
+settings.keys.igdb-secret.placeholder = গেমের জন্য (Twitch)
 # ⚠ .caveat AND NOT .hint, DELIBERATELY. This one runs to 440 characters and the
 # 240-character dot budget measures .hint in both languages. It is a security
 # warning with a procedure in it — fragile, against Amazon's terms, grants
@@ -3645,7 +3645,7 @@ settings.keys.igdb-secret.placeholder = Twitch client secret — গেমের
 # dropped to fit a cap, so it is named for what it is instead. Keep it that way.
 # bn: .caveat and not .hint — 440 characters of security warning with a procedure in it; nothing can be cut to reach the dot budget.
 settings.keys.amazon-cookie.caveat = ঐচ্ছিক — ASIN থাকলেই কভার আসে। কুকি দিলে বিবরণ আর ধরনও আসে, তবে এটা সহজে বিগড়ায়, Amazon-এর নিয়মের বাইরে, আর এতে আপনার অ্যাকাউন্টে ঢোকা যায়; তাই শুধু লেখা যায়, আর কখনো দেখানো হয় না। পেতে হলে Amazon-এ লগ-ইন করে DevTools (F12) → Network খুলুন, যেকোনো amazon অনুরোধ বেছে পুরো "cookie:" হেডারটা কপি করুন।
-settings.keys.amazon-cookie.placeholder = Amazon সেশন কুকি — ঐচ্ছিক
+settings.keys.amazon-cookie.placeholder = ঐচ্ছিক
 # THE SUFFIX, NOT THE HOST — see en.txt for why. The field takes a whole URL
 # all the same and keeps only this part.
 settings.keys.amazon-domain.hint = আপনার বই কোন Amazon দোকানের — amazon-এর পরের অংশটা, যেমন com, de বা com.au।

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The hint in an empty supplier key box says what the box is for on a phone.** At large text
+  it was cut off before it got there (#215).
+
+- **Pictures for a cast member are labelled Google Images and Amazon.** They were labelled
+  “google” and “amazon” (#215).
+
 - **Editing is asked in your language.** The Save and Cancel buttons on a book or film, “played
   by”, the question about a title you already have, and the hover text on a person’s name were
   in English (#208).
