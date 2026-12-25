@@ -110,12 +110,12 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#410 | Sideways phone, Quotes chip, add button over card controls, cut search hint (A-248..A-251) | medium | open |
 | tippani#212 | Bengali anthology wording breaks the quote words of the style guide | low | closed (tippani#232) |
 | tippani#215 | Supplier names and key hints left over after #191 (W-264..W-266) | low | closed (tippani#232) |
-| tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | open |
-| tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | open |
-| tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | open |
+| tippani#218 | Filter headings in Bengali, Settings filter on a phone, after #195 (W-268, W-269) | low | closed (tippani#234) |
+| tippani#220 | Filter sheet Done button in Bengali, board names, stale text after #197 (W-270..W-273) | medium | closed (tippani#234) |
+| tippani#222 | Journey that never presses Add, identical checkbox names, stale leftovers (W-274..W-276) | low | open: W-274..W-276 need the owner (rest in tippani#234) |
 | tippani#224 | Edge version label, Theme doors wrap, Bengali saved word weight, stale comments (W-277..W-280) | low | open |
 | tippani#225 | Leftovers after #189: lost lookup failure, English reasons in Bengali, stale script, unused code (W-281..W-284) | low | open |
-| tippani#226 | Leftovers after #193: capture memory lost on save, Checks count noun, dead code (W-285..W-288) | medium | open |
+| tippani#226 | Leftovers after #193: capture memory lost on save, Checks count noun, dead code (W-285..W-288) | medium | closed (tippani#234) |
 | tippani-app#363 | Overlapping character chips and detail page leftovers | medium | closed (tippani-app#366) |
 | tippani-app#365 | Leftovers from the dialogs and editing pass | medium | closed (tippani-app#366) |
 | tippani-app#413 | An added bookmark can still say it is in Pending import (A-252) | low | open |
@@ -170,6 +170,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani#228 | Leftovers after #202: effect-synced state, timing limits in Stop tests (W-289, W-290) | low | open |
 | tippani#230 | Leftovers after #204: small Bengali labels, silent sign-on failures, squeezed search box (W-291..W-295) | medium | open |
 | tippani#233 | Leftovers after tippani#232 (W-296..W-299) | low | open |
+| tippani#235 | Small leftovers after tippani#234 (W-300..W-303) | low | open |
 
 ## Log
 
@@ -276,3 +277,4 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 - 2026-12-25: tippani-app#421 merged (3219658f): tippani-app#420, #374, #376, #378 closed. Filed tippani-app#422. App fixer started on tippani-app#380, #385, #387, #389; server fixer on tippani#210, #212, #215 still running. Next free: W-296, A-268, ADR-0148.
 - 2026-12-25: tippani#232 merged (1839da32): tippani#210, #212, #215 closed. Filed tippani#233 and tippani-app#424 (ship the app change before or with the next server release; the server changelog entry about it must be updated then). Server fixer started on tippani#226, #218, #220, #222. Next free: W-300, A-269, ADR-0148.
 - 2026-12-25: tippani-app#423 merged (9023f5f2): A-202..A-204, A-208, A-210, A-212..A-215; tippani-app#387 closed. Blocked by existing tests: A-205, A-211, A-217, A-270. Filed tippani-app#425. App fixer started on tippani-app#424, #391, #393, #394, #396. Next free: W-300, A-271, ADR-0148.
+- 2026-12-25: tippani#234 merged (849ae952): W-268..W-273, W-285..W-288; tippani#218, #220, #226 closed. Blocked by existing tests: also W-274..W-276. Filed tippani#235. Server fixer started on tippani#230, #224, #225. Next free: W-304, A-271, ADR-0148.
