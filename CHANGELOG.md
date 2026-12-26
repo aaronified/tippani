@@ -308,9 +308,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **The Android app can read the supplier keys from your server.** Once you update it, it has a
-  page for them under Settings and keeps an admin’s the same as the server’s. It does not look
-  anything up with them yet. Only an admin’s sign-in gets them: the TMDB, TheTVDB, Google Books
-  and IGDB keys and the Amazon cookie. The web still never shows a saved key.
+  page for them under Settings, keeps an admin’s the same as the server’s, and looks up works and
+  covers itself when no server is paired or yours cannot be reached. Only an admin’s sign-in gets
+  the keys: TMDB, TheTVDB, Google Books, IGDB and the Amazon cookie. The web still never shows a
+  saved key.
 
 ## [3.23.3] - 2026-12-24
 

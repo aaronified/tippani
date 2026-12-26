@@ -10,7 +10,7 @@ into an ADR and its page is deleted.
 
 ## Built
 
-Up to 3.21.0, see the changelog. In brief:
+Up to 3.24.0, see the changelog. In brief:
 
 - A self-hosted home for book highlights, film and show dialogue, and quotes from anywhere else, in one static Go binary with
   the app embedded. Import from Kindle, Readest, Bookcision, Hardcover, Goodreads and IMDb; export and round-trip as Markdown.
@@ -108,11 +108,11 @@ The files a work's quotes came from, which the app used to refuse to hold:
   service worker lets it run as a home-screen app with no signal. A waiting quote's words can be edited one row at a time.
 - **KOReader, alpha** (3.15.2, [ADR-0953](ADR-0953-A-KOReader-Has-Its-Own-Credential-And-Sends-Its-Place-And-Notes.md)): a pairing code
   for a KOReader, a credential that opens only `/api/koreader/v1/`, a book's furthest place and its notes into the import queue. The
-  plugin is [tippani.koreader](https://github.com/aaronified/tippani.koreader), released as v0.1.0-alpha on 11 December 2026; it has not
-  yet been run on a device. The server half of the rest is built since ([ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md)):
+  plugin is [tippani.koreader](https://github.com/aaronified/tippani.koreader), first released as v0.1.0-alpha on 11 December 2026. The server half of the rest is built since ([ADR-0972](ADR-0972-A-KOReader-Has-A-Shelf-Per-Device-Fetches-Its-Books-From-The-Read-Only-Library-Folder-And-Is-Handed-Back-The-Notes-It-Lacks.md)):
   each library ebook's KOReader hash, a shelf per device, the book streamed from the read-only folder with `Range`, approved notes
-  coming down, and the setup page's backend. The OPDS catalogue at `/opds/` is built after that ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md); basic auth with a KOReader credential, tested with an XML parser and not yet with an OPDS client). The web's KOReader card in Settings and a book's KOReader shelf button are built ([ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md); run in a browser, not with a device). The app's screen and the plugin's use of these routes are not built
-  ([plan](Plan-KOReader-Sync.md)). **Readest** (3.20.0, [ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md)):
+  coming down, and the setup page's backend. The OPDS catalogue at `/opds/` is built after that ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md); basic auth with a KOReader credential, tested with an XML parser and not yet with an OPDS client). The web's KOReader card in Settings and a book's KOReader shelf button are built ([ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md); run in a browser, not with a device). The plugin uses these routes from its v0.3.0-alpha
+  (12 December 2026) and the Android app has its own KOReader screen (app 0.22.0); the plugin has still not been run on a
+  device ([plan](Plan-KOReader-Sync.md)). **Readest** (3.20.0, [ADR-0975](ADR-0975-Tippani-Speaks-The-Kosync-Protocol-To-Readest-Over-A-Books-One-Place.md)):
   Tippani answers the kosync protocol at `/api/kosync`, so Readest's KOReader sync, given a KOReader credential as its password,
   saves and reads the same place a KOReader does; no Readest has been run against it yet. **A name of its own** (3.21.0,
   [ADR-0976](ADR-0976-Every-KOReader-And-Readest-Has-A-Name-Of-Its-Own-And-A-Shelf-Named-For-It.md)): pairing a second device under a name
@@ -134,9 +134,24 @@ The files a work's quotes came from, which the app used to refuse to hold:
   run against the owner's Grimmory v3.5.1.
 - **Sign in by your reverse proxy** (forward-auth, 3.16.2, [ADR-0965](ADR-0965-Tippani-Can-Sign-A-Reader-In-By-The-Reverse-Proxy-s-Header-From-The-Proxy-s-Address-Only.md)).
 
+## Built in 3.22.0 to 3.24.0
+
+- **Send details to Grimmory** (3.22.0, off until switched on): changes to a book's details are sent at each sync, and what
+  Grimmory cannot hold is marked
+  ([ADR-0978](ADR-0978-A-Books-Details-Can-Be-Sent-To-Grimmory-And-What-It-Cannot-Hold-Is-Sent-In-Its-Nearest-Form-And-Marked-So-A-Pull-Never-Replaces-The-True-Value.md)).
+  The server also holds the voice and word-times models the Android app needs
+  ([ADR-0977](ADR-0977-Every-Speech-Model-Comes-With-The-Two-Voice-Models-And-Two-More-Are-Whisper-Exports-That-Measure-Word-Times.md)).
+- **The lowest app version** (3.23.0): the server says the lowest Android app version it supports
+  ([ADR-0979](ADR-0979-The-Server-Says-The-Lowest-App-Version-It-Serves-And-What-It-Can-Do-Is-Its-Feature-List.md)).
+- **UI review fixes** (3.23.1 to 3.24.0): on a phone, at large text, in Bengali and right-to-left text, and on Metadata,
+  Search, Stray marks and the sheets. A speaker's Fetch asks Wikipedia and Wikidata by name
+  ([ADR-0990](ADR-0990-A-Speaker-Is-Looked-Up-By-Name-And-Only-One-Clear-Person-Answers.md)).
+- **Supplier keys on the phone** (3.24.0): an admin's signed-in Android app can read the keys saved on the server
+  ([ADR-0991](ADR-0991-An-Admins-Signed-In-Client-Can-Read-The-Supplier-Keys-So-The-App-Can-Look-Things-Up-Itself.md)).
+
 ## Where things stand
 
-The latest release is **3.21.0** and `[Unreleased]` is empty. Work is taken one pull request at a time
+The latest release is **3.24.0** and `[Unreleased]` is empty. Work is taken one pull request at a time
 ([ADR-0925](ADR-0925-Work-Goes-Through-Pull-Requests-And-The-Release-Rebuilds-Dist.md)); CI on `main` is green.
 
 **What is left, in order:**
@@ -193,6 +208,10 @@ These are the open [bug issues](https://github.com/aaronified/tippani/issues?q=i
 
 - [#49](https://github.com/aaronified/tippani/issues/49): under CPU throttling the film-line journey's second case lands on
   Sign in, as if the session cookie were dropped.
+- [#235](https://github.com/aaronified/tippani/issues/235): what is left is a stale instruction that `make glossary` needs the
+  built stylesheet.
+- [#247](https://github.com/aaronified/tippani/issues/247): what is left is a link to Jobs that the Speech models card never
+  draws, and a test limit set looser than the count it guards.
 
 ## Still to build from the source-file work
 
@@ -222,9 +241,9 @@ All local — no email round-trips anywhere in this section, which is the constr
 
 ### §2 Mobile & PWA — offline first, then gestures ([#22](https://github.com/aaronified/tippani/issues/22))
 
-Tippani installs as a PWA and then behaves like a browser tab with a nicer frame, because there is **no service worker at all**. That is the real reason it doesn't feel native — more than any missing gesture — and it is the first thing here.
+Tippani installs as a PWA, and since 3.13.0 a service worker keeps the app shell, so it opens with no signal. It keeps no library data and queues no writes, so offline there is nothing to read or save. That is the real reason it doesn't feel native — more than any missing gesture — and it is the first thing here.
 
-Cache the shell and recently-viewed data, queue writes while offline, flush on reconnect. A queue flush *is* a burst of concurrent writes, so it needs a retry path that distinguishes "the box is busy" from "the box refused", and the write path underneath it now behaves well enough to write one against.
+Cache recently-viewed data, queue writes while offline, flush on reconnect. A queue flush *is* a burst of concurrent writes, so it needs a retry path that distinguishes "the box is busy" from "the box refused", and the write path underneath it now behaves well enough to write one against.
 
 #### Gesture ground rules
 
@@ -283,7 +302,7 @@ The registry, `web/frontend/src/help.jsx`, keys the help copy by screen; the wor
 
 ### §6 Access & reading comfort ([#32](https://github.com/aaronified/tippani/issues/32))
 
-**Most of this has shipped.** The contrast work is done in both halves: ink and hairline contrast raised to WCAG AA across all four looks, and a switch in Settings for a reader who cannot or will not set it at the operating-system level — resolving to the same state as `prefers-contrast: more` rather than competing with it. The quote text gained the two axes that were fixed, **line height** and **measure**, beside the size dial that was already there; line length is the largest readability lever there is in a body of prose, and the paper and film looks are deliberately generous with it — right for reading a card, and exactly what somebody with low vision needs to be able to narrow. And the quote box no longer offers only serifs: **OpenDyslexic** is bundled and named in Settings → Type, for the quote text and for the interface both.
+**Most of this has shipped.** The contrast work is done in both halves: ink and hairline contrast raised to WCAG AA across all four looks, and a switch in Settings for a reader who cannot or will not set it at the operating-system level — resolving to the same state as `prefers-contrast: more` rather than competing with it. The quote text gained the two axes that were fixed, **line height** and **measure**, beside the size dial that was already there; line length is the largest readability lever there is in a body of prose, and the paper and film looks are deliberately generous with it — right for reading a card, and exactly what somebody with low vision needs to be able to narrow. And the quote box no longer offers only serifs: **OpenDyslexic** is bundled and named in Settings → Type, for the quote text and for the interface both. Since 3.13.0 the web app no longer has these controls ([ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md)); the Android app has them.
 
 - **A named, focusable equivalent for every gesture** added in §2. The rule is settled, and each of the four gestures listed under §2’s ground rules now satisfies it: scrolling is the platform’s own and answers a keyboard already, the drawer closes from a button as well as a swipe, a control thumb is a real `<input type="range">` and answers the arrow keys, and the seal on a quote — the last thing here that could only be dragged, and a position *kept* with the quote rather than a flourish — answers them now too. What is left is holding each gesture §2 adds to the same rule as it lands.
 
@@ -439,7 +458,7 @@ Names and the alternate order can be fetched from the same providers the library
 
 A material set dresses four surfaces at once — the ground, the furniture, a card and a cover. Choosing one is a single decision, which is the point of the sets, but it leaves no way to say *this set, with a different card*.
 
-**Built, in its simple form:** Settings › Theme has *Change one surface yourself*, a door that opens a panel with one picker per surface (background, bars, cards, covers), each offering the set's own material and the other 27, written to the four per-slot preferences the server already stored. The Android app has the same control and reads and writes the same four preferences. What is left of [the plan](Plan-Tile-Slots.md): overrides kept per set (a new `tileSlots` preference and a one-time upgrade moving the four keys), saved looks and the share picture honouring an override, and the tab-per-surface tile grid.
+**Built, in its simple form, in the Android app:** its theme settings have *Change one surface yourself*, a door that opens a panel with one picker per surface (background, bars, cards, covers), each offering the set's own material and the other 27, written to the four per-slot preferences the server already stored. The web had the same door from 3.10.0 until it was cut down in 3.13.0 ([ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs.md)); it still applies what is stored. What is left of [the plan](Plan-Tile-Slots.md): overrides kept per set (a new `tileSlots` preference and a one-time upgrade moving the four keys), saved looks and the share picture honouring an override, and the tab-per-surface tile grid.
 
 ### An Admin section that never reads your library
 
@@ -451,7 +470,7 @@ Everything personal stays on Profile — your own API keys, notifications and si
 
 [#12](https://github.com/aaronified/tippani/issues/12)
 
-Reading a quote aloud, using the browser's own `SpeechSynthesis`. It costs the server nothing, needs no key, and works offline once §5's service worker exists — which is the entire reason this can be accepted while server-side speech stays refused. Those are not the same feature wearing different clothes: one is a model and an audio pipeline on a box that cannot spare either, and the other is an API the browser already ships.
+Reading a quote aloud, using the browser's own `SpeechSynthesis`. It costs the server nothing, needs no key, and works offline once the quotes are cached on the device (§2) — which is the entire reason this can be accepted while server-side speech stays refused. Those are not the same feature wearing different clothes: one is a model and an audio pipeline on a box that cannot spare either, and the other is an API the browser already ships.
 
 Accepted rather than parked because the line it sat next to turned out to be drawn in the right place already — see "OCR, and speech, on the server" under Considered and set aside. **Released in 3.7.0** ([ADR-0930](ADR-0930-A-Quote-Is-Read-Aloud-By-The-Browsers-Own-Speech-From-A-Press.md)): a play and stop control on every quote card, Home's cards, an anthology's entries and the practise and review screens, in the quote's own language; *Read aloud* in an anthology's and a board's header, with next and stop on the passage playing; a voice per language in the Language editor. No stored audio, no transcription, no server route, no control where the device has no voices.
 
@@ -486,7 +505,7 @@ Tippani is a home for what you *marked*, not for what you own. Grimmory, Kavita,
 
 The line moved in 3.4.0, and it moved in writing: a work may now keep **the file its quotes came from** (a subtitle track, an ebook), because that is the only way to show a quote in context or to find where it sits. What did not move is the part that was always the boundary: **serving.** The app never renders such a file, never hands it back, never offers a reader, an OPDS catalogue or a sync to a device; what leaves the server is extracted text. And reading **annotations** out of KOReader or Kobo is very much wanted and is in §8.
 
-Two things moved after that, and neither is the server rendering a file. **The Android app has a reader of its own** (a downloaded EPUB, MOBI, AZW3, FB2, CBZ or PDF opens inside the app); that is the app's decision in its own repository and the server still has no reader. And the server now **points a phone at a book's file in the reader's own Grimmory** (`grimmory-files`, [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md)) without the bytes passing through it. Serving a book from the mounted library to a KOReader (ADR-0972) and an OPDS catalogue of it ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md)) are built since, to a KOReader credential and read-only; the plugin and the setup page remain planned ([plan](Plan-KOReader-Sync.md)).
+Two things moved after that, and neither is the server rendering a file. **The Android app had a reader of its own for a while and no longer does:** since app 0.23.0 a book file opens in KOReader, or in whatever else the phone offers. That is the app's decision in its own repository, and the server still has no reader. And the server now **points a phone at a book's file in the reader's own Grimmory** (`grimmory-files`, [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries.md)) without the bytes passing through it. Serving a book from the mounted library to a KOReader (ADR-0972) and an OPDS catalogue of it ([ADR-0973](ADR-0973-Tippani-Serves-An-OPDS-Catalogue-Of-The-Readers-Ebooks-To-Any-Reader-App-Holding-A-KOReader-Credential.md)) are built since, to a KOReader credential and read-only. So are the web's setup card ([ADR-0974](ADR-0974-The-Web-Has-A-KOReader-Card-In-Settings-And-A-KOReader-Button-On-A-Book-That-Is-A-Panel-Of-Tick-Boxes.md)) and the plugin that fetches the books (alpha, not yet run on a device; [plan](Plan-KOReader-Sync.md)).
 
 ### Social features
 
