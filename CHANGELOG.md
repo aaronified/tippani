@@ -155,9 +155,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A long board name can be read on a phone.** The bar at the top cuts it short, and the
   board’s page now prints it in full (#220).
 
-- **A screen reader tells the waiting passages apart.** Each tick box on an anthology’s waiting
-  list is now described by its own passage (#222).
-
 - **The hint in an empty supplier key box says what the box is for on a phone.** At large text
   it was cut off before it got there (#215).
 
@@ -179,8 +176,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   field’s own English name, such as “director” or “studio” (#210).
 
 - **A game is no longer counted as a film in your statistics.** Games and their studios are now
-  listed apart from films and directors. The Android app does not show these two new lists yet,
-  so games are missing from its lists by title until it is updated (#210).
+  listed apart from films and directors. The Android app shows these two new lists once you
+  update it; until then its lists leave games and their studios out (#210).
 
 - **Editing is asked in your language.** The Save and Cancel buttons on a book or film, “played
   by”, the question about a title you already have, and the hover text on a person’s name were
@@ -310,9 +307,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **The Android app can read the supplier keys from your server,** so that it can look things up
-  itself. Only an admin’s sign-in gets them: the TMDB, TheTVDB, Google Books and IGDB keys and
-  the Amazon cookie. The web still never shows a saved key.
+- **The Android app can read the supplier keys from your server.** Once you update it, it has a
+  page for them under Settings, keeps an admin’s the same as the server’s, and looks up works,
+  covers, people and casts itself when no server is paired or yours cannot be reached. Only an
+  admin’s sign-in gets the keys: TMDB, TheTVDB, Google Books, IGDB and the Amazon cookie. The web
+  still never shows a saved key.
 
 ## [3.23.3] - 2026-12-24
 
