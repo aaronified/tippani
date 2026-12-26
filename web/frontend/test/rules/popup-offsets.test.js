@@ -109,7 +109,7 @@ const OFFSETS = ['top', 'right', 'bottom', 'left']
 
 // Every class that styles a JS-placed popup. Adding a popup means adding it
 // here — the list is the contract.
-const POPUPS = ['token-menu', 'tp-select-panel', 'more-menu', 'date-pop', 'cs-menu']
+const POPUPS = ['token-menu', 'tp-select-panel', 'more-menu', 'cs-menu']
 
 describe('a JS-placed popup', () => {
   it('the classes still exist, so this test is testing something', () => {

@@ -57,7 +57,7 @@ func TestTMDBSearch(t *testing.T) {
 	}
 	want := MovieCandidate{
 		Source: "tmdb", SourceID: "603", MediaType: "movie",
-		TMDBID: 603, Title: "The Matrix", ReleaseYear: 1999, Overview: "Neo.",
+		TMDBID: 603, Title: "The Matrix", ReleaseYear: 1999, ReleaseMD: "03-30", Overview: "Neo.",
 		PosterURL: "https://image.tmdb.org/t/p/w342/matrix.jpg",
 	}
 	if got[0] != want {

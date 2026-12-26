@@ -1,5 +1,5 @@
-// Every date is typed into the same field: digits and dividers, a calendar that
-// goes before the common era, and CE/BCE and Circa beside it.
+// Every date is typed into the same field: digits and dividers, a picker of wheels
+// that goes before the common era, and CE/BCE and Circa beside it.
 //
 // WHAT THIS GUARDS (issue 263). "The date fields need a redesign. They must remain
 // inline, but, A) should only allow numbers and the different date dividers.
@@ -45,7 +45,7 @@ beforeAll(async () => {
   bookId = (await app.setup('POST', '/books', { title: BOOK })).id
 })
 
-it('a birth year before the common era is picked from the calendar, marked circa, and kept', async () => {
+it('a birth year before the common era is picked on the wheels, marked circa, and kept', async () => {
   await app.goto('/metadata/characters')
   await app.type('Search characters in this library', CHARACTER)
   await app.press(CHARACTER)
@@ -53,12 +53,12 @@ it('a birth year before the common era is picked from the calendar, marked circa
 
   await app.press('Pick Born')
   await app.press('BCE')
-  // Five presses from nothing to 399 BCE: the century, its decade, the year, and
-  // there is no need to go further.
-  await app.press('399–300')
-  await app.press('399–390')
-  await app.press('399')
-  await app.press('Just 399 BCE')
+  // Three wheels to 399 BCE: the century, the decade and the year. Day and Month
+  // are left at "—", so only the year is kept.
+  await app.type('Century', '03')
+  await app.type('Decade', '9')
+  await app.type('Year', '9')
+  await app.press('Use 399 BCE')
   expect(await app.valueOf('Born')).toBe('399')
   expect(await app.chosen('BCE')).toBe(true)
   await app.press('Circa')
@@ -140,16 +140,16 @@ it("a quote's date is typed day first, marked circa, and read back that way", as
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })
 
-it("a work's year is year only, says why it refuses, and can be before the common era", async () => {
+it("a work's date says why it refuses, and its year can be before the common era", async () => {
   await app.goto(`/books/${bookId}`)
   await app.press('Details')
   await app.press('Edit year')
 
-  await app.type('Year', 'MMXX 03/1890')
-  expect(await app.valueOf('Year'), 'letters went into the box').toBe('03/1890')
-  await app.see('Write the year only, up to four digits.')
+  await app.type('Year', 'MMXX 31/02/1890')
+  expect(await app.valueOf('Year'), 'letters went into the box').toBe('31/02/1890')
+  await app.see('Feb 1890 has 28 days.')
   await app.press('Save year')
-  expect(await app.valueOf('Year'), 'the row closed over a year that is not one').toBe('03/1890')
+  expect(await app.valueOf('Year'), 'the row closed over a date that is not one').toBe('31/02/1890')
 
   await app.type('Year', '380')
   await app.press('BCE')
