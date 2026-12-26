@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { json } from './api.js'
 import { t } from './i18n.js'
-import { Field, FormModal, GhostButton, IconArrow, IconBack, IconSourceFile, toast } from './ui.jsx'
+import { Field, FormModal, GhostButton, IconArrow, IconBack, IconSourceFile, toast, ErrorText } from './ui.jsx'
 import { QUICK_MS, invalidateContext, sourceFail, sourceSubject } from './sources.jsx'
 
 // Attach a file BY HAND from the folders the administrator mounted (Settings > Server).
@@ -76,7 +76,7 @@ export default function MountedFilePicker({ kind, item, mounts, onClose, onDone 
           />
         )}
         {asked && show && !episode.trim() && (
-          <p className="microcopy" role="alert" style={{ color: 'var(--error)' }}>{t('files.pick.need-episode')}</p>
+          <ErrorText role="alert">{t('files.pick.need-episode')}</ErrorText>
         )}
         {!mount && (
           <ul className="mount-list">

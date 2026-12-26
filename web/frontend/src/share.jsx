@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Scroller, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose, Field, CheckBox } from "./ui.jsx";
+import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Scroller, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose, Field, CheckBox, ErrorText } from "./ui.jsx";
 import { buildModel, drawQuoteCard, ensureFonts, loadFaceImages, loadTileImage, readTheme, tileImage } from "./quoteImage.js";
 import { t } from "./i18n.js";
 import { DEFAULT_CREDIT_SEPS, splitCredits } from "./people.jsx";
@@ -1103,9 +1103,9 @@ function QuoteImagePanel({ share, selected, onShared, actionRef }) {
         <canvas ref={canvasRef} className="share-image-canvas" aria-label={t("share.image.preview.aria")} />
       </div>
       {err && (
-        <p className="microcopy mt-2" style={{ color: "var(--error)" }}>
+        <ErrorText className="mt-2">
           {err}
-        </p>
+        </ErrorText>
       )}
     </div>
   );

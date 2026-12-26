@@ -8378,13 +8378,15 @@ export function titleCaseGenre(s) {
 // not this: a genre is a word from a closed vocabulary, normalised on COMMIT
 // rather than per keystroke, so it never fights the person typing.
 
-export function ErrorText({ children }) {
+// ErrorText — the line that says something failed. Extra classes place it; a
+// role of "alert" is the caller's to ask for, where the line arrives after a press.
+export function ErrorText({ children, className = "", ...rest }) {
   if (!children) return null;
-  return <p className="tp-error">{children}</p>;
+  return <p className={"tp-error" + (className ? " " + className : "")} {...rest}>{children}</p>;
 }
 
-export function EmptyState({ children }) {
-  return <p className="tp-empty">{children}</p>;
+export function EmptyState({ children, ...rest }) {
+  return <p className="tp-empty" {...rest}>{children}</p>;
 }
 
 export function Chips({ items, className = "" }) {

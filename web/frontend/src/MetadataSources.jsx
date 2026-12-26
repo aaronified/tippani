@@ -248,16 +248,16 @@ function SourceRows({ admin, sources, faults = [], scrapeOn = false, info = null
           in it: the one number on this list worth leading with, and silent when
           there is nothing to say, which is this console's rule. */}
       {needKey > 0 && (
-        <p className="microcopy" style={{ color: 'var(--error)' }}>
+        <ErrorText>
           {t('settings.sources.need-key.prose', { count: needKey })}
-        </p>
+        </ErrorText>
       )}
       {/* THE FAILURES, COUNTED ONCE. Each source's own is under its row; the list of
           them that used to close the card printed every one of those again (#162). */}
       {down.length > 0 && (
-        <p className="microcopy" style={{ color: 'var(--error)' }}>
+        <ErrorText>
           {t(allOffline ? 'settings.sources.offline-count.prose' : 'settings.sources.failed-count.prose', { count: down.length })}
-        </p>
+        </ErrorText>
       )}
       {sources.map((row) => {
         const name = sourceName(row.source)
@@ -529,11 +529,11 @@ export function MetadataSources({ user, onPreferences }) {
           onSave={(v) => saveKey('igdb_secret', v)}
         />
         {(!!keys.igdb_client_id_set !== !!keys.igdb_secret_set) && (
-          <p className="microcopy mt-1" style={{ color: 'var(--error)' }}>
+          <ErrorText className="mt-1">
             {t('settings.metadata.igdb.half.prose', {
               half: t(keys.igdb_client_id_set ? 'settings.keys.noun.secret' : 'settings.keys.noun.client-id'),
             })}
-          </p>
+          </ErrorText>
         )}
       </>
     ),

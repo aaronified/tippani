@@ -841,12 +841,12 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
           {/* Name the whole question, not the half of it that was typed: with
               chips up, "no results for “”" would be reporting an empty search
               over a narrowing the reader can see on screen. */}
-          <p className="tp-empty" style={{ padding: 0 }}>
+          <EmptyState style={{ padding: 0 }}>
             {t(scope === 'all' ? 'search.results.none' : 'search.results.none.scope', {
               query: [freeText.trim(), ...chips.map(chipText)].filter(Boolean).join(' '),
               name: scope,
             })}
-          </p>
+          </EmptyState>
           <div className="flex flex-wrap justify-center gap-2">
             {/* WORDS ON EVERY SCREEN: under "no results" a bare red cross says nothing
                 about what it would throw away. */}

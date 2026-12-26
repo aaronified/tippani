@@ -9,7 +9,7 @@ import { RESTART_FAILED, RESTART_NEW, RESTART_SAME, waitForRestart } from './upd
 import { LanguagePicker } from './locale.jsx'
 import { createPortal } from 'react-dom'
 import { DEFAULT_LOCALE, fullKeys, t, tNodes } from './i18n.js'
-import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState, Field, SearchField } from './ui.jsx'
+import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState, Field, SearchField, ErrorText } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
@@ -916,7 +916,7 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
         </form>
       )}
       {phase === 'failed' && (
-        <p className="microcopy" style={{ color: 'var(--error)' }}>{t('settings.updates.failed.prose')}</p>
+        <ErrorText>{t('settings.updates.failed.prose')}</ErrorText>
       )}
     </div>
   )
@@ -1060,9 +1060,9 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
             404s. It stays on the card after the toast has gone, because this is
             the line that gets pasted into an issue. */}
         {failure && phase === 'failed' && (
-          <p className="microcopy" style={{ color: 'var(--error)', whiteSpace: 'pre-wrap' }}>
+          <ErrorText className="whitespace-pre-wrap">
             {failure}
-          </p>
+          </ErrorText>
         )}
 
         {phase === 'restarting' ? (

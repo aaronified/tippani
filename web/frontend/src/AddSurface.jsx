@@ -387,7 +387,7 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, hideManual
         />
       )}
 
-      {!confirm && warn && <p className="microcopy" style={{ color: 'var(--error)' }}>{warn}</p>}
+      {!confirm && warn && <ErrorText>{warn}</ErrorText>}
       {!confirm && candidates && candidates.length === 0 && <EmptyState>{t('capture.lookup.empty')}</EmptyState>}
       {!confirm && candidates && candidates.length > 0 && (
         <ul className="space-y-2.5">

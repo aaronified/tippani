@@ -156,10 +156,10 @@ export function AudiobookshelfCard() {
         <p style={soft}>{t('settings.abs.intro')}</p>
 
         {status.offline && (
-          <p className="mt-3" role="alert" style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.abs.offline')}</p>
+          <ErrorText className="mt-3" role="alert">{t('settings.abs.offline')}</ErrorText>
         )}
         {needsLogin && (
-          <p className="mt-3" role="alert" style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.abs.needs-login')}</p>
+          <ErrorText className="mt-3" role="alert">{t('settings.abs.needs-login')}</ErrorText>
         )}
 
         {live ? (
@@ -240,7 +240,7 @@ export function AudiobookshelfCard() {
                   : t('settings.abs.never')}
             </p>
             {!status.syncing && status.last_outcome === 'failed' && status.last_message && (
-              <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.abs.last.failed', { message: status.last_message })}</p>
+              <ErrorText>{t('settings.abs.last.failed', { message: status.last_message })}</ErrorText>
             )}
 
             <div className="flex flex-wrap gap-2">

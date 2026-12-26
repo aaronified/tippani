@@ -67,7 +67,7 @@ function KOReaderShelfPanel({ bookId }) {
     // THE PANEL'S OWN INSET IS FOR ROWS THAT BRING THEIR OWN; these words bring none and sat against its edge.
     <div style={{ ...stack, paddingBlock: 'var(--row)' }}>
       <p style={soft}>{t('common.work.koreader.intro')}</p>
-      {!eligible && <p role="alert" style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('common.work.koreader.nofile')}</p>}
+      {!eligible && <ErrorText role="alert">{t('common.work.koreader.nofile')}</ErrorText>}
       {devices.length === 0 ? (
         <p style={soft}>{t('common.work.koreader.none')}</p>
       ) : (

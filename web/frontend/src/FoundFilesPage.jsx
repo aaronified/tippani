@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { t } from './i18n.js'
 import { BucketFilter, livePill } from './bucketFilter.jsx'
-import { Card, GhostButton, IconArrow, IconButton, IconCheck, IconClose, InfoDot, SectionHead } from './ui.jsx'
+import { Card, GhostButton, IconArrow, IconButton, IconCheck, IconClose, InfoDot, SectionHead, ErrorText } from './ui.jsx'
 import { LoadFailed, goTo } from './sources.jsx'
 import { useLibraryScan } from './libraryScan.js'
 
@@ -67,7 +67,7 @@ export default function FoundFilesPage({ embedded = false, open = true, onToggle
           </p>
         )}
         {badLines.map((line) => (
-          <p key={line} className="microcopy" role="alert" style={{ color: 'var(--error)' }}>{line}</p>
+          <ErrorText key={line} role="alert">{line}</ErrorText>
         ))}
         {unclaimed > 0 && (
           <p className="microcopy">
