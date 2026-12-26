@@ -45,14 +45,11 @@ import {
   IconNavQuotes,
   Masonry,
   MonoLabel,
-  PartialDateField,
   Placeholder,
   Select,
   TokenInput,
   formatPartialDate,
-  isPartialDate,
   parsePartialDate,
-  partialDateValue,
   partialDateInputValue,
   QUOTE_COLUMNS,
   useConfirm,
@@ -64,6 +61,7 @@ import {
   PanelHost,
   usePanelStack,
 } from './ui.jsx'
+import { DateField, HISTORY_DATE, readDate } from './dateField.jsx'
 
 const PRIMARY = 'tp-btn tp-btn-primary' // aesthetic-aware primary (§6)
 
@@ -365,7 +363,7 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
   // no page here to be about.
   const missing = !quote.trim()
     ? t('error.validate.quote-required')
-    : occasionDate && !isPartialDate(occasionDate, { historical: true })
+    : readDate(occasionDate, HISTORY_DATE).error
       ? t('error.validate.date')
       : ''
   // Joins the dialog's header ✓ when there is one — see FormHostContext.
@@ -378,12 +376,10 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
     note: note.trim(),
     speaker: speaker.trim(),
     occasion: occasion.trim(),
-    // NORMALISED HERE, not as it is typed. The box holds the phrase the reader
-    // wrote ('399 BCE'); the column holds the canonical form ('-0399'), because
-    // it is sorted and grouped as text. Rewriting the box mid-keystroke would
-    // make the era unspellable — you cannot type B, C, E into a field that
-    // reformats after each one.
-    occasion_date: partialDateValue(parsePartialDate(occasionDate, { historical: true })),
+    // NORMALISED HERE, not as it is typed. The field holds a phrase ('399 BCE',
+    // '04/03/1890'); the column holds the canonical form ('-0399', '1890-03-04'),
+    // because it is sorted and grouped as text.
+    occasion_date: readDate(occasionDate, HISTORY_DATE).value,
     place: place.trim(),
     // Carried, not offered: the box is gone and the value is not.
     medium: initial?.medium || '',
@@ -480,14 +476,13 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
           {/* A year alone is a complete answer, so this is a partial date rather
               than a date picker — see the field's own note. */}
           {shows('when') && (
-            <PartialDateField
+            <DateField
+              {...HISTORY_DATE}
               label={t('quotes.form.when.label')}
               value={occasionDate}
               onChange={setOccasionDate}
-              historical
               circa={circa}
               onCirca={setCirca}
-              circaLabel={t('quotes.form.circa.label')}
             />
           )}
           {shows('place') && (

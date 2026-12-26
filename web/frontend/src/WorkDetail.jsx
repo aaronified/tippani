@@ -61,6 +61,7 @@ import {
   seriesLabel,
   shelfLabel,
   todayPartial,
+  partialDateInputValue,
   useColumnScroll,
   useCrumb,
   useIsMobileScreen,
@@ -259,7 +260,7 @@ export default function WorkDetail({
       }
     }
     if (next === '' || next === 'paused') return save(next, '')
-    setPending({ status: next, date: todayPartial() })
+    setPending({ status: next, date: partialDateInputValue(todayPartial()) })
   }
 
   // Settling another work from inside the cap dialog: mark it finished as of
@@ -273,7 +274,7 @@ export default function WorkDetail({
     const left = capPool.filter((w) => w.id !== other.id)
     if (left.length < SHELF_CAPS[capKey]) {
       setCapPool(null)
-      setPending({ status: activeWord, date: todayPartial() })
+      setPending({ status: activeWord, date: partialDateInputValue(todayPartial()) })
       return
     }
     setCapPool(left)
@@ -730,7 +731,7 @@ export default function WorkDetail({
         error={capError}
         onRelease={release}
         onCancel={() => setCapPool(null)}
-        onProceed={() => { setCapPool(null); setPending({ status: activeWord, date: todayPartial() }) }}
+        onProceed={() => { setCapPool(null); setPending({ status: activeWord, date: partialDateInputValue(todayPartial()) }) }}
       />
       <ShelfDateDialog
         open={!!pending}
@@ -745,7 +746,7 @@ export default function WorkDetail({
         value={pending?.date || ''}
         onChange={(v) => setPending((p) => (p ? { ...p, date: v } : p))}
         onCancel={() => setPending(null)}
-        onConfirm={() => { const p = pending; setPending(null); save(p.status, p.date) }}
+        onConfirm={(date) => { const p = pending; setPending(null); save(p.status, date) }}
       />
       {/* At two columns the stream is inside the frame above; here it is the page
           continuing below the hero, which is what it has always been. */}

@@ -40,6 +40,7 @@ import { ManualTab, isIsbn } from './Library.jsx'
 import { BookDuplicateConfirm } from './bookDuplicate.jsx'
 import { ManualMovie, sourceRef, candSourceID, DuplicateConfirm, countOrNull } from './Movies.jsx'
 import { PageHelp } from './help.jsx'
+import { DateField, HISTORY_DATE, SEARCH_YEAR, readDate } from './dateField.jsx'
 import {
   useEscape,
   ColorSwatches,
@@ -58,10 +59,6 @@ import {
   MonoLabel,
   NameScroll,
   Select,
-  PartialDateField,
-  isPartialDate,
-  parsePartialDate,
-  partialDateValue,
   Toggle,
   toast,
   useIsMobileScreen,
@@ -233,7 +230,9 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, hideManual
       r = await json('POST', '/books/lookup', isIsbn(v) ? { isbn: v } : { title: v })
     } else {
       const body = { title: v, media_type: mediaType }
-      if (year.trim()) body.year = Number(year)
+      const asked = readDate(year, SEARCH_YEAR)
+      if (asked.error) return
+      if (asked.year) body.year = asked.year
       r = await json('POST', '/movies/lookup', body)
     }
     setBusy(false)
@@ -336,14 +335,14 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, hideManual
         />
         {/* Optional year — refines film/show lookup; for a book it's the
             publication year, carried into the manual form. */}
-        <input
-          className="tp-input w-20 shrink-0"
+        <DateField
+          {...SEARCH_YEAR}
+          className="w-28 shrink-0"
+          info={false}
           placeholder={t('capture.lookup.year.placeholder')}
-          aria-label={t('capture.lookup.year.aria')}
-          inputMode="numeric"
-          maxLength={4}
+          ariaLabel={t('capture.lookup.year.aria')}
           value={year}
-          onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+          onChange={setYear}
         />
         <button className="tp-btn tp-btn-primary shrink-0" disabled={busy}>
           {t(busy ? 'capture.lookup.search.busy' : 'capture.lookup.search.label')}
@@ -1206,7 +1205,7 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
         // A book highlight may be a bare note ABOUT a page; nothing else can be,
         // because there is no page for it to be about.
         ? (door === 'annotation' && d.note.trim() ? '' : t(door === 'annotation' ? 'error.validate.quote-or-note' : 'error.validate.quote-words'))
-        : d.when && !isPartialDate(d.when, { historical: true })
+        : readDate(d.when, HISTORY_DATE).error
           ? t('error.validate.date')
           : door === 'dialogue' && media === 'show' && countOrNull(d.episode) != null && countOrNull(d.season) == null
             ? t('error.validate.season-required')
@@ -1273,7 +1272,7 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
             // reformats after each one. See UtteranceForm.
             ...(showsField(door, 'when', { mediaType })
               ? {
-                  occasion_date: partialDateValue(parsePartialDate(draft.when, { historical: true })),
+                  occasion_date: readDate(draft.when, HISTORY_DATE).value,
                   occasion_circa: draft.circa,
                 }
               : {}),
@@ -1554,15 +1553,14 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
         return <Field key={key} label={t('common.field.occasion.label')} placeholder={t('common.field.occasion.placeholder')} value={draft.occasion} onChange={(e) => set({ occasion: e.target.value })} />
       case 'when':
         return (
-          <PartialDateField
+          <DateField
+            {...HISTORY_DATE}
             key={key}
             label={t('quotes.form.when.label')}
             value={draft.when}
             onChange={(v) => set({ when: v })}
-            historical
             circa={draft.circa}
             onCirca={(v) => set({ circa: v })}
-            circaLabel={t('quotes.form.circa.label')}
           />
         )
       case 'place':

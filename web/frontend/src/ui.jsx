@@ -2945,6 +2945,18 @@ export const MONTH_KEYS = [
   "common.month.oct.label", "common.month.nov.label", "common.month.dec.label",
 ];
 
+// dateShape — which part of a written date is which, or null for none of the shapes.
+// `YYYY`, `YYYY-MM`, `YYYY-MM-DD`, `MM/YYYY` and `DD/MM/YYYY` (a dot does for a slash).
+export function dateShape(s) {
+  let m = s.match(/^(\d{1,4})(?:-(\d{2})(?:-(\d{2}))?)?$/);
+  if (m) return { year: m[1], month: m[2], day: m[3] };
+  m = s.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{1,4})$/);
+  if (m) return { year: m[3], month: m[2], day: m[1] };
+  m = s.match(/^(\d{1,2})[/.](\d{1,4})$/);
+  if (m) return { year: m[2], month: m[1] };
+  return null;
+}
+
 // parsePartialDate — ONE reader for every partial date in the app, and the reason
 // there is one is that "399 BCE" broke three different hand-rolled ones.
 //
@@ -2966,8 +2978,8 @@ export function parsePartialDate(raw, { historical = false } = {}) {
   let s = String(raw ?? "").trim();
   if (!s) return null;
   let circa = false;
-  // Longest first: "circa" before "ca" before "c". A bare `c` is NOT a marker —
-  // see PartialDateField's note; the period or space is what makes it deliberate.
+  // Longest first: "circa" before "ca" before "c". A bare `c` is NOT a marker: a
+  // stray letter is a slip, so a period or a space makes it an instruction.
   const c = s.match(/^(?:circa\s|ca\.?\s|c\.\s*|~\s*)/i);
   if (c) {
     circa = true;
@@ -2995,17 +3007,18 @@ export function parsePartialDate(raw, { historical = false } = {}) {
     neg = true;
     s = s.slice(1);
   }
-  // ONE to FOUR digits for the year, because 399 and 0399 are the same year and a
-  // reader who knows one of them should not have to know the other. The month and
-  // day stay two digits each: those are never abbreviated in this notation.
-  const m = s.match(/^(\d{1,4})(?:-(\d{2})(?:-(\d{2}))?)?$/);
+  // THE SHAPES, and the year is ONE to FOUR digits in all of them, because 399 and
+  // 0399 are the same year and a reader who knows one should not have to know the
+  // other. Written with dashes the year leads (the stored form); written with
+  // slashes or dots the DAY leads, which is how the date field takes one typed.
+  const m = dateShape(s);
   if (!m) return null;
-  const year = (bce || neg ? -1 : 1) * Number(m[1]);
+  const year = (bce || neg ? -1 : 1) * Number(m.year);
   if (year === 0) return null; // there is no year zero, and "0000" is a slip
   if (!historical && (year < 1000 || year > 3000)) return null;
   if (Math.abs(year) > 3000) return null;
-  const month = m[2] == null ? null : Number(m[2]);
-  const day = m[3] == null ? null : Number(m[3]);
+  const month = m.month == null ? null : Number(m.month);
+  const day = m.day == null ? null : Number(m.day);
   if (month != null && (month < 1 || month > 12)) return null;
   // A real calendar's bounds, so a typed "2019-13" or "2019-02-30" is caught
   // before saving. The ABSOLUTE year, because JavaScript's Date has no BCE leap
@@ -3037,6 +3050,14 @@ export function partialDateValue(parts) {
   return out;
 }
 
+// dayFirst writes a date's numbers the way the date field takes them: 1890,
+// 03/1890, 04/03/1890. The year is its magnitude; the era is said beside it.
+export function dayFirst(year, month, day) {
+  const two = (n) => String(n).padStart(2, "0");
+  if (month == null) return String(year);
+  return (day == null ? "" : two(day) + "/") + two(month) + "/" + year;
+}
+
 // partialDateInputValue — the stored value as a phrase a reader can EDIT.
 //
 // NOT formatPartialDate, which is for READING and resolves locale keys: in Bengali
@@ -3049,34 +3070,9 @@ export function partialDateValue(parts) {
 export function partialDateInputValue(v) {
   const p = parsePartialDate(v, { historical: true });
   if (!p) return String(v ?? "");
-  let out = String(Math.abs(p.year));
-  if (p.month != null) out += "-" + String(p.month).padStart(2, "0");
-  if (p.day != null) out += "-" + String(p.day).padStart(2, "0");
+  let out = dayFirst(Math.abs(p.year), p.month, p.day);
   if (p.year < 0) out += " BCE";
   return p.circa ? "c. " + out : out;
-}
-
-// dateFieldInfo — the explanation a year or date box carries, in ONE function
-// because two components draw the same dot and a copy each is how one of them
-// goes quietly out of step with what its box actually accepts.
-//
-// IT SITS INSIDE THE BOX, NOT ON THE LABEL. Every other InfoDot in the app rides
-// in a field's header row beside its MonoLabel, and the owner ruled against that
-// here: "keep it in the field, and not on the header". The reason holds — a
-// reader who needs this is looking at the box and about to type into it, and a
-// dot on the header reads as an explanation of the field's NAME.
-//
-// Three bodies, because the boxes take three different things: a bare year, a
-// date in the reader's own life, and a date in history — which is the only one
-// of the three that takes an era.
-export function dateFieldInfo(kind) {
-  if (kind === "year") {
-    return { title: t("common.field.year.info.title"), text: t("common.field.year.info.body") };
-  }
-  return {
-    title: t("common.field.date.info.title"),
-    text: t(kind === "historical" ? "common.field.date.historical.info.body" : "common.field.date.info.body"),
-  };
 }
 
 // isPartialDate mirrors normalizePartialDate on the server: the three shapes,
@@ -3111,271 +3107,8 @@ export function todayPartial() {
   return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
 }
 
-function daysInMonth(year, month) {
+export function daysInMonth(year, month) {
   return new Date(year, month, 0).getDate();
-}
-
-// DatePicker — the calendar behind PartialDateField. Three views the user drills
-// through, and each level is a legal stopping point: pick a year and you have a
-// year; carry on and pick a month and you have a month; pick a day for the lot.
-// That is what makes it a PARTIAL date picker rather than a day picker you have
-// to fight when you only know the year.
-//
-// `granularity` caps the drill-down: 'day' (default) allows all three, 'month'
-// stops at a month, 'year' offers only years.
-function DatePicker({ value, onPick, onClose, granularity = "day" }) {
-  const parsed = /^\d{4}/.test(value || "") ? (value || "").split("-").map(Number) : [];
-  const now = new Date();
-  const [year, setYear] = useState(parsed[0] || now.getFullYear());
-  const [month, setMonth] = useState(parsed[1] || null);
-  // Which grid is showing. Opening on an existing value lands on the level that
-  // value already has, so correcting a day does not start from the decade.
-  const [view, setView] = useState(() => {
-    if (granularity === "year") return "year";
-    if (granularity === "month") return parsed[0] ? "month" : "year";
-    if (parsed[1]) return "day";
-    return parsed[0] ? "month" : "year";
-  });
-  // The 12-year page the year grid is showing, floored to a decade boundary.
-  const [yearPage, setYearPage] = useState(() => Math.floor((parsed[0] || now.getFullYear()) / 12) * 12);
-
-  const pick = (v) => {
-    onPick(v);
-    onClose();
-  };
-  const cell = (label, active, onClick, key) => (
-    <button
-      key={key ?? label}
-      type="button"
-      className={`menu-item${active ? " active" : ""}`}
-      style={{ justifyContent: "center", padding: "7px 4px", fontSize: 'var(--type-ui-13)' }}
-      onClick={onClick}
-    >
-      {label}
-    </button>
-  );
-  const head = (title, onPrev, onNext, onUp) => (
-    <div className="mb-1.5 flex items-center gap-1">
-      {onPrev && (
-        <Tooltip label={t("common.date.picker.prev.tip")}>
-          <button type="button" className="tp-btn tp-btn-ghost" style={{ padding: "2px 8px" }} onClick={onPrev} aria-label={t("common.date.picker.prev.aria")}>
-            ‹
-          </button>
-        </Tooltip>
-      )}
-      <Tooltip label={onUp ? t("common.date.picker.up.tip") : null} className="flex-1">
-        <button
-          type="button"
-          className="mono-label"
-          style={{ flex: 1, background: "none", border: "none", cursor: onUp ? "pointer" : "default", padding: "4px 0" }}
-          onClick={onUp || undefined}
-        >
-          {title}
-        </button>
-      </Tooltip>
-      {onNext && (
-        <Tooltip label={t("common.date.picker.next.tip")}>
-          <button type="button" className="tp-btn tp-btn-ghost" style={{ padding: "2px 8px" }} onClick={onNext} aria-label={t("common.date.picker.next.aria")}>
-            ›
-          </button>
-        </Tooltip>
-      )}
-    </div>
-  );
-  return (
-    <div className="hand-card hc-r2 date-picker" role="dialog" aria-label={t("common.date.picker.aria")}>
-      {view === "year" && (
-        <>
-          {head(t("common.date.picker.year-range.title", { a: yearPage, b: yearPage + 11 }), () => setYearPage((p) => p - 12), () => setYearPage((p) => p + 12))}
-          <div className="date-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
-            {Array.from({ length: 12 }, (_, i) => yearPage + i).map((y) =>
-              cell(y, y === parsed[0], () => {
-                setYear(y);
-                if (granularity === "year") return pick(String(y));
-                setView("month");
-              }),
-            )}
-          </div>
-        </>
-      )}
-      {view === "month" && (
-        <>
-          {head(String(year), () => setYear((y) => y - 1), () => setYear((y) => y + 1), () => setView("year"))}
-          <div className="date-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
-            {MONTH_KEYS.map((monthKey, i) =>
-              cell(t(monthKey), year === parsed[0] && i + 1 === parsed[1], () => {
-                setMonth(i + 1);
-                if (granularity === "month") return pick(`${year}-${String(i + 1).padStart(2, "0")}`);
-                setView("day");
-              }),
-            )}
-          </div>
-          {/* The whole point of the control: stop here and keep just the year. */}
-          <button type="button" className="date-coarse" onClick={() => pick(String(year))}>
-            {t("common.date.picker.just-year.label", { year })}
-          </button>
-        </>
-      )}
-      {view === "day" && (
-        <>
-          {head(t("common.date.month-year.label", { month: t(MONTH_KEYS[(month || 1) - 1]), year }), null, null, () => setView("month"))}
-          <div className="date-grid" style={{ gridTemplateColumns: "repeat(7, 1fr)" }}>
-            {Array.from({ length: daysInMonth(year, month || 1) }, (_, i) => i + 1).map((d) =>
-              cell(
-                d,
-                year === parsed[0] && month === parsed[1] && d === parsed[2],
-                () => pick(`${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`),
-              ),
-            )}
-          </div>
-          <button
-            type="button"
-            className="date-coarse"
-            onClick={() => pick(`${year}-${String(month || 1).padStart(2, "0")}`)}
-          >
-            {t("common.date.picker.just-month.label", { month: t(MONTH_KEYS[(month || 1) - 1]), year })}
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
-
-// PartialDateField — a labelled date input you can either type into or pick from
-// the calendar beside it. Typing is validated on change and flagged inline rather
-// than blocked, so a half-typed "2019-0" is not fought with mid-keystroke.
-//
-// value / onChange speak the stored string. `granularity` caps the picker (see
-// DatePicker); 'year' turns it into a year chooser, which is what a person's
-// birth year wants.
-// `circa`/`onCirca`/`circaLabel` — THE FLAG THAT QUALIFIES THIS FIELD, drawn as
-// part of it.
-//
-// IT USED TO SIT ELSEWHERE ON THE FORM and the comment beside it defended that:
-// "it sits here rather than beside the date because it is the only one of the
-// five that qualifies another field". The owner overruled it — a flag about a
-// field belongs with the field — and the defence had the argument backwards:
-// being the only control that qualifies another field is the reason to put it
-// NEXT to the field it qualifies, not away from it.
-//
-// AND THE READER'S OWN GESTURE WAS BEING SWALLOWED. The input below accepts
-// digits and a separator and silently drops everything else, so a reader typing
-// the ordinary thing — `c. 1890` — watched the `c.` vanish, saw 1890 land, and
-// had no way to know a checkbox somewhere else on the form was what they had
-// meant. So it is parsed: a leading circa marker ticks the flag instead of being
-// deleted. The owner's ruling in three words, "parse it and tick the button".
-//
-// OPTIONAL, and the three callers that pass none of it draw exactly what they
-// drew before — a person's birth and death dates and a work's date have nothing
-// to be approximate about in this schema.
-// `historical` says the date is a point in history rather than a date in the
-// reader's own life, and it changes three things at once because all three were
-// stopping the same thing. See parsePartialDate for the distinction itself.
-export function PartialDateField({
-  label,
-  value,
-  onChange,
-  granularity = "day",
-  placeholder,
-  hint,
-  className = "",
-  circa,
-  onCirca,
-  circaLabel,
-  historical = false,
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  // The picker is a fixed 244px card, so it keeps its own width. minHeight is
-  // generous because a calendar that scrolls is worse than one that overlaps.
-  const { popRef, style } = useAnchoredPosition(open, ref, { minHeight: 240 });
-  useDismiss(open, () => setOpen(false), [ref, popRef]);
-  const bad = !!value && !isPartialDate(value, { historical });
-  const ph = placeholder || t(
-    historical
-      ? "common.field.date.historical.placeholder"
-      : granularity === "year"
-        ? "common.field.year.placeholder"
-        : "common.field.date.placeholder",
-  );
-  return (
-    <label className={"tp-field " + className}>
-      {label && <MonoLabel>{label}</MonoLabel>}
-      <span className="relative flex items-center gap-2" ref={ref}>
-        <input
-          className="tp-input"
-          value={value || ""}
-          // A NUMERIC KEYPAD HAS NO LETTERS ON IT, which is the whole reason "399
-          // BCE" could not be typed on a phone: the box wanted an era word and
-          // then offered a keyboard that could not spell one.
-          inputMode={historical ? "text" : "numeric"}
-          placeholder={ph}
-          maxLength={historical ? 20 : 10}
-          aria-invalid={bad || undefined}
-          onChange={(e) => {
-            const raw = e.target.value;
-            // THE MARKER IS READ BEFORE THE STRIP, because the strip is what was
-            // eating it. Deliberately NOT a bare `c`: a stray letter is a slip, so
-            // a period or a space is required to make it an instruction. `~`
-            // because a reader who reaches for a symbol reaches for that one.
-            if (onCirca && /^\s*(?:c\.|ca\.?\s|circa\s|~)\s*/i.test(raw)) onCirca(true);
-            // A HISTORICAL FIELD DOES NOT STRIP, and that is the fix — the same one
-            // YearField's note records. While the box deleted everything but digits,
-            // "BCE" could not survive being typed, so the parser's documented
-            // ability to read it was unreachable from the only place it mattered.
-            // Garbage is caught by the red edge and the message below instead.
-            if (historical) {
-              onChange(raw.replace(/^\s*(?:c\.|ca\.?\s|circa\s|~)\s*/i, "").slice(0, 20));
-              return;
-            }
-            onChange(raw.replace(/[^\d-]/g, "").slice(0, 10));
-          }}
-          style={bad ? { borderColor: "var(--error)" } : undefined}
-        />
-        <Tooltip label={t("common.date.pick.tip")} className="shrink-0">
-          <button
-            type="button"
-            className="tp-btn tp-btn-ghost tactile"
-            style={{ padding: "6px 9px", flex: "none" }}
-            aria-label={t("common.date.pick.aria", { field: label || t("common.date.pick.field.fallback") })}
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-          >
-            <IconCalendar />
-          </button>
-        </Tooltip>
-        <InfoDot {...dateFieldInfo(historical ? "historical" : "date")} />
-        {open && createPortal(
-          <span ref={popRef} className="date-pop" style={style}>
-            <DatePicker value={value} granularity={granularity} onPick={onChange} onClose={() => setOpen(false)} />
-          </span>,
-          document.body,
-        )}
-      </span>
-      {(bad || hint) && (
-        <span style={{ display: "block", marginTop: 5, fontSize: 'var(--type-ui-12)', lineHeight: 1.4, color: bad ? "var(--error)" : "var(--faint)" }}>
-          {bad ? t(historical ? "error.validate.historical-date" : "error.validate.partial-date") : hint}
-        </span>
-      )}
-      {/* A SPAN AND NOT A NESTED `label`, which is what a checkbox with words
-          beside it wants to be — and cannot be here, because this whole field is
-          already a `label` and nesting one inside another gives the inner control
-          two things claiming to caption it. Clicking the words still ticks the box:
-          they are inside the outer label, whose control is the date input, so the
-          box carries its own accessible name instead. */}
-      {onCirca && (
-        <span className="mt-2 flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={!!circa}
-            aria-label={circaLabel}
-            onChange={(e) => onCirca(e.target.checked)}
-          />
-          <span className="microcopy">{circaLabel}</span>
-        </span>
-      )}
-    </label>
-  );
 }
 
 // yearInputValue — the year as a phrase a reader can EDIT, and one `parseYearInput`
@@ -3395,123 +3128,6 @@ export function yearInputValue(year, circa = false) {
   const y = Number(year);
   if (!y) return "";
   return (circa ? "c. " : "") + Math.abs(y) + (y < 0 ? " BCE" : "");
-}
-
-// YearField — a year, its estimate flag, and the phrase that carries both.
-//
-// IT DOES NOT STRIP, and that is the fix. Every one of the four year boxes ran
-// `value.replace(/\D/g, '').slice(0, 4)`, so `parseYearInput`'s documented ability
-// to read "380 BCE" and "c. 1500" — the comment above two of those call sites says
-// exactly that — was unreachable from all of them: the characters could not survive
-// being typed. Two consequences, and the second is data loss. A reader could not
-// enter an estimate or a BCE year at all; and opening a book that HAD one seeded
-// the box with "c. 1500", so the first keystroke anywhere in that box deleted the
-// "c. " and the next save cleared the flag.
-//
-// THE FLAG IS DERIVED, NOT STORED BESIDE THE STRING. One state, one source of
-// truth: the checkbox reads `parseYearInput(value).circa` and toggling it rewrites
-// the prefix. A second piece of state would be a second answer to "is this
-// approximate", and the two would disagree the first time either was set alone.
-//
-// AND THE OWNER OVERRULED A RECORDED DECISION TO GET IT, which is worth naming
-// here rather than leaving for someone to rediscover. WorkDetails' inline year
-// editor argues the other way — "'c. 380 BCE' is how the year of an ancient text is
-// actually written, and splitting that across two controls asks the reader to
-// disassemble a phrase they already know" — and that reasoning is sound, which is
-// why the phrase still works and the box still accepts it. The checkbox is an
-// ADDITION to it, for the reader who does not know the phrase is allowed.
-export function YearField({
-  label,
-  value,
-  onChange,
-  circaLabel,
-  placeholder,
-  className = "",
-  maxLength = 24,
-}) {
-  const parsed = parseYearInput(value);
-  const typed = String(value ?? "").trim();
-  // UNPARSEABLE IS SHOWN, because it is newly possible. While the box stripped to
-  // digits nothing invalid could be typed; now that it accepts a phrase, "sometime
-  // in the 90s" is enterable and saves as no year at all. A border and
-  // `aria-invalid` rather than a message: it needs no new string to say what the
-  // red edge already says next to a field the reader is looking at.
-  const bad = !!typed && !parsed.year;
-  const setCirca = (on) => {
-    const rest = String(value ?? "").replace(/^\s*(?:circa|ca|c)\.?\s*/i, "").trim();
-    onChange(on && rest ? "c. " + rest : rest);
-  };
-  // A ROW RATHER THAN A BARE INPUT, so the dot can sit in the box's own line —
-  // see dateFieldInfo for why it is not up on the label.
-  const input = (
-    <span className="flex items-center gap-2">
-      <input
-        className="tp-input"
-        value={value || ""}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        aria-invalid={bad || undefined}
-        aria-label={label ? undefined : placeholder}
-        onChange={(e) => onChange(e.target.value.slice(0, maxLength))}
-        style={bad ? { borderColor: "var(--error)" } : undefined}
-      />
-      <InfoDot {...dateFieldInfo("year")} />
-    </span>
-  );
-  const flag = (
-    <span className="mt-2 flex items-center gap-2">
-      <input
-        type="checkbox"
-        checked={parsed.circa}
-        aria-label={circaLabel}
-        // A YEAR IS REQUIRED FOR AN ESTIMATE TO MEAN ANYTHING. Ticking an empty box
-        // would write "c. " and read back as no year, so the flag would appear to
-        // untick itself on the next render.
-        disabled={!parsed.year}
-        onChange={(e) => setCirca(e.target.checked)}
-      />
-      <span className="microcopy">{circaLabel}</span>
-    </span>
-  );
-  // LABELLED OR NOT, because the two screens differ: a book form gives every field
-  // a label, a film form gives them placeholders in a flat column. The wrapper is
-  // a `label` only where there is something to caption with.
-  if (!label) {
-    return (
-      <span className={"block " + className}>
-        {input}
-        {flag}
-      </span>
-    );
-  }
-  return (
-    <label className={"tp-field " + className}>
-      <MonoLabel>{label}</MonoLabel>
-      {input}
-      {flag}
-    </label>
-  );
-}
-
-if (import.meta.env.DEV) {
-  YearField.glossary = {
-    demo: (h) => h(YearField, {
-      label: t("common.field.year.label"),
-      value: "c. 380 BCE",
-      onChange: () => {},
-      circaLabel: t("common.field.year.circa.label"),
-    }),
-  };
-  PartialDateField.glossary = {
-    demo: (h) => h(PartialDateField, {
-      label: t("quotes.form.when.label"),
-      value: "1890-04",
-      onChange: () => {},
-      circa: true,
-      onCirca: () => {},
-      circaLabel: t("quotes.form.circa.label"),
-    }),
-  };
 }
 
 // ---- tags (§6): five CSS-only styles × four colours ----
@@ -7941,7 +7557,7 @@ export function InlineField({
       {editing ? (
         <div onKeyDown={onKey}>
           {input ? (
-            input({ value: draft, onChange: setDraft, ref })
+            input({ value: draft, onChange: setDraft, ref, commit })
           ) : multiline ? (
             // The row's name is drawn as a MonoLabel beside the pencil, which is
             // a heading for the row rather than a <label> for this box — so

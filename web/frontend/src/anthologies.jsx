@@ -88,7 +88,9 @@ import {
   useCrumb,
   useFormHost,
   useIsMobileScreen,
+  partialDateInputValue,
 } from './ui.jsx'
+import { DateField, SAVED_DAY, readDate } from './dateField.jsx'
 
 // The server's limits, mirrored so a field can stop you at the boundary instead of
 // letting you type past it and answering with a 400. THE SERVER IS THE AUTHORITY —
@@ -404,9 +406,11 @@ export function fillRule({ source, value, from, to }) {
   if (!spec) return ''
   if (spec.key === 'favourite') p.set('favourite', 'yes')
   else if (spec.key === 'dates') {
-    if (!from && !to) return ''
-    if (from) p.set('added_from', from)
-    if (to) p.set('added_to', to)
+    // The boxes hold what was typed (04/03/2026); the rule takes the stored form.
+    const [a, b] = [from, to].map((v) => readDate(v, SAVED_DAY).value)
+    if (!a && !b) return ''
+    if (a) p.set('added_from', a)
+    if (b) p.set('added_to', b)
   } else if (spec.field) {
     if (!value) return ''
     p.set(spec.field, value)
@@ -424,8 +428,9 @@ export function fillSummary({ source, value, text, from, to } = {}) {
   const spec = fillSource(source)
   if (!spec) return ''
   if (spec.key === 'dates') {
-    if (from && to) return t('anthologies.fill.dates.both', { from, to })
-    return t(from ? 'anthologies.fill.dates.from' : 'anthologies.fill.dates.to', { date: from || to })
+    const [a, b] = [from, to].map((v) => readDate(v, SAVED_DAY).value)
+    if (a && b) return t('anthologies.fill.dates.both', { from: a, to: b })
+    return t(a ? 'anthologies.fill.dates.from' : 'anthologies.fill.dates.to', { date: a || b })
   }
   if (!spec.field) return t(spec.label)
   // The NAME they chose, not the id it resolved to — `book=4` is the wire value and
@@ -488,8 +493,8 @@ function FillFromDialog({ initial, backTo, onApply, onClose }) {
   // before it lands. A picker that eats what you type is worse than one with no
   // suggestions at all.
   const [text, setText] = useState(initial?.text || '')
-  const [from, setFrom] = useState(initial?.from || '')
-  const [to, setTo] = useState(initial?.to || '')
+  const [from, setFrom] = useState(partialDateInputValue(initial?.from || ''))
+  const [to, setTo] = useState(partialDateInputValue(initial?.to || ''))
   const [auto, setAuto] = useState(!!initial?.auto)
   const [vocabulary, setVocabulary] = useState(() => cachedVocabulary() || {})
   useEffect(() => { primeSearchVocabulary().then(setVocabulary).catch(() => {}) }, [])
@@ -539,7 +544,9 @@ const fillName = (spec, row) => (spec.key === 'colour' ? colourName(String(row.k
 // count the matches before committing — and neither is a reason for that screen to
 // draw its own question.
 function FillFromForm({ spec, source, setSource, value, setValue, text, setText, from, setFrom, to, setTo, auto, setAuto, vocabulary, rule, onApply, lead = null, extra = null }) {
-  const blocked = source && !rule ? t('anthologies.fill.blocked') : ''
+  // A date that is not one blocks the tick: dropping that end of the range would fill from more than was asked.
+  const badDate = spec?.key === 'dates' && [from, to].some((v) => readDate(v, SAVED_DAY).error)
+  const blocked = badDate ? t('error.validate.date') : source && !rule ? t('anthologies.fill.blocked') : ''
   const host = useFormHost(blocked)
   // A pair list comes back as {key, name}; everything else as bare strings. The combo
   // shows the name and the form keeps the key, which is what `book=4` needs.
@@ -591,8 +598,8 @@ function FillFromForm({ spec, source, setSource, value, setValue, text, setText,
       )}
       {spec?.key === 'dates' && (
         <div className="grid grid-cols-2 gap-2">
-          <Field label={t('anthologies.fill.from.label')} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <Field label={t('anthologies.fill.to.label')} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DateField {...SAVED_DAY} label={t('anthologies.fill.from.label')} value={from} onChange={setFrom} />
+          <DateField {...SAVED_DAY} label={t('anthologies.fill.to.label')} value={to} onChange={setTo} />
         </div>
       )}
       {/* KEEP IT FED, on every one of these. The owner: "all auto/search based
@@ -638,8 +645,8 @@ function RuleDialog({ anthology, onClose, onFilled }) {
   const [source, setSource] = useState(initial?.source || '')
   const [value, setValue] = useState(initial?.value || '')
   const [text, setText] = useState(initial?.text || '')
-  const [from, setFrom] = useState(initial?.from || '')
-  const [to, setTo] = useState(initial?.to || '')
+  const [from, setFrom] = useState(partialDateInputValue(initial?.from || ''))
+  const [to, setTo] = useState(partialDateInputValue(initial?.to || ''))
   const [auto, setAuto] = useState(!!anthology.rule_auto)
   const [vocabulary, setVocabulary] = useState(() => cachedVocabulary() || {})
   const [preview, setPreview] = useState(null)
@@ -663,6 +670,7 @@ function RuleDialog({ anthology, onClose, onFilled }) {
   useEffect(() => { setPreview(null); setError('') }, [rule, auto])
 
   async function run(isPreview) {
+    if (spec?.key === 'dates' && [from, to].some((v) => readDate(v, SAVED_DAY).error)) return setError(t('error.validate.date'))
     if (!rule) return setError(t('anthologies.rule.empty'))
     setBusy(true)
     const res = await json('POST', `/anthologies/${anthology.id}/fill`, { rule, auto, preview: isPreview })

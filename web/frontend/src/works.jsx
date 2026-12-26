@@ -30,7 +30,6 @@ import {
   MoreMenu,
   NameScroll,
   PageHeader,
-  PartialDateField,
   Placeholder,
   QuizSkipMark,
   SHELF_META,
@@ -52,6 +51,7 @@ import {
   toast,
   useCardMenu,
 } from './ui.jsx'
+import { DateField, LOG_DATE, readDate } from './dateField.jsx'
 import { actionsFor } from './actions.jsx'
 import { useGatherDoor, workRule } from './anthologyGather.jsx'
 import { useSourceDoor } from './sources.jsx'
@@ -363,18 +363,25 @@ export function InProgressCapDialog({ open, items, cap, noun, nounPlural = `${no
 // you started; finishing or abandoning asks when you stopped. It opens on today,
 // because that is almost always the answer, and the picker is there for the times
 // it is not (a book you finished last month, or one you only know you read "in
-// 2019" — see PartialDateField).
+// 2019" — see dateField.jsx).
 export function ShelfDateDialog({ open, title, label, value, onChange, onConfirm, onCancel, confirmLabel, error }) {
+  // The date goes to the server in its stored form, and a date that is not one
+  // does not go at all: the field says why.
+  const confirm = () => {
+    const read = readDate(value, LOG_DATE)
+    if (!read.error) onConfirm(read.value)
+  }
   return (
     <ConfirmDialog
       open={open}
       title={title}
       confirmLabel={confirmLabel || t('common.action.save.label')}
       onCancel={onCancel}
-      onConfirm={onConfirm}
+      onConfirm={confirm}
       body={
         <>
-          <PartialDateField
+          <DateField
+            {...LOG_DATE}
             label={label}
             value={value}
             onChange={onChange}

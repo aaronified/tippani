@@ -46,8 +46,6 @@ import {
   HandCard,
   HandNote,
   MonoLabel,
-  parseYearInput,
-  YearField,
   yearInputValue,
   QuizSkipMark,
   TagChip,
@@ -64,6 +62,7 @@ import {
   PanelHost,
   usePanelStack,
 } from './ui.jsx'
+import { DateField, WORK_YEAR, readDate } from './dateField.jsx'
 
 const PRIMARY = 'tp-btn tp-btn-primary' // aesthetic-aware primary (§6)
 const QUOTE_STYLE = { ...QUOTE_TEXT, fontSize: 'var(--type-display-17)' }
@@ -322,15 +321,14 @@ export function ManualTab({ onAdded, formId, title, setTitle, onBusy, onDirty })
   async function submit(e, confirmNew = false) {
     e?.preventDefault?.()
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
-    // parseYearInput reads "380 BCE" and "c. 1500" as well as "1719", because
-    // that is what the field shows when it rests. A bare Number() would read
-    // every one of those as NaN and erase the year on save.
+    // The field holds a phrase ("c. 380 BCE"), so a bare Number() would read it
+    // as NaN and erase the year on save.
     let publishedYear, publishedCirca
     if (year.trim()) {
-      const parsed = parseYearInput(year)
-      if (!parsed.year) return setError(t('error.validate.year'))
-      publishedYear = parsed.year
-      publishedCirca = parsed.circa
+      const read = readDate(year, WORK_YEAR)
+      if (read.error) return setError(read.error)
+      publishedYear = read.year || undefined
+      publishedCirca = read.circa
     }
     onBusy?.(true)
     setError('')
@@ -354,11 +352,11 @@ export function ManualTab({ onAdded, formId, title, setTitle, onBusy, onDirty })
       <Field label={t('common.field.title.label')} nameCase value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
       <Field label={t('common.field.author.label')} nameCase value={author} onChange={(e) => setAuthor(e.target.value)} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <YearField
+        <DateField
+          {...WORK_YEAR}
           label={t('common.field.year.label')}
           value={year}
           onChange={setYear}
-          circaLabel={t('common.field.year.circa.label')}
         />
         <Field label={t('common.field.isbn.label')} value={isbn} onChange={(e) => setIsbn(e.target.value)} />
       </div>
@@ -525,15 +523,14 @@ export function EditBook({ book, onSaved, onCancel }) {
   async function submit(e) {
     e.preventDefault()
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
-    // parseYearInput reads "380 BCE" and "c. 1500" as well as "1719", because
-    // that is what the field shows when it rests. A bare Number() would read
-    // every one of those as NaN and erase the year on save.
+    // The field holds a phrase ("c. 380 BCE"), so a bare Number() would read it
+    // as NaN and erase the year on save.
     let publishedYear, publishedCirca
     if (year.trim()) {
-      const parsed = parseYearInput(year)
-      if (!parsed.year) return setError(t('error.validate.year'))
-      publishedYear = parsed.year
-      publishedCirca = parsed.circa
+      const read = readDate(year, WORK_YEAR)
+      if (read.error) return setError(read.error)
+      publishedYear = read.year || undefined
+      publishedCirca = read.circa
     }
     setBusy(true)
     setError('')
@@ -618,11 +615,11 @@ export function EditBook({ book, onSaved, onCancel }) {
         <Field label={t('common.field.editor.label')} nameCase placeholder={t('book.form.editor.placeholder')} value={editor} onChange={(e) => setEditor(e.target.value)} />
         <Field label={t('common.field.isbn.label')} value={isbn} onChange={(e) => setIsbn(e.target.value)} />
         <Field label={t('common.field.asin.label')} value={asin} onChange={(e) => setAsin(e.target.value)} />
-        <YearField
+        <DateField
+          {...WORK_YEAR}
           label={t('common.field.year.label')}
           value={year}
           onChange={setYear}
-          circaLabel={t('common.field.year.circa.label')}
         />
       </div>
       <label className="block">

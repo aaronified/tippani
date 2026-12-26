@@ -334,6 +334,12 @@ running (`dockerd &` if not already up in this environment).
 These are the design pack's, landed in code — they bind new work rather than describing
 old work, so a screen that breaks one is a bug and not a variation.
 
+- **ONE TEMPLATE PER KIND OF FIELD OR CONTROL, AND WHAT DIFFERS IS PASSED IN.** The owner's: *"All date fields must be
+  the same. Use a single template for all. So that changing them is easy."* A screen that needs a field to behave
+  differently adds a prop to the one component; it does not write a second. Date fields are the first: `DateField`
+  (`dateField.jsx`) is the only box a date or a year is typed into, and its precision, era, circa and range are props
+  (ADR-0992). `test/rules/date-fields-are-one-template.test.js` fails on a date or year input made anywhere else.
+
 - **An edge fade means it scrolls; a button at the fade opens the full set.** Use
   `Scroller` or `useEdgeScroll` — never bare `overflow`, which gives no signal and no
   mouse gesture. The fade is measured, so a row that fits wears none.

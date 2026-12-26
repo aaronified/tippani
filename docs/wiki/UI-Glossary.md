@@ -7,7 +7,7 @@ It is generated from the glossary catalogue, `web/frontend/scripts/glossary/cata
 when a component has no entry, so a rename or a new control updates this page or fails the build. Each entry names the file
 that defines it.
 
-210 entries in 19 sections.
+209 entries in 19 sections.
 
 ## Shell
 
@@ -460,17 +460,11 @@ Playful buttons play a random micro-animation on click (ui.jsx `PlayfulButton`).
 
 *Defined in:* Field — ui.jsx
 
-### year field
+### date field
 
-*Defined in:* YearField — ui.jsx
+*Defined in:* DateField — dateField.jsx
 
-A year, its estimate flag, and the phrase carrying both. It does NOT strip to digits — `c. 1500`, `380 BCE` and `c. 380 BCE` are all typable, and `parseYearInput` reads them at save. The tick is DERIVED from the phrase rather than stored beside it, so the two cannot disagree; typing the marker lights it, pressing it writes the marker. Disabled with no year, because `c.` alone reads back as nothing. An unparseable phrase takes a red edge instead of saving as no year.
-
-### partial date field
-
-*Defined in:* PartialDateField — ui.jsx
-
-A date that may be a year, a year and month, or a full day (`YYYY` | `YYYY-MM` | `YYYY-MM-DD`), with a calendar button beside it. Where a caller passes the estimate flag — the two quote surfaces do — the tick is drawn as part of the field, and a `c.`, `ca`, `circa` or `~` typed in front is read BEFORE the box strips non-digits, which is where it used to be silently deleted.
+The one field every date and year is typed into. The box takes digits and date dividers only, day first (`1890`, `03/1890`, `04/03/1890`; a dot or comma becomes a slash), and says under itself why an impossible date is refused. The calendar button opens a picker that goes before the common era and can stop at a year, a month or a day. **CE/BCE** and **Circa** are chips in the field and in the picker. What differs between one use and another is passed in: how fine a date may be, whether an era or an estimate can be kept, and the years allowed. A stored value it cannot read is printed under an empty box and left alone.
 
 ### size slider
 

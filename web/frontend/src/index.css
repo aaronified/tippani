@@ -5652,16 +5652,39 @@
     flex-direction: column;
     gap: 1px;
   }
-  /* ---- partial-date picker (§3f): a year / month / day drill-down where every
-     level is a legal answer, so "I read it in 2019" needs no invented day. ---- */
-  .date-pop { position: fixed; z-index: 70; }
-  /* max-width, not a fixed width: inside a confirm dialog on a 320px phone the
-     content column is ~240px, and a rigid 244px picker would spill the page
-     sideways — which nothing in this app is allowed to do. The day grid
-     compresses instead. */
-  .date-picker { width: 244px; max-width: 100%; padding: 8px; }
+  /* ---- the one date field (dateField.jsx): the box, its two switches, and the
+     calendar every level of which is a legal answer. ---- */
+  .date-label { display: block; margin-block-end: 6px; }
+  .date-line { display: flex; align-items: center; gap: 8px; }
+  .date-line > .tp-input { flex: 1 1 4em; min-width: 0; }
+  .date-open { padding: 6px 9px; flex: none; }
+  /* A whole date, its calendar key and two switches need a form's full width; half
+     of a phone's row cut the date off at "04/03/…". A year fits in half. */
+  /* And what shared its row takes one too, rather than half of an empty one. */
+  .date-field.is-full, .date-field.is-full + .tp-field { grid-column: 1 / -1; }
+  .date-switches button:disabled { opacity: .45; cursor: default; }
+  .date-switches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-block-start: 8px; }
+  .date-era { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .date-note { display: block; margin-block-start: 5px; font-size: var(--type-ui-12); line-height: 1.4; color: var(--faint); }
+  .date-note.is-error { color: var(--error); }
+  /* A half row has no room for a box, a calendar and three switches, so while it
+     is being edited it takes the whole line. */
+  .inline-field-rows > .inline-field.is-half:has(.date-field) { flex-basis: 100%; }
+  .date-pop { position: fixed; z-index: 70; overflow-y: auto; overscroll-behavior: contain; }
+  /* In the type's own unit so large text grows the box, and never wider than the
+     window it is on. */
+  .date-picker { width: max(244px, calc(var(--type-ui-13) * 19)); max-width: calc(100vw - 16px); padding: 8px; }
+  .date-picker > .date-switches { justify-content: space-between; margin-block: 0 8px; }
+  .date-head { display: flex; align-items: center; gap: 4px; margin-block-end: 6px; }
+  .date-step { padding: 2px 8px; }
+  .date-title-wrap { flex: 1; display: flex; }
+  .date-title { flex: 1; display: flex; justify-content: center; background: none; border: none; padding: 4px 0; }
+  button.date-title { cursor: pointer; }
   .date-grid { display: grid; gap: 2px; }
-  .date-grid .menu-item { justify-content: center; }
+  .date-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .date-grid-7 { grid-template-columns: repeat(7, 1fr); }
+  .date-grid .menu-item { justify-content: center; padding: 7px 2px; font-size: var(--type-ui-13); }
+  .date-grid .menu-item:disabled { opacity: .35; cursor: default; }
   /* The "just the year / just the month" escape hatch under each grid. */
   .date-coarse {
     width: 100%;
@@ -8401,6 +8424,10 @@ html[data-theme="dark"] .mobile-sheet-footer {
     min-height: 44px;
     padding: 10px 12px;
   }
+  /* Seven days across: room for a thumb each, and no side padding to break
+     "10" over two lines. */
+  .date-picker { width: max(332px, calc(var(--type-ui-13) * 19)); }
+  .date-grid .menu-item { padding-inline: 0; }
   .user-chip {
     width: 44px;
     height: 44px;

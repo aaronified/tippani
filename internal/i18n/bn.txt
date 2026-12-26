@@ -365,13 +365,22 @@ common.date.pick.field.fallback = তারিখ
 # The three shapes a date may be typed in. The letters are a format, not words:
 # use whichever letters stand for year, month and day in the reader's language,
 # and keep the punctuation and the count of them.
-common.field.date.placeholder = YYYY, YYYY-MM বা YYYY-MM-DD
-common.field.date.historical.placeholder = 1890, 399 BCE, 1890-03-04
+common.field.date.placeholder = YYYY, MM/YYYY, DD/MM/YYYY
+common.field.date.full.placeholder = DD/MM/YYYY
 common.field.year.info.title = সাল কীভাবে লিখবেন
-common.field.year.info.body = শুধু সাল লিখুন: 1890। খ্রিস্টপূর্ব হলে 380 BCE বা -380। আনুমানিক হলে বাক্সে টিক দিন, বা সামনে "c." লিখুন।
 common.field.date.info.title = তারিখ কীভাবে লিখবেন
-common.field.date.info.body = শুধু সাল দিলেই চলে: 1890। মাস বা দিন জানা থাকলে যোগ করুন: 1890-03 বা 1890-03-04। ক্যালেন্ডার বোতাম দিয়েও বসানো যায়।
-common.field.date.historical.info.body = শুধু সাল দিলেই চলে: 399 বা 1890; খ্রিস্টপূর্ব হলে 399 BCE বা -399। মাস-দিন জানা থাকলে: 1890-03-04। আনুমানিক হলে বাক্সে টিক দিন, বা সামনে "c." লিখুন।
+common.field.date.help.year = সালটা লিখুন, যেমন 1890।
+common.field.date.help.date = সাল (1890), মাস-সাল (03/1890), বা পুরো তারিখ লিখুন, দিন আগে (04/03/1890)।
+common.field.date.help.full = পুরো তারিখ লিখুন, দিন আগে: 04/03/1890।
+common.field.date.help.bce = খ্রিস্টপূর্ব হলে “খ্রি.পূ.” চাপুন।
+common.field.date.help.circa = আনুমানিক হলে “আনুমানিক” চাপুন।
+common.field.date.help.calendar = ক্যালেন্ডার থেকেও বেছে নিতে পারেন।
+common.field.date.era.aria = অব্দ
+common.field.date.ce.label = খ্রিস্টাব্দ
+common.field.date.bce.label = খ্রি.পূ.
+common.field.date.circa.label = আনুমানিক
+common.field.date.kept = যেমন লেখা ছিল তেমনই আছে: {value}
+common.field.date.kept.clear = মুছুন
 common.field.year.placeholder = যেমন 1920
 
 # --- shelf states. ONE CONCEPT, TWO WORDS: a book is read and a film is
@@ -806,8 +815,6 @@ common.action.export.shown.tip = যা দেখা যাচ্ছে, এক�
 # deliberate one.
 # ---------------------------------------------------------------------------
 error.save.generic = সেভ করা গেল না
-error.validate.partial-date = YYYY, YYYY-MM বা YYYY-MM-DD — এই তিন আকারের একটায় লিখুন
-error.validate.historical-date = সাল, সাল-মাস, বা পুরো তারিখ — "399 BCE" আর "c. 40" দুটোই চলে
 
 # ---------------------------------------------------------------------------
 # vocab.key.* — the words on a key cap. keys.js draws these; a keyboard's own
@@ -1745,6 +1752,16 @@ common.filters.group.aria = কী ধরে ভাগ
 error.add.starters = ওগুলো যোগ করা গেল না
 error.validate.quote-required = উক্তিটা লিখুন
 error.validate.date = তারিখটা দেখে নিন
+error.validate.date.shape = সাল, MM/YYYY বা DD/MM/YYYY লিখুন।
+error.validate.date.year-only = শুধু সাল লিখুন, চার অঙ্কের মধ্যে।
+error.validate.date.no-day = সাল বা MM/YYYY লিখুন।
+error.validate.date.full = পুরো তারিখ লিখুন: DD/MM/YYYY।
+error.validate.date.year-first = ড্যাশ দিলে সাল আগে লিখুন: {example}।
+error.validate.date.no-era = এই তারিখ খ্রিস্টপূর্ব হতে পারে না।
+error.validate.date.year-zero = 0 সাল বলে কিছু নেই।
+error.validate.date.range = সাল {a} থেকে {b}-এর মধ্যে হতে হবে।
+error.validate.date.month = {n} নম্বর মাস নেই।
+error.validate.date.day = {month} {year}-এ {n} দিন।
 
 # ---------------------------------------------------------------------------
 # SHARING A QUOTE (share.jsx, quoteImage.js)
@@ -2475,7 +2492,6 @@ book.quote.form.chapter-no.placeholder = যেমন 7
 book.quote.form.location.placeholder = যেমন 1042
 
 error.validate.title-required.lower = নাম লাগবে
-error.validate.year = সালটা ঠিকঠাক লিখুন
 error.save.annotation = উদ্ধৃতিটা সেভ করা গেল না
 
 # ---------------------------------------------------------------------------
@@ -3974,7 +3990,6 @@ common.field.year.label = সাল
 common.field.text-order.label = কোন লেখাটি আগে
 common.field.text-order.inherit.action = আমার সেটিংস অনুসরণ করো
 common.field.text-order.inherit.note = এই ভাষার জন্য তোমার সেটিংস অনুসরণ করা হচ্ছে।
-common.field.year.circa.label = সালটা আন্দাজ
 common.field.pages.label = পৃষ্ঠা
 common.field.series.label = সিরিজ
 common.field.series-no.label = সিরিজে নম্বর
@@ -4804,7 +4819,6 @@ quotes.form.region.placeholder = সিলেট, কলকাতা…
 quotes.form.recipient.placeholder = কাকে লেখা
 quotes.form.work-title.placeholder = কোন প্রবন্ধ বা নিবন্ধ থেকে
 quotes.form.locator.placeholder = পৃষ্ঠা, অনুচ্ছেদ, লাইন
-quotes.form.circa.label = তারিখটা আন্দাজ
 identity.person.title = ব্যক্তি
 identity.character.title = চরিত্র
 identity.person.saved = রেকর্ডে সেভ হল
