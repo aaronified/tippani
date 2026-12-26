@@ -407,3 +407,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-26: web audit is tippani#267 (base claude/ui-date-sweep, head 53365de, CI green, no existing test line changed); sent back for blue search ×, Settings search "theme", armed head tick, focus ring. App audit started (claude/ui-one-template in tippani-app, stacked on #459).
 
 - tippani#267 verified at 62d36d43 (CI 13 ok/2 skipped, no existing test line changed, pictures seen): blue search cross, Settings "theme", armed head tick, clipped focus ring all fixed. Sent back once more for the board-picture tick gap (boards.jsx changed count). Greyed tick still answers a press (disabling needs owner approval for test lines).
+- tippani#267 ready: head 78af1862, CI 13 ok/2 skipped, mergeable clean, board-picture tick fixed, no existing test line changed. Merge order: tippani-app#457, tippani#265, tippani#266, tippani#267, tippani-app#459, tippani-app#458. Asked the owner for all six.
