@@ -35,14 +35,25 @@ heard of the fields cannot erase them.
   changes. Sent, it is stored after the check; `""` clears it. A value the calendar does not have, or one with no year, is a
   `400`.
 - A lookup candidate carries the field of its kind where its source gives one.
+- `field_sources` on a work holds `published_md` or `release_md` with source `manual` once the reader has set or cleared it.
+  A form that offered a supplier's day and had the reader take it out before saving sends `""` with
+  `sources: {"published_md": "manual"}`.
+- A re-verify difference in one of the two fields carries `yours: true` where the reader decided it: offer it unticked.
 - A staged import row carries `release_md`, for a book as for a film.
 - A re-verify offers a difference in a field of the same name whose value is the whole date, `"YYYY-MM"` or `"YYYY-MM-DD"`
   (`-0399-03-04` before the common era). Applying it writes only where that year is the work's own, so taking a new year
   means sending both fields.
 
-**Lookups fill them**, under four rules: only as precise as the source is, never a `01` for what it does not say; only where
-the source's year is the one the work keeps; never over a date already there; and through one function, `fillWorkDate`, so a
-later sweep over existing works can use the same rules.
+**Lookups fill them**, under five rules: only as precise as the source is, never a `01` for what it does not say; only where
+the source's year is the one the work keeps; never over a date already there; never where the reader set or cleared one; and
+through one function, `fillWorkDate`, so a later sweep over existing works can use the same rules.
+
+**What the reader did stays.** Saving a month and day, changing one, or removing one (by clearing it, typing a year over the
+whole date, or giving many works a new year at once) marks the field as theirs (`work_field_source`, the same record behind
+the "you" tag). The mark outlives the year. No lookup, sync, fill of what is empty or later sweep writes there again. A year
+typed on a work whose month and day they never touched has no mark and can be filled. A re-verify still shows the source's
+date, unticked, and ticking it is the reader's choice, which removes the mark. One thing comes over regardless: a book whose
+year changes in Grimmory takes Grimmory's whole date, since that is the reader's own entry there.
 
 | Source | What it gives |
 |---|---|
@@ -64,8 +75,8 @@ instead.
 **Instead of.** One date column in place of the year, which every sort, filter and match would have had to learn; and asking
 the reader to retype what a lookup already told the app.
 
-**What follows.** A reader who clears a month and day may see a later sync fill it again, since an empty date is one the
-source may fill. IGDB's format names are taken from its published type definitions and have not been checked against a live
+**What follows.** A cleared date is not marked in a Markdown export, so the same file imported into an empty library can be
+filled there. IGDB's format names are taken from its published type definitions and have not been checked against a live
 answer; if they differ, nothing is filled.
 
 See also: [ADR Index](ADR-Index.md) · [ADR-0992](ADR-0992-One-Template-Per-Kind-Of-Field-And-Every-Date-Is-Typed-Into-The-Same-One.md) · [Home](Home.md)

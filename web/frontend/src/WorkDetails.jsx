@@ -71,7 +71,7 @@ import {
   FormModal,
   IconOpen,
 } from './ui.jsx'
-import { DateField, WORK_YEAR, formatWorkDate, readWorkDate, workDateInput } from './dateField.jsx'
+import { DateField, WORK_YEAR, formatWorkDate, keepsOwnDay, readWorkDate, workDateInput } from './dateField.jsx'
 
 // ---- field specs -----------------------------------------------------------
 // One row per stored field. `kind` picks the editor and the coercion on save:
@@ -883,8 +883,9 @@ export function WorkDetails({ onClose, kind, item: seed, onChanged, onDelete, st
         spec,
         current,
         next,
-        // Fill a blank without asking twice; never pre-tick an overwrite.
-        take: fillsDay || blank(current, spec.kind),
+        // Fill a blank without asking twice; never pre-tick an overwrite, nor a
+        // month and day the reader set or cleared.
+        take: !(day?.md && keepsOwnDay(item, spec.mdKey)) && (fillsDay || blank(current, spec.kind)),
       })
     }
     const currentArt = item.cover_path || item.poster_path

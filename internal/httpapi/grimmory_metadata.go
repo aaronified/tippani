@@ -259,9 +259,11 @@ var gFields = []gField{
 				return nil
 			}
 			// A year Grimmory gives is a plain one: the circa flag was Tippani's, about a value that is gone.
-			// The month and day go with the year they belong to, and Grimmory's are taken where the book has none.
-			if _, err := tx.Exec(`UPDATE books SET `+keepMonthDay("book")+`, published_year = ?, published_circa = 0, updated_at = datetime('now') WHERE id = ? AND user_id = ?`,
-				y, y, id, uid); err != nil {
+			// A new year brings its own month and day, the whole date as Grimmory holds it; in the same year Grimmory's are
+			// taken only where the book has none and the reader never decided it.
+			if _, err := tx.Exec(`UPDATE books SET published_md = CASE WHEN published_year IS ? THEN published_md ELSE ? END,
+				published_year = ?, published_circa = 0, updated_at = datetime('now') WHERE id = ? AND user_id = ?`,
+				y, grimMonthDay(g), y, id, uid); err != nil {
 				return err
 			}
 			_, err := fillWorkDate(tx, uid, "book", id, y, grimMonthDay(g))

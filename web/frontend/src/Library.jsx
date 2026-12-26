@@ -476,6 +476,9 @@ export function EditBook({ book, onSaved, onCancel }) {
   // holding exactly that value is credited to the supplier; a box the reader
   // retyped is theirs.
   const taken = useRef({})
+  // Whether a match put a month and day in the year box, so that taking it out
+  // again before saving can be told to the server: it then stays out.
+  const offeredDay = useRef(false)
   function applyCandidate(c, overwrite = false) {
     const has = (x) => x != null && String(x).trim() !== ''
     const take = overwrite ? (v, next) => (has(next) ? next : v) : keep
@@ -495,7 +498,9 @@ export function EditBook({ book, onSaved, onCancel }) {
     setYear((v) => {
       const held = readWorkDate(v)
       if (held.md && held.year === c.published_year && !c.published_md) return v
-      return take(v, workDateInput(c.published_year, c.published_md))
+      const next = take(v, workDateInput(c.published_year, c.published_md))
+      if (next !== v && c.published_md) offeredDay.current = true
+      return next
     })
     setDescription((v) => take(v, c.description))
     setGenres((v) => (overwrite ? (c.genres && c.genres.length ? c.genres : v) : v.length ? v : c.genres || []))
@@ -524,6 +529,7 @@ export function EditBook({ book, onSaved, onCancel }) {
       if (src && value && String(value).trim() === now[f]) out[f] = src
     }
     if (coverUrl && coverSource) out.cover = coverSource
+    if (offeredDay.current && !readWorkDate(year).md) out.published_md = 'manual'
     return out
   }
 

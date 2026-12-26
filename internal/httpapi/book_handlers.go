@@ -505,6 +505,16 @@ func (s *Server) insertBook(ctx context.Context, uid int64, req *bookReq, raw []
 			return 0, fmt.Errorf("create book: record field sources: %w", perr)
 		}
 	}
+	// A month and day typed by hand is the reader's. One that came with a supplier's match is not, though one the reader
+	// took out of it before adding is.
+	fromMatch := strings.TrimSpace(req.Source) != "" && strOrEmpty(req.PublishedMD) != "" &&
+		req.Sources["published_md"] != store.SourceManual
+	if !fromMatch {
+		if err := markDayEdit(tx, uid, "book", id, 0, "", req.PublishedYear, strOrEmpty(req.PublishedMD), req.PublishedMD, req.Sources); err != nil {
+			s.removeCoverFile(coverPath)
+			return 0, fmt.Errorf("create book: date mark: %w", err)
+		}
+	}
 	if err := setGenres(tx, "book", uid, id, req.Genres); err != nil {
 		s.removeCoverFile(coverPath)
 		return 0, fmt.Errorf("set genres: %w", err)
@@ -950,6 +960,11 @@ func (s *Server) handleUpdateBook(w http.ResponseWriter, r *http.Request) {
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		fail(http.StatusNotFound, "book not found")
+		return
+	}
+	if err := markDayEdit(tx, uid, "book", id, int(was.publishedYear.Int64), was.publishedMD, req.PublishedYear, md,
+		req.PublishedMD, req.Sources); err != nil {
+		failErr("update book: date mark", err)
 		return
 	}
 	if changeCover {

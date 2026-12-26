@@ -487,12 +487,13 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
   useBodyScrollLock(true)
 
   // Seeds the approvals: a pure fill (nothing stored) is ticked, an overwrite is
-  // not — and nothing the server says changed since the check is ticked at all.
+  // not — and nothing the server says changed since the check is ticked at all,
+  // nor a month and day the reader set or cleared (`yours`), which only they tick.
   function review(all) {
     const seed = {}
     for (const it of all) {
       for (const d of it.diffs || []) {
-        seed[`${itemKey(it)}|${d.field}`] = emptyStored(d.stored) && !d.changed ? defaultSourceFor(it, d) : undefined
+        seed[`${itemKey(it)}|${d.field}`] = emptyStored(d.stored) && !d.changed && !d.yours ? defaultSourceFor(it, d) : undefined
       }
     }
     setItems(all)

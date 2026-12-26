@@ -15,6 +15,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"tippani/internal/olog"
+	"tippani/internal/store"
 )
 
 var workMonthDay = regexp.MustCompile(`^\d{2}(-\d{2})?$`)
@@ -98,19 +101,98 @@ func keepMonthDay(kind string) string {
 // call it a work at a time, so the rules cannot differ between them:
 //   - the supplier's year must be the year the work keeps;
 //   - a month or day the work already has is never replaced, whoever gave it;
+//   - a month and day the reader set or cleared stays as they left it, empty included (readersDay);
 //   - md is as the supplier gave it, "MM" or "MM-DD", and nothing is padded.
 func fillWorkDate(q sqlExecer, uid int64, kind string, id int64, year int, md string) (bool, error) {
+	return writeWorkDate(q, uid, kind, id, year, md, false)
+}
+
+// writeWorkDate is fillWorkDate with one difference where chosen is true, for a date the reader picked themselves on a
+// re-verify screen: what they did to it before does not stand in the way of what they choose now, and the date is no longer
+// marked as their own.
+func writeWorkDate(q sqlExecer, uid int64, kind string, id int64, year int, md string, chosen bool) (bool, error) {
 	c, ok := workDateColumns[kind]
 	if !ok || year == 0 || md == "" || normalizeWorkMD(c.md, year, &md) != "" {
 		return false, nil
 	}
-	res, err := q.Exec(`UPDATE `+c.table+` SET `+c.md+` = ?, updated_at = datetime('now')
-		WHERE id = ? AND user_id = ? AND `+c.year+` = ? AND `+c.md+` = ''`, md, id, uid, year)
+	query := `UPDATE ` + c.table + ` SET ` + c.md + ` = ?, updated_at = datetime('now')
+		WHERE id = ? AND user_id = ? AND ` + c.year + ` = ? AND ` + c.md + ` = ''`
+	args := []any{md, id, uid, year}
+	if !chosen {
+		query += ` AND NOT EXISTS (SELECT 1 FROM work_field_source
+			WHERE user_id = ? AND kind = ? AND work_id = ? AND field = ? AND source = ?)`
+		args = append(args, uid, kind, id, c.md, store.SourceManual)
+	}
+	res, err := q.Exec(query, args...)
 	if err != nil {
 		return false, err
 	}
 	n, err := res.RowsAffected()
+	if err == nil && n > 0 && chosen {
+		err = store.ForgetFieldSource(q, uid, kind, id, c.md)
+	}
 	return n > 0, err
+}
+
+// THE MARK: a work_field_source row for published_md or release_md saying the reader decided the month and day. It is set
+// by every act of theirs that sets, changes or removes one, and it outlives the year: once they have had a hand on it, no
+// lookup writes there again. A work whose year they typed and whose month and day they never touched has no mark, and can
+// be filled.
+
+// markReadersDay records that the reader decided the work's month and day.
+func markReadersDay(tx *sql.Tx, uid int64, kind string, id int64) error {
+	return store.RecordFieldSources(tx, uid, kind, id, store.SourceManual, "", []string{workDateColumns[kind].md})
+}
+
+// markDayEdit marks a save by the reader that left the date (month and day with their year) other than it was. said is what
+// the body sent for the month and day, nil where it said nothing, and sources the body's per-field credits: a form that
+// offered a supplier's day and had it removed before the save says so with sources[published_md] = "manual", since the
+// stored value alone cannot show it.
+func markDayEdit(tx *sql.Tx, uid int64, kind string, id int64, wasYear int, wasMD string, year int, md string, said *string, sources map[string]string) error {
+	declined := said != nil && md == "" && year != 0 && sources[workDateColumns[kind].md] == store.SourceManual
+	if workDate(wasYear, wasMD) == workDate(year, md) && !declined {
+		return nil
+	}
+	return markReadersDay(tx, uid, kind, id)
+}
+
+// markDaysLost marks the works among ids that a new year, given to all of them at once, is about to take a month and day
+// from. year is as the year column takes it (nil for none).
+func markDaysLost(tx *sql.Tx, uid int64, kind string, ids []int64, year any) error {
+	c := workDateColumns[kind]
+	for _, id := range ids {
+		var lost bool
+		if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM `+c.table+` WHERE id = ? AND user_id = ? AND `+c.md+` <> '' AND `+c.year+` IS NOT ?)`,
+			id, uid, year).Scan(&lost); err != nil {
+			return err
+		}
+		if lost {
+			if err := markReadersDay(tx, uid, kind, id); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// markReadersDiffs flags, in a re-verify's findings, a month and day offered where the reader has decided it: the screen
+// still offers it, unticked, and a run that fills what is empty leaves it out.
+func (s *Server) markReadersDiffs(uid int64, kind string, id int64, diffs []fieldDiff) {
+	field := workDateColumns[kind].md
+	for i := range diffs {
+		if diffs[i].Field != field {
+			continue
+		}
+		var marked bool
+		err := s.Store.DB.QueryRow(`SELECT EXISTS(SELECT 1 FROM work_field_source
+			WHERE user_id = ? AND kind = ? AND work_id = ? AND field = ? AND source = ?)`,
+			uid, kind, id, field, store.SourceManual).Scan(&marked)
+		if err != nil {
+			olog.Warnf(olog.CodeMetaReverifyFetch, "[meta] re-verify %s %d: reading who set its date: %v", kind, id, err)
+		}
+		// An unread mark counts as one: offering unticked costs the reader a tick, and filling over them cannot be undone.
+		diffs[i].Yours = marked || err != nil
+	}
 }
 
 // dateDiff offers a supplier's month and day in a re-verify, as a field of its own (published_md or release_md) whose value
@@ -128,8 +210,8 @@ func dateDiff(diffs []fieldDiff, field string, year int, md string, freshYear in
 
 var dateFieldYear = map[string]string{"published_md": "published_year", "release_md": "release_year"}
 
-// datesWithTheirYear drops a month and day that would be left without its year by a run that only fills what is empty: the
-// work has a year, the supplier says another, so the year is not taken and neither is the date in it.
+// datesWithTheirYear drops the month and days a run that only fills what is empty must not write: one that would be left
+// without its year (the work has a year and the supplier says another, so neither is taken), and one the reader decided.
 func datesWithTheirYear(diffs []fieldDiff) []fieldDiff {
 	otherYear := map[string]bool{}
 	for _, d := range diffs {
@@ -139,7 +221,7 @@ func datesWithTheirYear(diffs []fieldDiff) []fieldDiff {
 	}
 	kept := make([]fieldDiff, 0, len(diffs))
 	for _, d := range diffs {
-		if y, dated := dateFieldYear[d.Field]; dated && otherYear[y] {
+		if y, dated := dateFieldYear[d.Field]; dated && (otherYear[y] || d.Yours) {
 			continue
 		}
 		kept = append(kept, d)

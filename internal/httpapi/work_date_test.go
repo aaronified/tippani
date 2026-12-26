@@ -178,12 +178,12 @@ func TestAFilmAddedOrRefetchedTakesTheSourcesDayAndNeverReplacesMine(t *testing.
 
 	date = "1999-03"
 	c.mustDo("PUT", path, refetch, http.StatusOK)
-	wantFilm(c, m.ID, 1999, "03", "a source that gives the month")
+	wantFilm(c, m.ID, 1999, "", "a source that gives the month, after I cleared it")
 
 	// The source now says another year: the year is replaced, as a refetch does, and takes its own day.
 	date = "2000-05-04"
 	c.mustDo("PUT", path, refetch, http.StatusOK)
-	wantFilm(c, m.ID, 2000, "05-04", "a refetch that changes the year")
+	wantFilm(c, m.ID, 2000, "", "a refetch that changes the year, after I cleared it")
 }
 
 func booksAnswering(srv *Server, year *int, md *string) {

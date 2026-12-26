@@ -22,6 +22,7 @@ import { CreditPills, IssuePills, RowCounts } from './issuePills.jsx'
 import { workDetailsPanel } from './WorkDetails.jsx'
 import { nearDupGroups } from './nearDupes.js'
 import { BOOK_GAPS, MOVIE_GAPS, bookPasses, fetchable, lacksLinks, lacksPhoto, moviePasses } from './libraryGaps.js'
+import { keepsOwnDay } from './dateField.jsx'
 
 // Metadata tab — a management console: coverage stats up top, then filterable
 // books / films-shows lists with multi-select bulk actions (fill actors, delete,
@@ -1453,9 +1454,10 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
       isbn: c.isbn13 || b.isbn || '',
       description: c.description || b.description || '',
       published_year: c.published_year || b.published_year || 0,
-      // The match's month and day, with a new year or into one with none. Left
-      // out, the server keeps what the book has while its year stands.
-      published_md: c.published_md && (c.published_year !== b.published_year || !b.published_md) ? c.published_md : undefined,
+      // The match's month and day, with a new year or into one with none, and
+      // never where the reader set or cleared theirs. Left out, the server keeps
+      // what the book has while its year stands.
+      published_md: c.published_md && !keepsOwnDay(b, 'published_md') && (c.published_year !== b.published_year || !b.published_md) ? c.published_md : undefined,
       // take genres/series from the candidate when it has them (the whole point
       // of applying a match), else keep the book's existing values
       genres: (c.genres && c.genres.length ? c.genres : b.genres) || [],

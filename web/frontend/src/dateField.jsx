@@ -162,6 +162,12 @@ const monthDay = (md) => {
   return { month: month || null, day: day || null }
 }
 
+// keepsOwnDay is whether the reader set or cleared this record's month and day (mdKey), so that a lookup may show the
+// day it has and never tick it for them.
+export function keepsOwnDay(record, mdKey) {
+  return !!record?.field_sources?.some((f) => f.field === mdKey && f.source === 'manual')
+}
+
 // workDateInput is the stored date as a phrase a reader can edit.
 export function workDateInput(year, md, circa = false) {
   const y = Number(year)

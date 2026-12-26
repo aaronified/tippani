@@ -463,6 +463,11 @@ func (s *Server) handleCreateMovie(w http.ResponseWriter, r *http.Request) {
 		internalError(w, r, "create movie: record field sources", err)
 		return
 	}
+	// A film typed in by hand with a month and day: they are the reader's.
+	if err := markDayEdit(tx, uid, "movie", id, 0, "", req.ReleaseYear, strOrEmpty(req.ReleaseMD), req.ReleaseMD, req.Sources); err != nil {
+		internalError(w, r, "create movie: date mark", err)
+		return
+	}
 	if err := tx.Commit(); err != nil {
 		internalError(w, r, "create movie: commit", err)
 		return
@@ -1089,6 +1094,11 @@ func (s *Server) handleUpdateMovie(w http.ResponseWriter, r *http.Request) {
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		fail(http.StatusNotFound, "movie not found")
+		return
+	}
+	if err := markDayEdit(tx, uid, "movie", id, int(was.releaseYear.Int64), was.releaseMD, req.ReleaseYear, md,
+		req.ReleaseMD, req.Sources); err != nil {
+		failErr("update movie: date mark", err)
 		return
 	}
 	if changePoster {

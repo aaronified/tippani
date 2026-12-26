@@ -30,8 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A work can carry a full date.** A book, film, show or game can keep a month and day beside
   its year, such as a first publication date. Lookups fill it where the source gives one and
-  only for the year the work has, never over a date you entered. Markdown export and import
-  carry it as `month_day`.
+  only for the year the work has, never over a date you entered or cleared. Markdown export and
+  import carry it as `month_day`.
 
 ## [3.24.0] - 2026-12-26
 

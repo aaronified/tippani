@@ -76,6 +76,8 @@ type fieldDiff struct {
 	// and the item's Source is only the primary's. On the wire, so the review's
 	// apply and a Fill credit the field to the half that gave it.
 	Source string `json:"source,omitempty"`
+	// Yours is set on a month and day the reader set or cleared: offer it, do not tick it for them.
+	Yours bool `json:"yours,omitempty"`
 }
 
 // altsFor builds the per-source list for one field from what each supplier
@@ -605,6 +607,7 @@ func (s *Server) reverifyBook(ctx context.Context, uid, id int64, gkey, cookie, 
 		d = append(d, fieldDiff{Field: "published_year", Stored: st["published_year"], Fresh: cand.PublishedYear})
 	}
 	d = dateDiff(d, "published_md", year, b.md, cand.PublishedYear, cand.PublishedMD)
+	s.markReadersDiffs(uid, "book", id, d)
 	// Genres: candidate capped at 5 (same cap as the covers refetch), compared
 	// as a case-insensitive set after the canonical title-casing.
 	if len(cand.Genres) > 0 {
@@ -882,6 +885,7 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 		d = append(d, fieldDiff{Field: "release_year", Stored: st["release_year"], Fresh: det.ReleaseYear})
 	}
 	d = dateDiff(d, "release_md", year, m.md, det.ReleaseYear, det.ReleaseMD)
+	s.markReadersDiffs(uid, "movie", id, d)
 	if len(det.Genres) > 0 {
 		fresh := cappedGenres(det.Genres)
 		if !sameGenreSet(genres, fresh) {
@@ -1351,9 +1355,9 @@ func (s *Server) applyReverifyItem(ctx context.Context, uid int64, item reverify
 		var aerr error
 		switch item.Type {
 		case "book":
-			note, aerr = s.applyReverifyBook(ctx, uid, item.ID, set, item.Source, item.Sources)
+			note, aerr = s.applyReverifyBook(ctx, uid, item.ID, set, item.Source, item.Sources, true)
 		case "movie":
-			note, aerr = s.applyReverifyMovie(ctx, uid, item.ID, set, item.Sources)
+			note, aerr = s.applyReverifyMovie(ctx, uid, item.ID, set, item.Sources, true)
 		case "person":
 			note, aerr = s.applyReverifyPerson(ctx, uid, kind, name, set, item.Source)
 		}
@@ -1488,7 +1492,7 @@ var reverifyMovieFields = map[string]bool{
 	"igdb_id": true, "release_md": true,
 }
 
-func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[string]json.RawMessage, source string, sources map[string]string) (note string, err error) {
+func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[string]json.RawMessage, source string, sources map[string]string, chosen bool) (note string, err error) {
 	for k := range set {
 		if !reverifyBookFields[k] {
 			return "", errors.New("unknown field for a book: " + k)
@@ -1659,7 +1663,7 @@ func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[s
 	}
 	if hasDate {
 		// After the columns, so the year asked about is the one just written.
-		wrote, ferr := fillWorkDate(tx, uid, "book", id, dateYearSet, dateMD)
+		wrote, ferr := writeWorkDate(tx, uid, "book", id, dateYearSet, dateMD, chosen)
 		if ferr != nil {
 			s.removeCoverFile(newCover)
 			olog.Errorf(olog.CodeMetaReverifyApply, "[meta] re-verify book %d date failed: %v", id, ferr)
@@ -1709,7 +1713,7 @@ func txOwnsRow(tx *sql.Tx, table string, uid, id int64) bool {
 	return ok
 }
 
-func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[string]json.RawMessage, sources map[string]string) (note string, err error) {
+func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[string]json.RawMessage, sources map[string]string, chosen bool) (note string, err error) {
 	for k := range set {
 		if !reverifyMovieFields[k] {
 			return "", errors.New("unknown field for a movie: " + k)
@@ -1882,7 +1886,7 @@ func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[
 	}
 	if hasDate {
 		// After the columns, so the year asked about is the one just written.
-		wrote, ferr := fillWorkDate(tx, uid, "movie", id, dateYearSet, dateMD)
+		wrote, ferr := writeWorkDate(tx, uid, "movie", id, dateYearSet, dateMD, chosen)
 		if ferr != nil {
 			s.removeCoverFile(newPoster)
 			olog.Errorf(olog.CodeMetaReverifyApply, "[meta] re-verify movie %d date failed: %v", id, ferr)
