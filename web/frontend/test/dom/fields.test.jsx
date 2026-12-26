@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { Field, Kbd, NameInput, PartialDateField, ToastHost, TokenInput, Tooltip, YearField, parseYearInput, yearInputValue } from '../../src/ui.jsx'
+import { Field, Kbd, NameInput, ToastHost, TokenInput, Tooltip, parseYearInput, yearInputValue } from '../../src/ui.jsx'
+import { DateField, HISTORY_DATE, LOG_DATE, WORK_YEAR } from '../../src/dateField.jsx'
 import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
 import { LanguagePicker } from '../../src/locale.jsx'
@@ -32,16 +33,16 @@ describe('historical date field', () => {
   const field = () => screen.getAllByRole('textbox')[0]
   const tick = () => document.querySelector('input[type="checkbox"]')
 
-  const mount = (over = {}) => {
+  const mount = ({ historical, ...over } = {}) => {
     const onChange = vi.fn()
     const onCirca = vi.fn()
     render(
-      <PartialDateField
+      <DateField
+        {...(historical ? HISTORY_DATE : LOG_DATE)}
         label="Said when"
         value=""
         onChange={onChange}
         onCirca={onCirca}
-        circaLabel="The date is approximate"
         {...over}
       />,
     )
@@ -51,15 +52,19 @@ describe('historical date field', () => {
   describe('a date in history', () => {
     // The keypad first, because it is the part no validator change would have fixed.
 
-    it('lets the era survive being typed', () => {
-      const { onChange } = mount({ historical: true })
-      // One character at a time is how a reader types it, and a box that strips
-      // non-digits eats each letter as it lands rather than at the end.
-      for (const partial of ['399 B', '399 BC', '399 BCE']) {
-        onChange.mockClear()
+    it('takes the era from its switch, or from a whole date pasted in', () => {
+      const { onChange } = mount({ historical: true, value: '399' })
+      // The box takes digits and dividers, so half a word is refused rather than
+      // half kept; the era is a switch beside it.
+      for (const partial of ['399 B', '399 BCx']) {
         fireEvent.change(field(), { target: { value: partial } })
-        expect(onChange, partial).toHaveBeenCalledWith(partial)
+        expect(onChange, partial).not.toHaveBeenCalled()
       }
+      fireEvent.click(screen.getByRole('button', { name: 'BCE' }))
+      expect(onChange).toHaveBeenCalledWith('399 BCE')
+      onChange.mockClear()
+      fireEvent.change(field(), { target: { value: '399 BCE' } })
+      expect(onChange).toHaveBeenCalledWith('399 BCE')
     })
 
     it('accepts the three dates the report named', () => {
@@ -107,10 +112,10 @@ describe('historical date field', () => {
 // and that the flag is DERIVED from the string rather than stored beside it.
 describe('year circa', () => {
 const box = () => screen.getByPlaceholderText('Year')
-const flag = () => document.querySelector('input[type="checkbox"]')
+const flag = () => screen.getByRole('button', { name: 'Circa' })
 const mount = (value = '') => {
   const onChange = vi.fn()
-  render(<YearField value={value} onChange={onChange} placeholder="Year" circaLabel="The year is approximate" />)
+  render(<DateField {...WORK_YEAR} label="Year" value={value} onChange={onChange} placeholder="Year" />)
   return { onChange }
 }
 

@@ -10,8 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **A rough birth or death year stays rough.** Changing a person's or a character's Born or Died
-  dropped the "c." in front of it, so correcting "c. 1881" to "c. 1882" saved "1882". The box
-  now opens with the "c." and saving keeps it.
+  dropped the "c." in front of it, so correcting "c. 1881" to "c. 1882" saved "1882". The field
+  now opens with Circa on and saving keeps it.
+
+### Changed
+
+- **Every date is typed into the same field.** It takes digits and date dividers only, day first
+  (1890, 03/1890, 04/03/1890), has a calendar that goes before the common era, and has CE/BCE
+  and Circa switches beside it where they can be kept. A date that cannot exist says why and is
+  not saved. Quote dates, Born and Died, a work's year, read dates, an anthology's saved-between
+  range and the lookup year boxes all use it.
 
 ## [3.24.0] - 2026-12-26
 

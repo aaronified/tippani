@@ -57,7 +57,7 @@ import {
   IconUsers,
   InfoDot,
   formatYear,
-  parseYearInput,
+  yearInputValue,
   InlineField,
   MonoLabel,
   Placeholder,
@@ -72,6 +72,7 @@ import {
   FormModal,
   IconOpen,
 } from './ui.jsx'
+import { DateField, WORK_YEAR, readDate } from './dateField.jsx'
 
 // ---- field specs -----------------------------------------------------------
 // One row per stored field. `kind` picks the editor and the coercion on save:
@@ -570,6 +571,10 @@ export function fullState(kind, it) {
   }
 }
 
+// yearRefusal — why a year cannot be saved, or ''. An impossible year is said,
+// never written as no year at all.
+const yearRefusal = (spec, draft) => (spec.kind === 'year' ? readDate(draft, WORK_YEAR).error || '' : '')
+
 // coerce turns an editor's draft into what the API stores for that field kind.
 function coerce(spec, draft) {
   if (spec.kind === 'tokens') return Array.isArray(draft) ? draft : []
@@ -578,12 +583,10 @@ function coerce(spec, draft) {
   // says "follow my settings".
   if (spec.kind === 'order') return String(draft || '')
   if (spec.kind === 'year') {
-    // `n > 0` used to live here, which read every BCE year as no year at all —
-    // you could type 380 BCE, watch it save, and find the field empty. The
-    // parser also carries the estimate, because "c. 380 BCE" is how the year of
-    // an ancient text is actually written, and splitting that across two
-    // controls asks the reader to disassemble a phrase they already know.
-    const { year, circa } = parseYearInput(draft)
+    // The phrase the date field holds ("c. 380 BCE"): a BCE year is negative and
+    // the estimate is its own column. A phrase that is no year never gets here —
+    // yearRefusal stops the save.
+    const { year, circa } = readDate(draft, WORK_YEAR)
     return spec.circaKey ? { [spec.key]: year, [spec.circaKey]: circa } : year
   }
   if (spec.kind === 'number') return Number(String(draft).trim()) || 0
@@ -611,7 +614,8 @@ function resting(spec, it) {
   // slider a value matching none of its four stops, so every work would open as
   // unset — see the row's own `display` prop, which is where the word belongs.
   if (spec.kind === 'order') return v == null ? '' : String(v)
-  if (spec.kind === 'year') return formatYear(v, spec.circaKey ? it?.[spec.circaKey] : false)
+  // The editable phrase, not the printed one: the row prints it with formatYear.
+  if (spec.kind === 'year') return yearInputValue(v, spec.circaKey ? it?.[spec.circaKey] : false)
   if (spec.kind === 'number' || spec.kind === 'count' || spec.kind === 'id') return v ? String(v) : ''
   return v == null ? '' : String(v)
 }
@@ -708,6 +712,11 @@ function useWorkRecord({ kind, initial, onChanged, specs, creditSpecs }) {
     for (const e of entries) {
       const spec = specFor(e.key)
       if (!spec) continue
+      const refused = yearRefusal(spec, e.get())
+      if (refused) {
+        setError(refused)
+        return false
+      }
       const next = coerce(spec, e.get())
       // A year writes two columns, so coerce hands back a patch rather than a
       // value — the same branch saveField takes, for the same reason.
@@ -734,6 +743,11 @@ function useWorkRecord({ kind, initial, onChanged, specs, creditSpecs }) {
   }
 
   async function saveField(spec, draft) {
+    const refused = yearRefusal(spec, draft)
+    if (refused) {
+      setError(refused)
+      return false
+    }
     const next = coerce(spec, draft)
     if (spec.key === 'title' && !String(next).trim()) {
       setError(t('error.validate.title-required'))
@@ -1866,7 +1880,6 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
               nameCase={!!spec.nameCase}
               multiline={spec.kind === 'long'}
               inputMode={spec.kind === 'number' ? 'decimal' : spec.kind === 'count' ? 'numeric' : undefined}
-              maxLength={spec.kind === 'year' ? 12 : undefined}
               onSave={(d) => onSaveField(spec, d)}
               // A text field can carry a link too — the IMDb id is a string
               // rather than a number, so it takes this branch rather than the
@@ -1887,8 +1900,24 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
               // `Duplicate "display" attribute` on every run of the suite and I
               // did not read it. A prop that can be passed twice is a prop that
               // will be, so the branches are one expression now.
+              input={spec.kind === 'year' ? ({ value: v, onChange, ref, commit }) => (
+                <DateField
+                  {...WORK_YEAR}
+                  value={v}
+                  onChange={onChange}
+                  inputRef={ref}
+                  ariaLabel={label}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      commit()
+                    }
+                  }}
+                />
+              ) : undefined}
               display={
-                creditNames.length ? (
+                spec.kind === 'year' ? formatYear(item[spec.key], spec.circaKey ? item[spec.circaKey] : false)
+                : creditNames.length ? (
                   <span className="cred-line">
                     {creditNames.map((n) => {
                       const src = creditMaps[creditIndex]?.[n]?.image_path

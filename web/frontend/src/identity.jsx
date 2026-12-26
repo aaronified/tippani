@@ -34,6 +34,7 @@ import { identityScope, mediumOf } from './identityScope.js'
 import { quotePairDoors } from './quotePair.jsx'
 import { CharacterLocal, GLYPH_NAME } from './identityLocal.jsx'
 import { ChooseList, ChoosePicker, FieldPicker } from './identityPicker.jsx'
+import { LIFE_DATE, readDate } from './dateField.jsx'
 import { peopleChanged } from './credits.jsx'
 import { offerUndo } from './undo.jsx'
 import { buildProviderLink, creditKind, detectProviderLink, linkLine, organisationNoun, personImgURL, providerLinksFor, providerRule, ProviderChips, SpeakerChips } from './people.jsx'
@@ -58,9 +59,7 @@ import {
   NavIcon,
   InfoDot,
   MonoLabel,
-  parsePartialDate,
   partialDateInputValue,
-  partialDateValue,
   Scroller,
   toast,
   Tooltip,
@@ -1010,16 +1009,16 @@ function Portrait({ person, busy, onPicked, onClear }) {
 // still was not doing it.
 const DATE_FACTS = new Set(['born', 'died'])
 
-const factValue = (key, raw) => {
+const factValue = (key, raw, stored = '') => {
   if (!DATE_FACTS.has(key)) return raw
-  // An unreadable value is stored as typed, which is what this screen has always
-  // done: the picker has no error line to put a message on, and refusing a save
-  // with nothing to say would be worse than keeping the words.
-  const parts = parsePartialDate(raw, { historical: true })
-  if (!parts) return raw
+  // UNCHANGED MEANS UNTOUCHED: what is stored is sent back exactly, however it was
+  // written ("10/11/1938", "Third Age 2968"). A changed one has been through the
+  // date field, which cannot produce anything it could not read.
+  if (raw === factSeed(key, stored)) return stored
+  const read = readDate(raw, LIFE_DATE)
   // Born and died have no circa column, so "c. " at the front of the value is the
   // only place the estimate can be kept.
-  return (parts.circa ? 'c. ' : '') + partialDateValue(parts)
+  return (read.circa ? 'c. ' : '') + read.value
 }
 
 const factSeed = (key, stored) => (DATE_FACTS.has(key) ? partialDateInputValue(stored) : stored)
@@ -1168,9 +1167,9 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
     id: `person-${key}`,
     title: label,
     saveTip: t('identity.picker.save.tip'),
-    fields: [{ key, label, value: factSeed(key, data?.[key] || ''), rows, required }],
+    fields: [{ key, label, value: factSeed(key, data?.[key] || ''), rows, required, date: DATE_FACTS.has(key) ? LIFE_DATE : null }],
     save: async (d) => {
-      if (await save({ ...form, [key]: factValue(key, d[key] ?? '') })) setPicker(null)
+      if (await save({ ...form, [key]: factValue(key, d[key] ?? '', data?.[key] || '') })) setPicker(null)
     },
   })
 
@@ -1551,9 +1550,9 @@ function CharacterBody({ stack, id, work, onSearch: givenSearch = null, onOpenWo
     id: `char-${key}`,
     title: label,
     saveTip: t('identity.picker.save.tip'),
-    fields: [{ key, label, value: factSeed(key, data?.[key] || ''), rows, required }],
+    fields: [{ key, label, value: factSeed(key, data?.[key] || ''), rows, required, date: DATE_FACTS.has(key) ? LIFE_DATE : null }],
     save: async (d) => {
-      if (await save({ ...form, [key]: factValue(key, d[key] ?? '') })) setPicker(null)
+      if (await save({ ...form, [key]: factValue(key, d[key] ?? '', data?.[key] || '') })) setPicker(null)
     },
   })
   // SPLIT REACHES THE CHARACTER TABLE TOO, and always could — 0056 shipped

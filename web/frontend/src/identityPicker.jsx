@@ -39,6 +39,7 @@ import { t } from './i18n.js'
 import { personImgURL, usePeople } from './credits.jsx'
 import { Face } from './characterRows.jsx'
 import { FormModal, MonoLabel, NameScroll, filterChipClass, useFormHost } from './ui.jsx'
+import { DateField, readDate } from './dateField.jsx'
 
 const STACK = { display: 'grid', gap: 'var(--row)' }
 
@@ -214,7 +215,17 @@ function PickerForm({ spec, draft, onDraft, blocked, onSubmit }) {
       {spec.hint ? (
         <p className="microcopy" style={{ color: 'var(--soft)' }}>{spec.hint}</p>
       ) : null}
-      {spec.fields.map((f, i) => (
+      {spec.fields.map((f, i) => (f.date ? (
+        // A date is the app's one date field, not a box of words.
+        <DateField
+          {...f.date}
+          key={f.key}
+          label={f.label}
+          value={draft[f.key] ?? ''}
+          autoFocus={i === 0}
+          onChange={(v) => onDraft({ ...draft, [f.key]: v })}
+        />
+      ) : (
         <PickerField
           key={f.key}
           label={f.label}
@@ -224,7 +235,7 @@ function PickerForm({ spec, draft, onDraft, blocked, onSubmit }) {
           autoFocus={i === 0}
           onChange={(v) => onDraft({ ...draft, [f.key]: v })}
         />
-      ))}
+      )))}
     </form>
   )
 }
@@ -353,11 +364,18 @@ export function FieldPicker({ spec, busy = false, onClose, onSave }) {
   const missing = spec.fields.some(
     (f) => f.required && !String(draft[f.key] ?? '').trim(),
   )
+  // A date changed into one that is not a date is refused here as well as under
+  // its box; one left as it was stored is not this press's business.
+  const badDate = spec.fields.some(
+    (f) => f.date && String(draft[f.key] ?? '') !== String(f.value ?? '') && readDate(draft[f.key], f.date).error,
+  )
   const blocked = busy
     ? t('common.action.save.busy')
     : missing
       ? (spec.blocked || t('identity.picker.blocked'))
-      : ''
+      : badDate
+        ? t('error.validate.date')
+        : ''
   return (
     <FormModal
       open

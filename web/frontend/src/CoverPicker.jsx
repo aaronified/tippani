@@ -39,6 +39,7 @@ import {
   Tooltip,
   unansweredText,
 } from './ui.jsx'
+import { DateField, SEARCH_YEAR, readDate } from './dateField.jsx'
 
 // amazonCoverURL builds Amazon's public image-CDN URL for a cover from an ASIN
 // (mirrors metadata.AmazonCoverURL — keep the two in sync). No size modifier =
@@ -862,7 +863,8 @@ export function MovieLookupPicker({ title, year, mediaType = 'movie', tmdbId, tv
     setErr('')
     setCands(null)
     const body = { title: q.trim(), media_type: mediaType }
-    if (yr) body.year = Number(yr)
+    const asked = readDate(yr, SEARCH_YEAR)
+    if (asked.year) body.year = asked.year
     if (idNum(tmdbId)) body.tmdb_id = idNum(tmdbId)
     if (idNum(tvdbId)) body.tvdb_id = idNum(tvdbId)
     const r = await json('POST', '/movies/lookup', body)
@@ -968,13 +970,14 @@ export function MovieLookupPicker({ title, year, mediaType = 'movie', tmdbId, tv
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={onEnter}
             />
-            <input
-              className="tp-input w-24 shrink-0"
+            <DateField
+              {...SEARCH_YEAR}
+              className="w-32 shrink-0"
+              info={false}
               placeholder={t('common.field.year.label')}
-              aria-label={t('common.field.year.label')}
-              inputMode="numeric"
+              ariaLabel={t('common.field.year.label')}
               value={yr}
-              onChange={(e) => setYr(e.target.value)}
+              onChange={setYr}
               onKeyDown={onEnter}
             />
             <FieldIconButton

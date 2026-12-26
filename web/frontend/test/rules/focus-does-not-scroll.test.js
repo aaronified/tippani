@@ -95,6 +95,7 @@ const SHARED = /export function (\w+)\s*\([^)]*\)\s*\{\s*[^;{}]*\.focus\s*\??\.?
 //                   after naming a field. Two answers, so two calls.
 //   TagsPage.jsx    the new tag card's field, once the card is scrolled to
 //   identity.jsx    `focusField`, the identity screen's jump-to-a-field
+//   dateField.jsx   the date field's calendar, when it opens
 //   ui.jsx          `rovingFocusKey`, an arrow moving between the buttons of a
 //                   group; `TokenInput`'s input when its box is clicked; the
 //                   inline editor when it opens; and the action menu twice, its
@@ -119,7 +120,7 @@ const SHARED = /export function (\w+)\s*\([^)]*\)\s*\{\s*[^;{}]*\.focus\s*\??\.?
 // rule is that one verb lives in one function. Extracting `rovingFocusKey` for
 // both put this back at eleven, so the count FELL on a commit where a control
 // gained a keyboard. A number cannot say that and the list can.
-const DESTINATIONS = 8
+const DESTINATIONS = 9
 
 function counts() {
   let calls = 0

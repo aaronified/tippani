@@ -49,8 +49,6 @@ import {
   MonoLabel,
   NameInput,
   NameScroll,
-  parseYearInput,
-  YearField,
   yearInputValue,
   QuizSkipMark,
   Sprockets,
@@ -73,6 +71,7 @@ import {
   IconNavQuotes,
   IconNavCatalogue,
 } from './ui.jsx'
+import { DateField, WORK_YEAR, readDate } from './dateField.jsx'
 
 // The in-progress cap dialog's nouns now come from the kind table's `capWords`,
 // which absorbed the CAP_WORDS that used to live here — and gained the `book` row
@@ -393,6 +392,8 @@ export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded,
   async function submit(e) {
     e.preventDefault()
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
+    const yearRead = readDate(year, WORK_YEAR)
+    if (yearRead.error) return setError(yearRead.error)
     onBusy?.(true)
     setError('')
     const r = await json('POST', '/movies', {
@@ -400,8 +401,8 @@ export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded,
       media_type: mediaType,
       director: director.trim() || undefined,
       publisher: isGame ? publisher.trim() : undefined,
-      release_year: year ? parseYearInput(year).year : undefined,
-      release_circa: year ? parseYearInput(year).circa : undefined,
+      release_year: yearRead.year || undefined,
+      release_circa: yearRead.year ? yearRead.circa : undefined,
       genres,
       series: series.trim() || undefined,
       series_index: Number(seriesIndex) || 0,
@@ -428,11 +429,12 @@ export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded,
             onChange={(e) => setPublisher(e.target.value)}
           />
         )}
-        <YearField
+        <DateField
+          {...WORK_YEAR}
           value={year}
           onChange={setYear}
           placeholder={t('film.form.year.placeholder')}
-          circaLabel={t('common.field.year.circa.label')}
+          ariaLabel={t('film.form.year.placeholder')}
         />
         <TokenInput value={genres} onChange={setGenres} suggestions={genreSuggestions} placeholder={t('common.field.genres.placeholder')} ariaLabel={t('common.field.genres.label')} transform={titleCaseGenre} />
         <NameInput placeholder={t('film.form.series.placeholder')} value={series} onChange={(e) => setSeries(e.target.value)} />
@@ -569,6 +571,8 @@ export function EditMovie({ movie, onSaved, onCancel }) {
   async function submit(e) {
     e.preventDefault()
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
+    const yearRead = readDate(year, WORK_YEAR)
+    if (yearRead.error) return setError(yearRead.error)
     setBusy(true)
     setError('')
     // THE RECORD FIRST, THE FORM ON TOP — see EditBook's submit for why. Here it
@@ -583,8 +587,8 @@ export function EditMovie({ movie, onSaved, onCancel }) {
       // Sent whatever the medium is, because this is a full-state PUT: hiding the
       // BOX for a film must not clear a value the row already holds.
       publisher: publisher.trim(),
-      release_year: year ? parseYearInput(year).year : undefined,
-      release_circa: year ? parseYearInput(year).circa : undefined,
+      release_year: yearRead.year || undefined,
+      release_circa: yearRead.year ? yearRead.circa : undefined,
       genres,
       series: series.trim(),
       series_index: Number(seriesIndex) || 0,
@@ -666,11 +670,12 @@ export function EditMovie({ movie, onSaved, onCancel }) {
             onChange={(e) => setPublisher(e.target.value)}
           />
         )}
-        <YearField
+        <DateField
+          {...WORK_YEAR}
           value={year}
           onChange={setYear}
           placeholder={t('film.form.year.placeholder')}
-          circaLabel={t('common.field.year.circa.label')}
+          ariaLabel={t('film.form.year.placeholder')}
         />
         <TokenInput value={genres} onChange={setGenres} suggestions={genreSuggestions} placeholder={t('common.field.genres.placeholder')} ariaLabel={t('common.field.genres.label')} transform={titleCaseGenre} />
         <NameInput placeholder={t('film.form.series.placeholder')} value={series} onChange={(e) => setSeries(e.target.value)} />

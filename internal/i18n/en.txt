@@ -356,23 +356,33 @@ common.date.pick.tip = Pick a date
 # {field} is the name of the field being filled in.
 common.date.pick.aria = Pick {field}
 common.date.pick.field.fallback = a date
-# The three shapes a date may be typed in. The letters are a format, not words:
-# use whichever letters stand for year, month and day in the reader's language,
-# and keep the punctuation and the count of them.
-common.field.date.placeholder = YYYY, YYYY-MM or YYYY-MM-DD
-# A date in HISTORY, not in the reader's own life: the year may be one digit and
-# it may carry an era, so the example carries one rather than spelling the shape.
-common.field.date.historical.placeholder = 1890, 399 BCE, 1890-03-04
+# The shapes a date may be typed in, day first. The letters are a format, not
+# words: use whichever letters stand for year, month and day in the reader's
+# language, and keep the punctuation and the count of them.
+common.field.date.placeholder = YYYY, MM/YYYY, DD/MM/YYYY
+# A field that only takes a whole day.
+common.field.date.full.placeholder = DD/MM/YYYY
 # --- HOW TO WRITE ONE, carried by an info dot inside the box itself and not on the
 # label above it: the reader needing this is looking at the box, and a dot on the
 # header answers a question about the field's name instead of about its contents.
-# Three bodies because the boxes differ — a bare year, a date in the reader's own
-# life, and a date in history, which is the only one of the three that takes an era.
+# It is put together from these sentences by what the box accepts, so it never
+# offers a shape or a switch the box does not have.
 common.field.year.info.title = How to write a year
-common.field.year.info.body = A year: 1890. Before the common era: 380 BCE or -380. For an estimate, tick the box or type "c." first.
 common.field.date.info.title = How to write a date
-common.field.date.info.body = A year alone is enough: 1890. Add the month or day if you know them: 1890-03 or 1890-03-04. The calendar button fills any of these.
-common.field.date.historical.info.body = A year alone is enough: 399 or 1890; before the common era, 399 BCE or -399. Add month or day if known: 1890-03-04. For an estimate, tick the box or type "c." first.
+common.field.date.help.year = Type the year, such as 1890.
+common.field.date.help.date = Type a year (1890), a month (03/1890) or a full date, day first (04/03/1890).
+common.field.date.help.full = Type the whole date, day first: 04/03/1890.
+common.field.date.help.bce = Before the common era, press BCE.
+common.field.date.help.circa = For an estimate, press Circa.
+common.field.date.help.calendar = Or pick it from the calendar.
+# The two switches of the date field, and of its calendar.
+common.field.date.era.aria = Era
+common.field.date.ce.label = CE
+common.field.date.bce.label = BCE
+common.field.date.circa.label = Circa
+# Under an empty box, when what is stored is words the box cannot hold.
+common.field.date.kept = Kept as written: {value}
+common.field.date.kept.clear = Clear
 common.field.year.placeholder = e.g. 1920
 
 # --- shelf states. ONE CONCEPT, TWO WORDS: a book is read and a film is
@@ -815,8 +825,6 @@ common.action.export.shown.tip = Export what is shown
 # deliberate one.
 # ---------------------------------------------------------------------------
 error.save.generic = could not save
-error.validate.partial-date = needs to be YYYY, YYYY-MM or YYYY-MM-DD
-error.validate.historical-date = needs to be a year, a year and month, or a full date — "399 BCE" and "c. 40" both work
 
 # ---------------------------------------------------------------------------
 # vocab.key.* — the words on a key cap. keys.js draws these; a keyboard's own
@@ -1802,6 +1810,19 @@ common.filters.group.aria = Group by
 error.add.starters = could not add them
 error.validate.quote-required = Write the quote
 error.validate.date = Check the date
+# Why the date field refuses what is in it.
+error.validate.date.shape = Write a year, MM/YYYY or DD/MM/YYYY.
+error.validate.date.year-only = Write the year only, up to four digits.
+error.validate.date.no-day = Write a year or MM/YYYY.
+error.validate.date.full = Write the whole date: DD/MM/YYYY.
+# {example} is the same date written the right way round.
+error.validate.date.year-first = With dashes the year comes first: {example}.
+error.validate.date.no-era = This date cannot be before the common era.
+error.validate.date.year-zero = There is no year 0.
+# {a} and {b} are years, already written with their era.
+error.validate.date.range = The year must be between {a} and {b}.
+error.validate.date.month = There is no month {n}.
+error.validate.date.day = {month} {year} has {n} days.
 
 # ---------------------------------------------------------------------------
 # SHARING A QUOTE (share.jsx, quoteImage.js)
@@ -2553,7 +2574,6 @@ book.quote.form.chapter-no.placeholder = e.g. 7
 book.quote.form.location.placeholder = e.g. 1042
 
 error.validate.title-required.lower = title is required
-error.validate.year = year must be a year
 error.save.annotation = could not save annotation
 
 # ---------------------------------------------------------------------------
@@ -4150,7 +4170,6 @@ common.field.year.label = Year
 common.field.text-order.label = Which text leads
 common.field.text-order.inherit.action = Follow my settings
 common.field.text-order.inherit.note = Following your settings for this language.
-common.field.year.circa.label = The year is approximate
 common.field.pages.label = Pages
 common.field.series.label = Series
 common.field.series-no.label = Series #
@@ -4980,7 +4999,6 @@ quotes.form.region.placeholder = Sylhet, Kolkata…
 quotes.form.recipient.placeholder = who it was written to
 quotes.form.work-title.placeholder = the essay or article it is from
 quotes.form.locator.placeholder = page, section, line
-quotes.form.circa.label = The date is approximate
 
 # ---------------------------------------------------------------------------
 # identity.* — the person panel and the character page (0056). THE THREE SCOPES
