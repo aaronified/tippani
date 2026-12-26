@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The ring round a focused filter is drawn whole.** Over the lists in Metadata, the outline
+  that shows which search box or filter has the keyboard was cut off at its edges.
 
 - **A Settings section is found by its own name.** Typing "theme" answered that nothing in
   Settings matched, with a section called Theme. A section whose name holds what you type now

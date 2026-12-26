@@ -11433,6 +11433,10 @@ html[data-theme="dark"] .ground-swatch { border: 1.4px solid var(--ink-border); 
      invariant is for: the failure is one of omission, and it is invisible until
      somebody's finger runs off the end. */
   overscroll-behavior-x: contain;
+  /* ROOM FOR THE FOCUS RING. A box that scrolls sideways cuts up and down too, and the ring is drawn 4px outside its
+     control. The padding holds it and the negative margin gives the room back, so nothing on the screen moves. */
+  padding: 4px;
+  margin: -4px;
 }
 /* NAMED CHILDREN, NOT `> *`, AND THIS IS THE THIRD TIME. `test/css-cascade.js`
    resolves a universal child selector as "anything, anywhere", so
