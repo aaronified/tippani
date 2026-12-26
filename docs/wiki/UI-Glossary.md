@@ -147,7 +147,7 @@ A 44×44 circular ghost tactile button wrapping a line icon — the atom of ever
 
 *Defined in:* TickSlot — ui.jsx · .tp-tick-slot / .tp-tick-count — index.css
 
-The frame round every header ✓: on a dialog, a panel, the add surface and “Add manually”. The tick is plain while the form is as it opened, then takes the accent fill and a small figure, the number of fields the press will write. A form that cannot count its own draft fills with no figure. What a form opens with is the start: a board already chosen, or a colour carried over, is not counted.
+The frame round every header ✓: on a dialog, a panel, the add surface and “Add manually”. The tick is greyed while there is nothing to write, though a press still answers, then takes the accent fill and a small figure, the number of fields the press will write. A new record that is not counted is drawn plain, as is a tick that only means **done** (the Details and People panels, whose rows save themselves). What a form opens with is the start: a board already chosen, or a colour carried over, is not counted.
 
 ### FieldIconButton
 

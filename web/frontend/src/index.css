@@ -10649,6 +10649,8 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
        smudge. */
     color: #fff;
   }
+  /* NOTHING TO WRITE: the grey of a ✓ that is off, on one that still answers. */
+  .tp-tick-slot.is-resting button { opacity: .55; }
   .tp-tick-count {
     position: absolute;
     top: -3px;

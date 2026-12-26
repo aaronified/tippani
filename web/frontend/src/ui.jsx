@@ -5537,10 +5537,10 @@ export function countChanged(draft, start) {
 // TickSlot — the frame every header ✓ sits in: plain until something has changed, then
 // the accent fill and the number of fields the press will write (`true` fills without a
 // number). One component, so the add surfaces, the dialogs and the panels arm alike.
-export function TickSlot({ changes, children }) {
+export function TickSlot({ changes, resting = false, children }) {
   const armed = changes === true || (typeof changes === "number" && changes > 0);
   return (
-    <span className={"tp-tick-slot" + (armed ? " is-armed" : "")}>
+    <span className={"tp-tick-slot" + (armed ? " is-armed" : "") + (resting ? " is-resting" : "")}>
       {children}
       {armed && typeof changes === "number" ? <span className="tp-tick-count" aria-hidden="true">{changes}</span> : null}
     </span>
@@ -5552,12 +5552,18 @@ export function TickSlot({ changes, children }) {
 // what is stored, so typing a value back to where it started counts as no change.
 export function useReportChanges(host, draft) {
   const stored = useRef(draft);
-  const changes = countChanged(draft, stored.current);
+  useReportDirty(host, countChanged(draft, stored.current));
+}
+
+// useReportDirty — tells the head how much the next save would write. A form that
+// leaves says `undefined`, not 0: 0 is a count of nothing and greys the ✓, and the
+// next form in the same head may be one that does not count.
+export function useReportDirty(host, changes) {
   const setDirty = host?.setDirty;
   useEffect(() => {
     if (!setDirty) return;
     setDirty(changes);
-    return () => setDirty(0);
+    return () => setDirty(undefined);
   }, [setDirty, changes]);
 }
 
@@ -5820,7 +5826,7 @@ export function PanelHost({ stack }) {
   // A COUNT RATHER THAN A BOOLEAN, because the question is worth asking with a
   // number in it: "three fields have unsaved changes" is a different decision
   // from "one".
-  const [dirty, setDirty] = useState(0);
+  const [dirty, setDirty] = useState(undefined);
   const [asking, setAsking] = useState(false);
   // THE PACK'S HEADER IS THE PANEL'S OWN, and publishing it works the way the
   // dirty count already does: the body knows the record, the head draws it.
@@ -6039,6 +6045,7 @@ export function PanelHost({ stack }) {
             {blocked !== null && (
               <SaveTick
                 changes={dirty}
+                done={panel.saveDone}
                 form={formId}
                 tooltip={blocked || panel.saveTip || t("common.action.save.label")}
                 disabled={!!blocked}
@@ -6108,7 +6115,7 @@ export function PanelHost({ stack }) {
         onConfirm={() => {
           const run = asking;
           setAsking(false);
-          setDirty(0);
+          setDirty(undefined);
           run?.();
         }}
         onCancel={() => setAsking(false)}
@@ -6218,13 +6225,13 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // null = no form has registered, so there is nothing to commit and no ✓.
   const [blocked, setBlocked] = useState(null);
   // What the form itself reports as changed, for a caller that passes no `dirty`.
-  const [reported, setReported] = useState(0);
+  const [reported, setReported] = useState(undefined);
   const host = useMemo(() => ({ formId, setBlocked, setDirty: setReported }), [formId]);
   // ONE OWNER FOR ESCAPE — see useEscape.
   useEscape(open, () => onClose && onClose());
   // A closed dialog holds no form, so its last blocked reason must not survive
   // into the next thing opened under the same instance.
-  useEffect(() => { if (!open) setBlocked(null); }, [open]);
+  useEffect(() => { if (!open) { setBlocked(null); setReported(undefined); } }, [open]);
   if (!open) return null;
   // A tick that looks armed when nothing has changed teaches the reader to stop
   // reading it, so the accent and the badge both wait for a real change.
@@ -9447,9 +9454,13 @@ export function FieldIconButton({
 // SaveTick — the ✓ in the head of a dialog, a panel or a sheet: its glyph, its
 // count badge (TickSlot) and how it commits. `form` makes it the submit button of
 // a form it sits outside; without one it calls `onClick`.
-export function SaveTick({ changes, label = t("common.action.save.label"), form, wrapClassName, ...rest }) {
+//
+// IT IS GREYED WHERE THERE IS NOTHING TO WRITE, as a form still missing a field greys it. `changes` of 0 or false is a
+// form that counted and found nothing; `undefined` is a form that does not count (a new record); `done` is a ✓ that is
+// the way out of a screen whose rows save themselves. GREYED AND NOT OFF: the press still sends the form as it stands.
+export function SaveTick({ changes, done = false, label = t("common.action.save.label"), form, wrapClassName, ...rest }) {
   return (
-    <TickSlot changes={changes}>
+    <TickSlot changes={changes} resting={!done && (changes === 0 || changes === false)}>
       <IconButton
         icon={<IconCheck />}
         {...(form ? { type: "submit", form } : {})}

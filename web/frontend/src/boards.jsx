@@ -49,6 +49,7 @@ import {
   toast,
   FieldShell,
   FilterChip,
+  useReportDirty,
 } from './ui.jsx'
 
 // The six the whole app names in Settings, so a board sits in the same palette
@@ -265,10 +266,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
     !imagePath && !!initial?.image_path,
     languages.join('\n') !== (initial?.languages || []).join('\n'),
   ].filter(Boolean).length
-  useEffect(() => {
-    host?.setDirty?.(changed)
-    return () => host?.setDirty?.(0)
-  }, [host, changed])
+  useReportDirty(host, changed)
   const formRef = useRef(null)
   const publishedSave = useCallback(() => formRef.current?.requestSubmit(), [])
   useEffect(() => {

@@ -37,7 +37,7 @@
 import { useEffect, useState } from 'react'
 import { t } from './i18n.js'
 import { PROVIDERS, linkLine, namedLinks } from './people.jsx'
-import { FieldIconButton, IconClose, IconGlobe, IconPlus, MonoLabel, ProviderMark, useFormHost, Field } from './ui.jsx'
+import { FieldIconButton, IconClose, IconGlobe, IconPlus, MonoLabel, ProviderMark, useFormHost, Field, useReportDirty } from './ui.jsx'
 
 // hostOf is `new URL().hostname`, and the try is the whole of it: a reader pastes
 // half an address as often as a whole one.
@@ -265,10 +265,7 @@ export function PasteLink({ item, value, busy, onSave, onDone, changed = 0, focu
     : pending
       ? ''
       : !draft.trim() ? t('links.save.nothing') : reading ? t('links.already') : t('links.reading.none'))
-  useEffect(() => {
-    host?.setDirty?.(pending)
-    return () => host?.setDirty?.(0)
-  }, [host, pending])
+  useReportDirty(host, pending)
 
   // append is the one writer, so the button and the box cannot disagree about
   // what adding means — the de-dupe, the join and the failure are all here.

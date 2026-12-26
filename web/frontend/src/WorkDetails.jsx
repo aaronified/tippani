@@ -71,6 +71,7 @@ import {
   FormModal,
   IconOpen,
   FilterChip,
+  useReportDirty,
 } from './ui.jsx'
 import { DateField, WORK_YEAR, formatWorkDate, keepsOwnDay, readWorkDate, workDateInput } from './dateField.jsx'
 
@@ -1097,8 +1098,8 @@ function FieldSheet({ kind, item, spec, label, genreSuggestions, onChanged, onDo
   //
   // WORKED OUT HERE AND HANDED UP ONLY WHEN IT FLIPS, NOT ON EVERY LETTER. With
   // the draft itself in the deps, each letter ran the cleanup and the effect —
-  // setDirty(0), then setDirty(1) — which is an update to the panel around the
-  // sheet that React leaves for a turn of its own. Typed faster than the browser
+  // setDirty(undefined), then setDirty(1) — which is an update to the panel around
+  // the sheet that React leaves for a turn of its own. Typed faster than the browser
   // gives it that turn, every letter's render ended with one still waiting, React
   // counted them as a chain, and past fifty it threw "Maximum update depth
   // exceeded" out of the next letter's own setState and lost that letter: the
@@ -1108,10 +1109,7 @@ function FieldSheet({ kind, item, spec, label, genreSuggestions, onChanged, onDo
   const dirty = spec.kind === 'tokens'
     ? JSON.stringify([...(draft || [])]) !== JSON.stringify([...(value || [])])
     : String(draft ?? '') !== String(value ?? '')
-  useEffect(() => {
-    host?.setDirty?.(dirty ? 1 : 0)
-    return () => host?.setDirty?.(0)
-  }, [host, dirty])
+  useReportDirty(host, dirty ? 1 : 0)
 
   async function submit(e) {
     // Somebody else's submit is not this one's — see the field list's own note.
@@ -1197,10 +1195,7 @@ function WorkPeople({ kind, item, creditSpecs, mediaType, stack, onChanged, onDo
   }, [rec])
   const unsaved = useUnsavedFields()
   const host = useFormHost('')
-  useEffect(() => {
-    host?.setDirty?.(unsaved.count)
-    return () => host?.setDirty?.(0)
-  }, [host, unsaved.count])
+  useReportDirty(host, unsaved.count)
 
   async function submit(e) {
     if (e.target !== e.currentTarget) return
@@ -1246,6 +1241,8 @@ export function workPeoplePanel(stack, props) {
   return {
     title: t('common.field.people.label'),
     saveTip: t('common.work.people.done.tip'),
+    // THE ✓ HERE IS "I AM FINISHED", so it stays pressable with nothing open: the rows save themselves.
+    saveDone: true,
     render: () => (
       <WorkPeople
         {...props}
@@ -1394,6 +1391,7 @@ export function workDetailsPanel(stack, { kind, item, onChanged, onDelete, onGoT
     } : null),
     wide: true,
     saveTip: t('common.work.details.done.tip'),
+    saveDone: true,
     render: () => (
       <WorkDetails
         kind={kind}
@@ -1561,12 +1559,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
   // it — and nothing ever read it on the way OUT. So every dismissal was
   // unconditional: three rows opened and typed into went to one click on the
   // scrim, with no question asked. See PanelHost's guard.
-  useEffect(() => {
-    host?.setDirty?.(unsaved.count)
-    // Leaving is not discarding: a panel that unmounts because it SAVED must not
-    // leave a count behind for the next thing opened in the same host.
-    return () => host?.setDirty?.(0)
-  }, [host, unsaved.count])
+  useReportDirty(host, unsaved.count)
   async function submit(e) {
     // A SUBMIT FROM SOMEBODY ELSE'S FORM IS NOT THIS ONE'S. React's synthetic
     // events bubble through the React tree — a portal does not stop them — so a

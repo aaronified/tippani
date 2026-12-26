@@ -92,6 +92,7 @@ import {
   FieldShell,
   CheckBox,
   FilterChip,
+  useReportDirty,
 } from './ui.jsx'
 import { DateField, SAVED_DAY, readDate } from './dateField.jsx'
 
@@ -918,10 +919,7 @@ export function AnthologyForm({ initial, onSubmit }) {
     ...ALL_SWITCHES.map((row) => flags[row.key] !== seeded(row, initial)),
     !!fill,
   ].filter(Boolean).length
-  useEffect(() => {
-    host?.setDirty?.(changed)
-    return () => host?.setDirty?.(0)
-  }, [host, changed])
+  useReportDirty(host, changed)
 
   async function submit(e) {
     e.preventDefault()

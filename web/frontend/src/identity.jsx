@@ -69,6 +69,7 @@ import {
   FieldShell,
   SearchField,
   ChipRadios,
+  useReportDirty,
 } from './ui.jsx'
 
 // A section's stack, from the app's own spacing constant rather than a typed step
@@ -443,10 +444,7 @@ function GlobalFields({ fields, form, onForm, stored, busy, blocked, onSave }) {
     (f) => String(form?.[f.key] ?? '').trim() !== String(stored?.[f.key] ?? '').trim(),
   ).length
   const host = useFormHost(busy ? t('common.action.save.busy') : (blocked || ''))
-  useEffect(() => {
-    host?.setDirty?.(changed)
-    return () => host?.setDirty?.(0)
-  }, [host, changed])
+  useReportDirty(host, changed)
   return (
     <form
       id={host?.formId}
