@@ -24,8 +24,8 @@ Saving stays with `PUT /admin/metadata-keys`, so a key typed on the phone reache
 does. `GET /admin/metadata-keys`, which the web reads, still answers with booleans only.
 
 **Why.** The app is to look things up itself, with the same suppliers and the same keys as the server, and a key nothing
-can read cannot be given to it. The paired app is let through because it is the client this is for, and because an admin's
-app credential already opens everything an admin can do, the backup of the whole database included.
+can read cannot be given to it. The paired app is let through because it is the client this is for, and an admin's app
+credential already passes every other admin route.
 
 **What it costs.** ADR-0158's reason no longer holds for this route: a stolen admin cookie or an admin's unlocked phone can
 now read every key, the Amazon cookie among them, which opens that Amazon account. A changed password ends browser sessions
