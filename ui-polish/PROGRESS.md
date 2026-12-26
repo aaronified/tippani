@@ -376,3 +376,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-26: released server v3.24.0 and app app-v0.28.0 (APK published). Releases stage done. Open for the owner: test changes for A-287, W-324, W-327, A-291, A-304.
 - 2026-12-26, owner (verbatim): "yes, change those test lines and fix all five" (A-287, W-324, W-327, A-291, A-304). Two agents running, branch claude/ui-approved-tests in each repo. No release asked for this.
 - 2026-12-26, owner (verbatim): "release once the five fixes are merged". Plan: app 0.28.1 after both PRs merge and CI is green. Server has no reader-visible change in W-324/W-327, so no server release unless the owner wants 3.24.1 (told them).
+- 2026-12-26: tippani#259 merged (62a3478): W-324, W-327; tippani#247 closed. New: tippani#260 (W-335, needs approval). App agent still running. Next free: A-308, W-336.
