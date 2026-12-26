@@ -31,4 +31,11 @@ the rest behind.
 Typing `c.` or `BCE` no longer works, since the box takes no letters; a whole `399 BCE` or `c. 1500` pasted in sets the
 switches.
 
+The other kinds followed. In `ui.jsx`: `Field` and `FieldShell` for a text box and the label over any control, `SearchField`
+for a box that narrows a list, `CheckBox` and `Radio`, `FilterChip` and `ChipRadios`, `SaveTick` and `ConfirmPair` for the
+tick and cross, `ErrorText` and `EmptyState`; `ProseArea` (`proseField.jsx`) is the box for prose. Where two copies behaved
+differently the better behaviour became the only one: a row's tick is coloured only once something has changed.
+`test/rules/controls-are-one-template.test.js` fails on a raw input, a component's class or a hand-painted error line
+anywhere else, and lists its exceptions with a reason each.
+
 See also: [ADR Index](ADR-Index.md) · [Design decisions](Design-decisions.md) · [Home](Home.md)

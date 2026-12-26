@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Each kind of control now looks and behaves one way.** Text boxes, list searches, tick boxes,
+  radios, chips, the tick and cross, and error lines are each drawn by one component. You will
+  notice that the tick on an edited row is coloured only once something has changed, every list
+  search can be cleared and says what it searches, error messages are one size, and no tick box
+  is the operating system's own.
+
 - **A date is picked on wheels.** The picker behind every date field has a wheel each for Day,
   Month, Century, Decade and Year, turned by thumb, mouse or arrow keys, with the date written
   out above them and nothing changed until you press Use. A dash on Day or Month keeps only the
