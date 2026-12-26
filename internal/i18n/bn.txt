@@ -3682,7 +3682,7 @@ settings.keys.igdb-secret.placeholder = গেমের জন্য (Twitch)
 # account access, and here is where the header is — and no clause in it can be
 # dropped to fit a cap, so it is named for what it is instead. Keep it that way.
 # bn: .caveat and not .hint — 440 characters of security warning with a procedure in it; nothing can be cut to reach the dot budget.
-settings.keys.amazon-cookie.caveat = ঐচ্ছিক — ASIN থাকলেই কভার আসে। কুকি দিলে বিবরণ আর ধরনও আসে, তবে এটা সহজে বিগড়ায়, Amazon-এর নিয়মের বাইরে, আর এতে আপনার অ্যাকাউন্টে ঢোকা যায়; তাই শুধু লেখা যায়, আর কখনো দেখানো হয় না। পেতে হলে Amazon-এ লগ-ইন করে DevTools (F12) → Network খুলুন, যেকোনো amazon অনুরোধ বেছে পুরো "cookie:" হেডারটা কপি করুন।
+settings.keys.amazon-cookie.caveat = ঐচ্ছিক — ASIN থাকলেই কভার আসে। কুকি দিলে বিবরণ আর ধরনও আসে, তবে এটা সহজে বিগড়ায়, Amazon-এর নিয়মের বাইরে, আর এতে আপনার অ্যাকাউন্টে ঢোকা যায়; ওয়েব পাতায় এটা দেখানো হয় না, তবে অ্যাডমিনের সাইন-ইন করা অ্যাপ এটা পড়তে পারে। পেতে হলে Amazon-এ লগ-ইন করে DevTools (F12) → Network খুলুন, যেকোনো amazon অনুরোধ বেছে পুরো "cookie:" হেডারটা কপি করুন।
 settings.keys.amazon-cookie.placeholder = ঐচ্ছিক
 # THE SUFFIX, NOT THE HOST — see en.txt for why. The field takes a whole URL
 # all the same and keeps only this part.
@@ -4526,7 +4526,7 @@ settings.help.appearance.more = আপনার সিস্টেমে বে�
 
 metadata.help.metadata-sources.term = মেটাডেটার সূত্র
 metadata.help.metadata-sources.what = খোঁজ যে API চাবিগুলোর উপর চলে।
-metadata.help.metadata-sources.more = প্রতিটা কী আলাদা করে সেভ হয়। রাখা কী আর কখনো দেখানো হয় না; মুছতে ঘরটা ফাঁকা রেখে সেভ করুন।
+metadata.help.metadata-sources.more = প্রতিটা কী আলাদা করে সেভ হয়। রাখা কী ওয়েব পাতায় দেখানো হয় না; অ্যাডমিনের সাইন-ইন করা অ্যাপ সেগুলো পড়তে পারে। মুছতে ঘরটা ফাঁকা রেখে সেভ করুন।
 
 # The two IGDB fields, which only work as a pair.
 metadata.help.igdb.term = IGDB client id আর secret

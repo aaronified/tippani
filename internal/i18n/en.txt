@@ -3838,7 +3838,7 @@ settings.keys.igdb-secret.placeholder = For games (Twitch)
 # warning with a procedure in it — fragile, against Amazon's terms, grants
 # account access, and here is where the header is — and no clause in it can be
 # dropped to fit a cap, so it is named for what it is instead. Keep it that way.
-settings.keys.amazon-cookie.caveat = Optional: covers already work from an ASIN. The cookie adds descriptions and genres, but it breaks easily, is against Amazon's terms and gives access to your account; it is stored write-only. To get it, sign in to Amazon, open DevTools (F12) → Network, pick any amazon request and copy its whole "cookie:" header.
+settings.keys.amazon-cookie.caveat = Optional: covers already work from an ASIN. The cookie adds descriptions and genres, but it breaks easily, is against Amazon's terms and gives access to your account; the web page does not show it, but an admin's signed-in app can read it. To get it, sign in to Amazon, open DevTools (F12) → Network, pick any amazon request and copy its whole "cookie:" header.
 settings.keys.amazon-cookie.placeholder = Optional
 # THE SUFFIX, NOT THE HOST. Every marketplace is www.amazon plus this, so the
 # host's first eleven characters are the same on every install and were the
@@ -4706,7 +4706,7 @@ settings.help.appearance.more = If your system asks for more contrast or less tr
 
 metadata.help.metadata-sources.term = Metadata sources
 metadata.help.metadata-sources.what = The API keys lookups run on.
-metadata.help.metadata-sources.more = Each key saves on its own. Stored keys are never shown back; save a field empty to clear it.
+metadata.help.metadata-sources.more = Each key saves on its own. The web page does not show stored keys; an admin's signed-in app can read them. Save a field empty to clear it.
 
 # The two IGDB fields, which only work as a pair.
 metadata.help.igdb.term = IGDB client id & secret
