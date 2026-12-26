@@ -377,3 +377,7 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-26, owner (verbatim): "yes, change those test lines and fix all five" (A-287, W-324, W-327, A-291, A-304). Two agents running, branch claude/ui-approved-tests in each repo. No release asked for this.
 - 2026-12-26, owner (verbatim): "release once the five fixes are merged". Plan: app 0.28.1 after both PRs merge and CI is green. Server has no reader-visible change in W-324/W-327, so no server release unless the owner wants 3.24.1 (told them).
 - 2026-12-26: tippani#259 merged (62a3478): W-324, W-327; tippani#247 closed. New: tippani#260 (W-335, needs approval). App agent still running. Next free: A-308, W-336.
+- 2026-12-26, owner (verbatim, with 4 phone screenshots): "Hold the release. Have more to fix.
+  1. The date fields need a redesign. They must remain inline, but, A) should only allow numbers and the different date dividers. B) have a calendar picker option (which must support BCE) C) a circa flag.
+  2. The app is saying "fetched what the server could", which is as vague as it gets. It should say whether it has fetched, failed, or synced or failed to sync."
+  NO RELEASE until the owner lifts the hold.
