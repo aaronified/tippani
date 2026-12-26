@@ -253,6 +253,16 @@ function DateCalendar({ parts, rules, onPick, onFlag, circaOn, circaShown, onClo
     ]
   }
 
+  // A month at a time. The year turns at either end, and before the common era
+  // the later year is the smaller number. Never into year 0: the other era is the
+  // switch's to choose.
+  const monthStep = (dir) => {
+    const m = month - 1 + dir
+    const turn = Math.floor(m / 12)
+    const y = at + (bce ? -turn : turn)
+    return step(dir, () => { setAt(y); setMonth(m - turn * 12 + 1) }, y < 1 || !inRange(y, y))
+  }
+
   const decade = Math.floor(at / 10) * 10
   const century = Math.floor(at / 100) * 100
   const years = ordered(Array.from({ length: 10 }, (_, i) => decade + i).filter((y) => y > 0))
@@ -339,7 +349,7 @@ function DateCalendar({ parts, rules, onPick, onFlag, circaOn, circaShown, onClo
   } else {
     body = (
       <>
-        {head(t('common.date.month-year.label', { month: t(MONTH_KEYS[month - 1]), year: formatYear(signed(at)) }), null, null, () => setView('month'))}
+        {head(t('common.date.month-year.label', { month: t(MONTH_KEYS[month - 1]), year: formatYear(signed(at)) }), monthStep(-1), monthStep(1), () => setView('month'))}
         <div className="date-grid date-grid-7">
           {Array.from({ length: daysInMonth(at, month) }, (_, i) => i + 1).map((d) => cell(
             d,
