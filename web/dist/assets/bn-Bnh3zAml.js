@@ -67,10 +67,10 @@ settings.reset.all.confirm.body.one = একটি পছন্দ ডিফল�
 settings.reset.all.confirm.body.other = সেটিংসের সব জায়গা মিলিয়ে {count}টা সেটিং আগের মতো হয়ে যাবে। আপনার সংগ্রহে কিছু বদলাবে না।
 settings.reset.all.confirm.verb = সবই রিসেট করুন
 settings.section.theme.info.body = অ্যাপ হালকা না গাঢ় দেখাবে, কোন রং, কোন উপাদানের জমিন আর কোন অ্যাকসেন্ট রং — সব এখানে।
-settings.section.lang.info.body = অ্যাপ কোন ভাষায় কথা বলবে, কোনো লাইন না থাকলে কোন ভাষায় ফিরবে, আর কোন ফন্টে লেখা দেখাবে।
+settings.section.lang.info.body = অ্যাপ কোন ভাষায় কথা বলবে, কোন কোন ফন্ট আছে, আর আপনার রাখা শব্দ।
 settings.section.review.info.body = দৈনিক অনুশীলনী কোন উদ্ধৃতি থেকে প্রশ্ন নেবে, কটা কার্ড, কতটা কঠিন, আর কখন কোনটা আবার ফিরবে।
 settings.section.sections.info.body = অ্যাপের কোন অংশগুলো রাখবেন, আর নেভিগেশনে সেগুলো কোন ক্রমে থাকবে।
-settings.section.server.info.body = আপনার অ্যাকাউন্টে জোড়া ফোন, আর অ্যাডমিনের জন্য কোন সংস্করণ চলছে, ব্যাকআপ, আর প্রতিটা রিলিজে কী বদলেছে।
+settings.section.server.info.body = আপনার Audiobookshelf, Grimmory আর KOReader সংযোগ। অ্যাডমিনের জন্য আপডেট, স্পিচ মডেল আর লগও।
 settings.section.jobs.info.body = কী চলছে, কী অপেক্ষার তালিকায়, আর গত 30 দিনে কী শেষ হল — প্রতিটার সঙ্গে তার লগ। অ্যাডমিন সবার কাজ আর অ্যাপের নিজের লগও দেখতে পান।
 
 settings.section.aria = কোন সেটিংস বদলাবেন
@@ -83,7 +83,7 @@ settings.language.info.body = ইংরেজি আর বাংলা অ্�
 # Shown under the picker when the stored language names a file that is no longer
 # on disk. {code} is what was stored, {name} is the language showing instead.
 settings.language.missing = {code} ভাষার ফাইলটা আর নেই — তাই {name} দেখানো হচ্ছে।
-# The language chooser on the first-run screen, above the account form.
+# The language chooser above the account form on the first-run screen, and under it on the sign-in screen.
 onboarding.language.title = ভাষা
 # One row of the picker: the language's own name, then how complete it is.
 # {name} is the language's _name, {percent} is a whole number.
@@ -135,8 +135,8 @@ locale.pseudo.name = সিউডো
 # ===========================================================================
 
 # ---------------------------------------------------------------------------
-# nav.* — routes.js. The tab names, the desktop strip's hover labels, the phone
-# bar's screen-reader names, and the four Settings → Features rows.
+# nav.* — routes.js. The tab names, the phone bar's screen-reader names, and the
+# four Settings → Features rows.
 #
 # One tab has ONE name: four hand-maintained lists in routes.js, help.jsx's
 # section titles, the Settings Features card and the bin's back link all point
@@ -144,23 +144,14 @@ locale.pseudo.name = সিউডো
 # ---------------------------------------------------------------------------
 
 nav.tab.home.label = হোম
-# Hover label on the desktop strip, which collapses to icons.
-nav.tab.home.tip = আজকের অনুশীলন
 nav.tab.library.label = গ্রন্থাগার
-nav.tab.library.tip = বইয়ের সংগ্রহ
 # The films / shows / games section. Its URL is /catalogue.
 nav.tab.movies.label = ক্যাটালগ
-nav.tab.movies.tip = সিনেমা, শো আর গেম
 nav.tab.quotes.label = উক্তি
-nav.tab.quotes.tip = বই-সিনেমার বাইরের কথা
 nav.tab.anthologies.label = সংকলন
-nav.tab.anthologies.tip = বেছে বেছে জড়ো করা উদ্ধৃতি
 nav.tab.tags.label = ট্যাগ
 nav.tab.metadata.label = মেটাডেটা
-nav.tab.metadata.tip = কভার, মানুষ আর ডুপ্লিকেট
 nav.tab.settings.label = সেটিংস
-# bn: "keys" here is the API-key card, not the keyboard.
-nav.tab.settings.tip = চেহারা, API চাবি, ব্যাকআপ
 nav.tab.search.label = খোঁজ
 
 # The floating phone nav is icon-only, so each row's name is read aloud rather
@@ -711,6 +702,7 @@ common.group.none.label = নেই
 common.group.decade.label = {year}-র দশক
 # The tooltip on a group heading that names a person.
 common.person.open.tip = এঁর খুঁটিনাটি দেখুন
+common.person.details.tip = {name} — খুঁটিনাটি
 
 # --- the in-progress cap. Starting one more than the shelf holds asks first.
 # {verb} is the in-progress word for the medium — reading, watching, playing.
@@ -869,6 +861,7 @@ common.toast.restored.label = ফিরিয়ে আনা হয়েছে
 # What errText says when the server sent no message and the caller named no
 # failure. The last resort, and it should read as one.
 error.generic = কিছু একটা গোলমাল হয়েছে
+error.busy = টিপ্পনী অন্য পরিবর্তন সেভ করতে ব্যস্ত, তাই এটা শেষ করা গেল না। এক মিনিট পরে আবার চেষ্টা করুন।
 
 # The one-word wait every screen shows while a fetch is in flight.
 common.state.loading = লোড হচ্ছে…
@@ -911,7 +904,24 @@ common.field.passphrase.label = পাসফ্রেজ
 # shortest allowed and {b} the longest.
 shell.login.password.range.placeholder = পাসওয়ার্ড ({a}–{b} অক্ষর)
 shell.login.cta.label = লগ ইন
-shell.login.microcopy.prose = ঢুকতে পারছেন না? অ্যাডমিন পাসওয়ার্ড বদলে দিতে পারেন
+shell.login.microcopy.prose = ঢুকতে পারছেন না? অ্যাডমিন পাসওয়ার্ড বদলে দিতে পারেন।
+# Why a sign-in, or making the first account, was refused. The server answers in its own English for programs; the page
+# prints these.
+error.signin.wrong = ইউজারনেম বা পাসওয়ার্ড ভুল।
+error.signin.too-many = অনেকবার চেষ্টা হয়ে গেছে। এক মিনিট পরে আবার চেষ্টা করুন।
+error.signin.closed = একটা অ্যাকাউন্ট আগেই তৈরি হয়ে গেছে। অ্যাডমিনকে আপনার অ্যাকাউন্ট যোগ করতে বলুন।
+error.signin.restoring = একটা ব্যাকআপ ফিরিয়ে আনা হচ্ছে। একটু পরে আবার চেষ্টা করুন।
+error.signin.username = ইউজারনেমে ফাঁকা জায়গা থাকতে পারে না, আর সেটা বড়জোর 64 অক্ষরের হতে পারে।
+error.signin.sso.link-first = আগে লগ ইন করুন, তারপর অ্যাকাউন্টটা জুড়ুন।
+error.signin.sso.unreachable = সাইন-অন সার্ভিসের কাছে পৌঁছনো গেল না।
+error.signin.sso.elsewhere = লগ ইন-এর সময় পেরিয়ে গেছে, অথবা সেটা অন্য ব্রাউজারে শুরু হয়েছিল। আবার চেষ্টা করুন।
+error.signin.sso.expired = লগ ইন-এর সময় পেরিয়ে গেছে। আবার চেষ্টা করুন।
+error.signin.sso.unverified = সাইন-অন সার্ভিসের উত্তর যাচাই করা গেল না।
+error.signin.sso.refused = সাইন-অন সার্ভিস ফিরিয়ে দিয়েছে: {code}
+error.signin.sso.taken = এই সাইন-অন পরিচয় আগে থেকেই অন্য একটা অ্যাকাউন্টের সঙ্গে জোড়া।
+error.signin.sso.no-account = এই সাইন-অন পরিচয়ের সঙ্গে কোনও অ্যাকাউন্ট জোড়া নেই। নিজেরটা জুড়তে পাসওয়ার্ড দিয়ে লগ ইন করুন, তারপর এই ব্রাউজারেই এই সার্ভারের ঠিকানার পরে /api/auth/oidc/login?link=1 লিখে খুলুন।
+error.signin.sso.failed = সিঙ্গল সাইন-অন হল না। আবার চেষ্টা করুন।
+error.signin.sso.server = সার্ভারের সমস্যার জন্য সিঙ্গল সাইন-অন হল না। আবার চেষ্টা করুন।
 shell.password.temporary.title = নিজের পাসওয়ার্ড বেছে নিন
 shell.password.temporary.prose = যে পাসওয়ার্ডে ঢুকলেন সেটা অ্যাডমিনের দেওয়া। লাইব্রেরি খুলতে এমন একটা পাসওয়ার্ড দিন যা শুধু আপনি জানেন।
 # The toast on a successful login. {name} is the account's username.
@@ -933,7 +943,7 @@ common.form.reason.sentence = {reason}।
 shell.onboarding.title = টিপ্পনীতে স্বাগত
 shell.onboarding.subtitle.prose = এই প্রথম অ্যাকাউন্টটাই হবে অ্যাডমিন।
 shell.onboarding.cta.label = অ্যাডমিন অ্যাকাউন্ট তৈরি করুন
-shell.onboarding.microcopy.prose = একজন ইউজার তৈরি হলে এই পাতা আর দেখা যাবে না
+shell.onboarding.microcopy.prose = প্রথম অ্যাকাউন্টটা তৈরি হয়ে গেলে এই পাতা আর দেখা যাবে না।
 
 # --- restoring a backup INSTEAD of creating an account: the moving-to-a-new-box
 # path, offered on the first-run screen.
@@ -943,8 +953,8 @@ shell.restore.source.aria = কোথা থেকে ফেরাবেন
 shell.restore.source.server.label = এই সার্ভার
 shell.restore.source.file.label = একটা ফাইল
 # {date} is when the archive this server keeps was made, in bold.
-shell.restore.server.dated.prose = {date} তারিখের আর্কাইভ
-shell.restore.server.empty.prose = এই সার্ভারের ব্যাকআপ ফোল্ডারে কিছু নেই
+shell.restore.server.dated.prose = {date} তারিখের আর্কাইভ।
+shell.restore.server.empty.prose = এই সার্ভারের ব্যাকআপ ফোল্ডারে কিছু নেই।
 shell.restore.file.aria = ফেরানোর জন্য ব্যাকআপ ফাইল বাছুন
 shell.restore.file.choose.label = ব্যাকআপ ফাইল বাছুন…
 shell.restore.passphrase.placeholder = আর্কাইভের পাসফ্রেজ
@@ -954,7 +964,7 @@ shell.restore.password.named.label = ‘{name}’ অ্যাকাউন্ট
 shell.restore.password.placeholder = যে পাসওয়ার্ডে এনক্রিপ্ট করা হয়েছিল
 shell.restore.password.recoverable.prose = আর্কাইভটা এই সার্ভারেই তৈরি হয়ে থাকলে সার্ভারের নিজের রিকভারি চাবিতেই খুলবে — তখন ওই অ্যাকাউন্টের যে কোনও পাসওয়ার্ড দিলেই চলে।
 shell.restore.password.era.prose = আর্কাইভ যখন তৈরি হয়, তখন ওই অ্যাকাউন্টের যে পাসওয়ার্ড ছিল, সেটা।
-shell.restore.unkeyed.prose = এই আর্কাইভ 1.4.1-এর আগের, এতে কোনও চাবি নেই
+shell.restore.unkeyed.prose = এই আর্কাইভ 1.4.1-এর আগের, এতে কোনও চাবি নেই।
 shell.restore.uploading.busy = আপলোড হচ্ছে… {percent}%
 shell.restore.toast.done = ফিরিয়ে আনা হয়েছে · আবার লগ ইন করুন
 
@@ -990,7 +1000,7 @@ shell.drawer.role.admin.label = অ্যাডমিন · নিজের স�
 shell.drawer.role.user.label = নিজের সার্ভারে
 
 # --- the ＋ in both top bars, which reads the route it is standing on.
-shell.add.work.label = যোগ করুন বা ইমপোর্ট করুন
+shell.add.work.label = যোগ করুন বা তুলে রাখুন
 shell.add.film.label = সিনেমা বা শো যোগ করুন
 shell.add.quote.label = উদ্ধৃতি তুলে রাখুন
 shell.dock.sections.label = বিভাগ
@@ -1008,6 +1018,7 @@ shell.search.scope.key = এর মধ্যে
 shell.search.scope.drop.tip = বরং সবকিছুতে খুঁজুন
 shell.search.hint.within = {where} খুঁজুন…
 shell.search.hint.all = সবকিছু খুঁজুন…
+shell.search.hint.short = খুঁজুন…
 shell.search.context.leave.tip = বদলে গোটা লাইব্রেরিতে খুঁজুন
 shell.search.context.leave.aria = এখন {where} খোঁজা হচ্ছে; গোটা লাইব্রেরিতে খুঁজতে চাপুন
 # What each screen calls its own search, named here rather than in the screen so
@@ -1041,7 +1052,13 @@ error.validate.backup-file-required = একটা ব্যাকআপ ফা�
 error.validate.backup-absent = এই সার্ভারে কোনও ব্যাকআপ নেই
 error.validate.archive-passphrase-required = আর্কাইভের পাসফ্রেজ লিখুন
 error.validate.archive-password-required = যে পাসওয়ার্ডে এনক্রিপ্ট করা হয়েছিল, সেটা লিখুন
-error.restore.failed = ফিরিয়ে আনা গেল না
+error.restore.failed = ফিরিয়ে আনা গেল না।
+error.restore.wrong-key = এই পাসওয়ার্ড বা পাসফ্রেজে ব্যাকআপটা খুলল না।
+error.restore.running = একটা ব্যাকআপ বা ফিরিয়ে আনার কাজ এখন চলছে। একটু পরে আবার চেষ্টা করুন।
+error.restore.stalled = আপলোড মাঝপথে থেমে গেছে, কিছুই বদলায়নি। আবার চেষ্টা করুন।
+error.restore.too-large = ব্যাকআপ ফাইলটা আপলোড করার পক্ষে খুব বড়।
+error.restore.newer = এই ব্যাকআপ Tippani-র আরও নতুন সংস্করণে তৈরি। এই সার্ভার আপডেট করে তারপর ফিরিয়ে আনুন।
+error.restore.damaged = ফাইলটা Tippani-র ব্যাকআপ হিসেবে পড়া গেল না। হয়তো ফাইলটা নষ্ট বা অসম্পূর্ণ।
 
 # ---------------------------------------------------------------------------
 # settings.* — Settings.jsx. The cards migrated in this pass: multi-author
@@ -1484,7 +1501,7 @@ anthologies.fill.blocked = কোনটা, সেটা বাছুন।
 anthologies.fill.pick.placeholder = লিখতে শুরু করুন
 anthologies.fill.all.label = লাইব্রেরির সবকিছু
 anthologies.fill.book.label = একটি বই
-anthologies.fill.movie.label = একটি ছবি বা শো
+anthologies.fill.movie.label = একটি ছবি, শো বা গেম
 anthologies.fill.tag.label = একটি ট্যাগ
 anthologies.fill.author.label = একজন লেখক
 anthologies.fill.colour.label = একটি রং
@@ -1499,8 +1516,8 @@ anthologies.fill.dates.to = {date} পর্যন্ত রাখা
 
 anthologies.eg.hide-credit = সেনেকা · লেখক
 anthologies.eg.hide-source = অন দ্য শর্টনেস অফ লাইফ
-anthologies.eg.show-locator = অধ্যায় ৪ · পৃ. ১১২
-anthologies.eg.show-date = ৩ মার্চ ২০২৬-এ রাখা
+anthologies.eg.show-locator = অধ্যায় 4 · পৃ. 112
+anthologies.eg.show-date = 3 মার্চ 2026-এ রাখা
 anthologies.eg.hide-commentary = “এই লাইনটা যেখানে ঘোরে” — আপনার নোট
 anthologies.eg.hide-colour = বাঁ দিকের হলুদ দাগ
 anthologies.eg.author = সেনেকা
@@ -1508,15 +1525,15 @@ anthologies.eg.director = হৃষীকেশ মুখোপাধ্যা�
 anthologies.eg.translator = সি. ডি. এন. কস্টা
 anthologies.eg.editor = বেটি র‍্যাডিস
 anthologies.eg.publisher = পেঙ্গুইন
-anthologies.eg.year = ১৯৬৯
+anthologies.eg.year = 1969
 anthologies.eg.series = গ্রেট আইডিয়াজ
 anthologies.eg.subtitle = ও অন্যান্য রচনা
 anthologies.eg.isbn = 978-0-14-303795-9
-anthologies.eg.pages = ১১২ পৃষ্ঠা
+anthologies.eg.pages = 112 পৃষ্ঠা
 anthologies.eg.media-type = পেপারব্যাক
 anthologies.eg.bio = রোমান স্টোয়িক, নিরোর শিক্ষক
-anthologies.eg.born = জন্ম খ্রি.পূ. ৪
-anthologies.eg.died = মৃত্যু ৬৫ খ্রি.
+anthologies.eg.born = জন্ম খ্রি.পূ. 4
+anthologies.eg.died = মৃত্যু 65 খ্রি.
 anthologies.eg.links = উইকিপিডিয়া
 anthologies.eg.portrait = লাইনের পাশে তাঁর ছবি
 anthologies.eg.signature = লাইনের নিচে তাঁর সই
@@ -1527,18 +1544,19 @@ anthologies.form.fields.locator.label = অধ্যায়, পৃষ্ঠ�
 anthologies.form.fields.date.label = যেদিন তুলে রেখেছিলেন
 anthologies.form.fields.commentary.label = আপনার নিজের কথা
 anthologies.form.fields.colour.label = রঙের পটি
+anthologies.form.fields.director.label = পরিচালক বা স্টুডিও
 anthologies.form.fields.work.label = বই বা ছবি সম্পর্কেও দেখান
 anthologies.form.fields.work.hint = প্রতিটা অংশ যে বই বা সিনেমা থেকে, তার তথ্য। শুরুতে বন্ধ; যার যেটুকু তথ্য আছে সেটুকুই দেখায়।
 anthologies.form.fields.person.label = মানুষটি সম্পর্কেও দেখান
 anthologies.form.fields.person.hint = লেখক, অভিনেতা বা বক্তার তথ্য। তাঁর রেকর্ড থাকলে তবেই দেখায়।
-anthologies.form.fields.quote.label = উক্তি সম্পর্কে আরও দেখান
-anthologies.form.fields.quote.hint = উক্তিটি নিজে যা বহন করে। প্রতিটি অংশ নিজের মেনু থেকে এগুলোর যেকোনোটি দেখাতে বা লুকোতে পারে, আর অন্যভাবে বলতেও পারে।
-anthologies.form.fields.note.label = উক্তিতে আপনার টীকা
+anthologies.form.fields.quote.label = উদ্ধৃতি সম্পর্কে আরও দেখান
+anthologies.form.fields.quote.hint = উদ্ধৃতিটা নিজে যা বহন করে। প্রতিটি অংশ নিজের মেনু থেকে এগুলোর যেকোনোটি দেখাতে বা লুকোতে পারে, আর অন্যভাবে বলতেও পারে।
+anthologies.form.fields.note.label = উদ্ধৃতিতে আপনার নোট
 anthologies.form.fields.translation.label = অনুবাদ
 anthologies.form.fields.language.label = ভাষা
 anthologies.form.fields.tags.label = ট্যাগ
 anthologies.form.fields.context.label = উৎস থেকে প্রসঙ্গ
-anthologies.eg.note = লাইনটি রাখার সময় আপনার লেখা টীকা
+anthologies.eg.note = লাইনটি রাখার সময় আপনার লেখা নোট
 anthologies.eg.translation = লাইনটি ইংরেজিতে যা বলে
 anthologies.eg.language = বাংলা
 anthologies.eg.tags = আশা · কবিতা
@@ -1546,16 +1564,16 @@ anthologies.eg.context = বইয়ে এর আগের ও পরের �
 anthologies.entry.display.label = কী দেখায় ও কী বলে
 error.save.display = এই অংশ কী দেখায় ও কী বলে তা সংরক্ষণ করা গেল না। আবার চেষ্টা করুন।
 anthologies.display.title = এই অংশটি এখানে
-anthologies.display.body = শুধু এই সংকলনে এই অংশ কী দেখায় ও কী বলে। আপনার সংগ্রহের উক্তি কখনো বদলায় না, আর একই উক্তি থাকা অন্য সংকলনও বদলায় না।
+anthologies.display.body = শুধু এই সংকলনে এই অংশ কী দেখায় ও কী বলে। আপনার সংগ্রহের উদ্ধৃতি কখনো বদলায় না, আর একই উদ্ধৃতি থাকা অন্য সংকলনও বদলায় না।
 anthologies.display.shows.label = কী দেখায়
 anthologies.display.says.label = কী বলে
 anthologies.display.inherit.shown = সংকলনের মতো: দেখানো হয়
 anthologies.display.inherit.hidden = সংকলনের মতো: লুকানো
 anthologies.display.show.label = দেখান
 anthologies.display.hide.label = লুকান
-anthologies.display.put-back.label = উক্তির নিজের কথা ফিরিয়ে দিন
-anthologies.display.text.quote = উক্তি
-anthologies.display.text.note = উক্তিতে আপনার টীকা
+anthologies.display.put-back.label = উদ্ধৃতির নিজের কথা ফিরিয়ে দিন
+anthologies.display.text.quote = উদ্ধৃতি
+anthologies.display.text.note = উদ্ধৃতিতে আপনার নোট
 anthologies.display.text.translation = অনুবাদ
 anthologies.display.text.context-before = আগের প্রসঙ্গ
 anthologies.display.text.context-after = পরের প্রসঙ্গ
@@ -1585,7 +1603,7 @@ anthologies.waiting.title = বাকি অংশগুলো যোগ কর�
 anthologies.waiting.body = যেগুলো চান না সেগুলোর টিক তুলে দিন। সেগুলো সরানোর তালিকায় থাকবে, কোনো নিয়ম আর যোগ করবে না।
 anthologies.waiting.loading = কী কী বাকি আছে দেখা হচ্ছে…
 anthologies.waiting.add.label = {n}টা যোগ করুন
-anthologies.waiting.pick.aria = এই অংশটি যোগ করুন
+anthologies.waiting.pick.aria = এই অংশটি যোগ করুন: {quote}
 anthologies.reader.label = পড়ুন
 anthologies.reader.aria = {title} পড়া হচ্ছে
 anthologies.reader.empty = এই সংকলনে এখনো কিছু নেই।
@@ -1608,7 +1626,7 @@ anthologies.front.description.label = বিবরণ
 anthologies.drag.aria = টেনে সরান। তীরচিহ্নের কী দিয়ে এক ঘর করে সরানো যায়।
 anthologies.move-to.label = অন্য জায়গায় নিন…
 anthologies.move-to.title = অন্য জায়গায় নিন
-anthologies.move-to.field = অংশের নম্বর (১ থেকে {max})
+anthologies.move-to.field = অংশের নম্বর (1 থেকে {max})
 anthologies.move-to.body = এটা সেই নম্বরের অংশ হবে; শিরোনাম গোনা হয় না।
 anthologies.group.none = কিছুই না
 anthologies.group.work = রচনা
@@ -1635,12 +1653,8 @@ anthologies.delete.confirm.title = {title} মুছবেন?
 anthologies.delete.confirm.body = ভূমিকা আর এর {n}টা {noun}-এর নোট মুছে যাবে। উদ্ধৃতিগুলো নিজেদের জায়গাতেই থাকবে।
 anthologies.delete.confirm.note = এটা আর ফেরানো যাবে না।
 
-# THE ADD-TO-ANTHOLOGY SHEET, opened from the selection bar on three different
-# screens, so common.* rather than anthologies.*.
-common.anthology.add.title.one = এই উদ্ধৃতি যোগ করুন
-common.anthology.add.title.other = {n}টা উদ্ধৃতি যোগ করুন
-common.anthology.add.body.one = সংকলনের শেষে গিয়ে বসবে। উদ্ধৃতিটা নিজে যেখানে আছে, সেখানেই থাকে।
-common.anthology.add.body.other = {n}টাই সংকলনের শেষে গিয়ে বসবে। উদ্ধৃতিগুলো নিজেরা যেখানে আছে, সেখানেই থাকে।
+# THE ADD-TO-ANTHOLOGY SHEET, opened from a work's menu and from search results,
+# so common.* rather than anthologies.*.
 # Reachable with the Anthologies section switched OFF, which is why it names the
 # switch as well as the screen — a dead end otherwise.
 common.anthology.add.combo.placeholder = খুঁজুন, বা নতুন নাম লিখুন
@@ -1905,8 +1919,10 @@ error.load.quiz-card = এই উদ্ধৃতিটা আনা গেল �
 # library that are neither the quiz nor a search.
 # ---------------------------------------------------------------------------
 
+common.badge.book = বই
 common.badge.film = সিনেমা
 common.badge.show = শো
+common.badge.game = গেম
 home.favourites.delete.annotation.confirm = এই উদ্ধৃতিটা মুছবেন?
 home.favourites.delete.dialogue.confirm = এই সংলাপটা মুছবেন?
 home.favourites.delete.quote.confirm = এই উক্তিটা মুছবেন?
@@ -1949,11 +1965,11 @@ work.ids.no-page.tip = {source} — খোলার মতো কোনও প�
 work.ids.save.tip = আইডি আর লিংক একসঙ্গে সেভ করুন
 work.ids.form.hint = এই ধরনের বই বা সিনেমা যেসব আইডি দিয়ে খোঁজা যায়। ফাঁকা থাকলে সেটা বাদ যায়।
 work.grimmory.limited.title = গ্রিমরিতে {field}
-work.grimmory.limited.range = গ্রিমরি এই মান রাখতে পারে না, তাই সবচেয়ে কাছেরটি রাখে। টিপ্পনি আসল মানটি রাখে, সিঙ্ক তা বদলাবে না।
-work.grimmory.limited.length = গ্রিমরিতে এর চেয়ে কম জায়গা, তাই শুরুর অংশটুকু রাখে। টিপ্পনি পুরোটাই রাখে, সিঙ্ক তা কাটবে না।
-work.grimmory.limited.circa = গ্রিমরিতে সালের জন্য "আনুমানিক" নেই, তাই সাধারণ সাল রাখে। টিপ্পনি "আনুমানিক" রাখে, সিঙ্ক তা মুছবে না।
-work.grimmory.limited.precision = গ্রিমরি এই সংখ্যার কম অঙ্ক রাখে। টিপ্পনি ঠিক সংখ্যাটি রাখে, সিঙ্ক তা গোল করবে না।
-work.grimmory.limited.server = টিপ্পনি যা পাঠিয়েছিল গ্রিমরি তার চেয়ে অন্য কিছু রেখেছে। টিপ্পনি নিজের মান রাখে, সিঙ্ক তা বদলাবে না।
+work.grimmory.limited.range = গ্রিমরি এই মান রাখতে পারে না, তাই সবচেয়ে কাছেরটি রাখে। টিপ্পনী আসল মানটি রাখে, সিঙ্ক তা বদলাবে না।
+work.grimmory.limited.length = গ্রিমরিতে এর চেয়ে কম জায়গা, তাই শুরুর অংশটুকু রাখে। টিপ্পনী পুরোটাই রাখে, সিঙ্ক তা কাটবে না।
+work.grimmory.limited.circa = গ্রিমরিতে সালের জন্য "আনুমানিক" নেই, তাই সাধারণ সাল রাখে। টিপ্পনী "আনুমানিক" রাখে, সিঙ্ক তা মুছবে না।
+work.grimmory.limited.precision = গ্রিমরি এই সংখ্যার কম অঙ্ক রাখে। টিপ্পনী ঠিক সংখ্যাটি রাখে, সিঙ্ক তা গোল করবে না।
+work.grimmory.limited.server = টিপ্পনী যা পাঠিয়েছিল গ্রিমরি তার চেয়ে অন্য কিছু রেখেছে। টিপ্পনী নিজের মান রাখে, সিঙ্ক তা বদলাবে না।
 work.ids.saved.field = আইডি
 work.ids.both.saved.field = আইডি আর লিংক
 
@@ -1996,7 +2012,7 @@ book.field.author.info = এক লাইনে একাধিক লেখক 
 book.field.translator.info = কে অনুবাদ করেছেন। লেখকের মতোই তাঁর নিজের পাতা হয়, এই বইয়ের পাতায় নাম থাকে — কিন্তু গ্রন্থাগারে বা উদ্ধৃতিতে নয়।
 book.field.editor.info = কে সংকলন বা সম্পাদনা করেছেন — সংকলনে প্রায়ই এটাই আসল নাম। লেখকের লাইনের মতোই বিভাজক চিহ্ন খাটে।
 book.field.series.info = বইটা কোন সিরিজের। গ্রন্থাগারে এই ধরে সাজানো যায়, আর পাশের নম্বর ধরে ক্রম ঠিক হয়।
-book.field.isbn.info = ১০ বা ১৩ অঙ্ক, হাইফেন থাকলেও চলে; ১০ অঙ্কের ISBN ১৩ অঙ্কে রাখা হয়। বই খুঁজতে আর ভালো কভার বা বিবরণ পেতে লাগে।
+book.field.isbn.info = 10 বা 13 অঙ্ক, হাইফেন থাকলেও চলে; 10 অঙ্কের ISBN 13 অঙ্কে রাখা হয়। বই খুঁজতে আর ভালো কভার বা বিবরণ পেতে লাগে।
 book.field.subtitle.info = মলাটে শিরোনামের নিচের লাইন, যেমন "একটি উপন্যাস"। এটা এই সংস্করণের, তাই শিরোনাম থেকে আলাদা রাখা হয়।
 book.field.publisher.info = আপনার কপি কারা ছেপেছে। Google Books আপনার সংস্করণ ধরে উত্তর দেয়, তাই সেটাই আগে; Open Library বইটার সব প্রকাশকের নাম দেয়।
 book.field.pages.info = প্রকাশকের হিসেবে বইয়ের পাতার সংখ্যা। আপনি এখন কোন পাতায়, সেটা আলাদা — পড়ার অগ্রগতির সঙ্গে রাখা থাকে।
@@ -2067,8 +2083,6 @@ error.validate.title-required = একটা নাম দিতে হবে
 # ---------------------------------------------------------------------------
 
 # The ＋ surface's own title, per tab.
-capture.title.duplicate = এই উদ্ধৃতির নকল
-capture.form.duplicate.prose = প্রতিটা ঘরে আপনি যে উদ্ধৃতিতে চেপেছেন তার কপি আছে। সেভ করলে নতুন একটা লেখা হবে; মূলটা অপরিবর্তিত থাকবে।
 capture.dialog.aria = গ্রন্থাগারে যোগ করুন
 # The three tabs. The SHORT set is what fits a phone's three-segment slider —
 # keep those to one word.
@@ -2088,6 +2102,7 @@ add.mode.anthology.title = একটা সংকলন
 add.mode.quote.title = একটা উদ্ধৃতি
 add.mode.import.title = ফাইল
 add.mode.work.which.label = কোন উৎস
+add.mode.work.last.label = শেষবার
 add.mode.board.which.label = কোন বোর্ড
 add.mode.board.new.label = নতুন বোর্ড
 add.mode.board.none.prose = এখনও কোনও বোর্ড নেই — একটা বানান, উদ্ধৃতিগুলো সেখানেই জমা হবে।
@@ -2153,16 +2168,14 @@ capture.manual.game.title = গেম নিজে হাতে যোগ কর
 
 # THE WORK PICKER — type to filter every book and title in the library. The
 # last row quick-creates the work from whatever you typed.
-capture.picker.placeholder = বই, সিনেমা আর শো-র মধ্যে খুঁজুন…
+capture.picker.placeholder = বই, সিনেমা, শো আর গেমের মধ্যে খুঁজুন…
 capture.picker.change.label = বদলান
 # {title} is what you typed, in quotes. The second form is for an empty box.
-capture.picker.create.label = ＋ {title} যোগ করুন — বই, সিনেমা বা শো
-capture.picker.create.blank.label = ＋ নতুন বই, সিনেমা বা শো যোগ করুন
+capture.picker.create.label = ＋ {title} যোগ করুন — বই, সিনেমা, শো বা গেম
+capture.picker.create.blank.label = ＋ নতুন বই, সিনেমা, শো বা গেম যোগ করুন
 
 # THE CAPTURE FORM.
 # The label above the work picker, and the chip that turns the picker off.
-capture.form.create.label = নতুন বই, সিনেমা বা শো যোগ করুন
-capture.form.create.cancel.label = বাতিল
 capture.form.quote.placeholder = রেখে দেওয়ার মতো বাক্যটা…
 capture.form.note.placeholder = মার্জিনে আপনার নোট (হাতের লেখায় দেখাবে)
 capture.form.timestamp.placeholder = যেমন 01:12:40
@@ -2187,10 +2200,40 @@ capture.toast.quote = উক্তি তুলে রাখা হল
 # capture.form.missing.hint ("… — তবেই সেভ হবে।"), so each is an imperative.
 error.validate.quote-words = উদ্ধৃতির কথাগুলো লিখুন
 error.validate.quote-or-note = একটা উদ্ধৃতি বা একটা নোট লিখুন
-error.validate.target-required = একটা বই, সিনেমা বা শো বাছুন
+error.validate.target-required = একটা বই, সিনেমা, শো বা গেম বাছুন
 error.validate.season-required = এপিসোড দিলে সিজনটাও দিন
 
 error.lookup.failed = খুঁজে পাওয়া গেল না
+# The server's sentences for a lookup that failed, said again here so they follow the language.
+error.lookup.retry = খোঁজা গেল না — একটু পরে আবার চেষ্টা করুন
+error.lookup.book = বই খোঁজা গেল না
+error.lookup.movie = সিনেমা খোঁজা গেল না
+error.lookup.game = গেম খোঁজা গেল না
+error.lookup.quota = Google Books-এর ভাগ করা কোটা ফুরিয়ে গেছে — মেটাডেটা › সূত্র-এ একটা বিনামূল্যের চাবি যোগ করুন
+error.lookup.books-quota = Google Books-এর বিনামূল্যের ভাগ করা কোটা আজকের মতো ফুরিয়ে গেছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ নিজের বিনামূল্যের Google Books API চাবি যোগ করুন — সঙ্গে সঙ্গেই হয়ে যায়, আর কোটা হবে আপনার নিজের।
+error.lookup.books-key = আপনার Google Books API চাবিটা নেওয়া হয়নি বা তার কোটা ফুরিয়েছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ চাবিটা দেখে নিন।
+error.lookup.show = শো খোঁজা গেল না
+error.lookup.tmdb = TMDB-তে খোঁজা গেল না
+error.lookup.tvdb = TheTVDB-তে খোঁজা গেল না
+error.lookup.igdb = IGDB-তে খোঁজা গেল না
+error.lookup.wikidata-record = Wikidata-র ওই রেকর্ডটা পড়া গেল না
+error.lookup.igdb-id = ওই IGDB id দিয়ে কোনও গেম মিলল না
+error.lookup.tmdb-rejected.token = TMDB চাবিটা নেয়নি। v4 টোকেন 'ey' দিয়ে শুরু হয় — মেটাডেটা › সূত্র-এ v3 API চাবিটা বসান (অ্যাকাউন্টের ইউজারনেম নয়), নয়তো টোকেনটা আবার দেখে নিন।
+error.lookup.tmdb-rejected = TMDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন
+error.lookup.tmdb-rejected.stop = TMDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন।
+error.lookup.tvdb-rejected = TheTVDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন
+error.lookup.tvdb-rejected.stop = TheTVDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন।
+error.lookup.tvdb-warning = TheTVDB চাবিটা নেয়নি, তাই এই ফলগুলো TMDB-র। বিনামূল্যের (user-supported) TheTVDB চাবিতে আপনার Subscriber PIN-ও লাগে — মেটাডেটা › সূত্র-এ দিন।
+error.lookup.igdb-rejected.twitch = IGDB client id আর secret নেয়নি। client id ভুল হোক বা secret, Twitch একই উত্তর দেয় — তাই মেটাডেটা › সূত্র-এ দুটোই আবার দেখে নিন।
+error.lookup.igdb-rejected = IGDB client id আর secret নেয়নি — মেটাডেটা › সূত্র-এ দুটোই আবার দেখে নিন
+error.lookup.no-movie-source = সিনেমা বা শো-র কোনও উৎস বসানো নেই — মেটাডেটা › সূত্র-এ একটা TheTVDB চাবি (এটাই ডিফল্ট) বা TMDB চাবি যোগ করুন
+error.lookup.no-tmdb-key = TMDB API চাবি বসানো নেই (মেটাডেটা › সূত্র-এ একটা যোগ করুন)
+error.lookup.no-tvdb-key = TheTVDB API চাবি বসানো নেই (মেটাডেটা › সূত্র-এ একটা চাবি সেভ করুন)
+error.lookup.no-tvdb-key.cast = কোনও TheTVDB চাবি বসানো নেই
+error.lookup.no-tvdb-id = এই শিরোনামে TheTVDB id নেই — একটা বসান, নয়তো আগে খুঁজে মিলিয়ে নিন
+error.lookup.no-igdb-key = IGDB-র জন্য Twitch-এর client id আর secret দুটোই লাগে (মেটাডেটা › সূত্র-এ দুটোই যোগ করুন)
+error.lookup.company-links = কোম্পানির লিংক আসে IGDB থেকে — আগে মেটাডেটা › সূত্র-এ IGDB client id আর secret যোগ করুন
+error.lookup.people-links = এই লিংকগুলো আসে TMDB থেকে — আগে মেটাডেটা › সূত্র-এ একটা TMDB চাবি যোগ করুন
 error.add.book = বই যোগ করা গেল না
 error.add.title = টাইটেল যোগ করা গেল না
 error.enrich.title = টাইটেলটার মেটাডেটা আনা গেল না
@@ -2240,6 +2283,8 @@ search.field.language.label = ভাষা
 search.field.actor.label = অভিনেতা
 search.field.character.label = চরিত্র
 search.field.director.label = পরিচালক
+# A game's studio, filtered as director: is. A studio is not a director.
+search.field.studio.label = স্টুডিও
 search.field.genre.label = ঘরানা
 search.field.series.label = সিরিজ
 search.field.shelf.label = তাক
@@ -2248,7 +2293,7 @@ search.field.favourite.label = প্রিয়
 search.field.note.label = নোট আছে
 search.field.wishlist.label = উইশলিস্টে আছে
 search.field.book.label = বই
-search.field.movie.label = সিনেমা বা শো
+search.field.movie.label = সিনেমা, শো বা গেম
 # The dropdown's "show me another five" row.
 search.box.more.label = আরও ({n})
 # A facet already applied, as a removable pill.
@@ -2306,6 +2351,8 @@ search.section.dialogues.title = সংলাপ
 search.section.quotes.title = উক্তি
 search.section.authors.title = লেখক
 search.section.directors.title = পরিচালক
+# Game studios the words matched, beside Directors.
+search.section.studios.title = স্টুডিও
 search.section.actors.title = অভিনেতা
 search.section.characters.title = চরিত্র
 search.section.speakers.title = বক্তা
@@ -2329,6 +2376,9 @@ search.group.genre.label = ঘরানা
 # The catch-all group heading where the credit is missing.
 search.group.residual.author.label = লেখক অজানা
 search.group.residual.director.label = পরিচালক অজানা
+# The same catch-all for games, and for a group holding films and games both.
+search.group.residual.studio.label = স্টুডিও অজানা
+search.group.residual.director-or-studio.label = পরিচালক বা স্টুডিও অজানা
 
 
 
@@ -2336,6 +2386,8 @@ search.group.residual.director.label = পরিচালক অজানা
 search.hit.title.fallback = উদ্ধৃতি
 search.hit.open.book.label = বই খুলুন
 search.hit.open.film.label = সিনেমা খুলুন
+search.hit.open.show.label = শো খুলুন
+search.hit.open.game.label = গেম খুলুন
 search.hit.gone = এই উদ্ধৃতিটা আর নেই
 search.hit.work.tip = উৎসটা খুলুন
 search.hit.work.aria = {title} খুলুন
@@ -2351,7 +2403,7 @@ error.bulk.failed = একসঙ্গে কাজটা করা গেল �
 # ---------------------------------------------------------------------------
 
 # The board.
-library.board.empty = এখনও কোনও বই নেই — উপরের বারের ＋ দিয়ে একটা যোগ করুন, বা উদ্ধৃতির ফাইল ইমপোর্ট করুন
+library.board.empty = এখনও কোনও বই নেই — উপরের বারের ＋ দিয়ে একটা যোগ করুন
 library.board.nomatch = এই ফিল্টারে কোনও বই মিলল না
 
 # Sort, and group.
@@ -2458,6 +2510,7 @@ movies.export.count.games.other = {n}টা গেম
 
 # A LOOKUP THAT FOUND SOMETHING YOU ALREADY HAVE. The two ways out are named
 # rather than implied: fill the gaps in what you have, or keep them apart.
+movies.duplicate.lead = “{name}” নামে একটা টাইটেল আপনার আছে। এই মেটাডেটা দিয়ে সেটারই শূন্যস্থান পূরণ করুন (সংলাপগুলো থেকে যাবে), নয়তো “{title}” আলাদা টাইটেল হিসেবে যোগ করুন।
 movies.duplicate.poster.yes = পোস্টার আছে
 movies.duplicate.poster.no = পোস্টার নেই
 movies.duplicate.enrich.label = এটারই শূন্যস্থান পূরণ করুন
@@ -2602,8 +2655,8 @@ cleanup.row.open.tip = কাজটি খুলুন
 cleanup.row.open.aria = {label} খুলুন
 cleanup.row.no-work.label = আলাদা উক্তি
 cleanup.state.no-match = “{q}” মেলে এমন বাড়তি চিহ্ন নেই
-cleanup.group.fold.aria = {label}-এর উক্তি লুকান
-cleanup.group.unfold.aria = {label}-এর উক্তি দেখান
+cleanup.group.fold.aria = {label}-এর উদ্ধৃতি লুকান
+cleanup.group.unfold.aria = {label}-এর উদ্ধৃতি দেখান
 cleanup.filter.all.label = সব
 error.cleanup.generic = গ্রন্থাগার পড়া গেল না
 
@@ -2624,7 +2677,7 @@ reverify.checking.prose = প্রতিটা বই-সিনেমা তা
 reverify.checking.progress = দেখা হচ্ছে · {done}/{total}
 # Under the checking bar. The check is a job on the server since 3.1.0, so
 # closing the dialog does not stop it — Cancel does, and asks first.
-reverify.checking.away = এটা বন্ধ করলেও মিলিয়ে দেখা চলতে থাকবে — সেটিংস → কাজ-এ পাবেন।
+reverify.checking.away = বন্ধ করলেও মিলিয়ে দেখা থামবে না। ফিরতে চাইলে শেষ হওয়ার আগে একই জিনিসগুলোয় একই বোতাম টিপুন।
 # Above the check when the selection was bigger than one check holds (500).
 # {kept} is that cap, {total} the selection's size; the rest are not checked.
 # bn: এবারে for "this one", the check in hand; তালিকা ছোট করে নিন for "narrow the list"
@@ -2676,19 +2729,38 @@ reverify.flash.other = আবার মিলিয়ে দেখা: {n}ট�
 reverify.flash.failed = {n} পারা গেল না
 reverify.flash.skipped.one = {n}টা ছবি বাদ
 reverify.flash.skipped.other = {n}টা ছবি বাদ
-# Closing the dialog keeps the job; these toasts say where it went. Five words
-# or fewer, the house rule for a toast.
-reverify.kept.running = এখনও চলছে · সেটিংস → কাজ-এ
+reverify.why.game-key = গেম খোঁজা হয় IGDB-তে, তার client id আর secret লাগে — মেটাডেটা › সূত্র-এ দিন
+reverify.why.game-none = IGDB-তে ঠিক এই নামে কোনও গেম নেই — খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.game-several = IGDB-তে ঠিক এই নামে একাধিক গেম আছে — খুঁজে নিয়ে একটা বেছে নিন
+reverify.why.game-id = IGDB এমন একটা id দিল যা এই অ্যাপ পড়তে পারে না — খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.game-taken = এই নামের IGDB-র গেমটা আপনার সংগ্রহে আগেই «{title}» নামে আছে — খুঁজে নিয়ে অন্যটা বেছে নিন
+reverify.why.pinned-key = বাঁধা সূত্রটার চাবি লাগে — মেটাডেটা › সূত্র-এ দিন
+reverify.why.unpinned = কোনও বাঁধা id নেই (TMDB/TheTVDB) — আগে খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.unread.book = বইটা পড়া গেল না — আবার চেষ্টা করুন
+reverify.why.unread.title = টাইটেলটা পড়া গেল না — আবার চেষ্টা করুন
+reverify.why.book-unpinned = বইটা মিলিয়ে দেখার মতো কোনও id নেই (isbn, asin বা google id) — আগে খুঁজে নিয়ে বেঁধে ফেলুন
+reverify.why.asin-cookie = বইটা ASIN দিয়ে বাঁধা — Amazon-এ খুঁজতে কুকি লাগে, মেটাডেটা › সূত্র-এ দিন
+reverify.why.gone = সূত্রে এই id-তে আর কিছু নেই
+reverify.why.unsaved = এই নামে এখনও কিছু রাখা নেই — আগে মেটাডেটা › মানুষ থেকে আনুন
+reverify.why.no-match = নিশ্চিত কোনও মিল পাওয়া যায়নি
+reverify.why.unread.stored = এখন যা রাখা আছে তা পড়া গেল না — আবার চেষ্টা করুন
+reverify.note.cover = কভার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.poster = পোস্টার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.portrait = মুখের ছবি আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.changed = মিলিয়ে দেখার পরে বদলে গেছে, তাই যেমন ছিল রাখা হল: {fields}
+# Closing the dialog keeps the job running; these toasts say what became of it.
+# Five words or fewer, the house rule for a toast.
+reverify.kept.running = এখনও চলছে
 # bn: যা পাওয়া গেছে for "findings", what a check turned up; ফলাফল would be its result
-reverify.kept.review = যা পাওয়া গেছে, রাখা আছে · সেটিংস → কাজ-এ
+reverify.kept.review = বন্ধ হল। কিছুই বদলায়নি।
 # Cancel while the check runs STOPS it, which is why it asks.
 reverify.stop.confirm.title = মিলিয়ে দেখা থামাবেন?
 # bn: the Stop all confirm's own words (settings.jobs.current.stop-all.confirm.running)
-reverify.stop.confirm.body = সঙ্গে সঙ্গে থামবে, হাতেরটুকু যেমন ছিল তেমনই থাকবে, আর তার লগ নিয়ে সেটিংস → কাজ-এ থেকে যাবে।
+reverify.stop.confirm.body = সঙ্গে সঙ্গে থামবে, হাতেরটুকু যেমন ছিল তেমনই থাকবে।
 # The same confirm over a check still in the queue: it has no item in hand, so
 # the server ends it before it starts.
 # bn: শুরুই হবে না, the Stop all confirm's words for a job stopped before it starts
-reverify.stop.confirm.body.waiting = শুরুই হবে না, আর তার লগ নিয়ে সেটিংস → কাজ-এ থেকে যাবে।
+reverify.stop.confirm.body.waiting = শুরুই হবে না, তাই কিছুই মিলিয়ে দেখা হবে না।
 reverify.stop.confirm.verb = থামান
 # Said in the dialog from the moment Stop it is pressed until the check reads stopped, which is a moment.
 reverify.stop.stopping = থামছে…
@@ -2744,6 +2816,7 @@ account.switch.password.label = পাসওয়ার্ড
 account.switch.submit = লগ ইন
 account.switch.busy = বদলানো হচ্ছে…
 
+account.sso.linked = {name}-এর সঙ্গে যুক্ত। যেকোনোটা দিয়ে লগ ইন করা যায়।
 account.logout.title = লগ আউট
 account.logout.info.title = লগ আউট
 account.logout.info.body = শুধু এই ব্রাউজার থেকে বেরোয়। অন্য ব্রাউজারে লগ ইন থেকে যায়।
@@ -2777,6 +2850,9 @@ error.save.name = নাম বদলানো গেল না
 error.save.password = পাসওয়ার্ড বদলানো গেল না
 error.switch.account = অ্যাকাউন্ট বদলানো গেল না
 error.reindex.failed = খোঁজের ইনডেক্স আবার বানানো গেল না
+# A rebuild or an update pressed while a job runs. The server's own sentence names Settings → Jobs, which the web app
+# does not have.
+error.job.running = একটা কাজ চলছে। শেষ হলে আবার চেষ্টা করুন।
 error.open.person = এই ব্যক্তিকে খোলা গেল না
 person.opening = খুলছে…
 
@@ -2816,6 +2892,8 @@ cast.picture.pick.none = কিছুই এল না — অভিনেতা
 # বাক্য আর সেটা যেমন আছে তেমনই দেখানো হয় — ওতে উইকির নাম আর রেকর্ডের আইডি থাকে।
 cast.picture.tried.row.one = {source}: {n}টি ছবি
 cast.picture.tried.row.other = {source}: {n}টি ছবি
+cast.picture.tried.tvdb-refused = TheTVDB-তে খোঁজা গেল না: {why}
+cast.picture.tried.tvdb-no-role = TheTVDB-র {kind} {id}-এ {role} নামে কোনও চরিত্র মেলেনি
 cast.picture.pick.use = {source} থেকে এই ছবিটা নিন
 # Two lines of example, joined by the code — the file format is one value per
 # line, so a two-line placeholder is two keys. URLs, so unchanged in any
@@ -3034,6 +3112,9 @@ metadata.gap.no-synopsis.label = সারাংশ নেই
 metadata.gap.ok.label = সম্পূর্ণ
 metadata.gap.no-cast.label = কাস্ট নেই
 metadata.gap.no-director.label = পরিচালক নেই
+# The same gap on a game, and on a mix of games and films.
+metadata.gap.no-studio.label = স্টুডিও নেই
+metadata.gap.no-director-or-studio.label = পরিচালক বা স্টুডিও নেই
 metadata.gap.no-actor.label = অভিনেতা নেই
 metadata.issues.title = যা কিছু বাকি আছে
 metadata.issues.none = কিছুই বাকি নেই।
@@ -3049,7 +3130,7 @@ metadata.row.quotes.label = উদ্ধৃতি
 metadata.issue.people-dup.label = একই ব্যক্তি হতে পারে এমন নাম
 metadata.issue.chars-dup.label = একই চরিত্র হতে পারে এমন নাম
 # And a row with nothing missing at all.
-metadata.row.complete = পুরো ✓
+metadata.row.complete = পুরো
 metadata.row.nocover.aria = প্রচ্ছদ নেই
 metadata.row.noposter.aria = পোস্টার নেই
 
@@ -3153,10 +3234,10 @@ metadata.duplicates.none = কোনও ডুপ্লিকেট পাওয
 # shared head and a tail.
 metadata.duplicates.keep.label = এটা থাকবে
 metadata.duplicates.merge.label = যেটা থাকবে, তাতে এক করুন
-metadata.duplicates.merge.confirm.one = {n}টা বই যেটা রাখছেন তার সঙ্গে এক করবেন? এর উদ্ধৃতিগুলো সেখানে চলে যাবে, অন্য কপিটা মুছে যাবে।
-metadata.duplicates.merge.confirm.other = {n}টা বই যেটা রাখছেন তার সঙ্গে এক করবেন? এগুলোর উদ্ধৃতি সেখানে চলে যাবে, বাকি কপিগুলো মুছে যাবে।
-metadata.duplicates.merge.flash.one = {n}টা বই এক হয়েছে
-metadata.duplicates.merge.flash.other = {n}টা বই এক হয়েছে
+metadata.duplicates.merge.confirm.one = {n}টা কপি যেটা রাখছেন তার সঙ্গে এক করবেন? এর উদ্ধৃতিগুলো সেখানে চলে যাবে, অন্য কপিটা মুছে যাবে।
+metadata.duplicates.merge.confirm.other = {n}টা কপি যেটা রাখছেন তার সঙ্গে এক করবেন? এগুলোর উদ্ধৃতি সেখানে চলে যাবে, বাকি কপিগুলো মুছে যাবে।
+metadata.duplicates.merge.flash.one = {n}টা কপি এক হয়েছে
+metadata.duplicates.merge.flash.other = {n}টা কপি এক হয়েছে
 
 # --- SPEAKER & CHARACTER REMAP, one title at a time. RICK, Rick Blaine and
 # Bogart are one man; this maps each label onto a real cast member and fills the
@@ -3235,6 +3316,7 @@ metadata.people.empty.studio = কোনও গেমে এখনও স্ট�
 metadata.people.empty.publisher = লাইব্রেরির কোথাও এখনও প্রকাশকের নাম নেই
 metadata.people.empty.speaker = এখনও কেউ কিছু বলেননি
 metadata.people.empty.all = গ্রন্থাগারে এখনও কেউ নেই
+metadata.people.nomatch = এই ফিল্টারে কেউ মিলল না।
 metadata.people.column.roles = ভূমিকা
 metadata.people.also = আরও {names}
 metadata.people.portrait.aria = {name}-এর ছবি
@@ -3364,7 +3446,7 @@ settings.updates.toast.copied = কমান্ড কপি হয়েছে
 
 
 settings.abs.title = অডিওবুকশেল্ফ
-settings.abs.intro = আপনার বই ও শোনার অগ্রগতি এখানে এবং অডিওবুকশেল্ফে একই থাকে। শুনতে অডিওবুকশেল্ফের নিজস্ব ওয়েব প্লেয়ার বা অ্যাপ, অথবা টিপ্পনি অ্যান্ড্রয়েড অ্যাপ ব্যবহার করুন।
+settings.abs.intro = আপনার বই ও শোনার অগ্রগতি এখানে এবং অডিওবুকশেল্ফে একই থাকে। শুনতে অডিওবুকশেল্ফের নিজস্ব ওয়েব প্লেয়ার বা অ্যাপ, অথবা টিপ্পনী অ্যান্ড্রয়েড অ্যাপ ব্যবহার করুন।
 settings.abs.pill.connected = সংযুক্ত
 settings.abs.pill.needs-login = আবার সাইন ইন করতে হবে
 settings.abs.pill.off = সংযুক্ত নয়
@@ -3388,12 +3470,11 @@ settings.abs.sync.action = এখনই সিঙ্ক করুন
 settings.abs.sync.started = সিঙ্ক শুরু হয়েছে
 settings.abs.disconnect.action = সংযোগ বিচ্ছিন্ন করুন
 settings.abs.disconnected = সংযোগ বিচ্ছিন্ন হল। আপনার বই থেকে যাবে।
-settings.abs.last = শেষ সিঙ্ক {when}: {linked}, {missing}টি পাওয়া যাচ্ছে না। প্রতি ১৫ মিনিটে চলে।
-settings.abs.never = এখনও সিঙ্ক হয়নি। প্রতি ১৫ মিনিটে চলে।
-settings.abs.linked.one = ১টি বই যুক্ত
+settings.abs.last = শেষ সিঙ্ক {when}: {linked}, {missing}টি পাওয়া যাচ্ছে না। প্রতি 15 মিনিটে চলে।
+settings.abs.never = এখনও সিঙ্ক হয়নি। প্রতি 15 মিনিটে চলে।
+settings.abs.linked.one = 1টি বই যুক্ত
 settings.abs.linked.other = {n}টি বই যুক্ত
 settings.abs.syncing = এখন সিঙ্ক হচ্ছে।
-settings.abs.job.link = কাজের তালিকায় দেখুন
 settings.abs.last.failed = শেষ সিঙ্ক শেষ হয়নি: {message}
 settings.abs.ago.now = এইমাত্র
 settings.abs.ago.minutes = {n} মিনিট আগে
@@ -3401,7 +3482,7 @@ settings.abs.ago.hours = {n} ঘণ্টা আগে
 settings.abs.ago.days = {n} দিন আগে
 
 settings.grimmory.title = গ্রিমরি
-settings.grimmory.intro = আপনার গ্রিমরির বই, ফাইলের ধরন, কভার, হাইলাইট ও পড়ার অবস্থা টিপ্পনির সঙ্গে মিলিয়ে রাখা হয়। টিপ্পনি একবারই সাইন ইন করে, আপনার পাসওয়ার্ড রাখে না। পড়তে গ্রিমরি বা আপনার পড়ার অ্যাপ ব্যবহার করুন।
+settings.grimmory.intro = আপনার গ্রিমরির বই, ফাইলের ধরন, কভার, উদ্ধৃতি ও পড়ার অবস্থা টিপ্পনীর সঙ্গে মিলিয়ে রাখা হয়। টিপ্পনী একবারই সাইন ইন করে, আপনার পাসওয়ার্ড রাখে না। পড়তে গ্রিমরি বা আপনার পড়ার অ্যাপ ব্যবহার করুন।
 settings.grimmory.pill.connected = সংযুক্ত
 settings.grimmory.pill.needs-login = আবার সাইন ইন করতে হবে
 settings.grimmory.pill.off = সংযুক্ত নয়
@@ -3426,7 +3507,7 @@ settings.grimmory.disconnect.action = বিচ্ছিন্ন করুন
 settings.grimmory.disconnected = বিচ্ছিন্ন করা হয়েছে। আপনার বই, উদ্ধৃতি ও রেটিং থেকে যাবে।
 settings.grimmory.last = শেষ সিঙ্ক {when}: {linked}, {missing}টি পাওয়া যাচ্ছে না।
 settings.grimmory.never = এখনও সিঙ্ক হয়নি। এখনই সিঙ্ক চাপুন।
-settings.grimmory.linked.one = ১টি বই যুক্ত
+settings.grimmory.linked.one = 1টি বই যুক্ত
 settings.grimmory.linked.other = {n}টি বই যুক্ত
 settings.grimmory.syncing = এখন সিঙ্ক হচ্ছে।
 settings.grimmory.last.failed = শেষ সিঙ্ক শেষ হয়নি: {message}
@@ -3436,7 +3517,7 @@ settings.grimmory.push.off.label = বন্ধ
 settings.grimmory.push.on.label = চালু
 settings.grimmory.push.on = পাঠানো চালু।
 settings.grimmory.push.off = পাঠানো বন্ধ।
-settings.grimmory.audio-note = অডিওবুকের রেটিং টিপ্পনিতেই থাকে। অডিওবুকশেল্ফে তা রাখার জায়গা নেই।
+settings.grimmory.audio-note = অডিওবুকের রেটিং টিপ্পনীতেই থাকে। অডিওবুকশেল্ফে তা রাখার জায়গা নেই।
 settings.grimmory.details.label = বইয়ের বিবরণ
 settings.grimmory.details.send.label = গ্রিমরিতে বিবরণ পাঠান
 settings.grimmory.details.on = বিবরণ পাঠানো চালু।
@@ -3453,17 +3534,17 @@ settings.koreader.address.note = কোরিডার সার্ভার চ
 settings.koreader.copy.label = কপি
 settings.koreader.code.make = যুক্ত করার কোড বানান
 settings.koreader.code.label = যুক্ত করার কোড
-settings.koreader.code.note.one = একবারই চলে। আর ১ মিনিট আছে।
+settings.koreader.code.note.one = একবারই চলে। আর 1 মিনিট আছে।
 settings.koreader.code.note.other = একবারই চলে। আর {count} মিনিট আছে।
 settings.koreader.code.failed = যুক্ত করার কোড বানানো গেল না।
 settings.koreader.steps.label = ধাপ
 settings.koreader.steps.refresh = আবার দেখুন
 settings.koreader.step.done = শোনা গেছে
 settings.koreader.step.waiting = অপেক্ষায়
-settings.koreader.step.paired = কোরিডারে টুলস, তারপর টিপ্পনি, তারপর টিপ্পনির সঙ্গে যুক্ত করুন খুলুন। সার্ভারের ঠিকানা, তারপর কোডটি লিখুন।
-settings.koreader.step.connected = কোরিডারে টুলস, তারপর টিপ্পনি, তারপর সংযোগ পরীক্ষা খুলুন।
-settings.koreader.step.progress = ডিভাইসে একটি বই খুলে কয়েক পাতা পড়ে বন্ধ করুন। আপনার অবস্থা টিপ্পনিতে যাবে।
-settings.koreader.step.notes = ডিভাইসে বইয়ের একটি অংশ হাইলাইট করুন। নোটটি আপনার অপেক্ষায় থাকবে; টিপ্পনি অ্যাপে গিয়ে মেনে নিন।
+settings.koreader.step.paired = কোরিডারে টুলস, তারপর Tippani, তারপর Pair with Tippani খুলুন। সার্ভারের ঠিকানা, তারপর কোডটি লিখুন।
+settings.koreader.step.connected = কোরিডারে টুলস, তারপর Tippani, তারপর Test connection খুলুন।
+settings.koreader.step.progress = ডিভাইসে একটি বই খুলে কয়েক পাতা পড়ে বন্ধ করুন। আপনার অবস্থা টিপ্পনীতে যাবে।
+settings.koreader.step.notes = ডিভাইসে বইয়ের একটি অংশ উদ্ধৃতি হিসেবে তুলে রাখুন। নোটটি আপনার অপেক্ষায় থাকবে; টিপ্পনী অ্যাপে গিয়ে মেনে নিন।
 settings.koreader.install = প্রথমে tippani.koplugin ফোল্ডারটি কোরিডারের plugins ফোল্ডারে কপি করে কোরিডার আবার চালু করুন।
 settings.koreader.devices.label = আপনার কোরিডার
 settings.koreader.devices.none = এখনও কিছু যুক্ত হয়নি।
@@ -3488,7 +3569,7 @@ common.work.koreader.added = {name} এর তাকে যোগ হয়ে�
 common.work.koreader.removed = {name} এর তাক থেকে সরানো হয়েছে।
 settings.speech.title = স্পিচ মডেল
 settings.speech.count = {total}টির মধ্যে {ready}টি প্রস্তুত
-settings.speech.intro = ফোনের টিপ্পনি অ্যাপ নিজের স্পিচ মডেল এই সার্ভার থেকে নামায়। প্রতিটি মডেল এখানে একবার আনুন; সার্ভার তার চেকসাম মিলিয়ে দেখে এবং রেখে দেয়। প্রতিটি মডেলের সঙ্গে বক্তা আলাদা করার দুটি ফাইলও আসে। সার্ভারে কিছু ট্রান্সক্রাইব হয় না। শুধু অ্যাডমিনের জন্য।
+settings.speech.intro = ফোনের টিপ্পনী অ্যাপ নিজের স্পিচ মডেল এই সার্ভার থেকে নামায়। প্রতিটি মডেল এখানে একবার আনুন; সার্ভার তার চেকসাম মিলিয়ে দেখে এবং রেখে দেয়। প্রতিটি মডেলের সঙ্গে বক্তা আলাদা করার দুটি ফাইলও আসে। সার্ভারে কিছু ট্রান্সক্রাইব হয় না। শুধু অ্যাডমিনের জন্য।
 settings.speech.model.tiny = ইংরেজি, ছোট (tiny.en)
 settings.speech.model.base = ইংরেজি, বড় (base.en)
 settings.speech.model.tiny-timed = ছোট, শব্দের সময়সহ (tiny, বহুভাষিক)
@@ -3535,17 +3616,17 @@ settings.fonts.weight.extrabold = অতিমোটা
 settings.fonts.weight.black = কালো
 settings.fonts.save.tip = এই ফন্ট আপলোড করুন
 settings.savedwords.title = সংরক্ষিত শব্দ
-settings.savedwords.sub = অ্যাপে পড়ার সময় আপনার সংরক্ষণ করা শব্দ, ভাষা অনুযায়ী। এখানে লেখা টীকা ফোনের পরের সিঙ্কের পরে সেখানে দেখা যাবে।
+settings.savedwords.sub = অ্যাপে পড়ার সময় আপনার সংরক্ষণ করা শব্দ, ভাষা অনুযায়ী। এখানে লেখা নোট ফোনের পরের সিঙ্কের পরে সেখানে দেখা যাবে।
 settings.savedwords.empty = আপনি এখনও কোনো শব্দ সংরক্ষণ করেননি।
-settings.savedwords.edit.label = টীকা সম্পাদনা
-settings.savedwords.edit.aria = {word}-এর টীকা সম্পাদনা
+settings.savedwords.edit.label = নোট সম্পাদনা
+settings.savedwords.edit.aria = {word}-এর নোট সম্পাদনা
 settings.savedwords.delete.aria = {word} শব্দ মুছুন
 settings.savedwords.delete.label = শব্দ মুছুন
 settings.savedwords.delete.confirm = {word} মুছবেন?
 settings.savedwords.delete.note = ফোন পরের সিঙ্কে এটি হারাবে।
-settings.savedwords.dialog.title = {word}-এর টীকা
-settings.savedwords.note.label = টীকা
-settings.savedwords.save.tip = এই টীকা সংরক্ষণ করুন
+settings.savedwords.dialog.title = {word}-এর নোট
+settings.savedwords.note.label = নোট
+settings.savedwords.save.tip = এই নোট সংরক্ষণ করুন
 
 
 
@@ -3583,26 +3664,26 @@ settings.keys.noun.domain = ডোমেন
 # a PIN, so it appears as itself.
 settings.keys.noun.pin = PIN
 
-settings.keys.google.hint = ঐচ্ছিক; দিনে মোটামুটি ১,০০০-এর বেশি খোঁজ হলে তবেই লাগে। console.cloud.google.com → Books API চালু করুন → একটা চাবি তৈরি করুন।
-settings.keys.google.placeholder = Google Books API চাবি — ঐচ্ছিক
+settings.keys.google.hint = ঐচ্ছিক; দিনে মোটামুটি 1,000-এর বেশি খোঁজ হলে তবেই লাগে। console.cloud.google.com → Books API চালু করুন → একটা চাবি তৈরি করুন।
+settings.keys.google.placeholder = ঐচ্ছিক
 settings.keys.tmdb.hint = সিনেমা আর শো-এর জন্য, TheTVDB-র পরে চেষ্টা হয়। themoviedb.org → Settings → API → বিনামূল্যের v3 চাবি (v4 টোকেনেও চলে)। অ্যাপের ভেতরের ভাগ করা চাবির বদলে এটা খাটে।
-settings.keys.tmdb.placeholder = TMDB v3 চাবি বা v4 টোকেন — সঙ্গে আসাটাকে সরিয়ে দেয়
+settings.keys.tmdb.placeholder = ভেতরের চাবির বদলে — v3 চাবি বা v4 টোকেন
 settings.keys.tvdb.hint = সিনেমা আর শো-এর জন্য প্রথমেই এটা চেষ্টা হয়; চরিত্রের ছবি শুধু এখানেই মেলে। thetvdb.com → Dashboard → API keys। বিনামূল্যের চাবি হলে নিচের পিনও লাগবে।
 settings.keys.tvdb-pin.hint = শুধু বিনামূল্যের TheTVDB চাবির জন্য — পিন ছাড়া ওটা কাজ করে না। thetvdb.com → আপনার অ্যাকাউন্ট → Subscriber PIN।
-settings.keys.tvdb-pin.placeholder = TheTVDB subscriber PIN — শুধু বিনা পয়সার চাবির জন্য
-settings.keys.tvdb.placeholder = TheTVDB v4 API চাবি — ঐচ্ছিক
+settings.keys.tvdb-pin.placeholder = শুধু বিনামূল্যের চাবিতে
+settings.keys.tvdb.placeholder = v4 চাবি — ঐচ্ছিক
 settings.keys.igdb-id.hint = শুধু গেমের জন্য; IGDB-তে ঢুকতে হয় Twitch দিয়ে। dev.twitch.tv/console → Register Your Application → client ID কপি করুন। নিচের সিক্রেটও লাগবে।
-settings.keys.igdb-id.placeholder = Twitch client id — গেমের জন্য লাগে
+settings.keys.igdb-id.placeholder = গেমের জন্য (Twitch)
 settings.keys.igdb-secret.hint = একই Twitch অ্যাপ্লিকেশন থেকে: “New Secret” চাপুন। একবারই দেখায়।
-settings.keys.igdb-secret.placeholder = Twitch client secret — গেমের জন্য লাগে
+settings.keys.igdb-secret.placeholder = গেমের জন্য (Twitch)
 # ⚠ .caveat AND NOT .hint, DELIBERATELY. This one runs to 440 characters and the
 # 240-character dot budget measures .hint in both languages. It is a security
 # warning with a procedure in it — fragile, against Amazon's terms, grants
 # account access, and here is where the header is — and no clause in it can be
 # dropped to fit a cap, so it is named for what it is instead. Keep it that way.
 # bn: .caveat and not .hint — 440 characters of security warning with a procedure in it; nothing can be cut to reach the dot budget.
-settings.keys.amazon-cookie.caveat = ঐচ্ছিক — ASIN থাকলেই কভার আসে। কুকি দিলে বিবরণ আর ধরনও আসে, তবে এটা সহজে বিগড়ায়, Amazon-এর নিয়মের বাইরে, আর এতে আপনার অ্যাকাউন্টে ঢোকা যায়; তাই শুধু লেখা যায়, আর কখনো দেখানো হয় না। পেতে হলে Amazon-এ লগ-ইন করে DevTools (F12) → Network খুলুন, যেকোনো amazon অনুরোধ বেছে পুরো "cookie:" হেডারটা কপি করুন।
-settings.keys.amazon-cookie.placeholder = Amazon সেশন কুকি — ঐচ্ছিক
+settings.keys.amazon-cookie.caveat = ঐচ্ছিক — ASIN থাকলেই কভার আসে। কুকি দিলে বিবরণ আর ধরনও আসে, তবে এটা সহজে বিগড়ায়, Amazon-এর নিয়মের বাইরে, আর এতে আপনার অ্যাকাউন্টে ঢোকা যায়; ওয়েব পাতায় এটা দেখানো হয় না, তবে অ্যাডমিনের সাইন-ইন করা অ্যাপ এটা পড়তে পারে। পেতে হলে Amazon-এ লগ-ইন করে DevTools (F12) → Network খুলুন, যেকোনো amazon অনুরোধ বেছে পুরো "cookie:" হেডারটা কপি করুন।
+settings.keys.amazon-cookie.placeholder = ঐচ্ছিক
 # THE SUFFIX, NOT THE HOST — see en.txt for why. The field takes a whole URL
 # all the same and keeps only this part.
 settings.keys.amazon-domain.hint = আপনার বই কোন Amazon দোকানের — amazon-এর পরের অংশটা, যেমন com, de বা com.au।
@@ -4067,18 +4148,15 @@ book.help.hearts.what = বইটাকে প্রিয় করে রা�
 
 # The reading-state control: start, pause, abandon, finish.
 book.help.state-chip.term = অবস্থার চিপ
-book.help.state-chip.what = তাক: শুরু, বিরতি, ছেড়ে দেওয়া বা শেষ — আর পড়ার সময় কোন পাতায় বা কত শতাংশে আছেন। শেষ হওয়া বইয়ে কতবার আবার পড়লেন তার হিসেব থাকে।
+book.help.state-chip.what = তাক: শুরু, বিরতি, ছেড়ে দেওয়া বা শেষ। পড়ার সময় কতদূর এগোলেন দেখায়।
 
 book.help.add-annotation.term = উদ্ধৃতি যোগ করুন
-book.help.add-annotation.what = একটা হাইলাইট রাখুন: উদ্ধৃতি, চাইলে একটা নোট, অধ্যায় আর অবস্থান, রং আর ট্যাগ।
+book.help.add-annotation.what = একটা উদ্ধৃতি রাখুন: লেখাটা, চাইলে একটা নোট, অধ্যায় আর অবস্থান, রং আর ট্যাগ।
 
 book.help.colour-category.term = রঙের ঘর
 book.help.colour-category.what = প্রতিটা উদ্ধৃতি-কার্ডের বাঁদিকের দাগ। ট্যাগ বলে উদ্ধৃতিটা কী নিয়ে; রং বলে সেটা কী ধরনের নোট।
-book.help.colour-category.more = রংগুলোর নাম ঠিক হয় মেটাডেটা › রং-এ, আর সব জায়গায় সেই নামই দেখায়। কোনো রং না বাছলে উদ্ধৃতি প্রথম রংটা পায়, তাই সেটার কোনো নাম নেই।
+book.help.colour-category.more = কোনো রঙের নাম থাকলে সব জায়গায় সেই নামই দেখায়। কোনো রং না বাছলে উদ্ধৃতি প্রথম রংটা পায়, তাই সেটার কোনো নাম নেই।
 
-book.help.copy.term = কপি
-book.help.copy.what = উদ্ধৃতি আর তার উৎসের নাম সাধারণ লেখা হিসেবে কপি হয়, কোনো সাজসজ্জা ছাড়া।
-book.help.copy.more = শেয়ারের সাধারণ-লেখা ধাঁচে যা লেখা হয় তা-ই, তবে পাতা বা সময়, আর রাখার তারিখ বাদে।
 
 book.help.share.term = শেয়ার
 book.help.share.what = লাইনটার ছবি দিয়ে খোলে; চাইলে কথাগুলো Markdown, WhatsApp, সাধারণ লেখা বা Reddit-এর ধাঁচে শেয়ার করুন।
@@ -4122,7 +4200,7 @@ film.help.counts.more = ভাগগুলো শূন্যের বেশি
 
 # The watching-state control: start, pause, abandon, finish.
 film.help.state-chip.term = অবস্থার চিপ
-film.help.state-chip.what = তাক: দেখা শুরু, থামান, ছেড়ে দিন, শেষ করুন — সঙ্গে আবার দেখার ×N হিসেব।
+film.help.state-chip.what = তাক: দেখা শুরু, থামান, ছেড়ে দিন বা শেষ করুন।
 film.help.state-chip.more = গেমে দেখার বদলে খেলার কথা বলে, আর দুটোর বদলে তিনটে একসঙ্গে চলতে পারে।
 
 film.help.add-dialogue.term = সংলাপ যোগ করুন
@@ -4132,9 +4210,6 @@ film.help.add-dialogue.more = গেমের সংলাপ সময় দ�
 film.help.cast.term = কাস্ট
 film.help.cast.what = মেটাডেটা আনলে ভরে যায়, আর নতুন লাইনে অভিনেতার নাম এখান থেকেই বসে।
 
-film.help.copy.term = কপি
-film.help.copy.what = উদ্ধৃতি আর তার উৎসের নাম সাধারণ লেখা হিসেবে কপি হয়, কোনো সাজসজ্জা ছাড়া।
-film.help.copy.more = শেয়ারের সাধারণ-লেখা ধাঁচে যা লেখা হয় তা-ই, তবে সময় আর রাখার তারিখ বাদে।
 
 film.help.share.term = শেয়ার
 film.help.share.what = লাইনটার ছবি দিয়ে খোলে; চাইলে কথাগুলো Markdown, WhatsApp, সাধারণ লেখা বা Reddit-এর ধাঁচে শেয়ার করুন।
@@ -4161,7 +4236,7 @@ search.help.filters.more = কোনো মান বাছলে টাইপ �
 # The field:value grammar and its dropdown.
 search.help.colon.term = কোলন কী করে
 search.help.colon.what = একটা ঘরের নাম আর কোলন লিখুন, আপনার সংগ্রহে যা যা মান আছে তার একটা তালিকা আসবে।
-search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: genre: series: shelf:
+search.help.colon.how.1 = tag: author: colour: speaker: actor: character: director: studio: genre: series: shelf:
 search.help.colon.how.2 = year: favourite: note: wishlist: book: movie: — তালিকা খোলে বেশি-ব্যবহৃত ঘরগুলো নিয়ে, বাকিগুলো “আরও”-তে।
 search.help.colon.how.3 = একটা বাছলে সেটা নিচে চিপ হয়ে যায়, বাক্স আবার ফাঁকা লেখার জন্য।
 search.help.colon.more = টাইপ করতে করতে তালিকা ছোট হয়, বানান ভুলও ধরে না। শুধু চিপ দিয়েও খোঁজা যায়। বাক্স ফাঁকা থাকলে Backspace চাপলে শেষ চিপটা সরে যায়।
@@ -4184,18 +4259,13 @@ search.help.arriving-narrowed.term = ছাঁকা অবস্থায় �
 search.help.arriving-narrowed.what = ছাঁকা কোনো তাক থেকে খুঁজলে সেই তাকেই খোঁজে; তার ছাঁকনিগুলো চিপ হয়ে সঙ্গে আসে।
 search.help.arriving-narrowed.more = প্রতিটা চিপ সরানো যায়, তাই ফল বাড়াতে এক ক্লিকই যথেষ্ট। ছাঁকনির প্যানেল আর এই চিপগুলো সবসময় মিলে থাকে।
 
-# Right-clicking the search button to make every search global.
-search.help.global-scope.term = কাচের গায়ে পৃথিবী
-search.help.global-scope.what = খোঁজার বোতামে ডান-ক্লিক করলে প্রতিটা খোঁজ সবকিছুতে হয়; আতশকাচের ওপর ছোট একটা গ্লোব দেখায় যে চালু আছে।
-search.help.global-scope.more = বন্ধ করতে আবার ডান-ক্লিক করুন। মেনুর “খোঁজ” সবসময় সবকিছুতেই খোঁজে।
-
 # The row of chips that says where to look.
 search.help.scope-chips.term = কোথায় খুঁজবে
-search.help.scope-chips.what = কোথায় খুঁজবেন: সবকিছুতে, না শুধু বই, হাইলাইট, সিনেমা, সংলাপ বা উক্তিতে।
+search.help.scope-chips.what = কোথায় খুঁজবেন: সবকিছুতে, না শুধু বই, উদ্ধৃতি, সিনেমা, সংলাপ বা উক্তিতে।
 
 # The headings results are grouped under.
 search.help.sections.term = বিভাগ
-search.help.sections.what = কী মিলেছে সেই ধরে ফল সাজানো: বই, সিনেমা, মানুষ, চরিত্র, হাইলাইট, সংলাপ, নোট, ট্যাগ, ধরন।
+search.help.sections.what = কী মিলেছে সেই ধরে ফল সাজানো: বই, সিনেমা, মানুষ, চরিত্র, উদ্ধৃতি, সংলাপ, নোট, ট্যাগ, ধরন।
 
 # The results section that gathers one character’s lines.
 search.help.characters.term = চরিত্র
@@ -4235,7 +4305,7 @@ quotes.help.board-kind.more = প্রবাদের বোর্ডে আগ
 # The language short-list a proverb board offers its quote form.
 quotes.help.languages.term = প্রবাদের বোর্ডে ভাষা
 quotes.help.languages.what = এই বোর্ডের উক্তির ফর্মে যে ভাষাগুলো বাছার জন্য থাকে, যাতে বারবার লিখতে না হয়। পরে বদলানো যায়।
-quotes.help.languages.more = যেকোনো ভাষা চলে। ভাষা ধরে সাজালে বোর্ডটা ভাষা অনুযায়ী ভাগ হয়ে দেখায়; কিছু সরে না।
+quotes.help.languages.more = যেকোনো ভাষা চলে।
 
 # The pinned row above the boards.
 quotes.help.all-quotes.term = সব উক্তি
@@ -4270,21 +4340,15 @@ quotes.help.speaker-credit.term = বক্তার নাম
 quotes.help.speaker-credit.what = লাইনের নিচের নামে চাপলে সেই মানুষটার পাতা খোলে, পাশে তাঁর ছবি।
 quotes.help.speaker-credit.more = দুজনের নামে থাকা বাক্যে দুটো মুখ আর দুটো দরজা।
 
-quotes.help.copy.term = কপি
-quotes.help.copy.what = উক্তি আর বক্তার নাম সাধারণ লেখা হিসেবে কপি হয়, কোনো সাজসজ্জা ছাড়া।
-quotes.help.copy.more = শেয়ারের সাধারণ-লেখা ধাঁচে যা লেখা হয় তা-ই, রাখার তারিখ বাদে।
 
 quotes.help.share.term = শেয়ার
 quotes.help.share.what = উক্তির ছবি দিয়ে খোলে; চাইলে কথাগুলো Markdown, WhatsApp, সাধারণ লেখা বা Reddit-এর ধাঁচে শেয়ার করুন।
 quotes.help.share.more = ছবিতে কিনারা থেকে আবছা হয়ে ঢোকা বক্তার ছবি থাকতে পারে, উক্তির রঙে রাঙানো। দুজন বক্তা থাকলে দুজন দুই পাশে।
 
 quotes.help.filters.term = ফিল্টার
-quotes.help.filters.what = রং, প্রিয়, ট্যাগ আছে, নোট আছে — তারপর ট্যাগ, বক্তা, ধরন বা ভাষা; আপনি যা রেখেছেন তা থেকেই তৈরি।
-quotes.help.filters.more = ফোনে গোটা স্ক্রিন জোড়া প্যানেলে খোলে, সঙ্গে চলতি ফলের সংখ্যা।
+quotes.help.filters.what = প্রিয়, আর সাম্প্রতিক বা বক্তা ধরে সাজানো। ফোনে এগুলো ফিল্টারের ভেতরে।
+quotes.help.filters.more = ফোনে এগুলো একটা প্যানেলে খোলে, সঙ্গে কটা দেখা যাচ্ছে তার সংখ্যা।
 
-quotes.help.group-by.term = ভাগ
-quotes.help.group-by.what = বক্তা, ধরন, জায়গা বা দশক ধরে বোর্ড ভাগে ভাগে দেখুন।
-quotes.help.group-by.more = যে উক্তিতে ঘরটা ফাঁকা, সেগুলো একটা আলাদা দলে যায় — কী নেই সেই নামে।
 
 quotes.help.export.term = এক্সপোর্ট
 quotes.help.export.what = স্ক্রিনে থাকা উক্তিগুলো Markdown-এ এক্সপোর্ট হয়, আবার ঠিকঠাক ইমপোর্টও করা যায়। আগে কটা যাবে তা জানিয়ে নিশ্চিত করে।
@@ -4298,7 +4362,7 @@ quotes.help.export.what = স্ক্রিনে থাকা উক্তি�
 # What an anthology is for.
 anthologies.help.what-lives-here.term = এখানে কী থাকে
 anthologies.help.what-lives-here.what = আপনার পছন্দের ক্রমে সাজানো উদ্ধৃতি, মাঝে মাঝে আপনার নিজের কথা — একটা লেখা, কোনো তাক নয়।
-anthologies.help.what-lives-here.more = বইয়ের হাইলাইট, সিনেমার সংলাপ আর উক্তি পাশাপাশি থাকে। একটা লাইন যত খুশি সংকলনে থাকতে পারে।
+anthologies.help.what-lives-here.more = বইয়ের উদ্ধৃতি, সিনেমার সংলাপ আর একলা উক্তি পাশাপাশি থাকে। একটা লাইন যত খুশি সংকলনে থাকতে পারে।
 
 # How an anthology differs from a board and from a tag.
 anthologies.help.not-a-board.term = বোর্ডও নয়, ট্যাগও নয়
@@ -4334,10 +4398,10 @@ anthologies.help.delete.more = এর কোনো “আনডু” নেই,
 anthologies.help.export.term = এক্সপোর্ট
 anthologies.help.export.what = পুরো সংকলন Markdown বা EPUB হিসেবে: আগে ভূমিকা, তারপর প্রতিটা অংশ — ওপরে আপনার নোট, নিচে উৎসের নাম।
 
-# Turning the whole section off in Settings → Features.
-anthologies.help.feature-switch.term = বন্ধ করে দেওয়া
-anthologies.help.feature-switch.what = সেটিংস → বিভাগ। শুরুতে বন্ধ থাকে।
-anthologies.help.feature-switch.more = বন্ধ করলে শুধু ট্যাবটা সরে যায়। সংকলনগুলো থাকে, লিংক দিয়ে খোলাও যায়, আর আবার চালু করলে সব ফিরে আসে।
+# The Anthologies tab: off by default, and no web control switches it.
+anthologies.help.feature-switch.term = সংকলনের ট্যাব
+anthologies.help.feature-switch.what = শুরুতে বন্ধ থাকে, আর এই ওয়েব অ্যাপে সেটা চালু করার কোনো সুইচ নেই।
+anthologies.help.feature-switch.more = সংকলনগুলো থাকে, লিংক দিয়ে খোলাও যায়, আর “সংকলনে যোগ করুন” দুই অবস্থাতেই কাজ করে।
 
 # ---------------------------------------------------------------------------
 # tags.help.* — the "?" panel’s section for Tags & stickers.
@@ -4408,14 +4472,11 @@ metadata.help.bulk-edit.what = বাছা প্রতিটা সারি�
 cleanup.help.title = বাড়তি চিহ্ন
 # What the page is for.
 checks.help.what-is-here.term = এখানে কী আছে
-checks.help.what-is-here.what = আপনার দেখা বাকি দুটো তালিকা, এক স্ক্রিনে: ফাইল থেকে ইমপোর্ট করা উদ্ধৃতি, আর যেগুলোয় কিছু একটা খটকা লাগছে।
+checks.help.what-is-here.what = আপনার দেখা বাকি যা, এক স্ক্রিনে: যেসব উদ্ধৃতিতে কিছু একটা খটকা লাগছে, আর ফাইল স্ক্যান আপনার রচনাগুলোর জন্য যা প্রস্তাব করে।
 checks.help.what-is-here.more = সাইডবার আর ☰ মেনুর সংখ্যা জানিয়ে দেয় কিছু বাকি আছে কি না; সেগুলো সামলানো হয় এই স্ক্রিনে।
-checks.help.imports.term = ইমপোর্ট যাচাই করা বাকি
-checks.help.imports.what = ইমপোর্ট করা কিছুই সোজা গ্রন্থাগারে যায় না। এখানে এসে নামে, আর আপনি মেনে না নেওয়া পর্যন্ত যত দিন খুশি বসে থাকে।
-checks.help.imports.more = গোটা ব্যাচ, একটা উৎস বা এক-একটা সারি মেনে নিন — তার আগে যা খুশি এডিট করুন।
 checks.help.marks.term = চিহ্ন দেখে নিন
 checks.help.marks.what = যে উদ্ধৃতিতে লেখকের নয়, পাতার নিজের কিছু রয়ে গেছে — পাদটীকার নম্বর, সফট হাইফেন, জোড়া স্পেস।
-checks.help.marks.more = কার্ডে এগুলো দেখা যায় না, কিন্তু খোঁজের ইনডেক্সে থেকে যায় — তাই চোখের সামনের কথাও খুঁজে না পাওয়া যেতে পারে। এখানকার সারি শুধু উৎসটা খোলে, উদ্ধৃতি এডিট করবেন সেখানে।
+checks.help.marks.more = কার্ডে এগুলো দেখা যায় না, কিন্তু খোঁজের ইনডেক্সে থেকে যায় — তাই চোখের সামনের কথাও খুঁজে না পাওয়া যেতে পারে। “সম্পাদনা” চাপলে উদ্ধৃতি এখানেই খোলে।
 
 # What the page is for.
 cleanup.help.what-is-here.term = এখানে কী আছে
@@ -4453,25 +4514,19 @@ cleanup.help.cap.more = কয়েকটা ঠিক করে বাকি�
 
 
 settings.help.appearance.term = চেহারা
-settings.help.appearance.what = হালকা না গাঢ়, রং, উপাদান-সেট, কাচ আর কভারের মাপ। প্রত্যেক ব্যবহারকারীর নিজের নিজের।
+settings.help.appearance.what = হালকা না গাঢ়, উপাদান-সেট, রং আর অ্যাকসেন্ট। প্রত্যেক ব্যবহারকারীর নিজের নিজের।
 settings.help.appearance.more = আপনার সিস্টেমে বেশি কনট্রাস্ট বা কম স্বচ্ছতা চাওয়া থাকলে Tippani সব জমিন সরিয়ে দেয়, রং আর বিন্যাস যেমন ছিল রাখে।
 
 # Whether a control with a glyph also shows its words.
-settings.help.button-labels.term = বোতামের লেখা
-settings.help.button-labels.what = আইকনওয়ালা বোতামে লেখাও দেখাবে কি না। অটো হলে ডেস্কটপে দেখায়, ফোনে লুকায়।
-settings.help.button-labels.more = বোতামের সঙ্গে ফিল্টার চিপেও খাটে। লুকোনো লেখা স্ক্রিন রিডার তবু পড়ে, আর মাউস রাখলে বা চেপে ধরলে প্রতিটা আইকন নিজের নাম বলে। মূল কাজের বোতাম আর মোছার নিশ্চিতকরণে লেখা সবসময় থাকে।
 
 # Which sections of the app are switched on.
-settings.help.features.term = বিভাগ
-settings.help.features.what = অ্যাপের কোন বিভাগগুলো চোখের সামনে চান — গ্রন্থাগার, ক্যাটালগ, উক্তি।
-settings.help.features.more = কোনোটা বন্ধ করলে তার ট্যাব, হোমের টাইল, খোঁজার ফিল্টার আর ＋-এর বিকল্প সরে যায়। কিছু মোছে না: বই, সিনেমা, উদ্ধৃতি সব থাকে, অনুশীলনীতেও আসে, আর লিংক দিয়ে খোলাও যায়।
 
 # The guided tour card.
 
 
 metadata.help.metadata-sources.term = মেটাডেটার সূত্র
 metadata.help.metadata-sources.what = খোঁজ যে API চাবিগুলোর উপর চলে।
-metadata.help.metadata-sources.more = প্রতিটা কী আলাদা করে সেভ হয়। রাখা কী আর কখনো দেখানো হয় না; মুছতে ঘরটা ফাঁকা রেখে সেভ করুন।
+metadata.help.metadata-sources.more = প্রতিটা কী আলাদা করে সেভ হয়। রাখা কী ওয়েব পাতায় দেখানো হয় না; অ্যাডমিনের সাইন-ইন করা অ্যাপ সেগুলো পড়তে পারে। মুছতে ঘরটা ফাঁকা রেখে সেভ করুন।
 
 # The two IGDB fields, which only work as a pair.
 metadata.help.igdb.term = IGDB client id আর secret
@@ -4480,17 +4535,12 @@ metadata.help.igdb.more = dev.twitch.tv/console-এ একটা অ্যাপ
 
 # The typography section — the faces the app draws with, not a media type.
 settings.help.type.term = ফন্ট
-settings.help.type.what = অ্যাপ যত ফন্ট ব্যবহার করে, প্রতিটা নিজের কাজ করে দেখায়।
-settings.help.type.more = প্রতিটার দুটো বিকল্প অ্যাপের সঙ্গেই আছে — কিছু ডাউনলোড হয় না। বোল্ড, ইটালিক, স্মল ক্যাপস, বড় হাতের অক্ষর আর সংখ্যার ধাঁচ প্রতিটা ফন্টের আলাদা।
+settings.help.type.what = অ্যাপের নিজের ফন্ট আর আপনি যেগুলো যোগ করেছেন।
 
 # The mark a proverb card leads with in place of a face.
-metadata.help.language-marks.term = ভাষার চিহ্ন
-metadata.help.language-marks.what = প্রবাদে কারও নাম থাকে না, তাই তার কার্ডে মুখের বদলে ভাষার চিহ্ন দেখায়।
-metadata.help.language-marks.more = শুরুতে থাকে ভাষাটার নিজের লিপির একটা অক্ষর। পতাকাও বাছা যায়, তবে নিজে থেকে বসে না — ভাষা আর দেশ এক জিনিস নয়। টাইপ করা যায় এমন যেকোনো কিছুই চিহ্ন হতে পারে।
 
 settings.help.upload-font.term = ফন্ট আপলোড
-settings.help.upload-font.what = অ্যাপের ফন্টগুলোর পাশে নিজের ফন্ট যোগ করুন। এটা আপনার সার্ভারে থাকে, আর শুধু ব্রাউজারই পড়ে।
-settings.help.upload-font.more = ফন্টটা ওই সারির লিপি লিখতে পারে কি না Tippani দেখে নেয়, না পারলে সতর্ক করে — নইলে সেই লিপির উদ্ধৃতি চৌকো ঘর হয়ে যায়। এটা শুধু সতর্কবার্তা; ফন্ট তবু বসে।
+settings.help.upload-font.what = অ্যাপের ফন্টগুলোর পাশে নিজের ফন্ট যোগ করুন। এটা আপনার সার্ভারে থাকে, আর সব যন্ত্রে দেখা যায়।
 
 # Which characters split one author line into two people.
 metadata.help.credit-separators.term = একাধিক লেখকের নাম
@@ -4516,7 +4566,7 @@ profile.help.title = প্রোফাইল
 
 
 profile.help.display-name.term = যে নাম দেখা যাবে
-profile.help.display-name.what = শুভেচ্ছা আর ইউজার-তালিকা আপনাকে যে নামে ডাকবে।
+profile.help.display-name.what = আপনার ইউজারনেম: যে নামে আপনি সাইন ইন করেন।
 
 profile.help.switch-account.term = অন্য অ্যাকাউন্টে লগ ইন
 profile.help.switch-account.what = এই সার্ভারের অন্য কোনও ইউজার হয়ে লগ ইন করুন।
@@ -4580,8 +4630,8 @@ common.help.title = সবখানে
 
 # The ＋ in the top bar.
 common.help.topbar.add.term = যোগ করুন (＋)
-common.help.topbar.add.what = আপনি যেখানে আছেন সেই বুঝে যোগ করে: গ্রন্থাগারে বই, ক্যাটালগে সিনেমা বা শো, কোনো বই-সিনেমা খোলা থাকলে উদ্ধৃতি।
-common.help.topbar.add.more = খোঁজা, রাখা আর ইমপোর্ট একটাই প্যানেলের তিনটে ট্যাব, আর একটা ব্যাজ দেখায় কটা ইমপোর্ট যাচাই বাকি। পরেরটা রাখার সময় আগের রং আর ট্যাগ থেকে যায়, আধ ঘণ্টা পর্যন্ত একই বই-সিনেমাও; লেখাটা কখনো থেকে যায় না।
+common.help.topbar.add.what = আপনি যেখানে আছেন সেই বুঝে যোগ করে: গ্রন্থাগারে বই, ক্যাটালগে সিনেমা, শো বা গেম, কোনো বই-সিনেমা খোলা থাকলে উদ্ধৃতি।
+common.help.topbar.add.more = পরেরটা রাখার সময় আগের রং আর ট্যাগ থেকে যায়, আধ ঘণ্টা পর্যন্ত একই বই-সিনেমাও; লেখাটা কখনো থেকে যায় না।
 
 # The magnifier in the top bar.
 common.help.topbar.search.term = খোঁজ
@@ -4594,7 +4644,7 @@ common.help.topbar.help.what = এই তালিকা: এখনকার স
 # The avatar chip at the end of the top bar.
 # bn: “Avatar” লোকে মুখে বলে না; চিপটা যা খোলে সেই নামেই — profile.help.photo.what-এর “উপরের বারে আপনার ছবিটা”-র সঙ্গে মিলিয়ে।
 common.help.topbar.avatar.term = প্রোফাইল চিপ
-common.help.topbar.avatar.what = আপনার প্রোফাইল খোলে: ছবি, নাম, পাসওয়ার্ড, অন্য অ্যাকাউন্টে যাওয়া আর লগ আউট — আর অ্যাডমিনের জন্য ব্যবহারকারী সামলানো ও উদ্ধারের সরঞ্জাম।
+common.help.topbar.avatar.what = আপনার প্রোফাইল খোলে: নাম, পাসওয়ার্ড, অন্য অ্যাকাউন্টে যাওয়া আর লগ আউট — আর অ্যাডমিনের জন্য খোঁজের ইনডেক্স নতুন করে গড়া।
 
 # Favouriting one quote from its own menu.
 common.help.favourite.term = একটাকে প্রিয় করা
@@ -4620,18 +4670,17 @@ common.help.info-dots.more = ডেস্কটপে মাউস রাখল�
 
 # Tippani added to a phone’s home screen.
 common.help.installed-app.term = ফোনে বসানো অ্যাপ
-common.help.installed-app.what = Tippani হোম স্ক্রিনে যোগ করুন, তারপর আইকন চেপে ধরলে পাবেন উদ্ধৃতি রাখা, দৈনিক অনুশীলনী আর যাচাই বাকি ইমপোর্ট।
-common.help.installed-app.more = কোনো .md, My Clippings.txt বা Bookcision .json ফাইল খুললে সোজা ইমপোর্টে চলে আসে। আইকনের ব্যাজ দেখায় কটা কার্ড বাকি আর কটা ইমপোর্ট যাচাই বাকি — অ্যাপ খুললে হালনাগাদ হয়।
+common.help.installed-app.what = Tippani হোম স্ক্রিনে যোগ করুন, তারপর আইকন চেপে ধরলে পাবেন উদ্ধৃতি রাখা।
 
 # The ☰ drawer button, phone only.
 common.help.topbar.menu.term = মেনু (☰)
 common.help.topbar.menu.what = ড্রয়ার: সব স্ক্রিন, আর নিজের প্রোফাইল।
-common.help.topbar.menu.more = এখানকার “যোগ” আর “খোঁজ” সবসময় ফাঁকা থেকে শুরু হয়, আপনি যে পাতা থেকেই আসুন। বন্ধ করতে বাঁদিকে সরান বা বাইরে ছুঁয়ে দিন।
+common.help.topbar.menu.more = এখানকার “খোঁজ” সবসময় ফাঁকা থেকে শুরু হয়, আপনি যে পাতা থেকেই আসুন। বন্ধ করতে বাঁদিকে সরান বা বাইরে ছুঁয়ে দিন।
 
 # The floating phone nav.
 common.help.bottom-bar.term = নিচের বার
-common.help.bottom-bar.what = মূল স্ক্রিনগুলো, বুড়ো আঙুলের নাগালে — সেটিংসে যেগুলো চালু রেখেছেন।
-common.help.bottom-bar.more = খোঁজ থাকে ওপরের বারে। নিচে স্ক্রল করলে বারটা লুকোয়, ওপরে স্ক্রল করলে ফিরে আসে।
+common.help.bottom-bar.what = ফিরে যাওয়া, খোঁজ আর যোগ করা বুড়ো আঙুলের নাগালে, পাশে এই স্ক্রিনের নিজের বোতাম।
+common.help.bottom-bar.more = নিচে স্ক্রল করলে বারটা লুকোয়, ওপরে স্ক্রল করলে ফিরে আসে।
 
 # What holding a finger down does.
 common.help.long-press.term = চেপে ধরা
@@ -4642,13 +4691,13 @@ common.help.long-press.more = কার্ডে চেপে ধরলে ক�
 
 # The shortcuts, and the sheet ? opens.
 common.help.keyboard.term = কীবোর্ড
-common.help.keyboard.what = পুরো তালিকার জন্য ? চাপুন। / চাপলে খোঁজ, N চাপলে উদ্ধৃতি রাখা, আর G-এর পর H, L, C, Q বা S চাপলে যথাক্রমে হোম, গ্রন্থাগার, ক্যাটালগ, উদ্ধৃতি বা পরিসংখ্যান।
-common.help.keyboard.more = অনুশীলনীতে 1 আর 2 দিয়ে নম্বর, আর Space দিয়ে ফ্লিপ কার্ড ওল্টানো। প্রতিটা শর্টকাট তার বোতামেও লেখা থাকে।
+common.help.keyboard.what = / চাপলে খোঁজ, N চাপলে উদ্ধৃতি রাখা, আর G-এর পর H, L, C বা Q চাপলে যথাক্রমে হোম, গ্রন্থাগার, ক্যাটালগ বা উক্তি।
+common.help.keyboard.more = G-এর পর A, M, P বা কমা চাপলে যথাক্রমে সংকলন, মেটাডেটা, আপনার প্রোফাইল বা সেটিংস।
 
 # The always-visible desktop tab strip that stands in for the drawer.
-common.help.tab-strip.term = ট্যাব-সারি
-common.help.tab-strip.what = সব স্ক্রিন, সবসময় ওপরের বারে: আগে যেগুলো ব্যবহার করেন, তারপর সরঞ্জামগুলো।
-common.help.tab-strip.more = কোন কোন স্ক্রিন থাকবে তা সেটিংসে ঠিক হয়। জায়গা কম পড়লে শুধু আইকন দেখায়, মাউস রাখলে প্রতিটা নিজের নাম বলে।
+common.help.tab-strip.term = সাইডবার
+common.help.tab-strip.what = সব স্ক্রিন, বাঁদিকের ধারে: আগে যেগুলো ব্যবহার করেন, তারপর সরঞ্জামগুলো।
+common.help.tab-strip.more = সরু জানালায় শুধু আইকন দেখায়, মাউস রাখলে প্রতিটা নিজের নাম বলে।
 
 # The bubble a glyph-only control shows on hover.
 common.help.hover-labels.term = হোভার লেবেল
@@ -4656,7 +4705,7 @@ common.help.hover-labels.what = শুধু আইকনওয়ালা প�
 
 # The right-click menu on a quote card.
 common.help.card-menu.term = কার্ডে ডান-ক্লিক
-common.help.card-menu.what = উদ্ধৃতির কার্ডে ডান-ক্লিক করলে যেখানে চাপলেন সেখানেই মেনু খোলে: কপি, শেয়ার, সম্পাদনা, মোছা।
+common.help.card-menu.what = উদ্ধৃতির কার্ডে ডান-ক্লিক করলে যেখানে চাপলেন সেখানেই মেনু খোলে: শেয়ার, সম্পাদনা, প্রিয়, মোছা।
 common.help.card-menu.more = কিবোর্ডে Shift+F10 বা Menu চাবি দিয়েও খোলে; Escape দিয়ে বন্ধ। কার্ডের লেখা বাছা থাকলে তখন ব্রাউজারের নিজের মেনু খোলে।
 
 # ---------------------------------------------------------------------------
@@ -5159,8 +5208,8 @@ context.rule.title = প্রসঙ্গের আকার
 context.rule.before.label = উদ্ধৃতির আগে যতটা দেখানো হবে
 context.rule.after.label = উদ্ধৃতির পরে যতটা দেখানো হবে
 context.rule.reset = উত্তরাধিকারে ফিরুন
-context.rule.work.info = এই কাজের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে সেটিংসের মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
-context.rule.board.info = এই বোর্ডের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে সেটিংসের মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
+context.rule.work.info = এই কাজের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে আপনার নিজের ঠিক করা মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
+context.rule.board.info = এই বোর্ডের উদ্ধৃতির চারপাশে ফাইলের কতটা দেখানো হবে। “উত্তরাধিকার” মানে আপনার নিজের ঠিক করা মান। কোনো উদ্ধৃতির নিজস্ব বদল এর ওপরে প্রাধান্য পায়।
 context.rule.ask.title = আগের উদ্ধৃতিগুলোতেও কি এটি প্রয়োগ হবে?
 context.rule.ask.body = নতুন উদ্ধৃতি এটি মানবেই। যেগুলো আলাদা করে বদলানো, সেগুলো এই মাপে নামিয়ে আনা যায়; কোনোটিই কখনো বাড়ে না।
 context.rule.ask.clamp = বেশি দেখানো উদ্ধৃতিগুলো ছোট করুন
@@ -5172,7 +5221,7 @@ context.rule.ask.cancel = বাতিল
 locators.title = ফাইল থেকে সময় ও স্থান
 locators.counts = {exact}টি হুবহু · {review}টি দেখার মতো
 locators.info.title = ফাইল থেকে সময় ও স্থান
-locators.info.body = সাবটাইটেল ফাইল জানে কোন লাইন কখন বলা হয়। বইয়ের EPUB জানে প্রতিটি হাইলাইটের অধ্যায় আর বইয়ের কতটা ভেতরে তা, এই ফাইলের লেখার শতাংশ হিসেবে, পৃষ্ঠা নয়। মেনে না নেওয়া পর্যন্ত কিছু বদলায় না, আর বাতিল করা প্রস্তাব বাতিলই থাকে।
+locators.info.body = সাবটাইটেল ফাইল জানে কোন লাইন কখন বলা হয়। বইয়ের EPUB জানে প্রতিটি উদ্ধৃতির অধ্যায় আর বইয়ের কতটা ভেতরে তা, এই ফাইলের লেখার শতাংশ হিসেবে, পৃষ্ঠা নয়। মেনে না নেওয়া পর্যন্ত কিছু বদলায় না, আর বাতিল করা প্রস্তাব বাতিলই থাকে।
 locators.exact.title = হুবহু মিল
 locators.exact.note = একবারই, কথায় কথায় মিলেছে। একসঙ্গে মেনে নিলে ক্ষতি নেই।
 locators.review.title = দেখে নিন
@@ -5186,7 +5235,7 @@ locators.now = এখন
 locators.none = সময় নেই
 locators.none.place = স্থান নেই
 locators.file.says = ফাইল বলছে
-locators.accept.aria.place = এই হাইলাইটের জন্য {place} স্থানটি নিন
+locators.accept.aria.place = এই উদ্ধৃতির জন্য {place} স্থানটি নিন
 locators.accept.tip.place = এই স্থানটি নিন
 locators.applied.one = {n}টি উদ্ধৃতি হালনাগাদ হয়েছে
 locators.applied.other = {n}টি উদ্ধৃতি হালনাগাদ হয়েছে
@@ -5259,7 +5308,6 @@ common.source.found = {folder} ফোল্ডারে একটি ফাই�
 common.source.found.attach = জুড়ুন
 common.source.found.refuse = এটি নয়
 common.source.scanning = আপনার লাইব্রেরি ফোল্ডার খোঁজা হচ্ছে।
-common.source.scanning.jobs = কাজের তালিকায় দেখুন
 common.source.why.nofolder = কোনো লাইব্রেরি ফোল্ডার ঠিক করা নেই, তাই এই কাজের ফাইল খোঁজার জায়গা নেই।
 common.source.why.notscanned = আপনার লাইব্রেরি ফোল্ডারগুলো এখনও খোঁজা হয়নি।
 common.source.why.partial = শেষ খোঁজা সম্পূর্ণ হয়নি, তাই এই কাজের ফাইল হয়তো এখনও খোঁজা হয়নি।
@@ -5291,7 +5339,6 @@ files.error.load = সূত্র ফাইলগুলো পড়া গে�
 files.folders.title = লাইব্রেরি ফোল্ডার
 files.folders.info = এই সার্ভারে অ্যাডমিন যে ফোল্ডারগুলো মাউন্ট করেছেন। খুঁজলে সেখানে আপনার কাজের সাবটাইটেল আর ই-বুক খোঁজা হয়। আপনি মেনে না নেওয়া পর্যন্ত কিছুই জোড়া হয় না।
 files.folders.none = কোনো লাইব্রেরি ফোল্ডার যোগ করা নেই।
-files.folders.settings = সেটিংস > সার্ভারে ফোল্ডার যোগ করুন
 files.folders.checks = যাচাইকরণে পাওয়া ফাইল দেখুন
 files.counts = ফাইল আছে {with} · নেই {without}
 files.filter.aria = কোন কাজ দেখানো হবে
