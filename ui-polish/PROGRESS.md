@@ -383,3 +383,6 @@ Server release is needed too for #243; the app release goes first or together (g
   NO RELEASE until the owner lifts the hold.
 - 2026-12-26: owner's new items filed: tippani-app#453 (A-308 date field), tippani-app#454 (A-309 fetch/sync messages), tippani#261 (W-336 web drops circa; agent running, branch claude/ui-circa). App agent for #453 and #454 starts after claude/ui-approved-tests is merged (one app agent at a time). Specs are in the issues. Next free: A-310, W-337.
 - 2026-12-26: tippani#262 merged (W-336). Server now has a reader-visible fix in Unreleased; release still held. Asked the owner whether the web gets the date field redesign too.
+- 2026-12-26, owner (verbatim): "All date fields must be the same. Use a single template for all. So that changing them is easy.
+  Refactor everything on this principle and follow this strictly in the future too (should mostly be aligned already)."
+  Read as: one date template per codebase used everywhere (work Year and reading dates included), web too; then other duplicated controls to one template each; the rule written down and tested. Release still held.
