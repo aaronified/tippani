@@ -3365,6 +3365,46 @@ metadata.bulk.genres.label = add genres
 metadata.bulk.genres.placeholder = comma-separated — added, not replaced
 metadata.bulk.apply.label = Apply to {n}
 
+# --- the date sweep on Metadata › Works (ADR-0993)
+dates.title = Missing dates
+dates.info.body = Asks each work’s ebook, Grimmory, Audiobookshelf, Google Books, ISBN, TheTVDB, TMDB or IGDB link for the month and day. Open Library, Amazon, IMDb and PDF give none. No title search; your own dates stay.
+dates.start.label = Find dates
+dates.list.aria = What the last search found
+dates.progress = Looking up dates: {done} of {total}
+dates.progress.start = Looking up dates
+dates.summary = {when}: {counts}
+dates.nothing = No work needs a date.
+dates.more = Show all {n}
+dates.group.filled = Filled
+dates.group.disagree = Year disagrees
+dates.group.failed = Could not fetch
+dates.group.none = No date found
+dates.group.unlinked = No linked source
+dates.word.work.one = work
+dates.word.work.other = works
+dates.row.filled = {date}, from {source}
+dates.row.disagree = Yours is {year}; {source} says {other}. Nothing changed.
+dates.row.problem = {source}: {why}
+dates.row.cannot = Linked only to {sources}, which gives no day
+dates.row.unlinked = Linked to nothing that has a date
+dates.row.none = Asked {sources}: no month or day
+dates.row.changed = Edited while it was being looked up
+dates.source.epub = the attached EPUB
+dates.source.mobi = the attached MOBI
+dates.source.txt = a text file
+dates.source.grimmory = Grimmory
+dates.source.abs = Audiobookshelf
+dates.source.google = Google Books
+dates.source.isbn = Google Books (ISBN)
+dates.source.tvdb = TheTVDB
+dates.source.tmdb = TMDB
+dates.source.igdb = IGDB
+dates.source.openlibrary = Open Library
+dates.source.amazon = Amazon
+dates.source.imdb = IMDb
+dates.source.pdf = a PDF
+error.dates.failed = the search for dates failed
+
 # --- DUPLICATE WORKS. One copy imported and one added by hand is the case this
 # finds, and it is as common for a film as for a book; merging moves the quotes
 # onto the copy you keep. Each kind is compared only against its own.
@@ -4006,6 +4046,7 @@ settings.jobs.kind.restore = Restore
 settings.jobs.kind.reset = Reset all data
 settings.jobs.kind.notify-daily = Daily deck
 settings.jobs.kind.request = Request
+settings.jobs.kind.dates = Find dates
 settings.jobs.kind.other = Job
 
 # --- the six states, as a chip and as a row's word. Queued and running are a job
@@ -4051,6 +4092,16 @@ settings.jobs.count.found.one = {n} found
 settings.jobs.count.found.other = {n} found
 settings.jobs.count.skipped.one = {n} skipped
 settings.jobs.count.skipped.other = {n} skipped
+settings.jobs.count.filled.one = {n} date filled
+settings.jobs.count.filled.other = {n} dates filled
+settings.jobs.count.disagree.one = {n} year disagrees
+settings.jobs.count.disagree.other = {n} years disagree
+settings.jobs.count.none.one = {n} with no date found
+settings.jobs.count.none.other = {n} with no date found
+settings.jobs.count.unlinked.one = {n} with nothing to ask
+settings.jobs.count.unlinked.other = {n} with nothing to ask
+settings.jobs.count.kept.one = {n} left as you set it
+settings.jobs.count.kept.other = {n} left as you set them
 settings.jobs.count.failed.one = {n} failed
 settings.jobs.count.failed.other = {n} failed
 # A running job's progress, under its title.

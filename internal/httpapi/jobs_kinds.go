@@ -120,6 +120,11 @@ var builtinJobKinds = []queuedKind{
 	// Result {fields, failed, unpinned}, and those are its counts.
 	{name: "fill", rerunnable: true, againAfterSuccess: true, validate: validateFill,
 		counts: countsNamed("fields", "failed", "unpinned"), run: runFill},
+	// {}: ask what each work with a year and no month and day is linked to for the rest of the date (date_sweep.go,
+	// ADR-0993). Result {filled, none, disagree, unlinked, failed, kept, works: [one row per work]}; counts are the first
+	// six. Run again after success: what was filled is not walked again, and a supplier that failed may answer.
+	{name: dateSweepKind, rerunnable: true, againAfterSuccess: true, validate: validateDates,
+		counts: countsNamed(dateFilled, dateNone, dateDisagree, dateUnlinked, dateFailed, "kept"), run: runDates},
 	// {missing_only}: fetch every cover and poster the reader's library lacks
 	// (or, without missing_only, better ones). Admin, as the chunked route is.
 	// Result {fetched, enriched, failed, skipped}, and those are its counts.

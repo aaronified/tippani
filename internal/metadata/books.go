@@ -220,6 +220,12 @@ func SearchBooks(ctx context.Context, isbn, title, author, googleKey string) ([]
 	return out, nil
 }
 
+// SearchGoogleISBN asks Google Books alone for an ISBN's editions. It is for a question only Google can answer, such as
+// a month and day: SearchBooks also asks Open Library, and hides Google's failure whenever Open Library answers.
+func SearchGoogleISBN(ctx context.Context, isbn, googleKey string) ([]BookCandidate, error) {
+	return searchGoogle(ctx, "isbn:"+isbn, googleKey)
+}
+
 // adoptFirstPublished replaces an edition year with the earliest year any
 // provider reported for the same work.
 //

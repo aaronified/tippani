@@ -23,6 +23,7 @@ import { workDetailsPanel } from './WorkDetails.jsx'
 import { nearDupGroups } from './nearDupes.js'
 import { BOOK_GAPS, MOVIE_GAPS, bookPasses, fetchable, lacksLinks, lacksPhoto, moviePasses } from './libraryGaps.js'
 import { keepsOwnDay } from './dateField.jsx'
+import { DateSweepCard } from './dateSweep.jsx'
 
 // Metadata tab — a management console: coverage stats up top, then filterable
 // books / films-shows lists with multi-select bulk actions (fill actors, delete,
@@ -506,6 +507,7 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
                 arriveScanning={intent === 'scan'}
                 onArrived={() => setIntent(null)}
               />
+              <DateSweepCard onDone={load} onOpenBook={onOpenBook} onOpenMovie={onOpenMovie} />
               <CatalogueConsole
                 books={lib.books}
                 movies={lib.movies}

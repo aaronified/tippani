@@ -73,7 +73,21 @@ export function apiSession(baseUrl) {
     if (!res.ok) throw new Error(`cover ${kind}/${id} -> ${res.status}: ${(await res.text()).slice(0, 200)}`)
   }
 
-  return { api, uploadCover }
+  // uploadSource — the file a work's quotes came from, attached the way the app attaches it.
+  async function uploadSource(subject, id, file) {
+    const bytes = await readFile(join(FIXTURE_DIR, file))
+    const form = new FormData()
+    form.append('subject', subject)
+    form.append('subject_id', String(id))
+    form.append('file', new Blob([bytes]), file.split('/').pop())
+    const res = await fetch(`${baseUrl}/api/sources`, {
+      method: 'PUT', headers: jar.size ? { Cookie: cookie() } : {}, body: form,
+    })
+    eat(res)
+    if (!res.ok) throw new Error(`source ${subject}/${id} -> ${res.status}: ${(await res.text()).slice(0, 200)}`)
+  }
+
+  return { api, uploadCover, uploadSource }
 }
 
 export async function seedFixture({ baseUrl, username, password }) {

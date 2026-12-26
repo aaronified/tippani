@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Find dates for the works you already have.** Metadata › Works has Find dates: it asks what
+  each work with only a year is linked to (its ebook, Grimmory, Audiobookshelf, Google Books,
+  its ISBN, TheTVDB, TMDB or IGDB) for the month and day. It never searches by title or changes
+  a year, and it lists what it filled, where the years disagree and what it could not fetch.
+
 - **A work can carry a full date.** A book, film, show or game can keep a month and day beside
   its year, such as a first publication date. Lookups fill it where the source gives one and
   only for the year the work has, never over a date you entered or cleared. Markdown export and

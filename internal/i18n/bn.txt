@@ -3247,6 +3247,46 @@ metadata.bulk.genres.label = ঘরানা যোগ করুন
 metadata.bulk.genres.placeholder = কমা দিয়ে আলাদা — যোগ হবে, আগেরগুলো থাকবে
 metadata.bulk.apply.label = {n}টায় বসান
 
+# --- Metadata › Works-এ তারিখ খোঁজা (ADR-0993)
+dates.title = অসম্পূর্ণ তারিখ
+dates.info.body = প্রতিটি রচনার ই-বুক, Grimmory, Audiobookshelf, Google Books, ISBN, TheTVDB, TMDB বা IGDB জোড়া থেকে মাস-দিন চায়। Open Library, Amazon, IMDb আর PDF থেকে মেলে না। নাম দিয়ে খোঁজে না; আপনার বসানো তারিখ থাকে।
+dates.start.label = তারিখ খুঁজুন
+dates.list.aria = শেষ খোঁজে যা পাওয়া গেছে
+dates.progress = তারিখ খোঁজা হচ্ছে: {total}টার মধ্যে {done}টা
+dates.progress.start = তারিখ খোঁজা হচ্ছে
+dates.summary = {when}: {counts}
+dates.nothing = কোনো রচনার তারিখ খোঁজার দরকার নেই।
+dates.more = {n}টাই দেখান
+dates.group.filled = বসানো হয়েছে
+dates.group.disagree = সাল মেলে না
+dates.group.failed = আনা যায়নি
+dates.group.none = তারিখ পাওয়া যায়নি
+dates.group.unlinked = কোনো জোড়া উৎস নেই
+dates.word.work.one = রচনা
+dates.word.work.other = রচনা
+dates.row.filled = {date}, {source} থেকে
+dates.row.disagree = আপনার সাল {year}; {source} বলছে {other}। কিছু বদলানো হয়নি।
+dates.row.problem = {source}: {why}
+dates.row.cannot = শুধু {sources}-এর সঙ্গে জোড়া, সেখানে দিন মেলে না
+dates.row.unlinked = তারিখ দিতে পারে এমন কিছুর সঙ্গে জোড়া নেই
+dates.row.none = {sources}-কে জিজ্ঞেস করা হয়েছে: মাস বা দিন নেই
+dates.row.changed = খোঁজার মধ্যে বদলানো হয়েছে
+dates.source.epub = সঙ্গে রাখা EPUB
+dates.source.mobi = সঙ্গে রাখা MOBI
+dates.source.txt = টেক্সট ফাইল
+dates.source.grimmory = Grimmory
+dates.source.abs = Audiobookshelf
+dates.source.google = Google Books
+dates.source.isbn = Google Books (ISBN)
+dates.source.tvdb = TheTVDB
+dates.source.tmdb = TMDB
+dates.source.igdb = IGDB
+dates.source.openlibrary = Open Library
+dates.source.amazon = Amazon
+dates.source.imdb = IMDb
+dates.source.pdf = PDF
+error.dates.failed = তারিখ খোঁজা যায়নি
+
 # --- DUPLICATE WORKS. One copy imported and one added by hand is the case this
 # finds, and it is as common for a film as for a book; merging moves the quotes
 # onto the copy you keep. Each kind is compared only against its own.
@@ -3829,6 +3869,7 @@ settings.jobs.kind.reset = সব ডেটা মুছে ফেলা
 settings.jobs.kind.notify-daily = দৈনিক অনুশীলনী
 # bn: an HTTP request → রিকোয়েস্ট; অনুরোধ is a favour asked of a person
 settings.jobs.kind.request = রিকোয়েস্ট
+settings.jobs.kind.dates = তারিখ খোঁজা
 settings.jobs.kind.other = কাজ
 
 # --- the six states, as a chip and as a row's word. Queued and running are a job
@@ -3876,6 +3917,16 @@ settings.jobs.count.found.one = {n}টি মিলেছে
 settings.jobs.count.found.other = {n}টি মিলেছে
 settings.jobs.count.skipped.one = {n}টা বাদ
 settings.jobs.count.skipped.other = {n}টা বাদ
+settings.jobs.count.filled.one = {n}টা তারিখ বসেছে
+settings.jobs.count.filled.other = {n}টা তারিখ বসেছে
+settings.jobs.count.disagree.one = {n}টার সাল মেলে না
+settings.jobs.count.disagree.other = {n}টার সাল মেলে না
+settings.jobs.count.none.one = {n}টার তারিখ পাওয়া যায়নি
+settings.jobs.count.none.other = {n}টার তারিখ পাওয়া যায়নি
+settings.jobs.count.unlinked.one = {n}টার জিজ্ঞেস করার জায়গা নেই
+settings.jobs.count.unlinked.other = {n}টার জিজ্ঞেস করার জায়গা নেই
+settings.jobs.count.kept.one = {n}টা আপনার মতোই রাখা হয়েছে
+settings.jobs.count.kept.other = {n}টা আপনার মতোই রাখা হয়েছে
 settings.jobs.count.failed.one = {n}টা পারা গেল না
 settings.jobs.count.failed.other = {n}টা পারা গেল না
 # A running job's progress, under its title.

@@ -1379,6 +1379,7 @@ var contractKinds = []string{
 	"work.save", "person.save", "character.save", "request", "lookup.book", "lookup.movie", "lookup.images",
 	"lookup.portrait", "lookup.links", "lookup.person", "lookup.reverify", "lookup.cast-image",
 	"lookup.cast-imdb", "lookup.cast-tvdb", "lookup.cast-art", "lookup.signature",
+	"dates", // the date sweep (ADR-0993): the screens name it "Find dates"
 }
 
 func TestEveryKindTheServerKeepsAJobUnderIsOneTheScreensCanName(t *testing.T) {
