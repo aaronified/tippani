@@ -386,3 +386,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-26, owner (verbatim): "All date fields must be the same. Use a single template for all. So that changing them is easy.
   Refactor everything on this principle and follow this strictly in the future too (should mostly be aligned already)."
   Read as: one date template per codebase used everywhere (work Year and reading dates included), web too; then other duplicated controls to one template each; the rule written down and tested. Release still held.
+- 2026-12-26: tippani-app#455 merged (64baffe): A-287, A-291, A-304. New: tippani-app#456 (A-310, A-311). Running: app date template (branch claude/ui-date-template, tippani-app) and web date template (same branch name, tippani). Then: app messages #454 with A-310, A-311; then the control audit. Release held. Next free: A-312, W-340, app ADR 0158.
