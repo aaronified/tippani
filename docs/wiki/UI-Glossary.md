@@ -472,7 +472,7 @@ The one text field. Every box a reader types words or a number into is **Field**
 
 *Defined in:* SearchField — ui.jsx
 
-The one box that narrows a list as it is typed into: the settings, checks, metadata and log searches, the merge and add-to-work pickers and a long search facet. It is a search field, so it carries the browser's clear mark.
+The one box that narrows a list as it is typed into: the settings, checks, metadata and log searches, the merge and add-to-work pickers and a long search facet. Once something is typed it draws the app's own ✕ at its end, which empties the box and leaves the cursor in it.
 
 ### date field
 

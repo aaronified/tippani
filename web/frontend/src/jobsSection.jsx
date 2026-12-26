@@ -193,7 +193,7 @@ export function SystemLogsCard({ q = '', onQuery = null }) {
           {mobile && onQuery && (
             <SearchField
               className="w-auto"
-              style={{ minWidth: 0, flex: '1 1 8em' }}
+              wrapStyle={{ minWidth: 0, flex: '1 1 8em' }}
               placeholder={t('settings.logs.search.placeholder')}
               aria-label={t('settings.logs.search.aria')}
               value={q}

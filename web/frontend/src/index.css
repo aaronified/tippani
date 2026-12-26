@@ -2097,6 +2097,13 @@
   }
 
   /* ---- inputs (§6/§8): mono labels above, wobbly borders on paper ---- */
+  /* THE SEARCH BOX AND ITS ✕. The browser's clear mark is its own drawing in its own blue, so it goes and the app's
+     sits where it was. The box leaves room for it once there is something to clear. */
+  .tp-search { display: flex; position: relative; min-width: 0; }
+  .tp-search > .tp-input { min-width: 0; }
+  .tp-search > .tp-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .tp-search.has-value > .tp-input { padding-inline-end: 44px; }
+  .tp-search > .tp-search-clear { position: absolute; inset-block: 0; inset-inline-end: 5px; }
   .tp-input {
     width: 100%;
     max-width: 100%; /* backstop for the w-auto variant: a <select> sizes to its
@@ -11466,13 +11473,13 @@ html[data-theme="dark"] .ground-swatch { border: 1.4px solid var(--ink-border); 
    pushed the row from 12px over to 28px over. A field only gives ground if the
    floor you set it is below where it was standing; the measurement is the only
    thing that says which. The 12px stays. */
-.console-filters > input { flex: 0 1 auto; min-width: 8ch; }
+.console-filters > .tp-search { flex: 0 1 auto; min-width: 8ch; }
 /* A PHONE'S ROW HAS THE SEARCH BOX IN IT, and where the two choosers leave it no
    room (Bengali at 175%, W-294) it takes a line of its own, the whole width,
    rather than being squeezed to a sliver or pushed off the side. A desk's row
    holds no input. */
-.console-filters:has(> input) { flex-wrap: wrap; }
-.console-filters:has(> input) > input { flex: 1 1 6em; }
+.console-filters:has(> .tp-search) { flex-wrap: wrap; }
+.console-filters:has(> .tp-search) > .tp-search { flex: 1 1 6em; }
 /* THE COUNT IS AN OUTCOME, NOT A HEADING, so it sits after the controls rather
    than leading them. It is a `Tally` — a figure wearing the glyph of what it
    counts, which is this app's drawing for a count everywhere else — and it never

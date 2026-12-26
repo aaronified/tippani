@@ -31,7 +31,7 @@ const traverse = _traverse.default || _traverse
 const SRC = process.env.TIPPANI_SRC
 const TEMPLATES = new Set(['ui.jsx', 'proseField.jsx', 'dateField.jsx'])
 
-const OWNED = /(?<![\w-])(tp-input|tp-field|tp-check|tp-radio|tp-filter-chip|tp-error|tp-empty)(?![\w-])/
+const OWNED = /(?<![\w-])(tp-input|tp-field|tp-search|tp-check|tp-radio|tp-filter-chip|tp-error|tp-empty)(?![\w-])/
 
 // Each exception is a file, the kind of finding, how many, and why the component
 // does not fit. One more than the number is a failure.
@@ -85,6 +85,13 @@ describe('one template per control', () => {
   it('and keeps no exception that nothing uses', () => {
     const stale = EXCEPTIONS.filter(([file, kind, n]) => found.filter((x) => x.file === file && x.kind === kind).length !== n)
     expect(stale).toEqual([])
+  })
+
+  // A SEARCH INPUT'S CLEAR MARK IS THE BROWSER'S OWN DRAWING, in its own blue, and the app's ✕ takes its place
+  // (`SearchField`). No screen can be asked whether the browser's is gone, so the stylesheet is read.
+  it('and hides the browser\u2019s own clear mark on the search box', () => {
+    const css = readFileSync(join(SRC, 'index.css'), 'utf8')
+    expect(css).toMatch(/\.tp-search > \.tp-input::-webkit-search-cancel-button\s*\{[^}]*appearance:\s*none/)
   })
 
   // The sweep itself: a scanner that matches nothing passes forever.

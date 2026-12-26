@@ -2943,9 +2943,29 @@ export function FieldShell({ label, hideLabel = false, as: As = "label", classNa
 }
 
 // SearchField — the one box that narrows a list as it is typed into. Its name is
-// `aria-label` where one is passed, else the placeholder.
-export function SearchField({ placeholder = t("metadata.search.placeholder"), "aria-label": ariaLabel, ...rest }) {
-  return <Field type="search" autoComplete="off" placeholder={placeholder} aria-label={ariaLabel || placeholder} {...rest} />;
+// `aria-label` where one is passed, else the placeholder. `className` and
+// `wrapStyle` place the box; `style` is the typing's.
+//
+// THE ✕ IS THE APP'S OWN, in the app's colours. The browser draws a clear mark of
+// its own in its own blue on a search input, so index.css takes that one away.
+export function SearchField({ placeholder = t("metadata.search.placeholder"), "aria-label": ariaLabel, value, className = "", wrapStyle, ...rest }) {
+  const box = useRef(null);
+  // SET THE WAY TYPING SETS IT: through the input's own setter and an `input`
+  // event, so the caller's `onChange` hears it as it hears a key.
+  const clear = () => {
+    const el = box.current;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "");
+    el.dispatchEvent(new window.Event("input", { bubbles: true }));
+    returnFocus(el);
+  };
+  return (
+    <span className={"tp-search" + (value ? " has-value" : "") + (className ? " " + className : "")} style={wrapStyle}>
+      <Field type="search" autoComplete="off" placeholder={placeholder} aria-label={ariaLabel || placeholder} value={value} inputRef={box} {...rest} />
+      {value ? (
+        <FieldIconButton icon={<IconClose />} ariaLabel={t("common.search.clear.aria")} wrapClassName="tp-search-clear" onClick={clear} />
+      ) : null}
+    </span>
+  );
 }
 
 // A season and an episode are whole numbers from 0, which is where specials
