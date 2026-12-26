@@ -390,3 +390,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-26: web date template is tippani#264 (checked with pictures; month arrows being added). NOT merged: commit b4fbaef7 changes existing test lines in fields.test.jsx, a-circa-life-date-stays-circa.journey.mjs, focus-does-not-scroll.test.js; asked the owner.
 - 2026-12-26, owner (verbatim): "yes, change those lines and merge the web date field". Merge tippani#264 once the month-arrows commit is in and CI is green (the arrows commit must change no existing test line).
 - 2026-12-26: app date field is tippani-app#457 (A-308). Three faults sent back to the agent (BCE leap day, calendar buttons hidden at 200%, uneven day numbers). NOT merged: commit 59dd342 changes existing test lines in 11 files; asked the owner.
+- 2026-12-26: tippani#264 merged (599afd5): web W-337, W-338 done. W-339 open on tippani#263.
