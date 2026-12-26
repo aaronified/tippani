@@ -1015,7 +1015,11 @@ const factValue = (key, raw) => {
   // An unreadable value is stored as typed, which is what this screen has always
   // done: the picker has no error line to put a message on, and refusing a save
   // with nothing to say would be worse than keeping the words.
-  return partialDateValue(parsePartialDate(raw, { historical: true })) || raw
+  const parts = parsePartialDate(raw, { historical: true })
+  if (!parts) return raw
+  // Born and died have no circa column, so "c. " at the front of the value is the
+  // only place the estimate can be kept.
+  return (parts.circa ? 'c. ' : '') + partialDateValue(parts)
 }
 
 const factSeed = (key, stored) => (DATE_FACTS.has(key) ? partialDateInputValue(stored) : stored)
