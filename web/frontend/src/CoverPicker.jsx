@@ -455,7 +455,7 @@ export function CoverControls({
                 setUrlText('')
               }}
             tooltip={t('cover.url.use.tip')}
-            ok
+            ok={!!urlText.trim()}
             className="shrink-0"
           />
         </div>

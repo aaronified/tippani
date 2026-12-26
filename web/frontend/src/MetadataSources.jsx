@@ -22,7 +22,7 @@
 import { useEffect, useState } from 'react'
 import { json, errText } from './api.js'
 import { placeholderFor, t } from './i18n.js'
-import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconCheck, IconClose, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip, Field } from './ui.jsx'
+import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip, Field, ConfirmPair } from './ui.jsx'
 import { useMasonry } from './masonry.js'
 import { CardHead } from './prefRow.jsx'
 
@@ -116,22 +116,15 @@ function KeyField({ label, hint, set, placeholder, secret = true, value = '', on
             onClick={() => { setPressed(true); setEditing(true) }}
           />
         ) : (
-          <>
-            <FieldIconButton
-              icon={<IconCheck />}
-              ariaLabel={t('common.action.save.field.aria', { field: label })}
-              disabled={busy || !changed}
-              onClick={commit}
-              tooltip={draft.trim() || !saved ? t('common.action.save.label') : t('settings.keys.save.blank.tip')}
-              ok={changed}
-            />
-            <FieldIconButton
-              icon={<IconClose />}
-              ariaLabel={t('common.action.cancel.label')}
-              disabled={busy}
-              onClick={cancel}
-            />
-          </>
+          <ConfirmPair
+            changed={changed}
+            saveLabel={t('common.action.save.field.aria', { field: label })}
+            saveTip={draft.trim() || !saved ? undefined : t('settings.keys.save.blank.tip')}
+            busy={busy}
+            disabled={!changed}
+            onSave={commit}
+            onCancel={cancel}
+          />
         )}
         </span>
       </div>

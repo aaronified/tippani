@@ -53,7 +53,6 @@ import {
   HandCard,
   IconButton,
   IconBack,
-  IconCheck,
   IconClose,
   MobileSheet,
   MonoLabel,
@@ -68,11 +67,11 @@ import {
   useBackToClose,
   SCRIM_CENTERED,
   backdropClose,
-  TickSlot,
   countChanged,
   FieldShell,
   SEASON_INPUT,
   EPISODE_INPUT,
+  SaveTick,
 } from './ui.jsx'
 
 // One card, four kinds. "Film", "Show" and "Game" all map to the movies flow
@@ -543,16 +542,12 @@ function ManualPopup({ kind, onClose, onAdded }) {
       <HandCard variant={1} className="w-full max-w-lg px-6 py-6">
         <div className="mb-4 flex items-center gap-2">
           <h3 className="display-title flex-1 text-lg">{heading}</h3>
-          <TickSlot changes={changes}>
-            <IconButton
-              icon={<IconCheck />}
-              type="submit"
-              form={MANUAL_FORM_ID}
-              ariaLabel={t('common.action.save.label')}
-              tooltip={t(canSave ? 'common.action.save.label' : 'error.validate.title-required')}
-              disabled={!canSave}
-            />
-          </TickSlot>
+          <SaveTick
+            changes={changes}
+            form={MANUAL_FORM_ID}
+            tooltip={t(canSave ? 'common.action.save.label' : 'error.validate.title-required')}
+            disabled={!canSave}
+          />
           <IconButton icon={<IconClose />} ariaLabel={t('common.action.close.label')} tooltip={t('capture.close.tip')} onClick={onClose} />
         </div>
         {kind === 'book' ? (
@@ -1873,15 +1868,12 @@ export default function AddSurface({
   const subLine = target?.credit || doorLine
 
   const saveBtn = saveState && (
-    <TickSlot changes={saveState.dirty}>
-      <IconButton
-        icon={<IconCheck />}
-        ariaLabel={t('common.action.save.label')}
-        tooltip={saveState.busy ? t('common.action.save.busy') : saveState.canSave ? t('common.action.save.label') : saveState.why || t('capture.save.blocked.tip')}
-        disabled={!saveState.canSave || saveState.busy}
-        onClick={() => saveState.save()}
-      />
-    </TickSlot>
+    <SaveTick
+      changes={saveState.dirty}
+      tooltip={saveState.busy ? t('common.action.save.busy') : saveState.canSave ? t('common.action.save.label') : saveState.why || t('capture.save.blocked.tip')}
+      disabled={!saveState.canSave || saveState.busy}
+      onClick={() => saveState.save()}
+    />
   )
 
   // TWO SCREENS, AND THIS IS WHICH ONE. The owner's split — "step 1 (choosing

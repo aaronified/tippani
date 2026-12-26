@@ -6018,17 +6018,13 @@ export function PanelHost({ stack }) {
                 number was on hand the whole time and only the drawing was
                 missing. */}
             {blocked !== null && (
-              <TickSlot changes={dirty}>
-                <IconButton
-                  icon={<IconCheck />}
-                  type="submit"
-                  form={formId}
-                  ariaLabel={t("common.action.save.label")}
-                  tooltip={blocked || panel.saveTip || t("common.action.save.label")}
-                  disabled={!!blocked}
-                  wrapClassName="shrink-0"
-                />
-              </TickSlot>
+              <SaveTick
+                changes={dirty}
+                form={formId}
+                tooltip={blocked || panel.saveTip || t("common.action.save.label")}
+                disabled={!!blocked}
+                wrapClassName="shrink-0"
+              />
             )}
             {verb}
             {!nested && (
@@ -6219,17 +6215,14 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // Is there a ✓ for the ✕ to be the other half of?
   const paired = blocked !== null;
   const save = !paired ? null : (
-    <TickSlot changes={changes}>
-      <IconButton
-        icon={<IconCheck />}
-        type="submit"
-        form={formId}
-        ariaLabel={saveLabel}
-        tooltip={blocked || saveTip || saveLabel}
-        disabled={!!blocked}
-        wrapClassName="shrink-0"
-      />
-    </TickSlot>
+    <SaveTick
+      changes={changes}
+      form={formId}
+      label={saveLabel}
+      tooltip={blocked || saveTip || saveLabel}
+      disabled={!!blocked}
+      wrapClassName="shrink-0"
+    />
   );
   // INSIDE THE PANEL, WITH THE PANEL'S OWN BACK KEY. Not a scrim over the
   // viewport and not a screen of its own: the popup keeps its frame, its body is
@@ -7571,22 +7564,13 @@ export function InlineField({
           />
         )}
         {editing && (
-          <>
-            <FieldIconButton
-              icon={<IconCheck />}
-              ariaLabel={t("common.action.save.field.aria", { field: String(label).toLowerCase() })}
-              disabled={busy}
-              onClick={commit}
-              tooltip={t("common.action.save.label")}
-              ok
-            />
-            <FieldIconButton
-              icon={<IconClose />}
-              ariaLabel={t("common.action.cancel.label")}
-              disabled={busy}
-              onClick={cancel}
-            />
-          </>
+          <ConfirmPair
+            changed={draft !== value}
+            saveLabel={t("common.action.save.field.aria", { field: String(label).toLowerCase() })}
+            busy={busy}
+            onSave={commit}
+            onCancel={cancel}
+          />
         )}
       </div>
       {editing ? (
@@ -9413,6 +9397,35 @@ export function FieldIconButton({
       </button>
     </Tooltip>
   )
+}
+
+// SaveTick — the ✓ in the head of a dialog, a panel or a sheet: its glyph, its
+// count badge (TickSlot) and how it commits. `form` makes it the submit button of
+// a form it sits outside; without one it calls `onClick`.
+export function SaveTick({ changes, label = t("common.action.save.label"), form, wrapClassName, ...rest }) {
+  return (
+    <TickSlot changes={changes}>
+      <IconButton
+        icon={<IconCheck />}
+        {...(form ? { type: "submit", form } : {})}
+        ariaLabel={label}
+        wrapClassName={wrapClassName}
+        {...rest}
+      />
+    </TickSlot>
+  );
+}
+
+// ConfirmPair — the ✓ and ✕ of a row edited where it stands. The tick takes its
+// colour only once `changed` says there is something to save; the cross is always
+// the discarding half.
+export function ConfirmPair({ changed, saveLabel, saveTip = t("common.action.save.label"), busy = false, disabled = false, onSave, onCancel }) {
+  return (
+    <>
+      <FieldIconButton icon={<IconCheck />} ariaLabel={saveLabel} tooltip={saveTip} disabled={busy || disabled} onClick={onSave} ok={changed} />
+      <FieldIconButton icon={<IconClose />} ariaLabel={t("common.action.cancel.label")} disabled={busy} onClick={onCancel} />
+    </>
+  );
 }
 
 const iconStroke = { className: "tp-glyph", width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.85, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }
