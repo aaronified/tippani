@@ -1212,7 +1212,7 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
         {/* PHONE ONLY. The shell's own field drives this `q` on a desk, and a
             second box under it showed different words. */}
         {mobile && (
-          <SearchField className="w-auto" aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.works') })} value={q} onChange={(e) => setQ(e.target.value)} />
+          <SearchField className="w-auto" value={q} onChange={(e) => setQ(e.target.value)} />
         )}
       </ConsoleFilterRow>
       {/* THE GAP FILTER, AS PILLS. The owner on this console: "Works: well covered
@@ -2508,7 +2508,6 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
           {mobile && (
             <SearchField
               className="w-auto"
-              aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.characters') })}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -3113,7 +3112,6 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
           {mobile && (
             <SearchField
               className="w-auto"
-              aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.people') })}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />

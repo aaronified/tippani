@@ -2942,9 +2942,8 @@ export function FieldShell({ label, hideLabel = false, as: As = "label", classNa
   );
 }
 
-// SearchField — the one box that narrows a list as it is typed into. It is named:
-// by `aria-label` where the placeholder is only "Search…", else by the
-// placeholder itself.
+// SearchField — the one box that narrows a list as it is typed into. Its name is
+// `aria-label` where one is passed, else the placeholder.
 export function SearchField({ placeholder = t("metadata.search.placeholder"), "aria-label": ariaLabel, ...rest }) {
   return <Field type="search" autoComplete="off" placeholder={placeholder} aria-label={ariaLabel || placeholder} {...rest} />;
 }
