@@ -3,7 +3,7 @@
 // WHAT IT PINS, in the admin's words. The card says "1 of 2 ready" and names each model with its size, its licence behind
 // the model's own "i" and not on the row; a
 // model that is not on the server has Fetch to server and no Remove; a ready one has Remove from server and no Fetch; a
-// fetching one links to Jobs and has neither, and there is no Stop anywhere; Fetch and Remove act on the model whose
+// fetching one has neither, and there is no Stop anywhere; Fetch and Remove act on the model whose
 // row they are in; Remove asks nothing first; a failed model, an offline server, a refusal and a model still being
 // fetched all stay on the card, under the model they are about, in the server's own words and never as a toast; no button is greyed while a request is
 // out; the card asks again by itself while a model is fetching and stops when none is; a reader who is not an admin has
@@ -103,22 +103,13 @@ describe('the speech models card', () => {
     unmount()
 
     MODELS = [model(TINY, 'fetching'), model(BASE, 'failed', { message: 'The file from Hugging Face did not match its checksum, so nothing was kept.' })]
-    render(<SpeechModelsCard onJobs={() => {}} />)
+    render(<SpeechModelsCard />)
     await screen.findByText('Fetching')
     expect(inRow(SMALL, 'Fetch to server')).toBeNull()
     expect(inRow(SMALL, 'Remove from server')).toBeNull()
-    expect(within(rowOf(SMALL)).getByRole('button', { name: 'View job' })).toBeTruthy()
     expect(within(rowOf(LARGER)).getByText('Failed')).toBeTruthy()
     expect(inRow(LARGER, 'Fetch to server')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /stop/i })).toBeNull()
-  })
-
-  it('View job opens Settings > Jobs', async () => {
-    MODELS = [model(TINY, 'fetching'), model(BASE, 'ready')]
-    const onJobs = vi.fn()
-    render(<SpeechModelsCard onJobs={onJobs} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'View job' }))
-    expect(onJobs).toHaveBeenCalledTimes(1)
   })
 
   it('Fetch to server posts to that model\'s own fetch address and the row turns to Fetching', async () => {

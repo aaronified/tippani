@@ -145,7 +145,10 @@ describe('a dialog tells its tick what is at stake', () => {
     // scanner did not skip comments, so the guard's last case was a sentence —
     // and `ChoosePicker` is exempt above with its reason. A ceiling is only worth
     // the count under it being real.
-    expect(missing.length, `no dirty count: ${missing.join(", ")}`).toBeLessThanOrEqual(25)
+    //
+    // 12 NOW, measured (#247). The count had fallen while the ceiling stayed, so
+    // thirteen dialogs could have dropped `dirty` with this still green.
+    expect(missing.length, `no dirty count: ${missing.join(", ")}`).toBeLessThanOrEqual(12)
   })
 
   it('is a debt and not the whole app — some callers do pass one', () => {
