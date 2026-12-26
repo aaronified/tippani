@@ -9,7 +9,7 @@ import { t } from './i18n.js'
 //
 // WHAT IS HERE. One row per model: its name, size, where it stands (Not on the server, Fetching, Ready, Failed), its
 // licences behind the dot beside its name, and the one action that fits: Fetch to server when it is absent or failed, Remove from server when it is
-// ready. While one is fetching the row links to Jobs, where the per-file log is. THERE IS NO STOP: the server has no
+// ready. While one is fetching it has neither, and the per-file log is on Settings > Jobs. THERE IS NO STOP: the server has no
 // route to stop a fetch, so a button for it would be a promise nothing keeps.
 //
 // NOTHING IS GREYED OUT AND NOTHING ASKS TWICE. Every button stays pressable while a request is out (a second press on
@@ -41,8 +41,7 @@ const STATE_INK = { ready: 'var(--ok)', failed: 'var(--error)' }
 
 const megabytes = (bytes) => t('settings.speech.size', { n: Math.round((bytes || 0) / 1e6) })
 
-// SpeechModelsCard. `onJobs` opens Settings > Jobs, where the fetch job is.
-export function SpeechModelsCard({ onJobs = null }) {
+export function SpeechModelsCard() {
   const [models, setModels] = useState(null)
   const [error, setError] = useState('')
   // A refused press is said under the model that was pressed, not at the foot of the card, three models away.
@@ -112,10 +111,7 @@ export function SpeechModelsCard({ onJobs = null }) {
                   </span>
                   <div style={soft}>
                     {megabytes(m.size_bytes)}{' · '}
-                    <span data-state={m.state} style={{ color: STATE_INK[m.state] || 'var(--ink)', fontWeight: 600 }}>{t(`settings.speech.state.${m.state}`)}</span>{' '}
-                    {m.state === 'fetching' && onJobs && (
-                      <button type="button" className="tp-link" onClick={onJobs}>{t('settings.speech.job.link')}</button>
-                    )}
+                    <span data-state={m.state} style={{ color: STATE_INK[m.state] || 'var(--ink)', fontWeight: 600 }}>{t(`settings.speech.state.${m.state}`)}</span>
                   </div>
                   {m.state === 'failed' && m.message && <p style={bad}>{m.message}</p>}
                 </div>

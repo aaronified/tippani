@@ -3719,7 +3719,6 @@ settings.speech.state.absent = Not on the server
 settings.speech.state.fetching = Fetching
 settings.speech.state.ready = Ready
 settings.speech.state.failed = Failed
-settings.speech.job.link = View job
 settings.speech.fetch.action = Fetch to server
 settings.speech.remove.action = Remove from server
 settings.speech.removed = Removed from the server. Phones that already downloaded it keep it.

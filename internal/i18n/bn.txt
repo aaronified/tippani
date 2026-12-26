@@ -3581,7 +3581,6 @@ settings.speech.state.absent = সার্ভারে নেই
 settings.speech.state.fetching = আনা হচ্ছে
 settings.speech.state.ready = প্রস্তুত
 settings.speech.state.failed = ব্যর্থ
-settings.speech.job.link = কাজটি দেখুন
 settings.speech.fetch.action = সার্ভারে আনুন
 settings.speech.remove.action = সার্ভার থেকে সরান
 settings.speech.removed = সার্ভার থেকে সরানো হল। যে ফোন আগেই নামিয়েছে তাতে থেকে যায়।
