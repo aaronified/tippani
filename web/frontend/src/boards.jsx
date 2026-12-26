@@ -222,6 +222,8 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
   const [description, setDescription] = useState(initial?.description || '')
   const [color, setColor] = useState(initial?.color || 'yellow')
   const [imagePath, setImagePath] = useState(initial?.image_path || '')
+  // The picture the server has: the one the form opened with, or the latest upload, which is kept as it is made.
+  const [keptImage, setKeptImage] = useState(initial?.image_path || '')
   const [kind, setKind] = useState(initial?.kind || 'plain')
   const [languages, setLanguages] = useState(initial?.languages || [])
   // 0073 — which text leads on this board's cards, outranking the reader's
@@ -263,7 +265,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
     color !== (initial?.color || 'yellow'),
     kind !== (initial?.kind || 'plain'),
     textOrder !== (initial?.text_order || ''),
-    !imagePath && !!initial?.image_path,
+    imagePath !== keptImage,
     languages.join('\n') !== (initial?.languages || []).join('\n'),
   ].filter(Boolean).length
   useReportDirty(host, changed)
@@ -314,7 +316,9 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
     const r = await uploadWithProgress(`/boards/${initial.id}/cover`, form)
     setBusy(false)
     if (!r.ok) return setError(errText(r, t('error.upload.generic')))
-    setImagePath(r.data?.image_path || r.data?.path || imagePath)
+    const kept = r.data?.image_path || r.data?.path || imagePath
+    setImagePath(kept)
+    setKeptImage(kept)
     toast(t('quotes.board.toast.picture-saved'))
   }
 
