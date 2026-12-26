@@ -95,6 +95,7 @@ import {
   backdropClose,
   ClampMore,
   Field,
+  SearchField,
 } from './ui.jsx'
 
 
@@ -491,7 +492,7 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
             </span>
           </div>
           {narrowable && (
-            <Field
+            <SearchField
               style={{ fontSize: 'var(--type-ui-13)', padding: '5px 9px' }}
               placeholder={t('search.filters.narrow.placeholder', { field: t(f.label).toLowerCase() })}
               value={typed}

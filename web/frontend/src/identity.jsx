@@ -67,6 +67,7 @@ import {
   IconNavLibrary,
   Field,
   FieldShell,
+  SearchField,
 } from './ui.jsx'
 
 // A section's stack, from the app's own spacing constant rather than a typed step
@@ -669,7 +670,7 @@ function MergeControl({ into, onMerged, onError, table = 'people', noun = 'perso
       {inSheet ? null : (
         <p className="microcopy" style={{ color: 'var(--soft)' }}>{t(body, { name: into.name })}</p>
       )}
-      <Field
+      <SearchField
         placeholder={inSheet ? t('identity.merge.search.into', { name: into.name }) : t('identity.merge.search.placeholder')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -2525,7 +2526,7 @@ function AddWork({ open, busy, have, onAdd, onClose }) {
       maxWidth={460}
     >
     <div style={FIELDS}>
-      <Field
+      <SearchField
         autoFocus
         placeholder={t('identity.character.works.add.placeholder')}
         value={q}

@@ -39,6 +39,7 @@ import {
   Tooltip,
   useIsMobileScreen,
   Field,
+  SearchField,
 } from './ui.jsx'
 
 // ---- the pieces every card shares --------------------------------------------
@@ -191,10 +192,9 @@ export function SystemLogsCard({ q = '', onQuery = null }) {
             options={LOG_RANGES.map(([id]) => [id, t(`settings.logs.range.${id}.label`)])}
           />
           {mobile && onQuery && (
-            <Field
+            <SearchField
               className="w-auto"
               style={{ minWidth: 0, flex: '1 1 8em' }}
-              type="search"
               placeholder={t('settings.logs.search.placeholder')}
               aria-label={t('settings.logs.search.aria')}
               value={q}

@@ -6,7 +6,7 @@ import { t } from './i18n.js'
 import { BookLookupPicker, MovieLookupPicker } from './CoverPicker.jsx'
 import { bookState, EditBook } from './Library.jsx'
 import { EditMovie } from './Movies.jsx'
-import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field } from './ui.jsx'
+import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField } from './ui.jsx'
 import SourceFilesConsole, { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { personImgURL, ProviderChips, parseCreditSeps, parseLinks, splitCredits } from './people.jsx'
 import { characterPanel, MergeSheet, personPanel } from './identity.jsx'
@@ -1208,7 +1208,7 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
         {/* PHONE ONLY. The shell's own field drives this `q` on a desk, and a
             second box under it showed different words. */}
         {mobile && (
-          <Field className="w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <SearchField className="w-auto" aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.works') })} value={q} onChange={(e) => setQ(e.target.value)} />
         )}
       </ConsoleFilterRow>
       {/* THE GAP FILTER, AS PILLS. The owner on this console: "Works: well covered
@@ -2502,9 +2502,9 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
           />
           {/* Phone only, as on Works: on a desk the shell's field is the box. */}
           {mobile && (
-            <Field
+            <SearchField
               className="w-auto"
-              placeholder={t('metadata.search.placeholder')}
+              aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.characters') })}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -3107,9 +3107,9 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
           {/* Phone only, as on the other two consoles: on a desk the shell's field
               is the box, and a phone draws no shell field. */}
           {mobile && (
-            <Field
+            <SearchField
               className="w-auto"
-              placeholder={t('metadata.search.placeholder')}
+              aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.people') })}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
