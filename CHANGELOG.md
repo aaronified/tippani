@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-26
+
 ### Fixed
 
 - **Metadata › Sources says who can read a stored key.** The web page does not show one; an
