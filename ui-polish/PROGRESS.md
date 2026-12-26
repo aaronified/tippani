@@ -366,3 +366,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-26: tippani#254 merged (admin-only route for the saved keys; diff and CI checked). Leftovers W-332, W-333 filed as tippani#255.
 - 2026-12-26: tippani-app#445 merged (keys on the phone, Flutter translations; diff, CI, pictures checked), tippani-app#398 closed. Leftovers A-291..A-293 in tippani-app#446 (A-291 needs a test line approved).
 - 2026-12-26: tippani#256 merged (two sentences about keys), tippani#255 closed. The app must recognise both the old and the new TheTVDB sentence (sent to the lookup agent).
+- 2026-12-26: server pre-release checks done, all pass; proposed 3.24.0. tippani#257 (changelog fixes) held open: its supplier-keys sentence must be updated once the app lookups merge. Roadmap has four stale statements to fix at release.
