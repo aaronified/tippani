@@ -382,3 +382,4 @@ Server release is needed too for #243; the app release goes first or together (g
   2. The app is saying "fetched what the server could", which is as vague as it gets. It should say whether it has fetched, failed, or synced or failed to sync."
   NO RELEASE until the owner lifts the hold.
 - 2026-12-26: owner's new items filed: tippani-app#453 (A-308 date field), tippani-app#454 (A-309 fetch/sync messages), tippani#261 (W-336 web drops circa; agent running, branch claude/ui-circa). App agent for #453 and #454 starts after claude/ui-approved-tests is merged (one app agent at a time). Specs are in the issues. Next free: A-310, W-337.
+- 2026-12-26: tippani#262 merged (W-336). Server now has a reader-visible fix in Unreleased; release still held. Asked the owner whether the web gets the date field redesign too.
