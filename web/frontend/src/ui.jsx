@@ -3043,13 +3043,17 @@ export function partialDateValue(parts) {
 // it returns a Bengali era word that no parser here matches, so seeding an input
 // from it would drop the era on the next save. Exactly the trap `yearInputValue`
 // was written to close, one field over.
+//
+// A "c. " the stored value carries is written back, for the same reason: born and
+// died keep their estimate nowhere else.
 export function partialDateInputValue(v) {
   const p = parsePartialDate(v, { historical: true });
   if (!p) return String(v ?? "");
   let out = String(Math.abs(p.year));
   if (p.month != null) out += "-" + String(p.month).padStart(2, "0");
   if (p.day != null) out += "-" + String(p.day).padStart(2, "0");
-  return p.year < 0 ? out + " BCE" : out;
+  if (p.year < 0) out += " BCE";
+  return p.circa ? "c. " + out : out;
 }
 
 // dateFieldInfo — the explanation a year or date box carries, in ONE function

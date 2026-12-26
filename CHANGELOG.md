@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A rough birth or death year stays rough.** Changing a person's or a character's Born or Died
+  dropped the "c." in front of it, so correcting "c. 1881" to "c. 1882" saved "1882". The box
+  now opens with the "c." and saving keeps it.
+
 ## [3.24.0] - 2026-12-26
 
 ### Fixed

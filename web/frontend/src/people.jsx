@@ -962,7 +962,7 @@ function lifespanLabel(p) {
     // picker stored free text for a release and slice(0, 4) turned "sometime in
     // the 90s" into "some". Showing the words is worse than showing a year and
     // better than showing four characters of one.
-    return p ? formatYear(p.year) : String(v || '').trim()
+    return p ? formatYear(p.year, p.circa) : String(v || '').trim()
   }
   const b = year(p?.born)
   const d = year(p?.died)
