@@ -38,15 +38,17 @@ it("a person's rough birth and death years are still rough after a change", asyn
   await app.see('c. 1950')
 
   await app.press('Born')
-  expect(await app.valueOf('Born'), 'the box opened without the estimate').toBe('c. 1881')
-  await app.type('Born', 'c. 1882')
+  expect(await app.valueOf('Born')).toBe('1881')
+  expect(await app.chosen('Circa'), 'the field opened without the estimate').toBe(true)
+  await app.type('Born', '1882')
   await app.press('Save')
   await app.see('c. 1882')
 
-  // Typed the long way, it is kept too.
+  // The second date keeps its estimate too.
   await app.press('Died')
-  expect(await app.valueOf('Died'), 'the box opened without the estimate').toBe('c. 1950')
-  await app.type('Died', 'circa 1951')
+  expect(await app.valueOf('Died')).toBe('1950')
+  expect(await app.chosen('Circa'), 'the field opened without the estimate').toBe(true)
+  await app.type('Died', '1951')
   await app.press('Save')
   await app.see('c. 1951')
   // The first change is still there after the second.
@@ -62,13 +64,17 @@ it('a character born about some year BCE is shown and reopened that way', async 
   await app.see('This character')
 
   await app.press('Born')
-  await app.type('Born', 'c. 384 BCE')
+  await app.type('Born', '384')
+  await app.press('BCE')
+  await app.press('Circa')
   await app.press('Save')
   await app.see('c. 384 BCE')
 
   await app.press('Born')
-  expect(await app.valueOf('Born'), 'the box opened without the estimate').toBe('c. 384 BCE')
-  await app.type('Born', 'c. 383 BCE')
+  expect(await app.valueOf('Born')).toBe('384')
+  expect(await app.chosen('BCE'), 'the field opened without the era').toBe(true)
+  expect(await app.chosen('Circa'), 'the field opened without the estimate').toBe(true)
+  await app.type('Born', '383')
   await app.press('Save')
   await app.see('c. 383 BCE')
 
