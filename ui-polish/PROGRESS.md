@@ -343,3 +343,23 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-25: merged tippani#250 (629217d3; W-328, W-329). Next free: A-291, W-331. App fixer on A-257 running.
 - 2026-12-25: merged tippani-app#444 (A-257; also the database spelling, and a lost answer to apply update in Bengali). ADR-0153 used, next free 0154. Next free: W-332.
 - 2026-12-25: merged tippani#253 (W-330, W-331). Nothing left to fix that does not need the owner. No fixer running.
+
+## Owner's answers, 2026-12-26 (verbatim)
+
+> Which lookups the app does itself: "Everything possible."
+> A speaker's link lookup still asks TMDB: "Then use TMDB. When syncing with server, get the creds. And allow the users to enter the creds on phone as well and then sync with the server. Same for all creds."
+> Text menu and Back tooltip are English in Bengali: "Add flutter's tranlsation pack."
+> App log lines are English in every language: "Fine. Let it be."
+> "Do these and then release."
+
+- Release of server and app is authorised, after the items above are merged.
+- NOT approved: the three test-line changes (A-287, W-324, W-327); the owner did not mention them.
+- "All creds" read as the keys in Metadata > Sources. Server keys are server-wide and admin-only, so only the admin's phone gets and writes them; other readers' keys stay on their phone.
+
+| Stage | What | State |
+|---|---|---|
+| S1 | Server: admin-only route that returns the saved keys (new ADR) | running |
+| A1 | App: keys on the phone, synced with the server; flutter_localizations (A-231) | running |
+| A2 | App looks up works itself: books, films, shows, games, covers (A-280) | after A1 |
+| A3 | App looks up people, characters, cast, pictures (A-280) | after A2 |
+| R | Release server and app (sonnet, release skills) | after A3 |
