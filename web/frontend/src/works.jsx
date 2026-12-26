@@ -45,12 +45,12 @@ import {
   useScreenBar,
   ReadingBadge,
   Tooltip,
-  filterChipClass,
   seriesLabel,
   shelfLabel,
   toast,
   useCardMenu,
   Field,
+  FilterChip,
 } from './ui.jsx'
 import { DateField, LOG_DATE, readDate } from './dateField.jsx'
 import { actionsFor } from './actions.jsx'
@@ -1493,9 +1493,7 @@ export function WorkListScaffold({
   const hasSort = !!setSort && (sortOptions || []).length > 0
   const favChip = hasFav && (
     <Tooltip label={t('common.filters.favourites.tip')}>
-      <button type="button" aria-pressed={!!fav} onClick={() => setFav(!fav)} className={filterChipClass(fav)}>
-        {t('common.filters.favourites.label')}
-      </button>
+      <FilterChip active={fav} onClick={() => setFav(!fav)} label={t('common.filters.favourites.label')} />
     </Tooltip>
   )
   const sortSelect = hasSort && <Select ariaLabel={t('common.filters.sort.aria')} value={sort} onChange={setSort} options={sortOptions} />

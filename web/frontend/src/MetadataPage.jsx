@@ -6,7 +6,7 @@ import { t } from './i18n.js'
 import { BookLookupPicker, MovieLookupPicker } from './CoverPicker.jsx'
 import { bookState, EditBook } from './Library.jsx'
 import { EditMovie } from './Movies.jsx'
-import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField, Radio } from './ui.jsx'
+import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField, Radio, FilterChip } from './ui.jsx'
 import SourceFilesConsole, { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { personImgURL, ProviderChips, parseCreditSeps, parseLinks, splitCredits } from './people.jsx'
 import { characterPanel, MergeSheet, personPanel } from './identity.jsx'
@@ -876,15 +876,19 @@ function IssueDoors({ rows, onPick }) {
   return (
     <Scroller axis="x" className="issue-pills section-index-pills">
       {rows.map((row) => (
-        <button
+        // A DOOR AND NOT A STATE: it opens the list, so it announces nothing pressed.
+        <FilterChip
           key={row.id}
-          type="button"
-          className="tp-filter-chip issue-pill tactile"
+          aria-pressed={undefined}
+          className="issue-pill"
           onClick={() => onPick(row.go.type, row.go.filter, row.go.section)}
-        >
-          <span className="issue-pill-label">{row.label}</span>
-          <span className="issue-pill-count">{row.n}</span>
-        </button>
+          label={(
+            <>
+              <span className="issue-pill-label">{row.label}</span>
+              <span className="issue-pill-count">{row.n}</span>
+            </>
+          )}
+        />
       ))}
     </Scroller>
   )

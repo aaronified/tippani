@@ -22,7 +22,7 @@
 import { useEffect, useState } from 'react'
 import { json, errText } from './api.js'
 import { placeholderFor, t } from './i18n.js'
-import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip, Field, ConfirmPair } from './ui.jsx'
+import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip, Field, ConfirmPair, FilterChip } from './ui.jsx'
 import { useMasonry } from './masonry.js'
 import { CardHead } from './prefRow.jsx'
 
@@ -764,15 +764,7 @@ function CreditSeparators({ user, onPreferences }) {
       <div className="credit-chips flex flex-wrap items-center gap-2">
         {CREDIT_SEP_OPTIONS.map(([key, symbol, aria]) => (
           <Tooltip key={key} label={t('settings.credits.chip.tip')} side="top">
-            <button
-              type="button"
-              className={'tp-filter-chip' + (active.has(key) ? ' active' : '')}
-              aria-pressed={active.has(key)}
-              aria-label={t(aria)}
-              onClick={() => toggle(key)}
-            >
-              {t(symbol)}
-            </button>
+            <FilterChip active={active.has(key)} aria-label={t(aria)} onClick={() => toggle(key)} label={t(symbol)} />
           </Tooltip>
         ))}
       </div>

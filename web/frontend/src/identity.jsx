@@ -68,6 +68,7 @@ import {
   Field,
   FieldShell,
   SearchField,
+  ChipRadios,
 } from './ui.jsx'
 
 // A section's stack, from the app's own spacing constant rather than a typed step
@@ -857,24 +858,13 @@ function ProviderLinkForm({ choices, slug, onSlug, id, onId, name, onName, url, 
     >
       {/* ROUND MEANS A VALUE — the pack's rule, which is why the providers are
           pills and the field under them is not. */}
-      <div className="cs-pills" role="radiogroup" aria-label={t('identity.link.id.provider.label')}>
-        {choices.map(([, sl, labelKey]) => (
-          <button
-            key={sl}
-            type="button"
-            role="radio"
-            aria-checked={sl === slug}
-            // `active`, which is the class the stylesheet actually styles.
-            // This said `is-on` and matched nothing: four providers drew
-            // identically, the chosen one included, so the only thing saying
-            // which id space you were about to use was the hint underneath.
-            className={'tp-filter-chip' + (sl === slug ? ' active' : '')}
-            onClick={() => onSlug(sl)}
-          >
-            {t(labelKey)}
-          </button>
-        ))}
-      </div>
+      <ChipRadios
+        className="cs-pills"
+        ariaLabel={t('identity.link.id.provider.label')}
+        value={slug}
+        onChange={onSlug}
+        options={choices.map(([, sl, labelKey]) => [sl, t(labelKey)])}
+      />
       <Field
         label={t(custom ? 'identity.link.id.field.label.url' : 'identity.link.id.field.label')}
         id="link-id"

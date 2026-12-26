@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { json } from './api.js'
 import { t } from './i18n.js'
-import { Card, Cover, GhostButton, IconChecks, IconRefresh, IconSourceFile, IconStop, InfoDot, MonoLabel, Tally, Tooltip } from './ui.jsx'
+import { Card, Cover, GhostButton, IconChecks, IconRefresh, IconSourceFile, IconStop, InfoDot, MonoLabel, Tally, Tooltip, FilterChip } from './ui.jsx'
 import MountedFilePicker from './MountedFilePicker.jsx'
 import { actionsFor } from './actions.jsx'
 import {
@@ -131,15 +131,7 @@ export default function SourceFilesConsole({ lib, onOpenBook, onOpenMovie }) {
             <span className="flex-1" />
             <div className="flex flex-wrap gap-2" role="group" aria-label={t('files.filter.aria')}>
               {FILTERS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  className={`tp-filter-chip${filter === f ? ' active' : ''}`}
-                  aria-pressed={filter === f}
-                  onClick={() => setFilter(f)}
-                >
-                  {t(`files.filter.${f}`)}
-                </button>
+                <FilterChip key={f} active={filter === f} onClick={() => setFilter(f)} label={t(`files.filter.${f}`)} />
               ))}
             </div>
           </div>

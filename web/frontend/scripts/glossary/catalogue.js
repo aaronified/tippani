@@ -270,7 +270,7 @@ export const SECTIONS = [
   },
   {
     title: "Controls",
-    lede: "The unified tactile controls (<code>ui.jsx</code>). One <b>Toggle</b> and one <b>Select</b> share a single sliding <b>accent thumb</b>; filter chips wear the same accent material when active. Native <code>title=</code> and <code>confirm()</code> are replaced by an on-brand <b>Tooltip</b> and <b>ConfirmDialog</b>. Since 1.4.0 the Tooltip also answers on touch: a 500ms long press puts its label in a <b>hint toast</b> at the top of the screen (see Help &amp; density), so a glyph-only control is never unexplained on a phone.",
+    lede: "The unified tactile controls (<code>ui.jsx</code>). One <b>Toggle</b> and one <b>Select</b> share a single sliding <b>accent thumb</b>; filter chips wear the same accent material when active. <b>FilterChip</b> is every chip that is on or off and <b>ChipRadios</b> the same chips as a radio group, for one answer out of a few. Native <code>title=</code> and <code>confirm()</code> are replaced by an on-brand <b>Tooltip</b> and <b>ConfirmDialog</b>. Since 1.4.0 the Tooltip also answers on touch: a 500ms long press puts its label in a <b>hint toast</b> at the top of the screen (see Help &amp; density), so a glyph-only control is never unexplained on a phone.",
     entries: [
       { name: "Toggle · tp-toggle", src: "Toggle — ui.jsx · .tp-toggle / .tp-toggle-opt.is-on / .tp-toggle-thumb", demoClass: "g-demo center",
         desc: "The one segmented control. A single <b>accent thumb</b> slides under the active option (draggable; its width is measured in JS to fit any labels). Filter/settings toggles carry leather (paper) / rubber (film) grain; the active label rides light over a <code>--sel-scrim</code> ground.",

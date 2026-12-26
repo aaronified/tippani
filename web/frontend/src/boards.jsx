@@ -48,6 +48,7 @@ import {
   useFormHost,
   toast,
   FieldShell,
+  FilterChip,
 } from './ui.jsx'
 
 // The six the whole app names in Settings, so a board sits in the same palette
@@ -399,8 +400,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
                 const made = taken.has(s.name.toLowerCase()) ? t('quotes.board.form.starters.made.tip') : undefined
                 return (
                 <Tooltip key={s.key} label={made}>
-                <button
-                  type="button"
+                <FilterChip
                   // Pressed when this starter's name is the one in the box —
                   // which is also what un-presses it the moment somebody types
                   // their own name over it, and that is honest: a board called
@@ -412,16 +412,11 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
                   // was (#165). It stays pressable, and the name box says why
                   // it cannot be created twice.
                   aria-description={made}
-                  aria-pressed={name.trim().toLowerCase() === s.name.toLowerCase()}
+                  active={name.trim().toLowerCase() === s.name.toLowerCase()}
                   onClick={() => useStarter(s)}
-                  className={
-                    'tp-filter-chip tactile' +
-                    (made ? ' starter-made' : '') +
-                    (name.trim().toLowerCase() === s.name.toLowerCase() ? ' active' : '')
-                  }
-                >
-                  {s.name}
-                </button>
+                  className={made ? 'starter-made' : ''}
+                  label={s.name}
+                />
                 </Tooltip>
                 )
               })}
@@ -466,19 +461,20 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
               const on = languages.some((x) => x.toLowerCase() === l.toLowerCase())
               const glyph = glyphFor([l])
               return (
-                <button
+                <FilterChip
                   key={l}
-                  type="button"
-                  aria-pressed={on}
+                  active={on}
                   onClick={() => toggleLanguage(l)}
-                  className={'tp-filter-chip tactile' + (on ? ' active' : '')}
-                >
-                  {/* The glyph the board's cover will wear, shown beside the name
-                      so the choice and its consequence are the same control. A
-                      language with no glyph simply shows its name. */}
-                  {glyph && <span aria-hidden="true" style={{ marginRight: 5, opacity: 0.75 }}>{glyph}</span>}
-                  {l}
-                </button>
+                  label={(
+                    <>
+                      {/* The glyph the board's cover will wear, shown beside the name
+                          so the choice and its consequence are the same control. A
+                          language with no glyph simply shows its name. */}
+                      {glyph && <span aria-hidden="true" style={{ marginRight: 5, opacity: 0.75 }}>{glyph}</span>}
+                      {l}
+                    </>
+                  )}
+                />
               )
             })}
           </div>

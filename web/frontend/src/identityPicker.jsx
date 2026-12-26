@@ -38,7 +38,7 @@ import { useMemo, useState } from 'react'
 import { t } from './i18n.js'
 import { personImgURL, usePeople } from './credits.jsx'
 import { Face } from './characterRows.jsx'
-import { FormModal, MonoLabel, NameScroll, filterChipClass, useFormHost, Field } from './ui.jsx'
+import { FormModal, MonoLabel, NameScroll, useFormHost, Field, FilterChip } from './ui.jsx'
 import { DateField, readDate } from './dateField.jsx'
 
 const STACK = { display: 'grid', gap: 'var(--row)' }
@@ -145,15 +145,7 @@ function PersonPickerBody({ spec, draft, onDraft, blocked, onSubmit }) {
             {spec.langs.map((l) => {
               const on = fold(draft.lang) === fold(l)
               return (
-                <button
-                  key={l}
-                  type="button"
-                  className={filterChipClass(on)}
-                  aria-pressed={on}
-                  onClick={() => onDraft({ ...draft, lang: on ? '' : l })}
-                >
-                  {l}
-                </button>
+                <FilterChip key={l} active={on} onClick={() => onDraft({ ...draft, lang: on ? '' : l })} label={l} />
               )
             })}
           </div>

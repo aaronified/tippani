@@ -7,7 +7,7 @@ It is generated from the glossary catalogue, `web/frontend/scripts/glossary/cata
 when a component has no entry, so a rename or a new control updates this page or fails the build. Each entry names the file
 that defines it.
 
-209 entries in 19 sections.
+212 entries in 19 sections.
 
 ## Shell
 
@@ -158,6 +158,12 @@ The **other** icon size: 34px on desktop, 42px on a phone where the touch minimu
 **It was a class string until 1.14.0** — `field-icon-btn tactile`, hand-written at 46 call sites across 13 files, the only primitive in the app that was never a component. The copy-paste had held well: all 46 carried an `aria-label`, all 46 were wrapped in a `Tooltip`, and exactly one had drifted (a Home button was missing `tactile`, so it did not press when you pushed it). **The drift is not why it became this.** A class string cannot make a decision — `IconButton` gained an opt-in `label` so the 44px family could honour **Button labels**, and this family could not opt into anything because there was nowhere to put the opting. Forty-six buttons sat outside a preference that claims to govern the app, not by a decision but by never having been asked. 
  
 **Asked, the answer is that this size is nameless, and there is deliberately no `label` prop.** 34px exists precisely *because* there is no room for a word beside the glyph; adding one would collapse the distinction between the two families rather than complete it. So the app has two sizes and two rules — 44px can be named and opts in, 34px is nameless and puts its name in the tooltip and the accessible name, both of which the component guarantees. A test asserts exactly one `` in the SPA wears the class, so the 47th hand-written copy is not a paste away. The one non-button that wears it is named too: a file picker has to be a `` around an ``, so it borrows the look on purpose.
+
+### tick and cross
+
+*Defined in:* SaveTick / ConfirmPair — ui.jsx
+
+Yes and no, once each. **SaveTick** is the ✓ in the head of a dialog, a panel or a sheet, with its badge counting the fields the press will change. **ConfirmPair** is the small ✓ and ✕ of a row edited where it stands: the tick takes its colour only once something has changed, and the cross discards.
 
 ### icon set
 
@@ -458,7 +464,15 @@ Playful buttons play a random micro-animation on click (ui.jsx `PlayfulButton`).
 
 ### tp-field / tp-input
 
-*Defined in:* Field — ui.jsx
+*Defined in:* Field / FieldShell / NameInput — ui.jsx · ProseArea — proseField.jsx
+
+The one text field. Every box a reader types words or a number into is **Field**: with a label or bare, one line or several (a textarea is spell-checked only while it is being written, and reads its own direction). **FieldShell** is the label over any other control, so a picker's label sits where a text box's does. Dates are the date field below.
+
+### search box
+
+*Defined in:* SearchField — ui.jsx
+
+The one box that narrows a list as it is typed into: the settings, checks, metadata and log searches, the merge and add-to-work pickers and a long search facet. It is a search field, so it carries the browser's clear mark.
 
 ### date field
 
@@ -524,7 +538,7 @@ The annotation form renders inside variable-width masonry tiles, so a viewport b
 
 ## Controls
 
-The unified tactile controls (`ui.jsx`). One **Toggle** and one **Select** share a single sliding **accent thumb**; filter chips wear the same accent material when active. Native `title=` and `confirm()` are replaced by an on-brand **Tooltip** and **ConfirmDialog**. Since 1.4.0 the Tooltip also answers on touch: a 500ms long press puts its label in a **hint toast** at the top of the screen (see Help & density), so a glyph-only control is never unexplained on a phone.
+The unified tactile controls (`ui.jsx`). One **Toggle** and one **Select** share a single sliding **accent thumb**; filter chips wear the same accent material when active. **FilterChip** is every chip that is on or off and **ChipRadios** the same chips as a radio group, for one answer out of a few. Native `title=` and `confirm()` are replaced by an on-brand **Tooltip** and **ConfirmDialog**. Since 1.4.0 the Tooltip also answers on touch: a 500ms long press puts its label in a **hint toast** at the top of the screen (see Help & density), so a glyph-only control is never unexplained on a phone.
 
 ### Toggle · tp-toggle
 
@@ -539,6 +553,12 @@ The one segmented control. A single **accent thumb** slides under the active opt
 A box you tick, where a **Toggle** would be two words wide. The Toggle is the better control wherever there is room for it — it spells both states out, &ldquo;Hide&rdquo; and &ldquo;Show&rdquo;, instead of leaving you to infer what an empty box means. On a 390px phone those two words plus the row’s own name and its sorter do not fit a line, so the row wrapped and the list of sections ran twice the height of the screen. This is the same decision in a quarter of the width. 
  
 **It is a real checkbox.** `appearance: none` on an `input[type=checkbox]` gives up the platform’s drawing — which is the one thing here that has to match the app, being a different size and colour on every OS — and keeps the keyboard, the label association and the announced role. The tick is drawn by a rotated `::before` rather than a glyph, so it scales with the box rather than with a font the reader may have changed.
+
+### Radio · tp-radio
+
+*Defined in:* Radio — ui.jsx · .tp-radio
+
+One of several: which record to keep when two are merged. Ticking a row of a list is **CheckBox**; this is where only one row can be chosen.
 
 ### Select · tp-select (closed)
 

@@ -91,6 +91,7 @@ import {
   partialDateInputValue,
   FieldShell,
   CheckBox,
+  FilterChip,
 } from './ui.jsx'
 import { DateField, SAVED_DAY, readDate } from './dateField.jsx'
 
@@ -564,15 +565,12 @@ function FillFromForm({ spec, source, setSource, value, setValue, text, setText,
       {lead}
       <div className="flex flex-wrap gap-2">
         {FILL_SOURCES.map((s) => (
-          <button
+          <FilterChip
             key={s.key}
-            type="button"
-            className={'tp-filter-chip tactile' + (source === s.key ? ' active' : '')}
-            aria-pressed={source === s.key}
+            active={source === s.key}
             onClick={() => setSource(source === s.key ? '' : s.key)}
-          >
-            {t(s.label)}
-          </button>
+            label={t(s.label)}
+          />
         ))}
       </div>
       {/* WHICH ONE, under the chip that asked. Absent for the sources that need no
@@ -765,18 +763,19 @@ function RuleDialog({ anthology, onClose, onFilled }) {
 function FieldSwitch({ row, flags, setFlags }) {
   const on = shown(row, flags)
   return (
-    <button
-      type="button"
-      className={'tp-filter-chip tp-show-chip tactile' + (on ? ' active' : '')}
-      // `aria-pressed` AND NOT A CHECKBOX ROLE: this is a control that stays put and
-      // changes what the document prints, which is what pressed means. A screen
-      // reader then announces the label, the sample, and whether it is on.
-      aria-pressed={on}
+    // PRESSED, NOT A CHECKBOX ROLE: this is a control that stays put and reads
+    // as on or off, which is what a chip says it is.
+    <FilterChip
+      className="tp-show-chip"
+      active={on}
       onClick={() => setFlags((f) => ({ ...f, [row.key]: stored(row, !on) }))}
-    >
-      <span className="tp-show-chip-label">{t(row.label)}</span>
-      <span className="tp-show-chip-eg">{t(row.eg)}</span>
-    </button>
+      label={(
+        <>
+          <span className="tp-show-chip-label">{t(row.label)}</span>
+          <span className="tp-show-chip-eg">{t(row.eg)}</span>
+        </>
+      )}
+    />
   )
 }
 
@@ -2442,17 +2441,13 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
         <div className="anthology-tools no-print">
     <span className="anthology-chips" role="group" aria-label={t('anthologies.chips.aria')}>
       {CHIP_SWITCHES.map((row) => (
-        <button
+        <FilterChip
           key={row.key}
-          type="button"
-          // THE APP'S OWN ON-STATE: `.tp-filter-chip.active`, the accent fill every other chip wears. A bespoke
-          // aria-pressed-only rule drew "on" as a faint ink swap that read as the chip's resting face.
-          className={'tp-filter-chip anthology-chip tactile' + (shown(row, { [row.key]: !!anthology[row.key] }) ? ' active' : '')}
-          aria-pressed={shown(row, { [row.key]: !!anthology[row.key] })}
+          className="anthology-chip"
+          active={shown(row, { [row.key]: !!anthology[row.key] })}
           onClick={() => toggleChip(row)}
-        >
-          {t(row.label)}
-        </button>
+          label={t(row.label)}
+        />
       ))}
     </span>
     <GhostButton icon={<IconPlus />} keepLabel onClick={() => setSectioning({ section: null })}>

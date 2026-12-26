@@ -70,6 +70,7 @@ import {
   useUnsavedFields,
   FormModal,
   IconOpen,
+  FilterChip,
 } from './ui.jsx'
 import { DateField, WORK_YEAR, formatWorkDate, keepsOwnDay, readWorkDate, workDateInput } from './dateField.jsx'
 
@@ -1853,15 +1854,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 input={({ value: v, onChange }) => (
                   <div className="flex gap-2">
                     {MEDIA_TYPES.map(([k, l]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        className={'tp-filter-chip' + (v === k ? ' active' : '')}
-                        aria-pressed={v === k}
-                        onClick={() => onChange(k)}
-                      >
-                        {l}
-                      </button>
+                      <FilterChip key={k} active={v === k} onClick={() => onChange(k)} label={l} />
                     ))}
                   </div>
                 )}

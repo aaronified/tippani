@@ -8891,11 +8891,11 @@ export function ChipSwitches({ options, onToggle, ariaLabel, className = "", row
 // `keepLabel` is the same opt-out it is on a button, and the same kind of chip
 // takes it: the one whose meaning must not have to be learned. On the search
 // scopes that is `All` — three characters, the default, and the way back.
-export function FilterChip({ active, icon, keepLabel, label, tooltip, onClick, ...rest }) {
+export function FilterChip({ active, icon, keepLabel, label, tooltip, onClick, className = "", ...rest }) {
   const chip = (
     <button
       type="button"
-      className={filterChipClass(active) + (icon && !keepLabel ? " has-btn-icon" : "")}
+      className={filterChipClass(active) + (icon && !keepLabel ? " has-btn-icon" : "") + (className ? " " + className : "")}
       // Coerced, so an unset `active` says "false" rather than dropping the
       // attribute. A toggle that only announces its state in one of the two states
       // is a toggle a screen reader reads as a plain button half the time.
@@ -8916,6 +8916,30 @@ export function FilterChip({ active, icon, keepLabel, label, tooltip, onClick, .
   // A chip that can never lose its words needs no bubble to explain them.
   if (!icon || keepLabel) return chip
   return <Tooltip label={tooltip || label}>{chip}</Tooltip>
+}
+
+// ChipRadios — one answer out of a few, drawn as chips. A radiogroup and not
+// pressed buttons, because pressing one un-presses the rest.
+export function ChipRadios({ options, value, onChange, ariaLabel, className = "" }) {
+  return (
+    <div role="radiogroup" aria-label={ariaLabel} className={className}>
+      {options.map(([key, label]) => {
+        const on = value === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            className={filterChipClass(on)}
+            onClick={() => onChange(key)}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 // seriesLabel renders a book/movie's series as "Name #1.5" (or just "Name").
