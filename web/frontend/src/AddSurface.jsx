@@ -48,7 +48,6 @@ import {
   TokenInput,
   EmptyState,
   ErrorText,
-  filterChipClass,
   GhostButton,
   HandCard,
   IconButton,
