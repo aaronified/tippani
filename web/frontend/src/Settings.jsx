@@ -535,10 +535,13 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
   }
 
   const matching = (key) => settingsMatches(key === 'language' ? 'appearance' : key, q)
+  // A SECTION ANSWERS TO ITS OWN NAME, with every card under it: the word on its tab is the first one a reader types.
+  const word = q.trim().toLowerCase()
+  const named = (id) => !!word && SETTINGS_SECTIONS.some(([s, label]) => s === id && t(label).toLowerCase().includes(word))
   const liveSections = SETTINGS_SECTIONS.filter(([id]) =>
-    (SECTION_CARDS[id] || []).some((k) => cardsByKey[k] && matching(k)))
+    (SECTION_CARDS[id] || []).some((k) => cardsByKey[k] && (named(id) || matching(k))))
   const current = liveSections.some(([id]) => id === section) ? section : (liveSections[0] || [])[0]
-  const shown = current ? (SECTION_CARDS[current] || []).filter((k) => cardsByKey[k] && matching(k)) : []
+  const shown = current ? (SECTION_CARDS[current] || []).filter((k) => cardsByKey[k] && (named(current) || matching(k))) : []
 
   // ── WHAT EACH SECTION PUTS ON THE PHONE'S INDEX ─────────────────────────────
   //

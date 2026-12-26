@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+
+- **A Settings section is found by its own name.** Typing "theme" answered that nothing in
+  Settings matched, with a section called Theme. A section whose name holds what you type now
+  shows with all its cards.
+
 - **A rough birth or death year stays rough.** Changing a person's or a character's Born or Died
   dropped the "c." in front of it, so correcting "c. 1881" to "c. 1882" saved "1882". The field
   now opens with Circa on and saving keeps it.
