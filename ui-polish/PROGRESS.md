@@ -358,8 +358,9 @@ Server release is needed too for #243; the app release goes first or together (g
 
 | Stage | What | State |
 |---|---|---|
-| S1 | Server: admin-only route that returns the saved keys (new ADR) | running |
+| S1 | Server: admin-only route that returns the saved keys (new ADR) | merged: tippani#254 (8cfa0237, ADR-0991, API revision 34) |
 | A1 | App: keys on the phone, synced with the server; flutter_localizations (A-231) | running |
 | A2 | App looks up works itself: books, films, shows, games, covers (A-280) | after A1 |
 | A3 | App looks up people, characters, cast, pictures (A-280) | after A2 |
 | R | Release server and app (sonnet, release skills) | after A3 |
+- 2026-12-26: tippani#254 merged (admin-only route for the saved keys; diff and CI checked). Leftovers W-332, W-333 filed as tippani#255.
