@@ -294,7 +294,7 @@ func (s *Server) fillOne(ctx context.Context, uid int64, it reverifyItem) fillRe
 	}
 	set := map[string]json.RawMessage{}
 	credit := map[string]string{}
-	for _, d := range it.Diffs {
+	for _, d := range datesWithTheirYear(it.Diffs) {
 		if !missingStored(d.Stored) {
 			continue
 		}

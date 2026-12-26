@@ -338,20 +338,32 @@ common.month.sep.label = Sep
 common.month.oct.label = Oct
 common.month.nov.label = Nov
 common.month.dec.label = Dec
+common.month.jan.long = January
+common.month.feb.long = February
+common.month.mar.long = March
+common.month.apr.long = April
+common.month.may.long = May
+common.month.jun.long = June
+common.month.jul.long = July
+common.month.aug.long = August
+common.month.sep.long = September
+common.month.oct.long = October
+common.month.nov.long = November
+common.month.dec.long = December
 # A stored partial date, read back at the precision it was kept at.
 common.date.month-year.label = {month} {year}
 common.date.full.label = {day} {month} {year}
 common.date.picker.aria = Pick a date
-common.date.picker.prev.tip = Show earlier dates
-common.date.picker.prev.aria = Previous
-common.date.picker.next.tip = Show later dates
-common.date.picker.next.aria = Next
+common.date.picker.day.label = Day
+common.date.picker.month.label = Month
+common.date.picker.century.label = Century
+common.date.picker.decade.label = Decade
+common.date.picker.year.label = Year
+common.date.picker.no-day.label = No day
+common.date.picker.no-month.label = No month
+common.date.picker.use.label = Use {date}
 # The heading of the year / month grid is also the way back up a level.
-common.date.picker.up.tip = Go back a level
-common.date.picker.year-range.title = {a}–{b}
 # The button that STOPS at a coarser precision — the whole point of a partial date.
-common.date.picker.just-year.label = Just {year}
-common.date.picker.just-month.label = Just {month} {year}
 common.date.pick.tip = Pick a date
 # {field} is the name of the field being filled in.
 common.date.pick.aria = Pick {field}
@@ -374,7 +386,7 @@ common.field.date.help.date = Type a year (1890), a month (03/1890) or a full da
 common.field.date.help.full = Type the whole date, day first: 04/03/1890.
 common.field.date.help.bce = Before the common era, press BCE.
 common.field.date.help.circa = For an estimate, press Circa.
-common.field.date.help.calendar = Or pick it from the calendar.
+common.field.date.help.picker = Or choose it on the wheels.
 # The two switches of the date field, and of its calendar.
 common.field.date.era.aria = Era
 common.field.date.ce.label = CE
@@ -2850,6 +2862,7 @@ reverify.why.unread.stored = could not read what is stored now — try again
 reverify.note.cover = cover: fetch failed — other fields applied
 reverify.note.poster = poster: fetch failed — other fields applied
 reverify.note.portrait = portrait: fetch failed — other fields applied
+reverify.note.month-day = month and day left: the year kept is another, or the date is already there
 reverify.note.changed = changed since the check, so left as it is: {fields}
 # Closing the dialog keeps the job running; these toasts say what became of it.
 # Five words or fewer, the house rule for a toast.
@@ -4166,6 +4179,7 @@ common.field.links.label = Links
 common.field.author.label = Author
 common.field.translator.label = Translator
 common.field.editor.label = Editor
+common.field.month-day.label = Month and day
 common.field.year.label = Year
 common.field.text-order.label = Which text leads
 common.field.text-order.inherit.action = Follow my settings

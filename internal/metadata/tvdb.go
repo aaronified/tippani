@@ -254,7 +254,9 @@ func (t *TVDB) details(ctx context.Context, path, mediaType, id string) (*MovieD
 		Title:       r.Data.Name,
 		Overview:    r.Data.Overview,
 		ReleaseYear: firstNonZero(atoiSafe(r.Data.Year), leadingYear(r.Data.FirstAired)),
-		PosterURL:   r.Data.Image, // already a full artworks.thetvdb.com URL
+		// Only where the first airing is in the year kept: MonthDay asks.
+		ReleaseMD: MonthDay(r.Data.FirstAired, firstNonZero(atoiSafe(r.Data.Year), leadingYear(r.Data.FirstAired))),
+		PosterURL: r.Data.Image, // already a full artworks.thetvdb.com URL
 		// TheTVDB serves one art URL rather than TMDB's size family, so the
 		// picker thumbnail and the stored poster are the same image.
 		PosterThumbURL: r.Data.Image,

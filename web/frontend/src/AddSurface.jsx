@@ -260,6 +260,7 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, hideManual
       isbn: c.isbn13 || undefined,
       description: c.description || undefined,
       published_year: c.published_year || undefined,
+      published_md: (c.published_year && c.published_md) || undefined,
       genres: c.genres || undefined,
       // Everything the match carries, as the Details merge and the console take
       // it: a match that declines to fill a blank it can fill is the rule 0061

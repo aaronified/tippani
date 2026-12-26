@@ -464,7 +464,7 @@ Playful buttons play a random micro-animation on click (ui.jsx `PlayfulButton`).
 
 *Defined in:* DateField — dateField.jsx
 
-The one field every date and year is typed into. The box takes digits and date dividers only, day first (`1890`, `03/1890`, `04/03/1890`; a dot or comma becomes a slash), and says under itself why an impossible date is refused. The calendar button opens a picker that goes before the common era and can stop at a year, a month or a day. **CE/BCE** and **Circa** are chips in the field and in the picker. What differs between one use and another is passed in: how fine a date may be, whether an era or an estimate can be kept, and the years allowed. A stored value it cannot read is printed under an empty box and left alone.
+The one field every date and year is typed into. The box takes digits and date dividers only, day first (`1890`, `03/1890`, `04/03/1890`; a dot or comma becomes a slash), and says under itself why an impossible date is refused. The calendar button opens a picker of wheels, one each for Day, Month, Century, Decade and Year, turned by thumb, mouse or arrow keys, with the date written out above them; **—** on Day or Month keeps a coarser date, there is no year 0, and nothing changes until **Use** is pressed. **CE/BCE** and **Circa** are chips in the field and in the picker. A work’s year takes a month and day too. What differs between one use and another is passed in: how fine a date may be, whether an era or an estimate can be kept, and the years allowed. A stored value it cannot read is printed under an empty box and left alone.
 
 ### size slider
 

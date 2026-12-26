@@ -30,7 +30,10 @@ type Meta struct {
 	Publisher   string
 	Language    string
 	Description string
-	Year        int      // the first four digits of dc:date, 0 when absent
+	Year        int // the first four digits of dc:date, 0 when absent
+	// Date is the file's own publication date as written, so a reader of it can
+	// see how much of a date it is. "" for a PDF, whose date is the file's.
+	Date        string
 	Subjects    []string // dc:subject, in order
 	Series      string
 	SeriesIndex float64
@@ -166,6 +169,7 @@ func ReadMetaAt(ra io.ReaderAt, size int64) (Meta, error) {
 				if m.Year == 0 {
 					if y := yearDigits.FindStringSubmatch(text); y != nil {
 						m.Year, _ = strconv.Atoi(y[1])
+						m.Date = text
 					}
 				}
 			case "subject":

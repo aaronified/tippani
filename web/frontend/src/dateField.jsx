@@ -5,9 +5,9 @@
 // test/rules/date-fields-are-one-template.test.js.)
 //
 // WHAT IT IS. A box that takes digits and date dividers and nothing else, a
-// calendar that can stop at a year, a month or a day and goes before the common
-// era, and the two switches, CE/BCE and Circa. Where the data cannot hold an era
-// or an estimate, the switch is not drawn.
+// picker of wheels that can stop at a year, a month or a day and goes before the
+// common era, and the two switches, CE/BCE and Circa. Where the data cannot hold
+// an era or an estimate, the switch is not drawn.
 //
 // WHAT IT HOLDS is a PHRASE, one string, because that is what every caller already
 // kept: "", "1890", "04/03/1890", "c. 399 BCE". The box shows the digits of it and
@@ -19,16 +19,20 @@
 // A PHRASE IT CANNOT READ, which is only ever something already stored, such as
 // "Third Age 2968", is printed under the empty box and left exactly as it is until
 // the reader types a date of their own or clears it.
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { t } from './i18n.js'
 import {
   IconCalendar,
   InfoDot,
+  GhostButton,
   MONTH_KEYS,
   MonoLabel,
+  SCRIM,
+  StickerButton,
   Tooltip,
+  backdropClose,
   dateShape,
   dayFirst,
   daysInMonth,
@@ -37,8 +41,11 @@ import {
   parsePartialDate,
   partialDateValue,
   returnFocus,
-  useAnchoredPosition,
-  useDismiss,
+  useBackToClose,
+  useBodyScrollLock,
+  useEdgeScroll,
+  useEscape,
+  yearInputValue,
 } from './ui.jsx'
 
 // ---- what a field may hold ---------------------------------------------------
@@ -57,8 +64,9 @@ export const HISTORY_DATE = { bce: true, minYear: -3000, maxYear: 3000 }
 export const LIFE_DATE = { ...HISTORY_DATE, circaInValue: true }
 // A date in the reader's own life: a finished book. A year before 1000 is a slip.
 export const LOG_DATE = { minYear: 1000, maxYear: 3000 }
-// A work's year, and nothing finer. The server's own bounds, validYear.
-export const WORK_YEAR = { precision: 'year', bce: true, circaInValue: true, minYear: -4000, maxYear: 3000 }
+// A work's year, with the month and day where they are known (ADR-0993). The
+// year bounds are the server's own, validYear.
+export const WORK_YEAR = { bce: true, circaInValue: true, minYear: -4000, maxYear: 3000 }
 // A year typed to narrow a supplier search.
 export const SEARCH_YEAR = { precision: 'year', minYear: 1, maxYear: 3000 }
 // A day a quote was saved, the two ends of a range: nothing coarser means anything.
@@ -138,6 +146,43 @@ export function readDate(phrase, rules = {}) {
   return { value: partialDateValue({ year, month, day }), year, circa: parts.circa, error: null }
 }
 
+// ---- a work's date -------------------------------------------------------------
+//
+// A work keeps its year in a number and the month and day beside it, "", "MM" or
+// "MM-DD". The field holds one phrase, so these take it apart and put it back.
+
+// readWorkDate is readDate under a work's rules, with the month and day apart.
+export function readWorkDate(phrase) {
+  const read = readDate(phrase, WORK_YEAR)
+  return { ...read, md: read.year ? read.value.replace(/^-?\d{4}-?/, '') : '' }
+}
+
+const monthDay = (md) => {
+  const [month, day] = String(md || '').split('-').map(Number)
+  return { month: month || null, day: day || null }
+}
+
+// workDateInput is the stored date as a phrase a reader can edit.
+export function workDateInput(year, md, circa = false) {
+  const y = Number(year)
+  const { month, day } = monthDay(md)
+  if (!y || !month) return yearInputValue(y, circa)
+  return composeDate(dayFirst(Math.abs(y), month, day), y < 0, circa)
+}
+
+// formatWorkDate is the stored date as it is read: "1938", "Nov 1938",
+// "10 Nov 1938", with the era and the estimate the year carries.
+export function formatWorkDate(year, md, circa = false) {
+  if (!Number(year)) return ''
+  const y = formatYear(year, circa)
+  const { month, day } = monthDay(md)
+  if (!month) return y
+  const word = t(MONTH_KEYS[month - 1])
+  return day
+    ? t('common.date.full.label', { day, month: word, year: y })
+    : t('common.date.month-year.label', { month: word, year: y })
+}
+
 // What a keyboard may put in the box. A Bengali or Devanagari keyboard's digits
 // are numbers too: both runs of ten start six past a multiple of sixteen.
 const asciiDigits = (s) => s.replace(/[\u09E6-\u09EF\u0966-\u096F]/g, (d) => String((d.charCodeAt(0) - 6) & 0xf))
@@ -152,240 +197,274 @@ function dateHelp({ precision, minPrecision, bce, circa }) {
     t(shape),
     bce ? t('common.field.date.help.bce') : '',
     circa ? t('common.field.date.help.circa') : '',
-    t('common.field.date.help.calendar'),
+    t('common.field.date.help.picker'),
   ].filter(Boolean).join(' ')
 }
 
-// ---- the calendar -----------------------------------------------------------
+// ---- the picker ---------------------------------------------------------------
 //
-// FIVE LEVELS, and three of them are legal answers: centuries, decades, years,
-// months, days. The title of a level goes up one, which is how 399 BCE is five
-// presses away from today rather than two hundred arrows. Years run in time
-// order, so before the common era the numbers count DOWN and the left arrow still
-// means earlier. No weekday is drawn for any date: before 1582 there is none to
-// draw honestly, and one template draws one calendar.
-function DateCalendar({ parts, rules, onPick, onFlag, circaOn, circaShown, onClose }) {
-  const { precision = 'day', minPrecision = 'year', bce: era = false, minYear = 1000, maxYear = 3000 } = rules
-  const read = parts.text ? dateShape(parts.text) : null
-  const bce = parts.bce
-  const held = read ? Number(read.year) : 0
-  const heldMonth = read?.month == null ? 0 : Number(read.month)
-  const heldDay = read?.day == null ? 0 : Number(read.day)
-  const thisYear = new Date().getFullYear()
+// WHEELS: Day, Month, Century, Decade, Year (ADR-0993). The owner: "Wheels are
+// the correct way". Each wheel offers only what the field can hold, "—" on Day
+// and Month keeps a coarser date, and there is no year 0: with century and decade
+// at 0 the Year wheel starts at 1. Nothing is written until "Use <date>".
 
-  // The year the levels are showing, as a number without its era.
-  const [at, setAt] = useState(() => held || thisYear)
-  const [month, setMonth] = useState(() => heldMonth || 1)
-  const [view, setView] = useState(() => {
-    if (!held) return bce ? 'century' : 'year'
-    if (precision === 'year') return 'year'
-    if (precision === 'month' || !heldMonth) return 'month'
-    return 'day'
+// The twelve months in words, for the date written out at the top.
+const LONG_MONTH_KEYS = [
+  'common.month.jan.long', 'common.month.feb.long', 'common.month.mar.long',
+  'common.month.apr.long', 'common.month.may.long', 'common.month.jun.long',
+  'common.month.jul.long', 'common.month.aug.long', 'common.month.sep.long',
+  'common.month.oct.long', 'common.month.nov.long', 'common.month.dec.long',
+]
+
+// The years the field can hold in one era, without its sign.
+const yearBounds = (bce, { minYear = 1000, maxYear = 3000 }) =>
+  (bce ? [Math.max(1, -maxYear), -minYear] : [Math.max(1, minYear), maxYear])
+
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i)
+
+// fitDate brings a draft inside what the field and the calendar allow.
+function fitDate(draft, rules) {
+  const { precision = 'day', minPrecision = 'year' } = rules
+  const [lo, hi] = yearBounds(draft.bce, rules)
+  const year = Math.min(hi, Math.max(lo, draft.year))
+  let { month, day } = draft
+  if (minPrecision === 'day') {
+    month = month || 1
+    day = day || 1
+  }
+  if (precision === 'year') month = 0
+  if (precision !== 'day' || !month) day = 0
+  if (day) day = Math.min(day, daysInMonth(year, month))
+  return { ...draft, year, month, day }
+}
+
+// wheelsFor — the columns this field draws, each with what it offers now.
+function wheelsFor(draft, rules) {
+  const { precision = 'day', minPrecision = 'year' } = rules
+  const { year, month, day, bce } = draft
+  const [lo, hi] = yearBounds(bce, rules)
+  const century = Math.floor(year / 100)
+  const decade = Math.floor(year / 10) % 10
+  const unit = year % 10
+  const blank = minPrecision === 'day' ? [] : [0]
+  const pad = String(Math.floor(hi / 100)).length
+  const out = []
+  if (precision === 'day') {
+    out.push({
+      key: 'day', value: day, values: [...blank, ...range(1, month ? daysInMonth(year, month) : 31)],
+      text: (v) => (v ? String(v) : '—'), none: 'common.date.picker.no-day.label',
+      // A day with no month means nothing, so choosing one starts at January.
+      put: (v) => ({ day: v, month: v && !month ? 1 : month }),
+    })
+  }
+  if (precision !== 'year') {
+    out.push({
+      key: 'month', wide: true, value: month, values: [...blank, ...range(1, 12)],
+      text: (v) => (v ? t(MONTH_KEYS[v - 1]) : '—'), none: 'common.date.picker.no-month.label',
+      put: (v) => ({ month: v }),
+    })
+  }
+  const within = (a, b) => b >= lo && a <= hi
+  out.push({
+    key: 'century', value: century, values: range(Math.floor(lo / 100), Math.floor(hi / 100)),
+    text: (v) => String(v).padStart(pad, '0'),
+    put: (v) => ({ year: v * 100 + (year % 100) }),
   })
-  // Which page of twelve centuries.
-  const [page, setPage] = useState(() => Math.floor((held || (bce ? 1 : thisYear)) / 1200))
+  out.push({
+    key: 'decade', value: decade, values: range(0, 9).filter((d) => within(century * 100 + d * 10, century * 100 + d * 10 + 9)),
+    text: String,
+    put: (v) => ({ year: century * 100 + v * 10 + unit }),
+  })
+  out.push({
+    key: 'year', value: unit, values: range(0, 9).filter((u) => within(year - unit + u, year - unit + u)),
+    text: String,
+    put: (v) => ({ year: year - unit + v }),
+  })
+  return out
+}
+
+const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+// Wheel — one column. A spinbutton to a keyboard and a screen reader, a scrolling
+// list to a thumb or a mouse; both move the same value.
+function Wheel({ label, wide, value, values, text, none, onPick }) {
   const box = useRef(null)
-  useEffect(() => { box.current?.focus({ preventScroll: true }) }, [])
+  const index = Math.max(0, values.indexOf(value))
+  const live = useRef()
+  live.current = { index, values, onPick }
+  // While the app is scrolling the wheel itself, the rows it passes are not picks.
+  const heading = useRef(null)
+  const settle = useRef(0)
+  const typed = useRef({ text: '', at: 0 })
+  const shown = useRef(false)
 
-  const signed = (n) => (bce ? -n : n)
-  const inRange = (a, b) => (bce ? -a >= minYear && -b <= maxYear : b >= minYear && a <= maxYear)
-  // A span of years, earliest first: "1890–1899", "399–390 BCE".
-  const span = (a, b) => t('common.date.picker.year-range.title', { a: bce ? b : a, b: formatYear(signed(bce ? a : b)) })
-  const spanCell = (a, b) => t('common.date.picker.year-range.title', { a: bce ? b : a, b: bce ? a : b })
-  const ordered = (list) => (bce ? [...list].reverse() : list)
+  const rowHeight = () => box.current?.firstElementChild?.offsetHeight || 44
+  // The fade at either end, and press-and-drag for a mouse.
+  useEdgeScroll(box, { axis: 'v' })
 
-  const emit = (year, m, d) => {
-    onPick(dayFirst(year, m, d))
-    onClose()
+  useLayoutEffect(() => {
+    const el = box.current
+    const top = index * rowHeight()
+    if (Math.abs(el.scrollTop - top) > 1) {
+      heading.current = top
+      if (el.scrollTo) el.scrollTo({ top, behavior: shown.current && !reducedMotion() ? 'smooth' : 'auto' })
+      else el.scrollTop = top
+    }
+    shown.current = true
+  }, [index, values.length])
+  useEffect(() => () => clearTimeout(settle.current), [])
+
+  const scrolled = () => {
+    clearTimeout(settle.current)
+    settle.current = setTimeout(() => {
+      const el = box.current
+      const { index: now, values: list, onPick: pick } = live.current
+      if (heading.current != null) {
+        const arrived = Math.abs(el.scrollTop - heading.current) <= 1
+        heading.current = null
+        if (arrived) return
+      }
+      const i = Math.min(list.length - 1, Math.max(0, Math.round(el.scrollTop / rowHeight())))
+      if (i !== now) pick(list[i])
+    }, 140)
+  }
+  // The reader's own hand takes the wheel back from a scroll the app started.
+  const taken = () => { heading.current = null }
+
+  const to = (i) => onPick(values[Math.min(values.length - 1, Math.max(0, i))])
+
+  // Type to choose: "03" on Century, "nov" or "11" on Month.
+  const typeAhead = (key) => {
+    const now = Date.now()
+    const buf = (now - typed.current.at < 1000 ? typed.current.text : '') + asciiDigits(key).toLowerCase()
+    const find = (s) => {
+      if (/^\d+$/.test(s)) return values.find((v) => v === Number(s) && (v > 0 || !none))
+      return values.find((v) => v && text(v).toLowerCase().startsWith(s))
+    }
+    let hit = find(buf)
+    let kept = buf
+    if (hit === undefined) {
+      kept = asciiDigits(key).toLowerCase()
+      hit = find(kept)
+    }
+    typed.current = { text: kept, at: now }
+    if (hit !== undefined) onPick(hit)
   }
 
-  const cell = (key, label, active, disabled, onClick) => (
-    <button
-      key={key}
-      type="button"
-      className={'menu-item' + (active ? ' active' : '')}
-      aria-pressed={active}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {label}
-    </button>
-  )
-  const step = (dir, onClick, disabled) => (
-    <Tooltip label={t(dir < 0 ? 'common.date.picker.prev.tip' : 'common.date.picker.next.tip')}>
-      <button
-        type="button"
-        className="tp-btn tp-btn-ghost date-step"
-        aria-label={t(dir < 0 ? 'common.date.picker.prev.aria' : 'common.date.picker.next.aria')}
-        disabled={disabled}
-        onClick={onClick}
-      >
-        {dir < 0 ? '‹' : '›'}
-      </button>
-    </Tooltip>
-  )
-  const head = (title, prev, next, up) => (
-    <div className="date-head">
-      {prev}
-      {up ? (
-        <Tooltip label={t('common.date.picker.up.tip')} className="date-title-wrap">
-          <button type="button" className="date-title mono-label" onClick={up}>{title}</button>
-        </Tooltip>
-      ) : (
-        <span className="date-title-wrap"><span className="date-title mono-label">{title}</span></span>
-      )}
-      {next}
+  const onKeyDown = (e) => {
+    const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key]
+    if (step) to(index + step)
+    else if (e.key === 'Home') to(0)
+    else if (e.key === 'End') to(values.length - 1)
+    else if ((e.key === 'Backspace' || e.key === 'Delete') && none) {
+      if (values[0] === 0) onPick(0)
+    } else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) typeAhead(e.key)
+    else return
+    e.preventDefault()
+  }
+
+  const said = value === 0 && none ? t(none) : text(value)
+  return (
+    <div className={'date-col' + (wide ? ' is-wide' : '')}>
+      <span className="date-col-label" aria-hidden="true">{label}</span>
+      <div className="date-band">
+        <div
+          ref={box}
+          className="date-wheel"
+          role="spinbutton"
+          tabIndex={0}
+          aria-label={label}
+          aria-valuenow={value}
+          aria-valuemin={values[0]}
+          aria-valuemax={values[values.length - 1]}
+          aria-valuetext={said}
+          onScroll={scrolled}
+          onWheel={taken}
+          onPointerDown={taken}
+          onKeyDown={onKeyDown}
+        >
+          {values.map((v) => (
+            <div key={v} className={'date-wheel-row' + (v === value ? ' is-chosen' : '')} onClick={() => onPick(v)}>
+              {text(v)}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
+}
 
-  // A page of a level, moved one step in TIME: before the common era, later is a
-  // smaller number.
-  const arrows = (size, first, last) => {
-    const to = (dir) => (bce ? -dir : dir) * size
-    const can = (dir) => {
-      const a = Math.max(1, first + to(dir))
-      const b = last + to(dir)
-      return b >= 1 && inRange(a, b)
-    }
-    return [
-      step(-1, () => setAt((y) => Math.max(1, y + to(-1))), !can(-1)),
-      step(1, () => setAt((y) => Math.max(1, y + to(1))), !can(1)),
-    ]
-  }
+// The draft a picker opens on: the date in the box, or this year.
+function opened(parts, rules, circaOn) {
+  const read = parts.text ? dateShape(parts.text) : null
+  const today = new Date()
+  const full = rules.minPrecision === 'day'
+  return fitDate({
+    year: read ? Number(read.year) : today.getFullYear(),
+    month: read ? Number(read.month || 0) : full ? today.getMonth() + 1 : 0,
+    day: read ? Number(read.day || 0) : full ? today.getDate() : 0,
+    bce: parts.bce,
+    circa: circaOn,
+  }, rules)
+}
 
-  // A month at a time. The year turns at either end, and before the common era
-  // the later year is the smaller number. Never into year 0: the other era is the
-  // switch's to choose.
-  const monthStep = (dir) => {
-    const m = month - 1 + dir
-    const turn = Math.floor(m / 12)
-    const y = at + (bce ? -turn : turn)
-    return step(dir, () => { setAt(y); setMonth(m - turn * 12 + 1) }, y < 1 || !inRange(y, y))
-  }
+function DateWheels({ parts, rules, circaOn, circaShown, onUse, onClose }) {
+  const [draft, setDraft] = useState(() => opened(parts, rules, circaOn))
+  const change = (patch) => setDraft((d) => fitDate({ ...d, ...patch }, rules))
+  const box = useRef(null)
+  useEffect(() => { box.current?.focus({ preventScroll: true }) }, [])
+  useEscape(true, onClose)
+  useBodyScrollLock(true)
+  useBackToClose(true, onClose)
 
-  const decade = Math.floor(at / 10) * 10
-  const century = Math.floor(at / 100) * 100
-  const years = ordered(Array.from({ length: 10 }, (_, i) => decade + i).filter((y) => y > 0))
-  const decades = ordered(Array.from({ length: 10 }, (_, i) => century + i * 10))
-  const centuries = ordered(Array.from({ length: 12 }, (_, i) => (page * 12 + i) * 100))
-  const first = (n) => Math.max(1, n)
-
-  let body
-  if (view === 'century') {
-    const lo = first(page * 1200)
-    const hi = page * 1200 + 1199
-    const can = (dir) => {
-      const p = page + (bce ? -dir : dir)
-      return p >= 0 && inRange(first(p * 1200), p * 1200 + 1199)
-    }
-    body = (
-      <>
-        {head(
-          span(lo, hi),
-          step(-1, () => setPage((p) => p + (bce ? 1 : -1)), !can(-1)),
-          step(1, () => setPage((p) => p + (bce ? -1 : 1)), !can(1)),
-        )}
-        <div className="date-grid date-grid-3">
-          {centuries.map((c) => cell(
-            c,
-            spanCell(first(c), c + 99),
-            held >= first(c) && held <= c + 99,
-            !inRange(first(c), c + 99),
-            () => { setAt(first(c)); setView('decade') },
-          ))}
-        </div>
-      </>
-    )
-  } else if (view === 'decade') {
-    const [prev, next] = arrows(100, first(century), century + 99)
-    body = (
-      <>
-        {head(span(first(century), century + 99), prev, next, () => { setPage(Math.floor(at / 1200)); setView('century') })}
-        <div className="date-grid date-grid-3">
-          {decades.map((d) => cell(
-            d,
-            spanCell(first(d), d + 9),
-            held >= first(d) && held <= d + 9,
-            !inRange(first(d), d + 9),
-            () => { setAt(first(d)); setView('year') },
-          ))}
-        </div>
-      </>
-    )
-  } else if (view === 'year') {
-    const [prev, next] = arrows(10, first(decade), decade + 9)
-    body = (
-      <>
-        {head(span(first(decade), decade + 9), prev, next, () => setView('decade'))}
-        <div className="date-grid date-grid-3">
-          {years.map((y) => cell(y, String(y), y === held, !inRange(y, y), () => {
-            if (precision === 'year') return emit(y, null, null)
-            setAt(y)
-            setView('month')
-          }))}
-        </div>
-      </>
-    )
-  } else if (view === 'month') {
-    const [prev, next] = arrows(1, at, at)
-    body = (
-      <>
-        {head(formatYear(signed(at)), prev, next, () => setView('year'))}
-        <div className="date-grid date-grid-3">
-          {MONTH_KEYS.map((key, i) => cell(key, t(key), at === held && i + 1 === heldMonth, false, () => {
-            if (precision === 'month') return emit(at, i + 1, null)
-            setMonth(i + 1)
-            setView('day')
-          }))}
-        </div>
-        {/* The point of a partial date: stop here and keep just the year. */}
-        {minPrecision === 'year' && (
-          <button type="button" className="date-coarse" onClick={() => emit(at, null, null)}>
-            {t('common.date.picker.just-year.label', { year: formatYear(signed(at)) })}
-          </button>
-        )}
-      </>
-    )
-  } else {
-    body = (
-      <>
-        {head(t('common.date.month-year.label', { month: t(MONTH_KEYS[month - 1]), year: formatYear(signed(at)) }), monthStep(-1), monthStep(1), () => setView('month'))}
-        <div className="date-grid date-grid-7">
-          {Array.from({ length: daysInMonth(at, month) }, (_, i) => i + 1).map((d) => cell(
-            d,
-            String(d),
-            at === held && month === heldMonth && d === heldDay,
-            false,
-            () => emit(at, month, d),
-          ))}
-        </div>
-        {minPrecision !== 'day' && (
-          <button type="button" className="date-coarse" onClick={() => emit(at, month, null)}>
-            {t('common.date.picker.just-month.label', { month: t(MONTH_KEYS[month - 1]), year: formatYear(signed(at)) })}
-          </button>
-        )}
-      </>
-    )
-  }
+  const year = formatYear(draft.bce ? -draft.year : draft.year, draft.circa)
+  const month = draft.month ? t(LONG_MONTH_KEYS[draft.month - 1]) : ''
+  const words = !month ? year
+    : draft.day ? t('common.date.full.label', { day: draft.day, month, year })
+      : t('common.date.month-year.label', { month, year })
 
   return (
-    <div ref={box} tabIndex={-1} className="hand-card hc-r2 date-picker" role="dialog" aria-modal="true" aria-label={t('common.date.picker.aria')}>
-      {(era || circaShown) && (
-        <Switches
-          era={era}
-          bce={bce}
-          circaShown={circaShown}
-          circaOn={circaOn}
-          onBce={(on) => {
-            onFlag({ bce: on })
-            // With no date yet, the era is a choice of where to look.
-            if (!held && on) { setPage(0); setView('century') }
-            if (!held && !on) { setAt(thisYear); setView('year') }
-          }}
-          onCirca={(on) => onFlag({ circa: on })}
-        />
-      )}
-      {body}
+    <div className={SCRIM + ' date-scrim'} onMouseDown={backdropClose(onClose)}>
+      <div
+        ref={box}
+        tabIndex={-1}
+        className="hand-card hc-r2 date-picker"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('common.date.picker.aria')}
+        // The form this field sits in must not hear the picker's Enter as its own.
+        onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation() }}
+      >
+        <div className="date-words" aria-live="polite">{words}</div>
+        {(rules.bce || circaShown) && (
+          <Switches
+            era={rules.bce}
+            bce={draft.bce}
+            circaShown={circaShown}
+            circaOn={draft.circa}
+            onBce={(on) => change({ bce: on })}
+            onCirca={(on) => change({ circa: on })}
+          />
+        )}
+        <div className="date-wheels">
+          {wheelsFor(draft, rules).map(({ key, put, ...wheel }) => (
+            <Wheel key={key} {...wheel} label={t(`common.date.picker.${key}.label`)} onPick={(v) => change(put(v))} />
+          ))}
+        </div>
+        <div className="date-actions">
+          <GhostButton type="button" onClick={onClose}>{t('common.action.cancel.label')}</GhostButton>
+          <StickerButton
+            type="button"
+            onClick={() => onUse({
+              text: dayFirst(draft.year, draft.month || null, draft.day || null),
+              bce: draft.bce,
+              circa: draft.circa,
+            })}
+          >
+            {t('common.date.picker.use.label', { date: words })}
+          </StickerButton>
+        </div>
+      </div>
     </div>
   )
 }
@@ -460,15 +539,11 @@ export function DateField({
 
   const [open, setOpen] = useState(false)
   const [focused, setFocused] = useState(false)
-  const anchor = useRef(null)
   const trigger = useRef(null)
-  // The picker is taller than a menu, so it asks for the room a calendar needs.
-  const { popRef, style } = useAnchoredPosition(open, anchor, { minHeight: 320 })
   const close = () => {
     setOpen(false)
     returnFocus(trigger.current)
   }
-  useDismiss(open, () => setOpen(false), [anchor, popRef], { onEscape: () => returnFocus(trigger.current) })
 
   const set = (text, era = isBce, est = isCirca) => {
     setPending({ bce: era, circa: est })
@@ -514,7 +589,7 @@ export function DateField({
           <MonoLabel>{label}</MonoLabel>
         </label>
       )}
-      <span className="date-line" ref={anchor}>
+      <span className="date-line">
         <input
           id={id}
           ref={inputRef}
@@ -581,17 +656,18 @@ export function DateField({
         </span>
       ) : null}
       {open && createPortal(
-        <div ref={popRef} className="date-pop" style={style}>
-          <DateCalendar
-            parts={{ text: parts.text, bce: isBce }}
-            rules={rules}
-            circaOn={isCirca}
-            circaShown={circaShown}
-            onPick={(text) => set(text)}
-            onFlag={flag}
-            onClose={close}
-          />
-        </div>,
+        <DateWheels
+          parts={{ text: parts.text, bce: isBce }}
+          rules={rules}
+          circaOn={isCirca}
+          circaShown={circaShown}
+          onUse={(picked) => {
+            set(picked.text, picked.bce, picked.circa)
+            if (onCirca && picked.circa !== isCirca) onCirca(picked.circa)
+            close()
+          }}
+          onClose={close}
+        />,
         document.body,
       )}
     </div>

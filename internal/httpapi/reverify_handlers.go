@@ -51,6 +51,9 @@ const maxReverifyItems = 15
 // description from TheTVDB and the franchise from TMDB" was not expressible — and
 // the reader could not even see that the two disagreed. Every supplier the work
 // is pinned to now answers, and each field carries what each of them said.
+// dateNotWritten is the note on an apply whose month and day had nowhere to go.
+const dateNotWritten = "month and day left: the year kept is another, or the date is already there"
+
 type fieldAlt struct {
 	Source   string `json:"source"`
 	SourceID string `json:"source_id,omitempty"`
@@ -288,7 +291,7 @@ func runReverify(s *Server, ctx context.Context, j *jobs.Job) error {
 		}
 		if p.FillsOnly {
 			kept := []fieldDiff{}
-			for _, d := range it.Diffs {
+			for _, d := range datesWithTheirYear(it.Diffs) {
 				if isEmptyValue(d.Stored) {
 					kept = append(kept, d)
 				}
@@ -451,7 +454,7 @@ func reverifyLookupError(what string, err error) string {
 // again (reviewReverify) to see whether it has changed since.
 type storedBook struct {
 	title, author, isbn, asin, googleID, desc, series, cover string
-	subtitle, publisher                                      string
+	subtitle, publisher, md                                  string
 	year, pages                                              int
 	seriesIdx                                                float64
 	genres                                                   []string
@@ -464,10 +467,10 @@ func (s *Server) readStoredBook(uid, id int64) (storedBook, error) {
 		SELECT title, COALESCE(author,''), COALESCE(isbn,''), COALESCE(asin,''), COALESCE(google_id,''),
 		       COALESCE(description,''), COALESCE(published_year,0), COALESCE(series,''),
 		       COALESCE(series_index,0), COALESCE(cover_path,''),
-		       subtitle, publisher, pages
+		       subtitle, publisher, pages, published_md
 		FROM books WHERE id = ? AND user_id = ?`, id, uid).
 		Scan(&b.title, &b.author, &b.isbn, &b.asin, &b.googleID, &b.desc, &b.year, &b.series, &b.seriesIdx, &b.cover,
-			&b.subtitle, &b.publisher, &b.pages)
+			&b.subtitle, &b.publisher, &b.pages, &b.md)
 	if err != nil {
 		return b, err
 	}
@@ -492,7 +495,7 @@ func storedBookFields(b storedBook) map[string]any {
 		"published_year": b.year, "genres": b.genres, "series": trim(b.series),
 		"series_index": b.seriesIdx, "isbn": metadata.NormalizeISBN(b.isbn),
 		"subtitle": trim(b.subtitle), "publisher": trim(b.publisher), "pages": b.pages,
-		"cover": b.cover,
+		"cover": b.cover, "published_md": workDate(b.year, b.md),
 	}
 }
 
@@ -601,6 +604,7 @@ func (s *Server) reverifyBook(ctx context.Context, uid, id int64, gkey, cookie, 
 	if cand.PublishedYear != 0 && cand.PublishedYear != year {
 		d = append(d, fieldDiff{Field: "published_year", Stored: st["published_year"], Fresh: cand.PublishedYear})
 	}
+	d = dateDiff(d, "published_md", year, b.md, cand.PublishedYear, cand.PublishedMD)
 	// Genres: candidate capped at 5 (same cap as the covers refetch), compared
 	// as a case-insensitive set after the canonical title-casing.
 	if len(cand.Genres) > 0 {
@@ -741,6 +745,7 @@ func attachBookAlts(diffs []fieldDiff, cands []metadata.BookCandidate) {
 // and the review share too.
 type storedMovie struct {
 	title, director, desc, mediaType, series, poster, fandomWiki string
+	md                                                           string
 	year                                                         int
 	tmdbID, tvdbID, igdbID                                       int64
 	genres                                                       []string
@@ -752,9 +757,9 @@ func (s *Server) readStoredMovie(uid, id int64) (storedMovie, error) {
 	err := s.Store.DB.QueryRow(`
 		SELECT title, COALESCE(director,''), COALESCE(release_year,0), COALESCE(description,''),
 		       COALESCE(media_type,'movie'), COALESCE(series,''), COALESCE(tmdb_id,0), COALESCE(tvdb_id,0),
-		       COALESCE(igdb_id,0), COALESCE(poster_path,''), COALESCE(fandom_wiki,'')
+		       COALESCE(igdb_id,0), COALESCE(poster_path,''), COALESCE(fandom_wiki,''), release_md
 		FROM movies WHERE id = ? AND user_id = ?`, id, uid).
-		Scan(&m.title, &m.director, &m.year, &m.desc, &m.mediaType, &m.series, &m.tmdbID, &m.tvdbID, &m.igdbID, &m.poster, &m.fandomWiki)
+		Scan(&m.title, &m.director, &m.year, &m.desc, &m.mediaType, &m.series, &m.tmdbID, &m.tvdbID, &m.igdbID, &m.poster, &m.fandomWiki, &m.md)
 	if err != nil {
 		return m, err
 	}
@@ -771,7 +776,8 @@ func storedMovieFields(m storedMovie) map[string]any {
 	return map[string]any{
 		"title": trim(m.title), "director": trim(m.director), "description": trim(m.desc),
 		"release_year": m.year, "genres": m.genres, "series": trim(m.series),
-		"poster": m.poster, "tmdb_id": m.tmdbID, "tvdb_id": m.tvdbID, "igdb_id": m.igdbID,
+		"release_md": workDate(m.year, m.md),
+		"poster":     m.poster, "tmdb_id": m.tmdbID, "tvdb_id": m.tvdbID, "igdb_id": m.igdbID,
 	}
 }
 
@@ -875,6 +881,7 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 	if det.ReleaseYear != 0 && det.ReleaseYear != year {
 		d = append(d, fieldDiff{Field: "release_year", Stored: st["release_year"], Fresh: det.ReleaseYear})
 	}
+	d = dateDiff(d, "release_md", year, m.md, det.ReleaseYear, det.ReleaseMD)
 	if len(det.Genres) > 0 {
 		fresh := cappedGenres(det.Genres)
 		if !sameGenreSet(genres, fresh) {
@@ -1472,13 +1479,13 @@ func isUniqueErr(err error) bool {
 var reverifyBookFields = map[string]bool{
 	"title": true, "author": true, "description": true, "published_year": true,
 	"genres": true, "series": true, "series_index": true, "isbn": true, "cover": true,
-	"subtitle": true, "publisher": true, "pages": true,
+	"subtitle": true, "publisher": true, "pages": true, "published_md": true,
 }
 
 var reverifyMovieFields = map[string]bool{
 	"title": true, "director": true, "description": true, "release_year": true,
 	"genres": true, "series": true, "cast": true, "poster": true, "tmdb_id": true, "tvdb_id": true,
-	"igdb_id": true,
+	"igdb_id": true, "release_md": true,
 }
 
 func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[string]json.RawMessage, source string, sources map[string]string) (note string, err error) {
@@ -1531,8 +1538,12 @@ func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[s
 		if !validYear(y) {
 			return "", errors.New("published_year out of range")
 		}
-		cols = append(cols, "published_year = ?")
-		args = append(args, nullableInt(y))
+		cols = append(cols, keepMonthDay("book"), "published_year = ?")
+		args = append(args, nullableInt(y), nullableInt(y))
+	}
+	dateYearSet, dateMD, hasDate, derr := approvedDate(set, "published_md")
+	if derr != nil {
+		return "", derr
 	}
 	// 0061's two strings bind non-nullable, unlike author and series above: their
 	// columns are NOT NULL DEFAULT '', so `nullable()` would send the NULL the
@@ -1602,7 +1613,7 @@ func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[s
 		s.removeCoverFile(newCover)
 		return "", errStoppedItem
 	}
-	if len(cols) == 0 && !hasGenres {
+	if len(cols) == 0 && !hasGenres && !hasDate {
 		s.removeCoverFile(newCover)
 		if note != "" {
 			// The ONLY approved field was the cover and its download failed —
@@ -1620,7 +1631,7 @@ func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[s
 	}
 	defer tx.Rollback()
 	if src := knownBookSource(source); src != "" || len(sources) > 0 {
-		if perr := recordPerField(tx, uid, "book", id, arrived(set, "cover", newCover), sources, knownBookSource, src, ""); perr != nil {
+		if perr := recordPerField(tx, uid, "book", id, arrived(arrived(set, "published_md", ""), "cover", newCover), sources, knownBookSource, src, ""); perr != nil {
 			// Not fatal, for the reason the movie path gives: the fields are the
 			// write, this is the note beside them.
 			olog.Warnf(olog.CodeMetaReverifyApply,
@@ -1645,6 +1656,18 @@ func (s *Server) applyReverifyBook(ctx context.Context, uid, id int64, set map[s
 	} else if !txOwnsRow(tx, "books", uid, id) {
 		s.removeCoverFile(newCover)
 		return "", errors.New("not found")
+	}
+	if hasDate {
+		// After the columns, so the year asked about is the one just written.
+		wrote, ferr := fillWorkDate(tx, uid, "book", id, dateYearSet, dateMD)
+		if ferr != nil {
+			s.removeCoverFile(newCover)
+			olog.Errorf(olog.CodeMetaReverifyApply, "[meta] re-verify book %d date failed: %v", id, ferr)
+			return "", errors.New("write failed")
+		}
+		if !wrote {
+			note = joinNotes(note, dateNotWritten)
+		}
 	}
 	// 0056. Re-verify applies one allowed field at a time and the credit column
 	// is one of them, so the link rows are re-derived from whatever landed —
@@ -1735,8 +1758,12 @@ func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[
 		if !validYear(y) {
 			return "", errors.New("release_year out of range")
 		}
-		cols = append(cols, "release_year = ?")
-		args = append(args, nullableInt(y))
+		cols = append(cols, keepMonthDay("movie"), "release_year = ?")
+		args = append(args, nullableInt(y), nullableInt(y))
+	}
+	dateYearSet, dateMD, hasDate, derr := approvedDate(set, "release_md")
+	if derr != nil {
+		return "", derr
 	}
 	for _, idf := range []string{"tmdb_id", "tvdb_id", "igdb_id"} {
 		if v, present, derr := decodeSet[int64](set, idf); derr != nil {
@@ -1818,7 +1845,7 @@ func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[
 		s.removeCoverFile(newPoster)
 		return "", errStoppedItem
 	}
-	if len(cols) == 0 && !hasGenres {
+	if len(cols) == 0 && !hasGenres && !hasDate {
 		s.removeCoverFile(newPoster)
 		if note != "" {
 			// Poster-only approval whose download failed — degrade to the note.
@@ -1853,6 +1880,18 @@ func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[
 		s.removeCoverFile(newPoster)
 		return "", errors.New("not found")
 	}
+	if hasDate {
+		// After the columns, so the year asked about is the one just written.
+		wrote, ferr := fillWorkDate(tx, uid, "movie", id, dateYearSet, dateMD)
+		if ferr != nil {
+			s.removeCoverFile(newPoster)
+			olog.Errorf(olog.CodeMetaReverifyApply, "[meta] re-verify movie %d date failed: %v", id, ferr)
+			return "", errors.New("write failed")
+		}
+		if !wrote {
+			note = joinNotes(note, dateNotWritten)
+		}
+	}
 	// 0056. Re-verify applies one allowed field at a time and the credit column
 	// is one of them, so the link rows are re-derived from whatever landed —
 	// unconditionally, because whether this call touched the credit is decided
@@ -1882,7 +1921,7 @@ func (s *Server) applyReverifyMovie(ctx context.Context, uid, id int64, set map[
 	// A plan of "" means the row is unpinned or its supplier has no key, in which
 	// case there is nothing true to record and RecordFieldSources returns early.
 	if src, srcID := s.movieFetchPlanFor(tx, uid, id); src != "" {
-		if perr := recordPerField(tx, uid, "movie", id, arrived(set, "poster", newPoster), sources, knownMovieSource, src, srcID); perr != nil {
+		if perr := recordPerField(tx, uid, "movie", id, arrived(arrived(set, "release_md", ""), "poster", newPoster), sources, knownMovieSource, src, srcID); perr != nil {
 			// NOT FATAL. The fields are written; this is the note beside them. A
 			// failed audit line must not undo a re-verify the reader approved.
 			olog.Warnf(olog.CodeMetaReverifyApply,

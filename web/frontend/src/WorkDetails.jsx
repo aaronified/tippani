@@ -57,7 +57,6 @@ import {
   IconUsers,
   InfoDot,
   formatYear,
-  yearInputValue,
   InlineField,
   MonoLabel,
   Placeholder,
@@ -72,7 +71,7 @@ import {
   FormModal,
   IconOpen,
 } from './ui.jsx'
-import { DateField, WORK_YEAR, readDate } from './dateField.jsx'
+import { DateField, WORK_YEAR, formatWorkDate, readWorkDate, workDateInput } from './dateField.jsx'
 
 // ---- field specs -----------------------------------------------------------
 // One row per stored field. `kind` picks the editor and the coercion on save:
@@ -154,7 +153,7 @@ const BOOK_FIELDS = [
   },
   { key: 'description', get label() { return t('common.field.description.label') }, kind: 'long', sheet: true },
   { key: 'genres', get label() { return t('common.field.genres.label') }, kind: 'tokens', sheet: true },
-  { key: 'published_year', get label() { return t('common.field.year.label') }, kind: 'year', circaKey: 'published_circa' },
+  { key: 'published_year', get label() { return t('common.field.year.label') }, kind: 'year', circaKey: 'published_circa', mdKey: 'published_md' },
   // 0073 — WHICH TEXT LEADS ON THIS WORK'S CARDS, and it outranks the reader's
   // per-language table and their master slider. The owner's spec: "the work
   // controls will supercede the metadata controls."
@@ -389,7 +388,7 @@ export const MOVIE_FIELDS = [
     kind: 'mediaType',
     get hint() { return t('film.field.media-type.info') },
   },
-  { key: 'release_year', half: true, get label() { return t('common.field.year.label') }, kind: 'year', circaKey: 'release_circa' },
+  { key: 'release_year', half: true, get label() { return t('common.field.year.label') }, kind: 'year', circaKey: 'release_circa', mdKey: 'release_md' },
   // 0073 — WHICH TEXT LEADS ON THIS WORK'S CARDS, and it outranks the reader's
   // per-language table and their master slider. The owner's spec: "the work
   // controls will supercede the metadata controls."
@@ -573,7 +572,7 @@ export function fullState(kind, it) {
 
 // yearRefusal — why a year cannot be saved, or ''. An impossible year is said,
 // never written as no year at all.
-const yearRefusal = (spec, draft) => (spec.kind === 'year' ? readDate(draft, WORK_YEAR).error || '' : '')
+const yearRefusal = (spec, draft) => (spec.kind === 'year' ? readWorkDate(draft).error || '' : '')
 
 // coerce turns an editor's draft into what the API stores for that field kind.
 function coerce(spec, draft) {
@@ -584,10 +583,10 @@ function coerce(spec, draft) {
   if (spec.kind === 'order') return String(draft || '')
   if (spec.kind === 'year') {
     // The phrase the date field holds ("c. 380 BCE"): a BCE year is negative and
-    // the estimate is its own column. A phrase that is no year never gets here —
-    // yearRefusal stops the save.
-    const { year, circa } = readDate(draft, WORK_YEAR)
-    return spec.circaKey ? { [spec.key]: year, [spec.circaKey]: circa } : year
+    // the estimate is its own column, and so are the month and day. A phrase that
+    // is no date never gets here — yearRefusal stops the save.
+    const { year, md, circa } = readWorkDate(draft)
+    return { [spec.key]: year, [spec.circaKey]: circa, [spec.mdKey]: md }
   }
   if (spec.kind === 'number') return Number(String(draft).trim()) || 0
   // A COUNT IS NOT A NUMBER, and the difference is a 400 the reader cannot read.
@@ -615,7 +614,7 @@ function resting(spec, it) {
   // unset — see the row's own `display` prop, which is where the word belongs.
   if (spec.kind === 'order') return v == null ? '' : String(v)
   // The editable phrase, not the printed one: the row prints it with formatYear.
-  if (spec.kind === 'year') return yearInputValue(v, spec.circaKey ? it?.[spec.circaKey] : false)
+  if (spec.kind === 'year') return workDateInput(v, it?.[spec.mdKey], it?.[spec.circaKey])
   if (spec.kind === 'number' || spec.kind === 'count' || spec.kind === 'id') return v ? String(v) : ''
   return v == null ? '' : String(v)
 }
@@ -810,6 +809,7 @@ export function WorkDetails({ onClose, kind, item: seed, onChanged, onDelete, st
       author: c.author || '',
       isbn: c.isbn13 || '',
       published_year: c.published_year || 0,
+      published_md: c.published_md || '',
       series: c.series || '',
       series_index: c.series_index || 0,
       genres: c.genres || [],
@@ -828,6 +828,7 @@ export function WorkDetails({ onClose, kind, item: seed, onChanged, onDelete, st
     const cand = {
       title: c.title || '',
       release_year: c.release_year || 0,
+      release_md: c.release_md || '',
       description: c.overview || '',
       media_type: c.media_type || item.media_type || 'movie',
     }
@@ -863,18 +864,27 @@ export function WorkDetails({ onClose, kind, item: seed, onChanged, onDelete, st
       const next = cand[spec.key]
       if (blank(next, spec.kind)) continue
       const current = item[spec.key]
-      const same = Array.isArray(next)
+      let same = Array.isArray(next)
         ? JSON.stringify([...next].sort()) === JSON.stringify([...(current || [])].sort())
         : String(next ?? '') === String(current ?? '')
+      // THE DATE IS ONE ROW, year and day together. A day is offered with a new
+      // year, or into the same year where the work has none: never over a day
+      // the reader already has.
+      const day = spec.mdKey
+        ? { md: cand[spec.mdKey] || '', currentText: formatWorkDate(current, item[spec.mdKey]), nextText: formatWorkDate(next, cand[spec.mdKey]) }
+        : null
+      const fillsDay = same && !!day?.md && !item[spec.mdKey]
+      if (fillsDay) same = false
       if (same) continue
       rows.push({
+        ...day,
         key: spec.key,
         label: labelFor(spec, mediaType),
         spec,
         current,
         next,
         // Fill a blank without asking twice; never pre-tick an overwrite.
-        take: blank(current, spec.kind),
+        take: fillsDay || blank(current, spec.kind),
       })
     }
     const currentArt = item.cover_path || item.poster_path
@@ -904,6 +914,7 @@ export function WorkDetails({ onClose, kind, item: seed, onChanged, onDelete, st
       // taking a poster here quietly saves a worse image than the search would.
       if (r.key === '__cover') patch[kind === 'book' ? 'cover_url' : 'poster_url'] = kind === 'book' ? r.next : hiResPoster(r.next)
       else patch[r.key] = r.next
+      if (r.spec?.mdKey && r.md) patch[r.spec.mdKey] = r.md
     }
     // EACH TAKEN FIELD IS CREDITED TO ITS SUPPLIER. Without this the save was an
     // edit like any other and the server recorded every field as the reader's:
@@ -1916,7 +1927,7 @@ function FieldList({ kind, item, stack, specs, creditSpecs, mediaType, busy, gen
                 />
               ) : undefined}
               display={
-                spec.kind === 'year' ? formatYear(item[spec.key], spec.circaKey ? item[spec.circaKey] : false)
+                spec.kind === 'year' ? formatWorkDate(item[spec.key], item[spec.mdKey], item[spec.circaKey])
                 : creditNames.length ? (
                   <span className="cred-line">
                     {creditNames.map((n) => {
@@ -2236,9 +2247,9 @@ export function MergeScreen({ kind, rows, candidate, busy, onBack, onApply, onRe
                     {/* blank(), not a truthiness test: an unset year is 0, and
                         "0" is not what "you have nothing here" looks like. */}
                     <span className="merge-old">
-                      {blank(r.current, r.spec?.kind) ? t('common.work.merge.blank.label') : fmtVal(r.current)}
+                      {blank(r.current, r.spec?.kind) ? t('common.work.merge.blank.label') : r.currentText || fmtVal(r.current)}
                     </span>
-                    <span className="merge-new">{fmtVal(r.next)}</span>
+                    <span className="merge-new">{r.nextText || fmtVal(r.next)}</span>
                   </>
                 )}
               </span>

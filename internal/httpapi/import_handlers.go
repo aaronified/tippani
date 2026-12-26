@@ -565,6 +565,11 @@ func upsertImportBook(tx *sql.Tx, uid int64, b importer.Book, seps metadata.Cred
 			circa, nullableInt(year), id); err != nil {
 			return 0, false, err
 		}
+		// The file's month and day, where its year is the one the row now keeps
+		// and the row has none (ADR-0993).
+		if _, err := fillWorkDate(tx, uid, "book", id, year, b.MD); err != nil {
+			return 0, false, err
+		}
 		if err := recordFilled(tx, uid, "book", id, before, store.SourceImport, "", nil); err != nil {
 			return 0, false, err
 		}
@@ -597,6 +602,9 @@ func upsertImportBook(tx *sql.Tx, uid int64, b importer.Book, seps metadata.Cred
 		b.Subtitle, b.Publisher, b.Pages, b.Links, // and 0061's and 0062's
 		nullable(isbn), nullable(b.ASIN),
 		nullable(b.Series), nullableFloat(b.SeriesIndex), nullableInt(year), circa); err != nil {
+		return 0, false, err
+	}
+	if _, err := fillWorkDate(tx, uid, "book", id, year, b.MD); err != nil {
 		return 0, false, err
 	}
 	if err := recordFilled(tx, uid, "book", id, nil, store.SourceImport, "", nil); err != nil {

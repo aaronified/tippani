@@ -1453,6 +1453,9 @@ export function BookRow({ book, checked, onCheck, open, onToggleLookup, onOpen, 
       isbn: c.isbn13 || b.isbn || '',
       description: c.description || b.description || '',
       published_year: c.published_year || b.published_year || 0,
+      // The match's month and day, with a new year or into one with none. Left
+      // out, the server keeps what the book has while its year stands.
+      published_md: c.published_md && (c.published_year !== b.published_year || !b.published_md) ? c.published_md : undefined,
       // take genres/series from the candidate when it has them (the whole point
       // of applying a match), else keep the book's existing values
       genres: (c.genres && c.genres.length ? c.genres : b.genres) || [],

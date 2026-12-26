@@ -73,6 +73,7 @@ func FetchGoogleVolume(ctx context.Context, id, key string) (*BookCandidate, err
 		ISBN13:        isbn13,
 		Description:   vi.Description,
 		PublishedYear: leadingYear(vi.PublishedDate),
+		PublishedMD:   MonthDay(vi.PublishedDate, leadingYear(vi.PublishedDate)),
 		Genres:        vi.Categories,
 		CoverURL:      bestGoogleCover(vi.ImageLinks),
 		Series:        gName,

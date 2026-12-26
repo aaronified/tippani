@@ -54,18 +54,22 @@ type bookReq struct {
 	// copy of a title is legitimate (another edition), but it is a decision, not a side effect.
 	ConfirmNew bool `json:"confirm_new"`
 
-	TextOrder      string   `json:"text_order"`
-	Description    string   `json:"description"`
-	PublishedYear  int      `json:"published_year"`
-	PublishedCirca bool     `json:"published_circa"`
-	Genres         []string `json:"genres"`
-	Series         string   `json:"series"`
-	SeriesIndex    float64  `json:"series_index"`
-	Favorite       bool     `json:"favorite"`
-	CoverURL       string   `json:"cover_url"`
-	ClearCover     bool     `json:"clear_cover"` // update: drop the current cover
-	Source         string   `json:"source"`
-	SourceID       string   `json:"source_id"`
+	TextOrder      string `json:"text_order"`
+	Description    string `json:"description"`
+	PublishedYear  int    `json:"published_year"`
+	PublishedCirca bool   `json:"published_circa"`
+	// PublishedMD is the month and day of PublishedYear: "", "MM" or "MM-DD"
+	// (0113). A pointer on the supplier ids' contract below: nil means the body
+	// did not mention it, and it is then kept while the year is the same year.
+	PublishedMD *string  `json:"published_md"`
+	Genres      []string `json:"genres"`
+	Series      string   `json:"series"`
+	SeriesIndex float64  `json:"series_index"`
+	Favorite    bool     `json:"favorite"`
+	CoverURL    string   `json:"cover_url"`
+	ClearCover  bool     `json:"clear_cover"` // update: drop the current cover
+	Source      string   `json:"source"`
+	SourceID    string   `json:"source_id"`
 	// Sources credits fields to the supplier they were taken from, field by
 	// field (a merge can take two suppliers' fields at once): the wire the
 	// re-verify apply carries. Validated per field; only a field this save
@@ -135,6 +139,11 @@ func (b *bookReq) validate() string {
 	}
 	if !validYear(b.PublishedYear) {
 		return "published_year must be between 4000 BCE and 3000 CE"
+	}
+	if b.PublishedMD != nil {
+		if msg := normalizeWorkMD("published_md", b.PublishedYear, b.PublishedMD); msg != "" {
+			return msg
+		}
 	}
 	// 100 each, the cap utteranceReq.Language already uses — same kind of value,
 	// same box, and long enough for "Scottish Gaelic" twice over.
@@ -206,6 +215,8 @@ type bookDetail struct {
 	Description    string `json:"description"`
 	PublishedYear  int    `json:"published_year"`
 	PublishedCirca bool   `json:"published_circa"`
+	// "MM" or "MM-DD" of the year above, "" when only the year is known (0113).
+	PublishedMD string `json:"published_md"`
 	// DETAIL ONLY, and absent from the list row on purpose — the same call
 	// Translator and Editor made above, for the same reason: the library board draws
 	// a cover, a title and a progress bar, and a language on every row would be a
@@ -259,7 +270,8 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 		       COALESCE(series, ''), COALESCE(series_index, 0), favorite, status, progress,
 		       pos_unit, pos, pos_total, created_at, text_order, audio_status, audio_progress,
 		       (SELECT count(*) FROM annotations a WHERE a.book_id = books.id),
-		       (SELECT count(*) FROM annotations a WHERE a.book_id = books.id AND a.favorite = 1)
+		       (SELECT count(*) FROM annotations a WHERE a.book_id = books.id AND a.favorite = 1),
+		       published_md
 		FROM books WHERE id = ? AND user_id = ?`, id, uid).
 		Scan(&b.ID, &b.Title, &b.Author, &b.Translator, &b.Editor, &b.ISBN, &b.ASIN,
 			&b.Description, &b.PublishedYear, &b.PublishedCirca,
@@ -268,7 +280,7 @@ func (s *Server) fetchBook(uid, id int64) (*bookDetail, error) {
 			&b.GoogleID, &b.OpenLibraryID, &b.CoverPath,
 			&b.Series, &b.SeriesIndex, &b.Favorite, &b.Status, &b.Progress,
 			&b.Unit, &b.Pos, &b.PosTotal, &b.CreatedAt, &b.TextOrder, &b.AudioStatus, &b.AudioProgress,
-			&b.AnnotationCount, &b.FavouriteCount)
+			&b.AnnotationCount, &b.FavouriteCount, &b.PublishedMD)
 	if err != nil {
 		return nil, err
 	}
@@ -442,8 +454,8 @@ func (s *Server) insertBook(ctx context.Context, uid int64, req *bookReq, raw []
 		INSERT INTO books (id, updated_at, user_id, title, author, translator, editor, isbn, asin, cover_path,
 		                   description, published_year, published_circa, language, orig_language,
 		                   google_id, openlibrary_id, source_metadata,
-		                   series, series_index, favorite, subtitle, publisher, pages, links, text_order)
-		VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+		                   series, series_index, favorite, subtitle, publisher, pages, links, text_order, published_md)
+		VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
 		id, uid, req.Title, nullable(req.Author), req.Translator, req.Editor, nullable(req.ISBN), nullable(req.ASIN),
 		nullable(coverPath), nullable(req.Description), nullableInt(req.PublishedYear), req.PublishedCirca,
 		// Plain strings — NOT NULL DEFAULT '' (0047), so nullable("") would be the
@@ -453,7 +465,7 @@ func (s *Server) insertBook(ctx context.Context, uid int64, req *bookReq, raw []
 		nullable(req.Series), nullableFloat(req.SeriesIndex), req.Favorite,
 		// 0061's three, plain values on NOT NULL DEFAULT columns like the languages
 		// above them.
-		req.Subtitle, req.Publisher, req.Pages, req.Links, req.TextOrder)
+		req.Subtitle, req.Publisher, req.Pages, req.Links, req.TextOrder, strOrEmpty(req.PublishedMD))
 	if err != nil {
 		s.removeCoverFile(coverPath)
 		return 0, fmt.Errorf("insert book: %w", err)
@@ -508,19 +520,21 @@ func (s *Server) insertBook(ctx context.Context, uid int64, req *bookReq, raw []
 // function (bookListRows), because GET /sync/changes sends the same row for a book
 // that changed (ADR-0950): two copies of a list row are two shapes that drift.
 type bookListItem struct {
-	ID             int64    `json:"id"`
-	Title          string   `json:"title"`
-	Author         string   `json:"author"`
-	ISBN           string   `json:"isbn"`
-	PublishedYear  int      `json:"published_year"`
-	PublishedCirca bool     `json:"published_circa"`
-	CoverPath      string   `json:"cover_path"`
-	Genres         []string `json:"genres"`
-	Series         string   `json:"series"`
-	SeriesIndex    float64  `json:"series_index"`
-	Favorite       bool     `json:"favorite"`
-	Status         string   `json:"status"`   // "" | reading | paused | abandoned | completed
-	Progress       int      `json:"progress"` // 0-100; fills the status bar under the cover
+	ID             int64  `json:"id"`
+	Title          string `json:"title"`
+	Author         string `json:"author"`
+	ISBN           string `json:"isbn"`
+	PublishedYear  int    `json:"published_year"`
+	PublishedCirca bool   `json:"published_circa"`
+	// "MM" or "MM-DD" of the year above, "" when only the year is known (0113).
+	PublishedMD string   `json:"published_md"`
+	CoverPath   string   `json:"cover_path"`
+	Genres      []string `json:"genres"`
+	Series      string   `json:"series"`
+	SeriesIndex float64  `json:"series_index"`
+	Favorite    bool     `json:"favorite"`
+	Status      string   `json:"status"`   // "" | reading | paused | abandoned | completed
+	Progress    int      `json:"progress"` // 0-100; fills the status bar under the cover
 	// The audiobook's state (0095). read_count and last_read_at below stay the
 	// text form's.
 	AudioStatus   string `json:"audio_status"`
@@ -677,7 +691,7 @@ func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any)
 		          AND EXISTS (SELECT 1 FROM annotation_tags at WHERE at.annotation_id = a.id)),
 		       (SELECT count(*) FROM annotations a WHERE a.book_id = b.id
 		          AND a.note IS NOT NULL AND TRIM(a.note) <> ''),
-		       b.review_excluded
+		       b.review_excluded, b.published_md
 		FROM books b WHERE b.user_id = ?` + onlyClause + tail
 	args := append(append([]any{uid}, onlyArgs...), targs...)
 	rows, err := s.Store.DB.Query(q, args...)
@@ -692,7 +706,7 @@ func (s *Server) bookListRows(uid int64, only []int64, tail string, targs []any)
 			&it.PublishedYear, &it.PublishedCirca, &it.CoverPath, &it.Series, &it.SeriesIndex,
 			&it.Favorite, &it.Status, &it.Progress, &it.AudioStatus, &it.AudioProgress, &it.AnnotationCount, &it.FavouriteCount,
 			&it.TaggedCount, &it.NotedCount,
-			&it.ReviewExcluded); err != nil {
+			&it.ReviewExcluded, &it.PublishedMD); err != nil {
 			olog.Warnf(olog.CodeBookRowScan, "[book] list book row scan failed: %v", err)
 			continue
 		}
@@ -891,6 +905,7 @@ func (s *Server) handleUpdateBook(w http.ResponseWriter, r *http.Request) {
 	var was struct {
 		title, author, description, isbn, series sql.NullString
 		publishedYear                            sql.NullInt64
+		publishedMD                              string
 		// Plain, not Null: 0061's three are NOT NULL DEFAULT, so a pointer here
 		// would be describing a state the column cannot be in.
 		subtitle, publisher, links string
@@ -898,10 +913,11 @@ func (s *Server) handleUpdateBook(w http.ResponseWriter, r *http.Request) {
 		seriesIndex                sql.NullFloat64
 	}
 	if err := tx.QueryRow(`
-		SELECT title, author, description, isbn, series, published_year, subtitle, publisher, pages, links, series_index
+		SELECT title, author, description, isbn, series, published_year, subtitle, publisher, pages, links, series_index,
+		       published_md
 		  FROM books WHERE id = ? AND user_id = ?`, id, uid).
 		Scan(&was.title, &was.author, &was.description, &was.isbn, &was.series, &was.publishedYear,
-			&was.subtitle, &was.publisher, &was.pages, &was.links, &was.seriesIndex); err != nil && err != sql.ErrNoRows {
+			&was.subtitle, &was.publisher, &was.pages, &was.links, &was.seriesIndex, &was.publishedMD); err != nil && err != sql.ErrNoRows {
 		failErr("update book", err)
 		return
 	}
@@ -910,18 +926,24 @@ func (s *Server) handleUpdateBook(w http.ResponseWriter, r *http.Request) {
 		failErr("update book", err)
 		return
 	}
+	// The month and day a body says nothing of stay while the year is the same
+	// year, and go with it when it changes.
+	md := strOrEmpty(req.PublishedMD)
+	if req.PublishedMD == nil && int(was.publishedYear.Int64) == req.PublishedYear {
+		md = was.publishedMD
+	}
 	res, err := tx.Exec(`
 		UPDATE books SET title = ?, author = ?, translator = ?, editor = ?, isbn = ?, asin = ?,
 		                 description = ?, published_year = ?, published_circa = ?,
 		                 language = ?, orig_language = ?,
 		                 subtitle = ?, publisher = ?, pages = ?, links = ?,
-		                 series = ?, series_index = ?, favorite = ?, text_order = ?, updated_at = datetime('now')
+		                 series = ?, series_index = ?, favorite = ?, text_order = ?, published_md = ?, updated_at = datetime('now')
 		WHERE id = ? AND user_id = ?`,
 		req.Title, nullable(req.Author), req.Translator, req.Editor, nullable(req.ISBN), nullable(req.ASIN),
 		nullable(req.Description), nullableInt(req.PublishedYear), req.PublishedCirca,
 		req.Language, req.OrigLanguage, // plain strings, see the create path
 		req.Subtitle, req.Publisher, req.Pages, req.Links,
-		nullable(req.Series), nullableFloat(req.SeriesIndex), req.Favorite, req.TextOrder, id, uid)
+		nullable(req.Series), nullableFloat(req.SeriesIndex), req.Favorite, req.TextOrder, md, id, uid)
 	if err != nil {
 		failErr("update book", err)
 		return
@@ -971,7 +993,9 @@ func (s *Server) handleUpdateBook(w http.ResponseWriter, r *http.Request) {
 		{"description", was.description.String, req.Description},
 		{"isbn", was.isbn.String, req.ISBN},
 		{"series", was.series.String, req.Series},
-		{"published_year", wasYear, nowYear},
+		// The month and day are part of the one publication date, so changing
+		// them is an edit of it.
+		{"published_year", wasYear + " " + was.publishedMD, nowYear + " " + md},
 		{"subtitle", was.subtitle, req.Subtitle},
 		{"publisher", was.publisher, req.Publisher},
 		{"pages", itoaZeroBlank(was.pages), itoaZeroBlank(req.Pages)},

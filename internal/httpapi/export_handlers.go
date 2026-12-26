@@ -292,6 +292,7 @@ func (s *Server) renderBookExport(b *bookDetail) (string, error) {
 		kv{"isbn", b.ISBN},
 		kv{"year", zeroBlank(b.PublishedYear)},
 		kv{"year_circa", circaFrontmatter(b.PublishedYear, b.PublishedCirca)},
+		kv{"month_day", b.PublishedMD}, // empty, and so no line, when only the year is known
 		kv{"genres", strings.Join(b.Genres, ", ")},
 		kv{"series", seriesFrontmatter(b.Series, b.SeriesIndex)},
 		// A BOOK FILE NOW SAYS THAT IT IS A BOOK, unconditionally and in the same
@@ -430,6 +431,7 @@ func (s *Server) renderMovieExport(m *movieDetail) (string, error) {
 		kv{"links", linksFrontmatter(m.Links)},
 		kv{"year", zeroBlank(m.ReleaseYear)},
 		kv{"year_circa", circaFrontmatter(m.ReleaseYear, m.ReleaseCirca)},
+		kv{"month_day", m.ReleaseMD},
 		kv{"genres", strings.Join(m.Genres, ", ")},
 		kv{"collection", seriesFrontmatter(m.Series, m.SeriesIndex)},
 		kv{"type", mediaTypeLine(m.MediaType)}, // always present: it is what routes the re-import

@@ -69,7 +69,11 @@ func bulkSetBooks(tx *sql.Tx, col string, val any, ids []int64, uid int64, seps 
 		args = append(args, id)
 	}
 	args = append(args, uid)
-	if _, err := tx.Exec(`UPDATE books SET `+col+` = ?, updated_at = datetime('now') WHERE id IN (`+inClause(len(ids))+`) AND user_id = ?`, args...); err != nil {
+	set := col + ` = ?`
+	if col == "published_year" { // a new year drops the old year's month and day
+		set, args = keepMonthDay("book")+", "+set, append([]any{val}, args...)
+	}
+	if _, err := tx.Exec(`UPDATE books SET `+set+`, updated_at = datetime('now') WHERE id IN (`+inClause(len(ids))+`) AND user_id = ?`, args...); err != nil {
 		return err
 	}
 	if !bookCreditColumn[col] {

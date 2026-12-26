@@ -15,11 +15,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A date is picked on wheels.** The picker behind every date field has a wheel each for Day,
+  Month, Century, Decade and Year, turned by thumb, mouse or arrow keys, with the date written
+  out above them and nothing changed until you press Use. A dash on Day or Month keeps only the
+  month or the year, and there is no year 0.
+
 - **Every date is typed into the same field.** It takes digits and date dividers only, day first
-  (1890, 03/1890, 04/03/1890), has a calendar that goes before the common era, and has CE/BCE
+  (1890, 03/1890, 04/03/1890), has a picker that goes before the common era, and has CE/BCE
   and Circa switches beside it where they can be kept. A date that cannot exist says why and is
   not saved. Quote dates, Born and Died, a work's year, read dates, an anthology's saved-between
   range and the lookup year boxes all use it.
+
+### Added
+
+- **A work can carry a full date.** A book, film, show or game can keep a month and day beside
+  its year, such as a first publication date. Lookups fill it where the source gives one and
+  only for the year the work has, never over a date you entered. Markdown export and import
+  carry it as `month_day`.
 
 ## [3.24.0] - 2026-12-26
 

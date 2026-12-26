@@ -21,6 +21,7 @@ package httpapi
 import (
 	"database/sql"
 	"errors"
+	"strings"
 
 	"tippani/internal/ebook"
 	"tippani/internal/metadata"
@@ -69,6 +70,7 @@ func candidateFromEPUB(m ebook.Meta) *metadata.BookCandidate {
 		Author:        m.Creator,
 		Description:   m.Description,
 		PublishedYear: m.Year,
+		PublishedMD:   ebookMonthDay(m.Date, m.Year),
 		Genres:        m.Subjects,
 		Series:        m.Series,
 		SeriesIndex:   m.SeriesIndex,
@@ -104,8 +106,10 @@ func fillFromEPUB(c, ep *metadata.BookCandidate) {
 		credit("description")
 	}
 	if c.PublishedYear == 0 && ep.PublishedYear != 0 {
-		c.PublishedYear = ep.PublishedYear
+		c.PublishedYear, c.PublishedMD = ep.PublishedYear, ep.PublishedMD
 		credit("published_year")
+	} else if c.PublishedMD == "" && c.PublishedYear == ep.PublishedYear {
+		c.PublishedMD = ep.PublishedMD
 	}
 	if len(c.Genres) == 0 && len(ep.Genres) > 0 {
 		c.Genres = ep.Genres
@@ -127,4 +131,21 @@ func fillFromEPUB(c, ep *metadata.BookCandidate) {
 		c.ISBN13 = ep.ISBN13
 		credit("isbn")
 	}
+}
+
+// ebookMonthDay is the month and day an ebook's own date gives for year.
+//
+// TWO ANSWERS FROM A FILE ARE NOT BELIEVED, because the tools that write ebooks
+// make them up. Calibre keeps a full timestamp for every book and puts 1 January
+// where only the year was known, so that day says nothing. And a timestamp with a
+// real time of day is usually a local midnight written in another zone, which
+// moves the day by one.
+func ebookMonthDay(date string, year int) string {
+	if _, at, ok := strings.Cut(strings.TrimSpace(date), "T"); ok && !strings.HasPrefix(at, "00:00:00") {
+		return ""
+	}
+	if md := metadata.MonthDay(date, year); md != "01-01" {
+		return md
+	}
+	return ""
 }

@@ -149,8 +149,11 @@ type MovieCandidate struct {
 	TMDBID      int64  `json:"tmdb_id"`
 	Title       string `json:"title"`
 	ReleaseYear int    `json:"release_year"`
-	Overview    string `json:"overview"`
-	PosterURL   string `json:"poster_url"` // thumbnail for the lookup picker; "" when the hit has no art
+	// ReleaseMD is the month and day of ReleaseYear, "MM" or "MM-DD", "" when
+	// the supplier gave only a year (ADR-0993).
+	ReleaseMD string `json:"release_md,omitempty"`
+	Overview  string `json:"overview"`
+	PosterURL string `json:"poster_url"` // thumbnail for the lookup picker; "" when the hit has no art
 }
 
 type MovieDetails struct {
@@ -187,6 +190,7 @@ type MovieDetails struct {
 	// logo here, because it gets no people row — see 0042.
 	StudioLogoURL string
 	ReleaseYear   int
+	ReleaseMD     string // month and day of ReleaseYear, "" | "MM" | "MM-DD"
 	Overview      string
 	Genres        []string
 	Series        string       // franchise/collection name, where the source has it
@@ -216,6 +220,7 @@ func (d *MovieDetails) Candidate() MovieCandidate {
 		TMDBID:      d.TMDBID,
 		Title:       d.Title,
 		ReleaseYear: d.ReleaseYear,
+		ReleaseMD:   d.ReleaseMD,
 		Overview:    d.Overview,
 		PosterURL:   poster,
 	}
@@ -289,6 +294,7 @@ func (t *TMDB) Search(ctx context.Context, query string, year int) ([]MovieCandi
 			TMDBID:      m.ID,
 			Title:       m.Title,
 			ReleaseYear: leadingYear(m.ReleaseDate),
+			ReleaseMD:   MonthDay(m.ReleaseDate, leadingYear(m.ReleaseDate)),
 			Overview:    m.Overview,
 			PosterURL:   tmdbPoster(m.PosterPath),
 		})
@@ -340,6 +346,7 @@ func (t *TMDB) SearchTV(ctx context.Context, query string, year int) ([]MovieCan
 			TMDBID:      m.ID,
 			Title:       m.Name,
 			ReleaseYear: leadingYear(m.FirstAirDate),
+			ReleaseMD:   MonthDay(m.FirstAirDate, leadingYear(m.FirstAirDate)),
 			Overview:    m.Overview,
 			PosterURL:   tmdbPoster(m.PosterPath),
 		})
@@ -414,6 +421,7 @@ func (t *TMDB) Details(ctx context.Context, id int64) (*MovieDetails, error) {
 		Title:       r.Title,
 		Overview:    r.Overview,
 		ReleaseYear: leadingYear(r.ReleaseDate),
+		ReleaseMD:   MonthDay(r.ReleaseDate, leadingYear(r.ReleaseDate)),
 		IMDbID:      firstNonEmpty(r.IMDbID, r.ExternalIDs.IMDbID),
 		Raw:         body,
 	}
@@ -498,6 +506,7 @@ func (t *TMDB) DetailsTV(ctx context.Context, id int64) (*MovieDetails, error) {
 		Title:       r.Name,
 		Overview:    r.Overview,
 		ReleaseYear: leadingYear(r.FirstAirDate),
+		ReleaseMD:   MonthDay(r.FirstAirDate, leadingYear(r.FirstAirDate)),
 		IMDbID:      r.ExternalIDs.IMDbID,
 		Raw:         body,
 	}

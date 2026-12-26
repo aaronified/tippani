@@ -824,7 +824,11 @@ func (s *Server) handleBulkUpdateMovies(w http.ResponseWriter, r *http.Request) 
 			a = append(a, id)
 		}
 		a = append(a, uid)
-		_, err := tx.Exec(`UPDATE movies SET `+col+` = ?, updated_at = datetime('now') WHERE id IN (`+inClause(len(owned))+`) AND user_id = ?`, a...)
+		clause := col + ` = ?`
+		if col == "release_year" { // a new year drops the old year's month and day
+			clause, a = keepMonthDay("movie")+", "+clause, append([]any{val}, a...)
+		}
+		_, err := tx.Exec(`UPDATE movies SET `+clause+`, updated_at = datetime('now') WHERE id IN (`+inClause(len(owned))+`) AND user_id = ?`, a...)
 		return err
 	}
 	if req.Director != nil {

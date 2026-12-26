@@ -29,17 +29,20 @@ const maxBookCandidates = 12
 var ErrQuota = errors.New("google books daily quota exceeded (429)")
 
 type BookCandidate struct {
-	Source        string   `json:"source"` // "google" | "openlibrary"
-	SourceID      string   `json:"source_id"`
-	Title         string   `json:"title"`
-	Author        string   `json:"author"`
-	ISBN13        string   `json:"isbn13"`
-	Description   string   `json:"description"`
-	PublishedYear int      `json:"published_year"`
-	Genres        []string `json:"genres"`
-	CoverURL      string   `json:"cover_url"`
-	Series        string   `json:"series"`       // franchise/series name, where the source has it
-	SeriesIndex   float64  `json:"series_index"` // position within the series (0 = unknown)
+	Source        string `json:"source"` // "google" | "openlibrary"
+	SourceID      string `json:"source_id"`
+	Title         string `json:"title"`
+	Author        string `json:"author"`
+	ISBN13        string `json:"isbn13"`
+	Description   string `json:"description"`
+	PublishedYear int    `json:"published_year"`
+	// PublishedMD is the month and day of PublishedYear, "MM" or "MM-DD", to the
+	// precision the supplier gave and "" when it gave only a year (ADR-0993).
+	PublishedMD string   `json:"published_md,omitempty"`
+	Genres      []string `json:"genres"`
+	CoverURL    string   `json:"cover_url"`
+	Series      string   `json:"series"`       // franchise/series name, where the source has it
+	SeriesIndex float64  `json:"series_index"` // position within the series (0 = unknown)
 	// 0061. All three have been in both providers' replies since the beginning
 	// and were parsed by neither: Google carries `subtitle`, `publisher` and
 	// `pageCount`; Open Library's search doc carries `subtitle`, `publisher` and
@@ -253,28 +256,50 @@ func adoptFirstPublished(cands []BookCandidate, sameWork bool) {
 		}
 		return best
 	}
+	// THE MONTH AND DAY GO WITH THE YEAR THEY CAME WITH. A candidate given an
+	// earlier year loses its own and takes what somebody in the group said about
+	// that year, or nothing.
+	adopt := func(i, y int, md string) {
+		if cands[i].PublishedYear != y {
+			cands[i].PublishedYear, cands[i].PublishedMD = y, md
+			return
+		}
+		cands[i].PublishedMD = betterMonthDay(cands[i].PublishedMD, md)
+	}
+	mdFor := func(y int, group []BookCandidate) string {
+		md := ""
+		for _, c := range group {
+			if c.PublishedYear == y {
+				md = betterMonthDay(md, c.PublishedMD)
+			}
+		}
+		return md
+	}
 	if sameWork {
 		years := make([]int, 0, len(cands))
 		for _, c := range cands {
 			years = append(years, c.PublishedYear)
 		}
 		if y := earliest(years); y != 0 {
+			md := mdFor(y, cands)
 			for i := range cands {
-				cands[i].PublishedYear = y
+				adopt(i, y, md)
 			}
 		}
 		return
 	}
 	for i := range cands {
 		group := []int{cands[i].PublishedYear}
+		same := []BookCandidate{cands[i]}
 		for j := range cands {
 			if i != j && normalizeWork(cands[i].Title) == normalizeWork(cands[j].Title) &&
 				sharesAuthorToken(cands[i].Author, cands[j].Author) {
 				group = append(group, cands[j].PublishedYear)
+				same = append(same, cands[j])
 			}
 		}
 		if y := earliest(group); y != 0 {
-			cands[i].PublishedYear = y
+			adopt(i, y, mdFor(y, same))
 		}
 	}
 }
@@ -345,7 +370,9 @@ func mergeSameBook(cands []BookCandidate) []BookCandidate {
 	out := cands[0]
 	for _, c := range cands[1:] {
 		if c.PublishedYear != 0 && (out.PublishedYear == 0 || c.PublishedYear < out.PublishedYear) {
-			out.PublishedYear = c.PublishedYear
+			out.PublishedYear, out.PublishedMD = c.PublishedYear, c.PublishedMD
+		} else if c.PublishedYear == out.PublishedYear {
+			out.PublishedMD = betterMonthDay(out.PublishedMD, c.PublishedMD)
 		}
 		if len(c.Description) > len(out.Description) {
 			out.Description = c.Description
@@ -580,6 +607,7 @@ func searchGoogle(ctx context.Context, q, key string) ([]BookCandidate, error) {
 			ISBN13:        isbn13,
 			Description:   vi.Description,
 			PublishedYear: leadingYear(vi.PublishedDate),
+			PublishedMD:   MonthDay(vi.PublishedDate, leadingYear(vi.PublishedDate)),
 			// The subtitle is NOT dropped where deriveSeriesFromTitle read a series
 			// out of it: "Reaper's Gale: Malazan Book of the Fallen 7" is both the
 			// series and the edition's subtitle line, and which of the two a reader

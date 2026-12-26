@@ -215,6 +215,7 @@ export const LOOKUP_SENTENCES = {
   'cover: fetch failed — other fields applied': 'reverify.note.cover',
   'poster: fetch failed — other fields applied': 'reverify.note.poster',
   'portrait: fetch failed — other fields applied': 'reverify.note.portrait',
+  'month and day left: the year kept is another, or the date is already there': 'reverify.note.month-day',
 }
 // The server's sentences with a name or a supplier's own error in the middle: the shape, the key, and what goes in it.
 const LOOKUP_SHAPES = [

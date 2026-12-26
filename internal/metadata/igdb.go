@@ -166,11 +166,19 @@ func (g *IGDB) doQuery(ctx context.Context, endpoint, apicalypse string) ([]byte
 // returns expanded sub-objects when a field path is dotted, which is what lets
 // the whole details fetch be ONE request.
 type igdbGame struct {
-	ID                int64  `json:"id"`
-	Name              string `json:"name"`
-	Slug              string `json:"slug"`
-	Summary           string `json:"summary"`
-	FirstReleaseDate  int64  `json:"first_release_date"` // unix seconds
+	ID               int64  `json:"id"`
+	Name             string `json:"name"`
+	Slug             string `json:"slug"`
+	Summary          string `json:"summary"`
+	FirstReleaseDate int64  `json:"first_release_date"` // unix seconds
+	// ReleaseDates says how much of first_release_date is known: IGDB stores a
+	// full timestamp even for a game of which only the year is known.
+	ReleaseDates []struct {
+		Date       int64 `json:"date"`
+		DateFormat struct {
+			Format string `json:"format"`
+		} `json:"date_format"`
+	} `json:"release_dates"`
 	Cover             *igdbImage
 	Genres            []igdbNamed `json:"genres"`
 	Collection        *igdbNamed  `json:"collection"`
@@ -217,6 +225,7 @@ const igdbSearchFields = `fields name,slug,summary,first_release_date,cover.imag
 
 // detailFields is one request for everything a stored game needs.
 const igdbDetailFields = `fields name,slug,summary,first_release_date,cover.image_id,genres.name,` +
+	`release_dates.date,release_dates.date_format.format,` +
 	`collection.name,franchises.name,involved_companies.developer,involved_companies.publisher,` +
 	`involved_companies.company.name,involved_companies.company.logo.image_id;`
 
@@ -293,6 +302,7 @@ func (g *IGDB) Details(ctx context.Context, id string) (*MovieDetails, error) {
 		Title:          gm.Name,
 		Overview:       strings.TrimSpace(gm.Summary),
 		ReleaseYear:    igdbYear(gm.FirstReleaseDate),
+		ReleaseMD:      igdbMonthDay(gm),
 		PosterURL:      IGDBCoverURL(coverID(gm.Cover)),
 		PosterThumbURL: igdbThumb(gm.Cover),
 		Raw:            body,
@@ -391,6 +401,30 @@ func igdbYear(ts int64) int {
 		return 0
 	}
 	return time.Unix(ts, 0).UTC().Year()
+}
+
+// igdbMonthDay is the month and day of the first release, to the precision IGDB
+// states for it in that release date's format: "YYYYMMMMDD" is a day,
+// "YYYYMMMM" a month.
+//
+// NOTHING IS ASSUMED FROM THE TIMESTAMP ALONE. A year-only release has a whole
+// timestamp too, so reading the day off first_release_date would invent one. A
+// format that is missing, or is any other word, gives no month and no day.
+func igdbMonthDay(gm igdbGame) string {
+	md := ""
+	for _, rd := range gm.ReleaseDates {
+		if gm.FirstReleaseDate <= 0 || rd.Date != gm.FirstReleaseDate {
+			continue
+		}
+		at := time.Unix(rd.Date, 0).UTC()
+		switch rd.DateFormat.Format {
+		case "YYYYMMMMDD":
+			md = betterMonthDay(md, at.Format("01-02"))
+		case "YYYYMMMM":
+			md = betterMonthDay(md, at.Format("01"))
+		}
+	}
+	return md
 }
 
 // apicalypseString quotes a user-supplied search term for an Apicalypse body.

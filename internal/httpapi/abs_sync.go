@@ -609,7 +609,9 @@ func (r *absRun) fillOne(ctx context.Context, item string, bookID int64) (bool, 
 // absApplyDetails writes ABS's details onto a book, each only where the book has none (fillBook).
 func (s *Server) absApplyDetails(uid, bookID int64, d abs.Detail) error {
 	return s.fillBook(uid, bookID, bookFill{Description: d.Description, Publisher: d.Publisher, Subtitle: d.Subtitle,
-		Series: d.Series, SeriesIndex: d.SeriesIndex, ISBN: d.ISBN, Genres: d.Genres, Narrator: d.Narrator})
+		Series: d.Series, SeriesIndex: d.SeriesIndex, ISBN: d.ISBN, Genres: d.Genres, Narrator: d.Narrator,
+		// ABS's publishedDate, only where it agrees with its own publishedYear.
+		DateYear: d.Year, MD: metadata.MonthDay(d.PublishedDate, d.Year)})
 }
 
 // bookFill is what a source (Audiobookshelf, Grimmory) knows about a book, to be put on it wherever the book has
@@ -620,6 +622,10 @@ type bookFill struct {
 	ISBN, Language, Narrator                         string
 	Year, Pages                                      int
 	Genres                                           []string
+	// The source's month and day ("MM" | "MM-DD") and the year they belong to,
+	// written only where the book keeps that year (fillWorkDate).
+	DateYear int
+	MD       string
 }
 
 // fillBook writes a source's details onto a book, each only where the book has none: what is there is the reader's or
@@ -716,6 +722,9 @@ func (s *Server) fillBook(uid, bookID int64, d bookFill) error {
 			WHERE id = ? AND user_id = ? AND (published_year IS NULL OR published_year = 0)`, d.Year, bookID, uid); err != nil {
 			return err
 		}
+	}
+	if _, err := fillWorkDate(tx, uid, "book", bookID, d.DateYear, d.MD); err != nil {
+		return err
 	}
 	if d.Pages > 0 {
 		if _, err := tx.Exec(`UPDATE books SET pages = ?, updated_at = datetime('now')

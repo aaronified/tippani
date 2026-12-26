@@ -12,6 +12,7 @@ import { coverImgURL, errText, inReadersWords, json } from './api.js'
 import { t } from './i18n.js'
 import { isLive, jobStateLabel, jobTitle, jobWaitingText, limitJob, peopleFlash, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob, useKindJob } from './jobs.js'
 import { creditNounFor } from './works.jsx'
+import { formatWorkDate } from './dateField.jsx'
 
 import {
   ariaLabelText,
@@ -57,6 +58,8 @@ const FIELD_KEYS = {
   description: 'common.field.description.label',
   published_year: 'common.field.year.label',
   release_year: 'common.field.year.label',
+  published_md: 'common.field.month-day.label',
+  release_md: 'common.field.month-day.label',
   series: 'common.field.series.label',
   series_index: 'common.field.series-no.label',
   isbn: 'common.field.isbn.label',
@@ -88,7 +91,7 @@ const fieldName = (field, mediaType) => {
 }
 
 // The words the server's note lists a field by, where they are not the field's own name (jobs_runs.go).
-const NOTED_AS = { year: 'published_year', 'series number': 'series_index', ISBN: 'isbn', 'TMDB id': 'tmdb_id', 'TheTVDB id': 'tvdb_id', 'igdb id': 'igdb_id' }
+const NOTED_AS = { year: 'published_year', 'month and day': 'published_md', 'series number': 'series_index', ISBN: 'isbn', 'TMDB id': 'tmdb_id', 'TheTVDB id': 'tvdb_id', 'igdb id': 'igdb_id' }
 const CHANGED_NOTE = 'changed since the check, so left as it is: '
 
 // noteText — an applied item's note in the reader's words. The server joins its notes with "; ".
@@ -144,6 +147,10 @@ export function ValueCell({ field, value, fresh }) {
         style={{ width: 68, aspectRatio: '2 / 3', objectFit: 'cover', borderRadius: 6, border: '1px solid var(--ink-border)' }}
       />
     )
+  }
+  if (field === 'published_md' || field === 'release_md') {
+    const [, year, md = ''] = String(value).match(/^(-?\d+)-?(.*)$/) || []
+    return <span style={{ fontSize: 'var(--type-ui-13)' }}>{formatWorkDate(Number(year), md) || String(value)}</span>
   }
   if (field === 'genres') {
     return (

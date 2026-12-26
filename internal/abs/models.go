@@ -114,7 +114,9 @@ type Book struct {
 	SeriesIndex                                      float64
 	ISBN, ASIN, Language                             string
 	Year                                             int
-	Duration                                         float64
+	// PublishedDate is ABS's free-text publishedDate, as written.
+	PublishedDate string
+	Duration      float64
 }
 
 var seriesSuffix = regexp.MustCompile(`^(.*\S)\s+#([0-9]+(?:\.[0-9]+)?)$`)
@@ -141,6 +143,7 @@ func bookFrom(j any) Book {
 		Language: strings.TrimSpace(str(meta["language"])), Duration: num(media["duration"]),
 	}
 	b.Year, _ = strconv.Atoi(strings.TrimSpace(str(meta["publishedYear"])))
+	b.PublishedDate = strings.TrimSpace(str(meta["publishedDate"]))
 	// Expanded items carry series as a list of {name, sequence}; minified ones as a "Name #n" string.
 	if s := list(meta["series"]); len(s) > 0 {
 		first := obj(s[0])
