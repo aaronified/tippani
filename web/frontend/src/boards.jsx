@@ -36,7 +36,6 @@ import {
   IconQuote,
   FilePick,
   IconUpload,
-  MonoLabel,
   MoreMenu,
   PageHeader,
   CountLine,
@@ -48,6 +47,7 @@ import {
   Toggle,
   useFormHost,
   toast,
+  FieldShell,
 } from './ui.jsx'
 
 // The six the whole app names in Settings, so a board sits in the same palette
@@ -378,8 +378,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
           away), and each one also says what the board holds — because that is
           what the reader was choosing all along. Speeches and Others are both
           plain boards; the kind is a column with two values and stays that way. */}
-      <div>
-        <MonoLabel className="mb-1.5 block">{t('quotes.board.form.kind.label')}</MonoLabel>
+      <FieldShell as="div" label={t('quotes.board.form.kind.label')}>
         {initial?.id ? (
           /* On an edit the board already IS something, and chips that silently
              rewrote its name and colour would be a trap rather than a shortcut.
@@ -430,7 +429,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
             <p className="microcopy mt-1.5">{t('quotes.board.form.starters.hint')}</p>
           </>
         )}
-      </div>
+      </FieldShell>
       {/* 0073 — AFTER THE KIND AND BEFORE THE LANGUAGES, and on EVERY board rather
           than only a proverb one: the setting is about how a card reads, which is
           as true of a board of speeches as of a board of proverbs. The languages
@@ -440,8 +439,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
           on change, so it lives on a board that exists. */}
       {initial?.id ? <ContextRule scope="board" id={initial.id} /> : null}
       {kind === 'proverb' && (
-        <div>
-          <MonoLabel className="mb-1.5 block">{t('quotes.board.form.languages.label')}</MonoLabel>
+        <FieldShell as="div" label={t('quotes.board.form.languages.label')}>
           <div className="flex flex-wrap items-center gap-2">
             {/* THE OFFER IS THE LIBRARY'S OWN LANGUAGES, and that is the whole
                 offer — a change from the ten hand-picked starters this row used to
@@ -528,10 +526,9 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
             </GhostButton>
           </div>
           <p className="microcopy mt-1.5">{t('quotes.board.form.languages.hint')}</p>
-        </div>
+        </FieldShell>
       )}
-      <div>
-        <MonoLabel className="mb-1.5 block">{t('quotes.board.form.colour.label')}</MonoLabel>
+      <FieldShell as="div" label={t('quotes.board.form.colour.label')}>
         <div className="flex flex-wrap items-center gap-2">
           {BOARD_COLORS.map((c) => (
             <button
@@ -545,19 +542,17 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
             />
           ))}
         </div>
-      </div>
+      </FieldShell>
       {/* A textarea rather than a Field: Field renders an <input>, and a board's
           description is a sentence or two about what it is for. */}
-      <label className="tp-field">
-        <MonoLabel>{t('quotes.board.form.description.label')}</MonoLabel>
-        <textarea
-          className="tp-input"
+      <FieldShell label={t('quotes.board.form.description.label')}>
+        <Field
           rows={2}
           value={description}
           placeholder={t('quotes.board.form.description.placeholder')}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </label>
+      </FieldShell>
       {/* Only once the board exists: the upload posts to /boards/{id}/cover, so
           there has to be an id to post to. A new board gets its picture on the
           next open, which is one tap and needs no second endpoint. */}

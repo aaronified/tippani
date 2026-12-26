@@ -70,6 +70,9 @@ import {
   backdropClose,
   TickSlot,
   countChanged,
+  FieldShell,
+  SEASON_INPUT,
+  EPISODE_INPUT,
 } from './ui.jsx'
 
 // One card, four kinds. "Film", "Show" and "Game" all map to the movies flow
@@ -325,8 +328,8 @@ export function AddLookup({ initialKind = 'book', onAdded, onCreated, hideManual
           pretending to be a control. */}
       {kinds.length > 1 && <Toggle ariaLabel={t('capture.lookup.kind.aria')} value={kind} onChange={switchKind} options={kinds} />}
       <form onSubmit={(e) => { e.preventDefault(); doSearch() }} className="flex flex-wrap gap-2">
-        <input
-          className="tp-input min-w-0 flex-1"
+        <Field
+          className="min-w-0 flex-1"
           style={{ minWidth: 180 }}
           aria-label={placeholder}
           placeholder={placeholder}
@@ -669,8 +672,7 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
   }
   return (
     <div className="token-input" ref={boxRef}>
-      <input
-        className="tp-input"
+      <Field
         placeholder={t('capture.picker.placeholder')}
         value={text}
         onChange={(e) => {
@@ -954,7 +956,7 @@ export function AddChooser({
           and a MonoLabel repeating it is the same words twice on one screen — the
           repo's rule that a row says a thing once, and a duplicate a test found
           before a reader did. */}
-      <div className="tp-field">
+      <FieldShell as="div">
         <div className="flex flex-wrap gap-2">
           {ADD_MODES.map((m) => (
             <button
@@ -975,17 +977,16 @@ export function AddChooser({
             </button>
           ))}
         </div>
-      </div>
+      </FieldShell>
 
       {/* THE SECOND HALF OF THE SAME QUESTION. A work's picker carries its own
           "look one up" row (WorkPicker's pinned create), which is the owner's
           ruling made concrete: choosing a work you have and adding one you do not
           are the same gesture, so there is no separate "add a book" door any more. */}
       {wantsTarget && mode === 'work' && (
-        <div className="tp-field">
-          <MonoLabel>{t('add.mode.work.which.label')}</MonoLabel>
+        <FieldShell as="div" label={t('add.mode.work.which.label')}>
           <WorkPicker works={works || []} value={target} onChange={onTarget} onCreate={onCreateWork} />
-        </div>
+        </FieldShell>
       )}
       {wantsTarget && mode === 'work' && !target && last && (
         <div className="flex flex-wrap items-center gap-2">
@@ -997,8 +998,7 @@ export function AddChooser({
       )}
 
       {wantsTarget && mode === 'board' && (
-        <div className="tp-field">
-          <MonoLabel>{t('add.mode.board.which.label')}</MonoLabel>
+        <FieldShell as="div" label={t('add.mode.board.which.label')}>
           <div className="flex flex-wrap gap-2">
             {/* THE CHOSEN ONE TAKES THE PRESSED FACE, exactly as the mode row
                 above it does. It did not, and with every question now on one
@@ -1023,7 +1023,7 @@ export function AddChooser({
             </button>
           </div>
           {(boards || []).length === 0 && <p className="microcopy">{t('add.mode.board.none.prose')}</p>}
-        </div>
+        </FieldShell>
       )}
 
       {/* AND THE THIRD QUESTION, where the container leaves it open. Only a plain
@@ -1031,8 +1031,7 @@ export function AddChooser({
           naming the book chose it, and `doorsFor` says so as a list of length
           one rather than as a special case. A list of one is never drawn. */}
       {doors.length > 1 && (
-        <div className="tp-field">
-          <MonoLabel>{t('add.door.which.label')}</MonoLabel>
+        <FieldShell as="div" label={t('add.door.which.label')}>
           <div className="flex flex-wrap gap-2">
             {doors.map((d) => (
               <button key={d} type="button" className={choiceFace(false)} onClick={() => onDoor(d)}>
@@ -1040,7 +1039,7 @@ export function AddChooser({
               </button>
             ))}
           </div>
-        </div>
+        </FieldShell>
       )}
 
       {/* HELD, AND IT SAYS SO. The owner set anthologies aside — "anthology is due
@@ -1351,8 +1350,7 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
     switch (key) {
       case 'quote':
         return (
-          <label className="tp-field" key={key}>
-            <MonoLabel>{t('common.field.quote.label')}</MonoLabel>
+          <FieldShell key={key} label={t('common.field.quote.label')}>
             {/* A ProseArea, NOT A BARE TEXTAREA: spell-checked while a finger is in
                 it and not after — see proseField.jsx. It takes the language this
                 form already knows, because a browser picks its dictionary from
@@ -1360,17 +1358,11 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
                 word. */}
             <ProseArea
               language={draft.language}
-              // ONE className, AND IT NEARLY BECAME TWO. A second attribute does
-              // not merge — it REPLACES — so adding the language class on its own
-              // line silently dropped `tp-input` and the box lost its whole
-              // appearance. esbuild warns about the duplicate; nothing else would
-              // have.
-              //
-              // AND IT TAKES THE FACE WHILE YOU TYPE, off the language field in
+              // IT TAKES THE FACE WHILE YOU TYPE, off the language field in
               // this same form: a reader who has set their German in a serif is
               // writing German here, and a box that shows it in another face is
               // the one place the app's own form would contradict the setting.
-              className={`tp-input ${languageClass(draft.language)}`.trim()}
+              className={languageClass(draft.language)}
               // VERSE KEEPS ITS SHAPE, and that is 0068's whole point: "its line
               // breaks are its text". Four rows for prose, seven for a poem, so
               // the breaks are visible as you type rather than after you save.
@@ -1393,21 +1385,19 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
               value={draft.quote}
               onChange={(e) => set({ quote: e.target.value })}
             />
-          </label>
+          </FieldShell>
         )
       case 'note':
         return (
-          <label className="tp-field" key={key}>
-            <MonoLabel>{t('common.field.note.label')}</MonoLabel>
-            <ProseArea language={draft.language} className="tp-input" rows={2} placeholder={t('capture.form.note.placeholder')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
-          </label>
+          <FieldShell key={key} label={t('common.field.note.label')}>
+            <ProseArea language={draft.language} rows={2} placeholder={t('capture.form.note.placeholder')} value={draft.note} onChange={(e) => set({ note: e.target.value })} />
+          </FieldShell>
         )
       case 'translation':
         return (
-          <label className="tp-field" key={key}>
-            <MonoLabel>{t('common.field.translation.label')}</MonoLabel>
-            <ProseArea language={draft.language} className="tp-input" rows={2} placeholder={t('common.field.translation.placeholder')} value={draft.translation} onChange={(e) => set({ translation: e.target.value })} />
-          </label>
+          <FieldShell key={key} label={t('common.field.translation.label')}>
+            <ProseArea language={draft.language} rows={2} placeholder={t('common.field.translation.placeholder')} value={draft.translation} onChange={(e) => set({ translation: e.target.value })} />
+          </FieldShell>
         )
       case 'board':
         // Drawn even with one board, unlike the old card which hid the control
@@ -1416,15 +1406,14 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
         // the defect 3ba63af5 fixed. Pre-filled when the ＋ was pressed on a
         // board — you answered by standing there.
         return (
-          <label className="tp-field" key={key}>
-            <MonoLabel>{t('common.field.board.label')}</MonoLabel>
+          <FieldShell key={key} label={t('common.field.board.label')}>
             <Select
               ariaLabel={t('common.field.board.label')}
               value={draft.board == null ? '' : String(draft.board)}
               onChange={(v) => set({ board: v === '' ? null : Number(v) })}
               options={[['', t('capture.board.default.label')], ...(boards || []).map((b) => [String(b.id), b.name])]}
             />
-          </label>
+          </FieldShell>
         )
       // ONE BOX FOR A BOOK'S SPEAKER, TOKENS FOR A SCREEN'S — because the two
       // columns genuinely differ and both edit forms already agree on which is
@@ -1442,8 +1431,7 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
         return (
           <div key={key}>
             {door === 'dialogue' ? (
-              <label className="tp-field">
-                <MonoLabel>{t('common.field.character.label')}</MonoLabel>
+              <FieldShell label={t('common.field.character.label')}>
                 <TokenInput
                   value={asTags(draft.character)}
                   onChange={(names) => set({ character: names.join(', ') })}
@@ -1452,7 +1440,7 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
                   placeholder={t('common.field.character.placeholder')}
                   ariaLabel={t('common.field.character.label')}
                 />
-              </label>
+              </FieldShell>
             ) : (
               <CastCombo
                 label={t('common.field.character.label')}
@@ -1521,9 +1509,9 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
       case 'timestamp_end':
         return <Field key={key} label={t('common.field.timestamp-end.label')} placeholder={t('add.form.timestamp-end.placeholder')} value={draft.timestamp_end} onChange={(e) => set({ timestamp_end: e.target.value })} />
       case 'season':
-        return <Field key={key} label={t('common.field.season.label')} type="number" min="0" max="999" placeholder={t('capture.form.season.placeholder')} value={draft.season} onChange={(e) => set({ season: e.target.value })} />
+        return <Field key={key} label={t('common.field.season.label')} {...SEASON_INPUT} placeholder={t('capture.form.season.placeholder')} value={draft.season} onChange={(e) => set({ season: e.target.value })} />
       case 'episode':
-        return <Field key={key} label={t('common.field.episode.label')} type="number" min="0" max="9999" placeholder={t('capture.form.episode.placeholder')} value={draft.episode} onChange={(e) => set({ episode: e.target.value })} />
+        return <Field key={key} label={t('common.field.episode.label')} {...EPISODE_INPUT} placeholder={t('capture.form.episode.placeholder')} value={draft.episode} onChange={(e) => set({ episode: e.target.value })} />
       case 'episode_name':
         return <Field key={key} label={t('common.field.episode-name.label')} nameCase placeholder={t('capture.form.episode-name.placeholder')} value={draft.episode_name} onChange={(e) => set({ episode_name: e.target.value })} />
       case 'act':
@@ -1584,10 +1572,9 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
         // type your own separators and offered no memory of a tag you already use,
         // which is how one library ends up with `essay` and `essays`.
         return (
-          <div className="tp-field" key={key}>
-            <MonoLabel>{t('common.field.tags.label')}</MonoLabel>
+          <FieldShell key={key} as="div" label={t('common.field.tags.label')}>
             <TokenInput value={draft.tags} onChange={(v) => set({ tags: v })} suggestions={tagPool} placeholder={t('common.field.tags.placeholder')} ariaLabel={t('common.field.tags.label')} />
-          </div>
+          </FieldShell>
         )
       case 'color':
         return (
@@ -1598,10 +1585,9 @@ export function QuoteForm({ door, initialTarget, initialBoard, onSaved, onSaveSt
         )
       case 'sticker':
         return (
-          <div className="tp-field" key={key}>
-            <MonoLabel>{t('common.field.sticker.label')}</MonoLabel>
+          <FieldShell key={key} as="div" label={t('common.field.sticker.label')}>
             <StickerPicker value={draft.sticker_id} onChange={(v) => set({ sticker_id: v })} stickers={stickers} reload={reloadStickers} />
-          </div>
+          </FieldShell>
         )
       default:
         return null

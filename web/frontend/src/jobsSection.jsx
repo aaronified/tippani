@@ -38,6 +38,7 @@ import {
   toast,
   Tooltip,
   useIsMobileScreen,
+  Field,
 } from './ui.jsx'
 
 // ---- the pieces every card shares --------------------------------------------
@@ -190,8 +191,8 @@ export function SystemLogsCard({ q = '', onQuery = null }) {
             options={LOG_RANGES.map(([id]) => [id, t(`settings.logs.range.${id}.label`)])}
           />
           {mobile && onQuery && (
-            <input
-              className="tp-input w-auto"
+            <Field
+              className="w-auto"
               style={{ minWidth: 0, flex: '1 1 8em' }}
               type="search"
               placeholder={t('settings.logs.search.placeholder')}

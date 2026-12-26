@@ -27,6 +27,7 @@ import {
   useScreenBar,
   useScreenSearch,
   IconArrow,
+  Field,
 } from './ui.jsx'
 import { ContextDialog, contextSubject, useHasContext } from './sources.jsx'
 
@@ -405,8 +406,8 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
               narrow this page (W-227). The same name as that field's, because it
               is the same search. */}
           {mobile && (items.length > 0 || q) && (
-            <input
-              className="tp-input w-full"
+            <Field
+              className="w-full"
               type="search"
               placeholder={t('metadata.search.placeholder')}
               aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.marks') })}

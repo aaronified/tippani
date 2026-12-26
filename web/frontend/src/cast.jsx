@@ -623,8 +623,7 @@ export function usePicturePicker({
           <span>{picsBusy ? t('common.state.loading') : t('people.form.image-search')}</span>
         </button>
       )}
-      <input
-        className="tp-input"
+      <Field
         placeholder={t('cast.picture.placeholder')}
         aria-label={urlLabel}
         value={url}

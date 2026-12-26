@@ -60,6 +60,7 @@ import {
   usePersistedState,
   PanelHost,
   usePanelStack,
+  FieldShell,
 } from './ui.jsx'
 import { DateField, HISTORY_DATE, readDate } from './dateField.jsx'
 
@@ -428,17 +429,15 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
 
   return (
     <form id={host?.formId} onSubmit={submit} className="ann-form space-y-3">
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.quote.label')}</MonoLabel>
+      <FieldShell label={t('common.field.quote.label')}>
         {/* Spell-checked while it is being edited — see proseField.jsx. */}
-        <ProseArea grow language={language} className="tp-input" rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
-      </label>
+        <ProseArea grow language={language} rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
+      </FieldShell>
       {/* The lines around this quote in its essay's, poem's or song's file. */}
       <QuoteContext kind="utterance" id={initial?.id} subject="utterance" workId={initial?.id} />
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.note.label')}</MonoLabel>
-        <ProseArea grow language={language} className="tp-input" rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      <FieldShell label={t('common.field.note.label')}>
+        <ProseArea grow language={language} rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
+      </FieldShell>
       {/* THE PAIRS SURVIVE A HALF, which is why each box is gated rather than each
           row: a poem has `when` and no `place`, so the row that held both draws
           one. `cl-grid` lays out whatever it is given. */}
@@ -496,8 +495,7 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
           )}
         </div>
       )}
-      <label className="block">
-        <MonoLabel className="mb-1 block">{t('quotes.form.kind.label')}</MonoLabel>
+      <FieldShell label={t('quotes.form.kind.label')}>
         {/* 0053, AND IT IS WHAT THE FREE-TEXT "MEDIUM" BOX WAS REACHING FOR. Five
             words, chosen, rather than anything typed — because the board below
             GROUPS by this, and grouping on a hand-typed field gives one shelf per
@@ -510,7 +508,7 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
           onChange={setKind}
           options={quoteKindOptions()}
         />
-      </label>
+      </FieldShell>
       {/* THE BOARD, WHICH IS WHERE IT IS FILED and not what it is — and until 0053 this control was
           labelled "Kind", with a comment saying it was not one. Now that there is a real kind beside
           it, it takes its own name. THE WHOLE FIELD IS GATED, label and all: a heading with nothing
@@ -518,15 +516,14 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
           there. The value is still held in state and still sent, because a PUT without it moves the
           quote. */}
       {boards.length > 0 && (
-        <label className="block">
-          <MonoLabel className="mb-1 block">{t('common.field.board.label')}</MonoLabel>
+        <FieldShell label={t('common.field.board.label')}>
           <Select
             ariaLabel={t('common.field.board.label')}
             value={boardID == null ? '' : String(boardID)}
             onChange={(v) => setBoardID(v === '' ? null : Number(v))}
             options={boards.map((b) => [String(b.id), b.name])}
           />
-        </label>
+        </FieldShell>
       )}
       {shows('language') && (
       <LanguageCombo
@@ -618,13 +615,11 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
       {/* A TEXTAREA SINCE 0051, where it was a one-line box before. It holds the
           same prose the quote above it does — uncapped at the server — and the two
           other kinds' forms now offer the same control for the same field. */}
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.translation.label')}</MonoLabel>
-        <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
+      <FieldShell label={t('common.field.translation.label')}>
+        <ProseArea grow language={language} rows="2" placeholder={t('common.field.translation.placeholder')}
                   value={translation} onChange={(e) => setTranslation(e.target.value)} />
-      </label>
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.tags.label')}</MonoLabel>
+      </FieldShell>
+      <FieldShell label={t('common.field.tags.label')}>
         <TokenInput
           value={tags}
           onChange={setTags}
@@ -632,11 +627,10 @@ export function UtteranceForm({ initial, onSubmit, onCancel, submitLabel, tagSug
           placeholder={t('common.field.tags.placeholder')}
           ariaLabel={t('common.field.tags.label')}
         />
-      </label>
-      <div className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.sticker.label')}</MonoLabel>
+      </FieldShell>
+      <FieldShell as="div" label={t('common.field.sticker.label')}>
         <StickerPicker value={stickerId} onChange={setStickerId} stickers={stickers} reload={reloadStickers} />
-      </div>
+      </FieldShell>
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <MonoLabel>{t('common.mono.colour.label')}</MonoLabel>
         <ColorSwatches value={color} onChange={setColor} />

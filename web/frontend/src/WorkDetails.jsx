@@ -1144,8 +1144,7 @@ function FieldSheet({ kind, item, spec, label, genreSuggestions, onChanged, onDo
         // of its own: a blurb is read while it is being corrected, and four rows
         // of a nine-hundred-pixel panel is a slot to type into rather than a page
         // to read.
-        <textarea
-          className="tp-input"
+        <Field
           rows={12}
           value={draft ?? ''}
           aria-label={label}

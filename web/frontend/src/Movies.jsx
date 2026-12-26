@@ -69,6 +69,10 @@ import {
   Tally,
   IconNavQuotes,
   IconNavCatalogue,
+  Field,
+  FieldShell,
+  SEASON_INPUT,
+  EPISODE_INPUT,
 } from './ui.jsx'
 import { DateField, WORK_YEAR, readWorkDate, workDateInput } from './dateField.jsx'
 
@@ -438,15 +442,14 @@ export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded,
         />
         <TokenInput value={genres} onChange={setGenres} suggestions={genreSuggestions} placeholder={t('common.field.genres.placeholder')} ariaLabel={t('common.field.genres.label')} transform={titleCaseGenre} />
         <NameInput placeholder={t('film.form.series.placeholder')} value={series} onChange={(e) => setSeries(e.target.value)} />
-        <input
-          className="tp-input"
+        <Field
           placeholder={t('film.form.series-no.placeholder')}
           inputMode="decimal"
           value={seriesIndex}
           onChange={(e) => setSeriesIndex(e.target.value)}
         />
       </div>
-      <textarea className="tp-input" rows="3" placeholder={t('film.form.description.placeholder')} value={description} onChange={(e) => setDescription(e.target.value)} />
+      <Field rows={3} placeholder={t('film.form.description.placeholder')} value={description} onChange={(e) => setDescription(e.target.value)} />
       <ErrorText>{error}</ErrorText>
       {/* Title is the one must-fill field. The ✓ in the popup header stays greyed
           until it has one rather than accepting the press and answering with an
@@ -680,8 +683,7 @@ export function EditMovie({ movie, onSaved, onCancel }) {
         />
         <TokenInput value={genres} onChange={setGenres} suggestions={genreSuggestions} placeholder={t('common.field.genres.placeholder')} ariaLabel={t('common.field.genres.label')} transform={titleCaseGenre} />
         <NameInput placeholder={t('film.form.series.placeholder')} value={series} onChange={(e) => setSeries(e.target.value)} />
-        <input
-          className="tp-input"
+        <Field
           placeholder={t('film.form.series-no.placeholder')}
           inputMode="decimal"
           value={seriesIndex}
@@ -690,22 +692,20 @@ export function EditMovie({ movie, onSaved, onCancel }) {
         {/* Digits only: both ids are the bare number out of the supplier's URL,
             and pasting the whole URL is the obvious mistake to absorb rather
             than reject. Emptying a field clears that id. */}
-        <input
-          className="tp-input"
+        <Field
           placeholder={t('film.form.tmdb-id.placeholder')}
           inputMode="numeric"
           value={tmdbId}
           onChange={(e) => setTmdbId(e.target.value.replace(/\D/g, '').slice(0, 12))}
         />
-        <input
-          className="tp-input"
+        <Field
           placeholder={t('film.form.tvdb-id.placeholder')}
           inputMode="numeric"
           value={tvdbId}
           onChange={(e) => setTvdbId(e.target.value.replace(/\D/g, '').slice(0, 12))}
         />
       </div>
-      <textarea className="tp-input" rows="4" placeholder={t('film.form.description.placeholder')} value={description} onChange={(e) => setDescription(e.target.value)} />
+      <Field rows={4} placeholder={t('film.form.description.placeholder')} value={description} onChange={(e) => setDescription(e.target.value)} />
       <ErrorText>{error}</ErrorText>
       <div className="flex gap-2">
         {/* Greyed until the must-fill field has a value: an empty title would
@@ -1528,7 +1528,6 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
       <ProseArea
         grow
         language={language}
-        className="tp-input"
         rows="3"
         placeholder={t('film.line.form.quote.placeholder')}
         value={quote}
@@ -1564,19 +1563,17 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
       {game ? (
         <>
         <div className="grid grid-cols-2 gap-2">
-          <input
-            className="tp-input"
+          <Field
             placeholder={t('film.line.form.act.placeholder')}
             title={t('film.line.form.act.tip')}
             aria-label={t('common.field.act.label')}
             value={act}
             onChange={(e) => setAct(e.target.value)}
           />
-          <input
-            className="tp-input"
+          <Field
             // A quest has a NAME — see ui.jsx's "name casing". This form lays out
             // its own inputs rather than using Field, so the hint is spelled here.
-            autoCapitalize="words"
+            nameCase
             placeholder={t('film.line.form.quest.placeholder')}
             title={t('film.line.form.quest.tip')}
             aria-label={t('common.field.quest.label')}
@@ -1598,22 +1595,16 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
         </>
       ) : episodeFields ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <input
-            className="tp-input"
-            type="number"
-            min="0"
-            max="999"
+          <Field
+            {...SEASON_INPUT}
             placeholder={t('film.line.form.season.placeholder')}
             title={t('film.line.form.season.tip')}
             aria-label={t('common.field.season.label')}
             value={season}
             onChange={(e) => setSeason(e.target.value)}
           />
-          <input
-            className="tp-input"
-            type="number"
-            min="0"
-            max="9999"
+          <Field
+            {...EPISODE_INPUT}
             placeholder={t('film.line.form.episode.placeholder')}
             title={t('film.line.form.episode.tip')}
             aria-label={t('common.field.episode.label')}
@@ -1621,8 +1612,8 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
             onChange={(e) => setEpisode(e.target.value)}
           />
           {/* Full width under the pair on a phone, third column from sm up. */}
-          <input
-            className="tp-input col-span-2 sm:col-span-1"
+          <Field
+            className="col-span-2 sm:col-span-1"
             placeholder={t('film.line.form.timestamp.placeholder')}
             title={t('film.line.form.timestamp.tip')}
             aria-label={t('common.field.timestamp.label')}
@@ -1632,8 +1623,8 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
           {/* WHERE THE LINE STOPS (0070). Beside the start, because a stretch of
               runtime is one fact with two ends and reading them apart is reading
               neither. */}
-          <input
-            className="tp-input col-span-2 sm:col-span-1"
+          <Field
+            className="col-span-2 sm:col-span-1"
             placeholder={t('add.form.timestamp-end.placeholder')}
             aria-label={t('common.field.timestamp-end.label')}
             value={timestampEnd}
@@ -1642,16 +1633,14 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <input
-            className="tp-input"
+          <Field
             placeholder={t('film.line.form.timestamp.placeholder')}
             title={t('film.line.form.timestamp.tip')}
             aria-label={t('common.field.timestamp.label')}
             value={timestamp}
             onChange={(e) => setTimestamp(e.target.value)}
           />
-          <input
-            className="tp-input"
+          <Field
             placeholder={t('add.form.timestamp-end.placeholder')}
             aria-label={t('common.field.timestamp-end.label')}
             value={timestampEnd}
@@ -1680,19 +1669,18 @@ export function DialogueForm({ initial, onSubmit, onCancel, submitLabel, show = 
         value={language}
         onChange={setLanguage}
       />
-      <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
+      <ProseArea grow language={language} rows="2" placeholder={t('common.field.translation.placeholder')}
                 aria-label={t('common.field.translation.label')}
                 value={translation} onChange={(e) => setTranslation(e.target.value)} />
-      <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.note.label')} value={note} onChange={(e) => setNote(e.target.value)} />
+      <ProseArea grow language={language} rows="2" placeholder={t('common.field.note.label')} value={note} onChange={(e) => setNote(e.target.value)} />
       <TokenInput value={tags} onChange={setTags} suggestions={tagSuggestions} placeholder={t('common.field.tags.placeholder')} ariaLabel={t('common.field.tags.label')} />
       <div className="flex items-center gap-3">
         <MonoLabel>{t('common.mono.colour.label')}</MonoLabel>
         <ColorSwatches value={color} onChange={setColor} ariaLabel={t('common.colour.category.aria')} />
       </div>
-      <div>
-        <MonoLabel className="mb-1.5 block">{t('common.field.sticker.label')}</MonoLabel>
+      <FieldShell as="div" label={t('common.field.sticker.label')}>
         <StickerPicker value={stickerId} onChange={setStickerId} stickers={stickers} reload={reloadStickers} />
-      </div>
+      </FieldShell>
       {/* Hosted in a dialog, yes and no live together in its header. Inline
           there is no header, so the footer stays. See FormHostContext. */}
       {!host && (

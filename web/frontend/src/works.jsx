@@ -50,6 +50,7 @@ import {
   shelfLabel,
   toast,
   useCardMenu,
+  Field,
 } from './ui.jsx'
 import { DateField, LOG_DATE, readDate } from './dateField.jsx'
 import { actionsFor } from './actions.jsx'
@@ -741,8 +742,7 @@ export function WorkDeleteConfirm({ open, kind, title, count = 0, onConfirm, onC
           <p className="microcopy">
             {tNodes('common.work.delete.confirm.phrase', { phrase: <b key="phrase">{phrase}</b> })}
           </p>
-          <input
-            className="tp-input"
+          <Field
             autoFocus
             value={typed}
             placeholder={phrase}

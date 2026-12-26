@@ -19,6 +19,7 @@ import { anchorsFor, clampDrag, landing } from "./sheetAnchors.js";
 import { PROVIDER_MARKS } from "./providerMarks.js";
 import { Silhouette } from "./silhouette.jsx";
 import { useSlowArrival } from "./imageWait.js";
+import { ProseArea } from "./proseField.jsx";
 
 // ErrorBoundary — a render error anywhere below unmounts only to this fallback
 // instead of white-screening the whole app (there was no boundary before, so
@@ -2892,37 +2893,64 @@ export function useFilePick({ accept, multiple = false, disabled = false, onFile
   };
 }
 
-// `hideLabel` keeps the label as the input's name and takes it off the screen,
-// for a field whose row already says what it is for. Slider had the prop and
-// Field did not, so the one caller that passed it here, the quiz's blank, drew
-// its label anyway and handed `hideLabel` to the <input> as an attribute.
-export function Field({ label, className = "", nameCase = false, hideLabel = false, onChange, inputRef, ...rest }) {
+// THE ONE TEXT FIELD (ADR-0993). Every box a reader types words or a number into
+// is drawn here, and what differs between two of them is a prop:
+//
+//   label     draws the label over the box; left out, the box is bare and its
+//             name is the caller's `aria-label` or placeholder
+//   rows      makes it a textarea of that many lines (ProseArea, so it is
+//             spell-checked while being written and reads its own direction)
+//   language  the dictionary for that textarea
+//   nameCase  asks a phone's keyboard for a capital per word. A hint and not a
+//             rule: press shift and "bell hooks" is what gets stored
+//   type, inputMode, min, max, readOnly and the rest reach the element itself
+//
+// `className` goes to the outermost element — the label when there is one, the
+// box when it is bare — and `inputClassName` always to the box. `inputRef` is
+// named rather than taken as `ref`, which would attach to the wrapper.
+//
+// Dates and years are DateField (dateField.jsx) and never this.
+export function Field({ label, hideLabel = false, className = "", inputClassName = "", rows, nameCase = false, inputRef, ...rest }) {
+  const bare = label === undefined;
+  const cls = [bare ? className : "", inputClassName].filter(Boolean).join(" ");
+  // Before `rest`, so a caller that needs something else can still say so.
+  const casing = { autoCapitalize: nameCase ? "words" : undefined };
+  const box = rows ? (
+    <ProseArea inputRef={inputRef} className={cls} rows={rows} {...casing} {...rest} />
+  ) : (
+    <input className={cls ? "tp-input " + cls : "tp-input"} ref={inputRef} {...casing} {...rest} />
+  );
+  if (bare) return box;
   return (
-    <label className={"tp-field " + className}>
-      <MonoLabel className={hideLabel ? "sr-only" : ""}>{label}</MonoLabel>
-      <input
-        className="tp-input"
-        ref={inputRef}
-        // Before `rest`, so a caller that needs something else can still say so.
-        autoCapitalize={nameCase ? "words" : undefined}
-        {...rest}
-        onChange={onChange}
-      />
-    </label>
+    <FieldShell label={label} hideLabel={hideLabel} className={className}>
+      {box}
+    </FieldShell>
   );
 }
 
-// NameInput is Field's bare twin for the forms that lay out their own inputs
-// rather than using a labelled Field — same keyboard hint, same event shape.
-export function NameInput({ onChange, ...rest }) {
+// FieldShell — the label over a control, once. A field whose control is not a
+// text box (a Select, a token list, a row of swatches) wraps it in this, so the
+// label sits the same way over every one of them. `as` is "div" where the
+// control holds several buttons and a <label> would press the first of them.
+// `hideLabel` keeps the label as the control's name and takes it off the screen.
+export function FieldShell({ label, hideLabel = false, as: As = "label", className = "", children, ...rest }) {
   return (
-    <input
-      className="tp-input"
-      autoCapitalize="words"
-      {...rest}
-      onChange={onChange}
-    />
+    <As className={className ? "tp-field " + className : "tp-field"} {...rest}>
+      {label ? <MonoLabel className={hideLabel ? "sr-only" : ""}>{label}</MonoLabel> : null}
+      {children}
+    </As>
   );
+}
+
+// A season and an episode are whole numbers from 0, which is where specials
+// live: spread onto a Field wherever either is asked for.
+export const SEASON_INPUT = { type: "number", min: "0", max: "999" };
+export const EPISODE_INPUT = { type: "number", min: "0", max: "9999" };
+
+// NameInput is Field asking for a capital per word, for the forms that lay out
+// their own bare boxes.
+export function NameInput(props) {
+  return <Field nameCase {...props} />;
 }
 
 // ---- partial dates (§3f) ----------------------------------------------------
@@ -7564,25 +7592,23 @@ export function InlineField({
             // until 1.14.2 the editor a screen reader landed in announced
             // nothing at all. Named here rather than by wiring the MonoLabel up,
             // because that label belongs to the whole row, ✓ and ✕ included.
-            <textarea
-              ref={ref}
-              className="tp-input"
+            <Field
+              inputRef={ref}
               rows={4}
               value={draft}
               aria-label={label}
               onChange={(e) => setTyped(e.target.value)}
             />
           ) : (
-            <input
-              ref={ref}
-              className="tp-input"
+            <Field
+              inputRef={ref}
               value={draft}
               inputMode={inputMode}
               maxLength={maxLength}
               autoComplete="off"
               // A name asks the keyboard for a capital per word; prose keeps the
               // browser default. See "name casing".
-              autoCapitalize={nameCase ? "words" : undefined}
+              nameCase={nameCase}
               aria-label={label}
               onChange={(e) => setTyped(e.target.value)}
             />

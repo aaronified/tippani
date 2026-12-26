@@ -37,7 +37,7 @@
 import { useEffect, useState } from 'react'
 import { t } from './i18n.js'
 import { PROVIDERS, linkLine, namedLinks } from './people.jsx'
-import { FieldIconButton, IconClose, IconGlobe, IconPlus, MonoLabel, ProviderMark, useFormHost } from './ui.jsx'
+import { FieldIconButton, IconClose, IconGlobe, IconPlus, MonoLabel, ProviderMark, useFormHost, Field } from './ui.jsx'
 
 // hostOf is `new URL().hostname`, and the try is the whole of it: a reader pastes
 // half an address as often as a whole one.
@@ -319,8 +319,7 @@ export function PasteLink({ item, value, busy, onSave, onDone, changed = 0, focu
           <MonoLabel>{t('links.suggest.or')}</MonoLabel>
         </div>
       )}
-      <input
-        className="tp-input"
+      <Field
         value={draft}
         aria-label={t('links.paste.label')}
         placeholder={t('links.paste.placeholder')}
@@ -336,8 +335,7 @@ export function PasteLink({ item, value, busy, onSave, onDone, changed = 0, focu
           keeps its provider's name and anything else keeps its hostname — which
           is what every link in the library already does, so nothing about this
           field changes what is there. */}
-      <input
-        className="tp-input"
+      <Field
         value={name}
         aria-label={t('links.name.label')}
         placeholder={t('links.name.placeholder')}

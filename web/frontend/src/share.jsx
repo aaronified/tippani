@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Scroller, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose } from "./ui.jsx";
+import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Scroller, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose, Field } from "./ui.jsx";
 import { buildModel, drawQuoteCard, ensureFonts, loadFaceImages, loadTileImage, readTheme, tileImage } from "./quoteImage.js";
 import { t } from "./i18n.js";
 import { DEFAULT_CREDIT_SEPS, splitCredits } from "./people.jsx";
@@ -1334,11 +1334,10 @@ export function ShareDialog({ share, seen, onClose }) {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <MonoLabel className="mb-1.5 block">{t("share.text.label")}</MonoLabel>
-              <textarea
-                dir="auto"
-                className="tp-input share-source"
-                rows="11"
+              <Field
+                label={t("share.text.label")}
+                inputClassName="share-source"
+                rows={11}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 aria-label={t("share.text.aria")}

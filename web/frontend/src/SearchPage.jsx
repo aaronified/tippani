@@ -94,6 +94,7 @@ import {
   SCRIM,
   backdropClose,
   ClampMore,
+  Field,
 } from './ui.jsx'
 
 
@@ -276,9 +277,8 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
   return (
     <div className="space-y-3">
       <div ref={boxRef}>
-        <input
-          ref={inputRef}
-          className="tp-input"
+        <Field
+          inputRef={inputRef}
           // lineHeight:1 tightens the display serif's tall line box so the UA
           // centres the glyphs in the field instead of seating them high.
           style={
@@ -491,8 +491,7 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
             </span>
           </div>
           {narrowable && (
-            <input
-              className="tp-input"
+            <Field
               style={{ fontSize: 'var(--type-ui-13)', padding: '5px 9px' }}
               placeholder={t('search.filters.narrow.placeholder', { field: t(f.label).toLowerCase() })}
               value={typed}

@@ -89,6 +89,7 @@ import {
   useFormHost,
   useIsMobileScreen,
   partialDateInputValue,
+  FieldShell,
 } from './ui.jsx'
 import { DateField, SAVED_DAY, readDate } from './dateField.jsx'
 
@@ -962,17 +963,15 @@ export function AnthologyForm({ initial, onSubmit }) {
       {/* A textarea rather than a Field: Field renders an <input>, and this is the
           paragraph that says what the gathering is for. The blank line between
           paragraphs survives — the server trims the edges only. */}
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.form.intro.label')}</MonoLabel>
-        <textarea
-          className="tp-input"
+      <FieldShell label={t('anthologies.form.intro.label')}>
+        <Field
           rows={5}
           value={intro}
           maxLength={INTRO_MAX}
           placeholder={t('anthologies.form.intro.placeholder')}
           onChange={(e) => setIntro(e.target.value)}
         />
-      </label>
+      </FieldShell>
       {/* WHAT EACH PASSAGE SHOWS — and therefore what the export writes. BEHIND A
           DOOR EACH, which is the only thing 0074's arrangement got wrong: the
           three headings were already the right three questions, but drawn open
@@ -1053,8 +1052,7 @@ function EntryNoteDialog({ entry, onSave, onCancel }) {
     <FormModal open title={t('anthologies.entry.note.title')} onClose={onCancel} dirty={note !== (entry.note || '') ? 1 : 0}>
       <HostedForm busy={busy} onSubmit={save}>
         <p className="microcopy">{t('anthologies.entry.note.body')}</p>
-        <label className="tp-field">
-          <MonoLabel>{t('common.field.note.label')}</MonoLabel>
+        <FieldShell label={t('common.field.note.label')}>
           {/* A ProseArea: spell-checked while it is being edited, in the entry's
               own language — see proseField.jsx. THE SWEEP FOUND THIS ONE. It is an
               anthology note rather than an add surface, so it was not in the
@@ -1064,14 +1062,13 @@ function EntryNoteDialog({ entry, onSave, onCancel }) {
               rather than writing one out. */}
           <ProseArea
             language={entry.language}
-            className="tp-input"
             rows={5}
             value={note}
             maxLength={NOTE_MAX}
             placeholder={t('anthologies.entry.note.placeholder')}
             onChange={(e) => setNote(e.target.value)}
           />
-        </label>
+        </FieldShell>
         <ErrorText>{error}</ErrorText>
       </HostedForm>
     </FormModal>
@@ -1161,11 +1158,9 @@ function EntryDisplayDialog({ entry, anthology, onSave, onCancel }) {
         </div>
         <MonoLabel>{t('anthologies.display.says.label')}</MonoLabel>
         {DISPLAY_TEXTS.map((d) => (
-          <label key={d.key} className="tp-field">
-            <MonoLabel>{t(d.label)}</MonoLabel>
+          <FieldShell key={d.key} label={t(d.label)}>
             <ProseArea
               language={entry.language}
-              className="tp-input"
               rows={d.rows}
               value={text[d.key]}
               maxLength={DISPLAY_TEXT_MAX}
@@ -1176,7 +1171,7 @@ function EntryDisplayDialog({ entry, anthology, onSave, onCancel }) {
                 {t('anthologies.display.put-back.label')}
               </GhostButton>
             )}
-          </label>
+          </FieldShell>
         ))}
         <ErrorText>{error}</ErrorText>
       </HostedForm>
@@ -1661,10 +1656,9 @@ function SectionFields({ title, setTitle, prose, setProse, error, busy, onSubmit
         autoFocus
         onChange={(e) => setTitle(e.target.value)}
       />
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.section.text.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={4} value={prose} maxLength={4000} onChange={(e) => setProse(e.target.value)} />
-      </label>
+      <FieldShell label={t('anthologies.section.text.label')}>
+        <ProseArea rows={4} value={prose} maxLength={4000} onChange={(e) => setProse(e.target.value)} />
+      </FieldShell>
       <ErrorText>{error}</ErrorText>
     </form>
   )
@@ -1918,18 +1912,15 @@ function FrontFields({ anthology, epigraph, setEpigraph, dedication, setDedicati
           )}
         </div>
       </div>
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.front.description.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={4} value={description} maxLength={4000} onChange={(e) => setDescription(e.target.value)} />
-      </label>
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.front.epigraph.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={3} value={epigraph} maxLength={1000} onChange={(e) => setEpigraph(e.target.value)} />
-      </label>
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.front.dedication.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={2} value={dedication} maxLength={1000} onChange={(e) => setDedication(e.target.value)} />
-      </label>
+      <FieldShell label={t('anthologies.front.description.label')}>
+        <ProseArea rows={4} value={description} maxLength={4000} onChange={(e) => setDescription(e.target.value)} />
+      </FieldShell>
+      <FieldShell label={t('anthologies.front.epigraph.label')}>
+        <ProseArea rows={3} value={epigraph} maxLength={1000} onChange={(e) => setEpigraph(e.target.value)} />
+      </FieldShell>
+      <FieldShell label={t('anthologies.front.dedication.label')}>
+        <ProseArea rows={2} value={dedication} maxLength={1000} onChange={(e) => setDedication(e.target.value)} />
+      </FieldShell>
       <ErrorText>{error}</ErrorText>
     </form>
   )

@@ -65,6 +65,8 @@ import {
   Tooltip,
   Tally,
   IconNavLibrary,
+  Field,
+  FieldShell,
 } from './ui.jsx'
 
 // A section's stack, from the app's own spacing constant rather than a typed step
@@ -385,30 +387,6 @@ export async function openCharacterDoor(stack, sp, { work = null, onSearch = nul
 // than a second copy of the value inside the row, the row is a shortcut — press
 // it and the caret lands in the field that owns it — so there is one place the
 // value is typed and one place it is read.
-function Field({ label, value, onChange, rows = 0, inputId, inputMode }) {
-  return (
-    <label className="block">
-      <MonoLabel className="mb-1.5 block">{label}</MonoLabel>
-      {rows > 0 ? (
-        <textarea id={inputId} className="tp-input" rows={rows} value={value} onChange={(e) => onChange(e.target.value)} />
-      ) : (
-        // `inputMode` IS THE KEYBOARD THE ID SPACE NEEDS — digits for a TMDB
-        // number, the URL row for a pasted address. On a phone it is the
-        // difference between typing an id and hunting for the number key.
-        <input
-          id={inputId}
-          className="tp-input"
-          value={value}
-          inputMode={inputMode}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-    </label>
-  )
-}
-
 // focusField — the shortcut a pack row performs. Scrolled into view first,
 // because a caret that lands off-screen reads as a press that did nothing.
 //
@@ -470,6 +448,7 @@ function GlobalFields({ fields, form, onForm, stored, busy, blocked, onSave }) {
   return (
     <form
       id={host?.formId}
+      className="grid"
       style={FIELDS}
       onSubmit={(e) => {
         e.preventDefault()
@@ -479,11 +458,13 @@ function GlobalFields({ fields, form, onForm, stored, busy, blocked, onSave }) {
       {fields.map((f) => (
         <Field
           key={f.key}
-          inputId={f.id}
+          id={f.id}
           label={f.label}
           value={form?.[f.key] ?? ''}
-          rows={f.rows || 0}
-          onChange={(v) => onForm({ ...form, [f.key]: v })}
+          rows={f.rows}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) => onForm({ ...form, [f.key]: e.target.value })}
         />
       ))}
     </form>
@@ -565,8 +546,7 @@ function AliasRow({ aliases, onAdd, onRemove, onSplit }) {
       )}
       {onAdd && (
       <div className="flex items-center gap-2">
-        <input
-          className="tp-input"
+        <Field
           placeholder={t('identity.alias.add.placeholder')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -689,8 +669,7 @@ function MergeControl({ into, onMerged, onError, table = 'people', noun = 'perso
       {inSheet ? null : (
         <p className="microcopy" style={{ color: 'var(--soft)' }}>{t(body, { name: into.name })}</p>
       )}
-      <input
-        className="tp-input"
+      <Field
         placeholder={inSheet ? t('identity.merge.search.into', { name: into.name }) : t('identity.merge.search.placeholder')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -897,9 +876,11 @@ function ProviderLinkForm({ choices, slug, onSlug, id, onId, name, onName, url, 
       </div>
       <Field
         label={t(custom ? 'identity.link.id.field.label.url' : 'identity.link.id.field.label')}
-        inputId="link-id"
+        id="link-id"
         value={id}
-        onChange={onId}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(e) => onId(e.target.value)}
         // The keyboard the id space actually needs: digits for TMDB, a URL row
         // for the custom address, letters for the rest.
         inputMode={rule.inputMode || 'text'}
@@ -907,8 +888,7 @@ function ProviderLinkForm({ choices, slug, onSlug, id, onId, name, onName, url, 
       {/* THE NAME UNDER THE ADDRESS AND NOT BESIDE IT, which is where the work's
           ＋ puts it and for the reason given there: it is a second thought about
           the first box, and a row of two boxes reads as two things to fill in. */}
-      <input
-        className="tp-input"
+      <Field
         value={name || ''}
         aria-label={t('links.name.label')}
         placeholder={t('links.name.placeholder')}
@@ -2545,22 +2525,19 @@ function AddWork({ open, busy, have, onAdd, onClose }) {
       maxWidth={460}
     >
     <div style={FIELDS}>
-      <input
-        className="tp-input"
+      <Field
         autoFocus
         placeholder={t('identity.character.works.add.placeholder')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('identity.character.works.add.actor.label')}</MonoLabel>
-        <input
-          className="tp-input"
+      <FieldShell label={t('identity.character.works.add.actor.label')}>
+        <Field
           placeholder={t('identity.character.works.add.actor.placeholder')}
           value={actor}
           onChange={(e) => setActor(e.target.value)}
         />
-      </label>
+      </FieldShell>
       {!all ? (
         <p className="microcopy" style={{ color: 'var(--faint)' }}>{t('common.state.loading')}</p>
       ) : hits.length === 0 ? (
@@ -2624,10 +2601,8 @@ function DropWorkDialog({ drop, name, busy, onCancel, onClear, onReplace }) {
       body={
         <div style={FIELDS}>
           <p className="microcopy">{t('identity.character.drop.body', { n, count: n, name })}</p>
-          <label className="block">
-            <MonoLabel className="mb-1.5 block">{t('identity.character.drop.replace.label')}</MonoLabel>
-            <input
-              className="tp-input"
+          <FieldShell label={t('identity.character.drop.replace.label')}>
+            <Field
               autoFocus
               placeholder={t('identity.character.drop.replace.placeholder')}
               value={to}
@@ -2638,7 +2613,7 @@ function DropWorkDialog({ drop, name, busy, onCancel, onClear, onReplace }) {
                 onReplace(to.trim())
               }}
             />
-          </label>
+          </FieldShell>
           {/* CLEARING IS THE DESTRUCTIVE ONE OF THE TWO and is not the dialog's
               primary button: the name comes off every line and nothing takes its
               place, so a line that named only this character ends with no speaker

@@ -6,7 +6,7 @@ import { t } from './i18n.js'
 import { BookLookupPicker, MovieLookupPicker } from './CoverPicker.jsx'
 import { bookState, EditBook } from './Library.jsx'
 import { EditMovie } from './Movies.jsx'
-import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally } from './ui.jsx'
+import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field } from './ui.jsx'
 import SourceFilesConsole, { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { personImgURL, ProviderChips, parseCreditSeps, parseLinks, splitCredits } from './people.jsx'
 import { characterPanel, MergeSheet, personPanel } from './identity.jsx'
@@ -1208,7 +1208,7 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
         {/* PHONE ONLY. The shell's own field drives this `q` on a desk, and a
             second box under it showed different words. */}
         {mobile && (
-          <input className="tp-input w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <Field className="w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
         )}
       </ConsoleFilterRow>
       {/* THE GAP FILTER, AS PILLS. The owner on this console: "Works: well covered
@@ -1615,19 +1615,19 @@ function BulkEditForm({ n, busy, onApply }) {
         {/* The FIELD'S OWN NAME, from the shared table: a field is called the same
             thing here as it is on the form that edits one row of it. */}
         <span className="microcopy" style={{ minWidth: 54 }}>{t('common.field.author.label')}</span>
-        <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.author.placeholder')} value={author} disabled={!setAuthor} onChange={(e) => setAuthor2(e.target.value)} />
+        <Field className="w-auto flex-1" placeholder={t('metadata.bulk.author.placeholder')} value={author} disabled={!setAuthor} onChange={(e) => setAuthor2(e.target.value)} />
       </label>
       <label className="flex flex-wrap items-center gap-2">
         <CheckBox checked={setSeries} onChange={setSetSeries} />
         <span className="microcopy" style={{ minWidth: 54 }}>{t('common.field.series.label')}</span>
-        <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.series.placeholder')} value={series} disabled={!setSeries} onChange={(e) => setSeries2(e.target.value)} />
+        <Field className="w-auto flex-1" placeholder={t('metadata.bulk.series.placeholder')} value={series} disabled={!setSeries} onChange={(e) => setSeries2(e.target.value)} />
         {/* "#" is a symbol rather than a word, so it is the same in every language
             — keyed all the same, so the slot has exactly one owner. */}
-        <input className="tp-input w-16 shrink-0" placeholder={t('metadata.bulk.series-no.placeholder')} inputMode="decimal" value={seriesIndex} disabled={!setSeries} onChange={(e) => setSeriesIndex(e.target.value)} />
+        <Field className="w-16 shrink-0" placeholder={t('metadata.bulk.series-no.placeholder')} inputMode="decimal" value={seriesIndex} disabled={!setSeries} onChange={(e) => setSeriesIndex(e.target.value)} />
       </label>
       <label className="flex flex-wrap items-center gap-2">
         <span className="microcopy" style={{ minWidth: 72, marginInlineStart: 30 }}>{t('metadata.bulk.genres.label')}</span>
-        <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.genres.placeholder')} value={addGenres} onChange={(e) => setAddGenres(e.target.value)} />
+        <Field className="w-auto flex-1" placeholder={t('metadata.bulk.genres.placeholder')} value={addGenres} onChange={(e) => setAddGenres(e.target.value)} />
       </label>
       <button className="tp-btn tp-btn-primary" disabled={busy} onClick={apply}>
         {t('metadata.bulk.apply.label', { n })}
@@ -1981,14 +1981,14 @@ function RemapRow({ label, cast, value, onChange }) {
       {value?.custom && (
         <>
           <NameInput
-            className="tp-input w-auto"
+            className="w-auto"
             style={{ maxWidth: 150 }}
             placeholder={t('common.field.character.label')}
             value={value.character}
             onChange={(e) => onChange({ ...value, character: e.target.value })}
           />
           <NameInput
-            className="tp-input w-auto"
+            className="w-auto"
             style={{ maxWidth: 150 }}
             placeholder={t('common.field.actor.label')}
             value={value.actor}
@@ -2502,8 +2502,8 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
           />
           {/* Phone only, as on Works: on a desk the shell's field is the box. */}
           {mobile && (
-            <input
-              className="tp-input w-auto"
+            <Field
+              className="w-auto"
               placeholder={t('metadata.search.placeholder')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -3107,8 +3107,8 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
           {/* Phone only, as on the other two consoles: on a desk the shell's field
               is the box, and a phone draws no shell field. */}
           {mobile && (
-            <input
-              className="tp-input w-auto"
+            <Field
+              className="w-auto"
               placeholder={t('metadata.search.placeholder')}
               value={q}
               onChange={(e) => setQ(e.target.value)}

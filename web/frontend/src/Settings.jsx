@@ -9,7 +9,7 @@ import { RESTART_FAILED, RESTART_NEW, RESTART_SAME, waitForRestart } from './upd
 import { LanguagePicker } from './locale.jsx'
 import { createPortal } from 'react-dom'
 import { DEFAULT_LOCALE, fullKeys, t, tNodes } from './i18n.js'
-import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState } from './ui.jsx'
+import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState, Field } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
@@ -610,8 +610,8 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
           section alike, as the desk's field is on both. Not where the word goes to the system
           logs, which have a box of their own. */}
       {mobile && !logsHere && (
-        <input
-          className="tp-input screen-top"
+        <Field
+          className="screen-top"
           type="search"
           aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.settings') })}
           placeholder={t('metadata.search.placeholder')}
@@ -906,8 +906,7 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
       ) : (
         <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); apply() }}>
           {/* The placeholder is the typed confirmation itself, not a label. */}
-          <input
-            className="tp-input"
+          <Field
             style={{ maxWidth: 140, fontFamily: 'var(--font-mono)', fontWeight: 'var(--font-mono-weight)', fontStyle: 'var(--font-mono-style)', fontVariantCaps: 'var(--font-mono-caps)', textTransform: 'var(--font-mono-case)', fontVariantNumeric: 'var(--font-mono-figures)' }}
             placeholder="UPDATE"
             value={confirm}

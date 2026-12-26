@@ -38,6 +38,7 @@ import {
   sourceFailText,
   Tooltip,
   unansweredText,
+  Field,
 } from './ui.jsx'
 import { DateField, SEARCH_YEAR, readDate } from './dateField.jsx'
 
@@ -440,8 +441,7 @@ export function CoverControls({
     >
       {urlOpen && (
         <div className="flex gap-2">
-          <input
-            className="tp-input"
+          <Field
             placeholder={t('cover.url.placeholder')}
             value={urlText}
             onChange={(e) => setUrlText(e.target.value)}
@@ -961,9 +961,8 @@ export function MovieLookupPicker({ title, year, mediaType = 'movie', tmdbId, tv
         />
         {mode === 'title' ? (
           <div className="flex gap-2">
-            <input
-              className="tp-input"
-              autoCapitalize="words"
+            <Field
+              nameCase
               placeholder={t('common.field.title.label')}
               aria-label={t('common.field.title.label')}
               value={q}

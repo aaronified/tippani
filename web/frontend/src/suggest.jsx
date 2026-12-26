@@ -28,7 +28,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { json } from './api.js'
-import { MonoLabel, Tooltip, useAnchoredPosition, useDismiss, useIsMobileScreen } from './ui.jsx'
+import { Tooltip, useAnchoredPosition, useDismiss, useIsMobileScreen, Field, FieldShell } from './ui.jsx'
 import { LANGUAGES, displayName } from './iso639.js'
 import { cachedVocabulary, primeSearchVocabulary } from './vocabulary.js'
 
@@ -384,17 +384,15 @@ function Combo({
   }
 
   return (
-    <div className="tp-field" ref={boxRef}>
-      {label && <MonoLabel htmlFor={inputID}>{label}</MonoLabel>}
-      <input
-        ref={ref}
+    <FieldShell as="div" label={label} ref={boxRef}>
+      <Field
+        inputRef={ref}
         id={inputID}
-        className="tp-input"
         role="combobox"
         disabled={disabled}
         // The per-word offer a phone's keyboard makes on any name box here —
         // see ui.jsx's "name casing". Nothing rewrites what is typed.
-        autoCapitalize={nameCase ? 'words' : undefined}
+        nameCase={nameCase}
         aria-expanded={menuOpen}
         aria-autocomplete="list"
         // The rest of the combobox contract. Focus never leaves the input — the
@@ -459,7 +457,7 @@ function Combo({
         </ul>,
         document.body,
       )}
-    </div>
+    </FieldShell>
   )
 }
 

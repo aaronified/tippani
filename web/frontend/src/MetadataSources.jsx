@@ -22,7 +22,7 @@
 import { useEffect, useState } from 'react'
 import { json, errText } from './api.js'
 import { placeholderFor, t } from './i18n.js'
-import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconCheck, IconClose, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip } from './ui.jsx'
+import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconCheck, IconClose, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip, Field } from './ui.jsx'
 import { useMasonry } from './masonry.js'
 import { CardHead } from './prefRow.jsx'
 
@@ -136,8 +136,7 @@ function KeyField({ label, hint, set, placeholder, secret = true, value = '', on
         </span>
       </div>
       {editing && (
-        <input
-          className="tp-input"
+        <Field
           aria-label={label}
           placeholder={placeholder}
           value={draft}

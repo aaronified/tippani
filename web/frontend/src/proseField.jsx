@@ -102,8 +102,9 @@ function useGrowToFit(ref, on, value) {
 // `grow` MAKES THE BOX AS TALL AS ITS TEXT, never shorter than `rows`. An edit form opens on
 // words that already exist, and a box of three lines sliced the fourth through the middle
 // with the window standing empty round it.
-export function ProseArea({ language = '', grow = false, onFocus, onBlur, ...rest }) {
-  const box = useRef(null)
+export function ProseArea({ language = '', grow = false, className = '', inputRef, onFocus, onBlur, ...rest }) {
+  const own = useRef(null)
+  const box = inputRef || own
   useGrowToFit(box, grow, rest.value)
   const [editing, setEditing] = useState(false)
   // A LANGUAGE THIS APP DOES NOT KNOW GETS NO `lang` AT ALL, rather than a guess.
@@ -114,6 +115,7 @@ export function ProseArea({ language = '', grow = false, onFocus, onBlur, ...res
     <textarea
       ref={box}
       {...rest}
+      className={className ? `tp-input ${className}` : 'tp-input'}
       // EXPLICITLY FALSE AT REST, never undefined. Left off, the element inherits
       // from the document and each engine decides for itself, so "off while not
       // editing" would hold in one browser and not another.

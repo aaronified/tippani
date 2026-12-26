@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { errText, json } from './api.js'
-import { Card, ErrorText, MonoLabel, FormModal, GhostButton, IconDelete, IconEdit, useConfirm, useFormHost } from './ui.jsx'
+import { Card, ErrorText, MonoLabel, FormModal, GhostButton, IconDelete, IconEdit, useConfirm, useFormHost, FieldShell } from './ui.jsx'
 import { PrefGroup } from './prefRow.jsx'
 import { ProseArea } from './proseField.jsx'
 import { languageLabel } from './languages.jsx'
@@ -120,10 +120,9 @@ function NoteForm({ word, onDone }) {
 
   return (
     <form id={host?.formId} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--row)' }} onSubmit={(e) => { e.preventDefault(); save() }}>
-      <label className="tp-field">
-        <MonoLabel>{t('settings.savedwords.note.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows="4" maxLength={2000} language={word.language} value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      <FieldShell label={t('settings.savedwords.note.label')}>
+        <ProseArea rows="4" maxLength={2000} language={word.language} value={note} onChange={(e) => setNote(e.target.value)} />
+      </FieldShell>
       <ErrorText>{problem}</ErrorText>
     </form>
   )

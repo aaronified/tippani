@@ -60,6 +60,7 @@ import {
   usePersistedState,
   PanelHost,
   usePanelStack,
+  FieldShell,
 } from './ui.jsx'
 import { DateField, WORK_YEAR, readWorkDate, workDateInput } from './dateField.jsx'
 
@@ -637,10 +638,9 @@ export function EditBook({ book, onSaved, onCancel }) {
           onChange={setYear}
         />
       </div>
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.genres.label')}</MonoLabel>
+      <FieldShell label={t('common.field.genres.label')}>
         <TokenInput value={genres} onChange={setGenres} suggestions={genreSuggestions} placeholder={t('common.field.genres.placeholder')} ariaLabel={t('common.field.genres.label')} transform={titleCaseGenre} />
-      </label>
+      </FieldShell>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
         <Field label={t('common.field.series.label')} nameCase placeholder={t('book.form.series.placeholder')} value={series} onChange={(e) => setSeries(e.target.value)} />
         <Field
@@ -651,10 +651,9 @@ export function EditBook({ book, onSaved, onCancel }) {
           onChange={(e) => setSeriesIndex(e.target.value)}
         />
       </div>
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.description.label')}</MonoLabel>
-        <textarea className="tp-input" rows="4" value={description} onChange={(e) => setDescription(e.target.value)} />
-      </label>
+      <FieldShell label={t('common.field.description.label')}>
+        <Field rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </FieldShell>
       <ErrorText>{error}</ErrorText>
       <div className="flex gap-2">
         {/* Greyed until the must-fill field has a value: an empty title would
@@ -1471,12 +1470,11 @@ export function AnnotationForm({ initial, onSubmit, onCancel, submitLabel, tagSu
 
   return (
     <form id={host?.formId} onSubmit={submit} className="ann-form space-y-3">
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.quote.label')}</MonoLabel>
+      <FieldShell label={t('common.field.quote.label')}>
         {/* Spell-checked while it is being edited, in the language this form
             already carries — see proseField.jsx. */}
-        <ProseArea grow language={language} className="tp-input" rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
-      </label>
+        <ProseArea grow language={language} rows="3" value={quote} onChange={(e) => setQuote(e.target.value)} />
+      </FieldShell>
       {/* The lines around this highlight in its book's file, under the words they surround. */}
       <QuoteContext kind="annotation" id={initial?.id} subject="book" workId={initial?.book_id ?? bookId} />
       {/* WHAT THE LINE IS IN, immediately above the translation because it is the
@@ -1492,16 +1490,14 @@ export function AnnotationForm({ initial, onSubmit, onCancel, submitLabel, tagSu
       {/* A TEXTAREA AND NOT A ONE-LINE BOX, like the quote it translates and unlike
           every locator below it: a translated passage is a passage, and the server
           caps neither. */}
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.translation.label')}</MonoLabel>
-        <ProseArea grow language={language} className="tp-input" rows="2" placeholder={t('common.field.translation.placeholder')}
+      <FieldShell label={t('common.field.translation.label')}>
+        <ProseArea grow language={language} rows="2" placeholder={t('common.field.translation.placeholder')}
                   value={translation} onChange={(e) => setTranslation(e.target.value)} />
-      </label>
+      </FieldShell>
 
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.note.label')}</MonoLabel>
-        <ProseArea grow language={language} className="tp-input" rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      <FieldShell label={t('common.field.note.label')}>
+        <ProseArea grow language={language} rows="2" value={note} onChange={(e) => setNote(e.target.value)} />
+      </FieldShell>
       {/* Number, then name, then where on the page — the order somebody reads a
           chapter in. Both chapter fields are optional and independent: a numbered
           book fills the first, an essay collection the second. The number box takes
@@ -1577,14 +1573,12 @@ export function AnnotationForm({ initial, onSubmit, onCancel, submitLabel, tagSu
           cast={suggest.cast}
         />
       </div>
-      <label className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.tags.label')}</MonoLabel>
+      <FieldShell label={t('common.field.tags.label')}>
         <TokenInput value={tags} onChange={setTags} suggestions={tagSuggestions} placeholder={t('common.field.tags.placeholder')} ariaLabel={t('common.field.tags.label')} />
-      </label>
-      <div className="block">
-        <MonoLabel className="mb-1.5 block">{t('common.field.sticker.label')}</MonoLabel>
+      </FieldShell>
+      <FieldShell as="div" label={t('common.field.sticker.label')}>
         <StickerPicker value={stickerId} onChange={setStickerId} stickers={stickers} reload={reloadStickers} />
-      </div>
+      </FieldShell>
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <MonoLabel>{t('common.mono.colour.label')}</MonoLabel>
         <ColorSwatches value={color} onChange={setColor} />

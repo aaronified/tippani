@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { copyText, errText, json } from './api.js'
-import { Card, ErrorText, GhostButton, IconBooks, IconCheck, IconKey, MonoLabel, StickerButton, Tally, toast } from './ui.jsx'
+import { Card, ErrorText, GhostButton, IconBooks, IconCheck, IconKey, MonoLabel, StickerButton, Tally, toast, Field } from './ui.jsx'
 import { PrefGroup } from './prefRow.jsx'
 import { when } from './absCard.jsx'
 import { t } from './i18n.js'
@@ -57,7 +57,7 @@ function ReadOnlyLine({ label, value, note }) {
   return (
     <div className="form-measure" style={stack}>
       <div className="flex flex-wrap items-center gap-2">
-        <input className="tp-input" style={{ flex: '1 1 16ch' }} aria-label={label} value={value} readOnly spellCheck={false} onFocus={(e) => e.target.select()} />
+        <Field style={{ flex: '1 1 16ch' }} aria-label={label} value={value} readOnly spellCheck={false} onFocus={(e) => e.target.select()} />
         <CopyButton label={label} value={value} />
       </div>
       {note && <p style={soft}>{note}</p>}
