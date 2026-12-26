@@ -361,11 +361,12 @@ Server release is needed too for #243; the app release goes first or together (g
 | S1 | Server: admin-only route that returns the saved keys (new ADR) | merged: tippani#254 (8cfa0237, ADR-0991, API revision 34) |
 | A1 | App: keys on the phone, synced with the server; flutter_localizations (A-231) | merged: tippani-app#445 (3792500, ADR-0154, 0155) |
 | A2 | App looks up works itself: books, films, shows, games, covers (A-280) | merged: tippani-app#447 (b0d178c, ADR-0156) |
-| A3 | App looks up people, characters, cast, pictures (A-280) | running |
-| R | Release server and app (sonnet, release skills) | after A3 |
+| A3 | App looks up people, characters, cast, pictures (A-280) | merged: tippani-app#449 (08e1a27, ADR-0157) |
+| R | Release server and app (sonnet, release skills) | running |
 - 2026-12-26: tippani#254 merged (admin-only route for the saved keys; diff and CI checked). Leftovers W-332, W-333 filed as tippani#255.
 - 2026-12-26: tippani-app#445 merged (keys on the phone, Flutter translations; diff, CI, pictures checked), tippani-app#398 closed. Leftovers A-291..A-293 in tippani-app#446 (A-291 needs a test line approved).
 - 2026-12-26: tippani#256 merged (two sentences about keys), tippani#255 closed. The app must recognise both the old and the new TheTVDB sentence (sent to the lookup agent).
 - 2026-12-26: server pre-release checks done, all pass; proposed 3.24.0. tippani#257 (changelog fixes) held open: its supplier-keys sentence must be updated once the app lookups merge. Roadmap has four stale statements to fix at release.
 - 2026-12-26: tippani-app#447 merged (the phone looks up works and covers; diff, CI, pictures checked; never tried on a phone or a live supplier). Leftovers A-294..A-297 in tippani-app#448. People lookup agent started (ADR-0157).
 - 2026-12-26: tippani#257 updated by the release-prep agent (changelog and roadmap for 3.24.0, head 5d7218b); diff checked, CI green after one rerun of a journey timeout (filed as W-334). Held until the people lookups land, so its supplier-keys sentence can name what the app looks up.
+- 2026-12-26: tippani-app#449 merged (the phone looks up people and casts; diff, CI, pictures checked; not tried on a phone or a live supplier), tippani-app#434 closed. Leftovers A-298..A-302 in tippani-app#450. Next free: A-303, W-335, app ADR 0158, server ADR 0992. Release started: tippani#257 first, then server 3.24.0, then the app.
