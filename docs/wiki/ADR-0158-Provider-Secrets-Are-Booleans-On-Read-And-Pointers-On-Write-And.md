@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [§6 People, Credits and Metadata Providers](ADR-Index.md#area-6)
-- **Status:** Accepted
+- **Status:** Accepted. **Amended by [ADR-0991](ADR-0991-An-Admins-Signed-In-Client-Can-Read-The-Supplier-Keys-So-The-App-Can-Look-Things-Up-Itself.md) on 26 December 2026:** an admin's signed-in client can read the values on `GET /admin/metadata-keys/values`. This route still answers with booleans.
 - **Version:** `internal/httpapi/metadata_handlers.go` · `internal/metadata/metadata.go`
 
 **Decided.** `GET /admin/metadata-keys` returns `tmdb_key_set`, `tvdb_key_set`, `google_books_key_set`, `amazon_cookie_set` — booleans — plus the Amazon domain, which is not secret. `PUT` takes `*string` per field: `nil` means "omitted, leave as-is", `""` means "clear".

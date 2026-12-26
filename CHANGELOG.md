@@ -301,6 +301,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   they drew larger small text and smaller headings; after signing out they kept the last
   reader's size (#204).
 
+### Added
+
+- **The Android app can read the supplier keys from your server,** so that it can look things up
+  itself. Only an admin’s sign-in gets them: the TMDB, TheTVDB, Google Books and IGDB keys and
+  the Amazon cookie. The web still never shows a saved key.
+
 ## [3.23.3] - 2026-12-24
 
 ### Fixed

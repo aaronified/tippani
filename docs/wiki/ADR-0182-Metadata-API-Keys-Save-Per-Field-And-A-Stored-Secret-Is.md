@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [§6 People, Credits and Metadata Providers](ADR-Index.md#area-6)
-- **Status:** Accepted
+- **Status:** Accepted. **Amended by [ADR-0991](ADR-0991-An-Admins-Signed-In-Client-Can-Read-The-Supplier-Keys-So-The-App-Can-Look-Things-Up-Itself.md) on 26 December 2026:** a stored secret is no longer write-only over the API. The web screen is unchanged and still never shows one.
 - **Version:** `web/frontend/src/Settings.jsx` · `internal/httpapi/metadata_handlers.go`
 
 **Decided.** Each key field saves on its own; a saved secret shows a small floppy-with-tick badge beside the edit button rather than a row of dots. The Amazon *domain* is not a secret and is shown in full.

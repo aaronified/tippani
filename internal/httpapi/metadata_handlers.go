@@ -52,14 +52,13 @@ const (
 	settingTMDBKey = "tmdb_key"
 	settingTVDBKey = "tvdb_key"
 	// THE OTHER HALF OF A FREE TheTVDB CREDENTIAL. A user-supported key logs in
-	// only with the subscriber's PIN beside it; a project key needs none. Stored
-	// write-only like every other secret — it is a number that stands for a
-	// paid subscription.
+	// only with the subscriber's PIN beside it; a project key needs none. A secret
+	// like the others — it is a number that stands for a paid subscription.
 	settingTVDBPIN        = "tvdb_pin"
-	settingIGDBClientID   = "igdb_client_id" // not secret on its own, but stored write-only with its partner
-	settingIGDBSecret     = "igdb_secret"    // secret: write-only, never echoed
+	settingIGDBClientID   = "igdb_client_id" // not secret on its own, but treated as one with its partner
+	settingIGDBSecret     = "igdb_secret"    // secret: read back only by handleGetMetadataKeyValues (ADR-0991)
 	settingGoogleBooksKey = "google_books_key"
-	settingAmazonCookie   = "amazon_cookie" // secret: write-only, never echoed
+	settingAmazonCookie   = "amazon_cookie" // secret: read back only by handleGetMetadataKeyValues (ADR-0991)
 	settingAmazonDomain   = "amazon_domain" // not secret: e.g. www.amazon.com
 	// GOOGLE'S CUSTOM SEARCH KEY AND ENGINE ID USED TO LIVE HERE. Google closed
 	// that API to new customers and set it to retire on 1 January 2027, so the two
@@ -364,9 +363,10 @@ func (s *Server) filmSourceNotice(uid int64) map[string]any {
 	return map[string]any{"since": since, "tmdb_pinned": pinned}
 }
 
-// handleGetMetadataKeys (admin): booleans only for secrets — stored keys and
-// the Amazon cookie are never echoed. The Amazon domain is not secret, so it is
-// returned so the field can be pre-filled.
+// handleGetMetadataKeys (admin): booleans only for secrets — this route, which
+// the web's Sources screen reads, never echoes a stored key or the Amazon cookie.
+// The values go out on one other route, handleGetMetadataKeyValues. The Amazon
+// domain is not secret, so it is returned here so the field can be pre-filled.
 func (s *Server) handleGetMetadataKeys(w http.ResponseWriter, r *http.Request) {
 	olog.Tracef("[meta] handleGetMetadataKeys")
 	tkey, err1 := s.Store.GetSetting(settingTMDBKey)
@@ -416,6 +416,81 @@ func (s *Server) handleGetMetadataKeys(w http.ResponseWriter, r *http.Request) {
 		"google_scrape": scrape == "1",
 		"image_search":  true, // see imageSearchConfigured: the ladder has keyless rungs
 	})
+}
+
+// metadataKeyDefaults is what the server falls back to for a key nothing is
+// saved for, "" where there is nothing.
+type metadataKeyDefaults struct {
+	TMDBKey      string `json:"tmdb_key"`
+	TVDBKey      string `json:"tvdb_key"`
+	IGDBClientID string `json:"igdb_client_id"`
+	IGDBSecret   string `json:"igdb_secret"`
+}
+
+// metadataKeyValues is GET /admin/metadata-keys/values. Every field is always
+// sent: the app reads "" as nothing saved.
+type metadataKeyValues struct {
+	TMDBKey        string              `json:"tmdb_key"`
+	TVDBKey        string              `json:"tvdb_key"`
+	TVDBPIN        string              `json:"tvdb_pin"`
+	GoogleBooksKey string              `json:"google_books_key"`
+	AmazonCookie   string              `json:"amazon_cookie"`
+	AmazonDomain   string              `json:"amazon_domain"`
+	IGDBClientID   string              `json:"igdb_client_id"`
+	IGDBSecret     string              `json:"igdb_secret"`
+	GoogleScrape   bool                `json:"google_scrape"`
+	Default        metadataKeyDefaults `json:"default"`
+}
+
+// defaultMetadataKeys is the other end of resolveTMDB, resolveTVDB and
+// resolveIGDB: what each would use with nothing saved. A key an embedder set on
+// the client comes before the built-in, as it does there. There is no built-in
+// IGDB pair.
+func (s *Server) defaultMetadataKeys() metadataKeyDefaults {
+	d := metadataKeyDefaults{TMDBKey: cmp.Or(s.TMDB.Key, s.TMDBBuiltin), TVDBKey: s.TVDBBuiltin}
+	if s.TVDB != nil {
+		d.TVDBKey = cmp.Or(s.TVDB.Key, s.TVDBBuiltin)
+	}
+	if s.IGDB != nil && s.IGDB.ClientID != "" && s.IGDB.ClientSecret != "" {
+		d.IGDBClientID, d.IGDBSecret = s.IGDB.ClientID, s.IGDB.ClientSecret
+	}
+	return d
+}
+
+// handleGetMetadataKeyValues (admin) hands the supplier credentials themselves to
+// an admin's signed-in client, so the Android app can look things up itself
+// (ADR-0991). It is the one route that answers with a stored secret.
+//
+// NOTHING READ HERE MAY BE LOGGED: not on the trace line, not in an error. Writing
+// stays with handlePutMetadataKeys.
+func (s *Server) handleGetMetadataKeyValues(w http.ResponseWriter, r *http.Request) {
+	olog.Tracef("[meta] handleGetMetadataKeyValues")
+	w.Header().Set("Cache-Control", "no-store")
+	out := metadataKeyValues{Default: s.defaultMetadataKeys()}
+	var scrape string
+	for _, f := range []struct {
+		key string
+		to  *string
+	}{
+		{settingTMDBKey, &out.TMDBKey},
+		{settingTVDBKey, &out.TVDBKey},
+		{settingTVDBPIN, &out.TVDBPIN},
+		{settingGoogleBooksKey, &out.GoogleBooksKey},
+		{settingAmazonCookie, &out.AmazonCookie},
+		{settingAmazonDomain, &out.AmazonDomain},
+		{settingIGDBClientID, &out.IGDBClientID},
+		{settingIGDBSecret, &out.IGDBSecret},
+		{settingGoogleScrape, &scrape},
+	} {
+		v, err := s.Store.GetSetting(f.key)
+		if err != nil {
+			internalError(w, r, "load metadata key values", err)
+			return
+		}
+		*f.to = v
+	}
+	out.GoogleScrape = scrape == "1"
+	writeJSON(w, http.StatusOK, out)
 }
 
 // handlePutMetadataKeys (admin) stores the secrets and the Amazon domain. A

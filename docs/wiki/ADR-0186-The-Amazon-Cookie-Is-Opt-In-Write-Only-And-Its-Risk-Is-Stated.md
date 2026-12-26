@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [§6 People, Credits and Metadata Providers](ADR-Index.md#area-6)
-- **Status:** Accepted
+- **Status:** Accepted. **Amended by [ADR-0991](ADR-0991-An-Admins-Signed-In-Client-Can-Read-The-Supplier-Keys-So-The-App-Can-Look-Things-Up-Itself.md) on 26 December 2026:** the cookie can be read back by an admin's signed-in client, so the Android app can use it. The web still never shows it.
 - **Version:** `README.md`
 
 **Decided.** An admin may paste an Amazon session cookie to enrich book metadata by scraping; off by default, stored write-only, never shown back.
