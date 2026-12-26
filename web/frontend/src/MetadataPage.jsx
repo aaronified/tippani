@@ -6,7 +6,7 @@ import { t } from './i18n.js'
 import { BookLookupPicker, MovieLookupPicker } from './CoverPicker.jsx'
 import { bookState, EditBook } from './Library.jsx'
 import { EditMovie } from './Movies.jsx'
-import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField } from './ui.jsx'
+import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField, Radio } from './ui.jsx'
 import SourceFilesConsole, { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { personImgURL, ProviderChips, parseCreditSeps, parseLinks, splitCredits } from './people.jsx'
 import { characterPanel, MergeSheet, personPanel } from './identity.jsx'
@@ -1735,7 +1735,7 @@ function DuplicateGroup({ group, busy, onMerge }) {
       <div className="space-y-1.5">
         {group.map((b) => (
           <label key={b.id} className="flex flex-wrap items-center gap-2">
-            <input type="radio" className="tp-radio" name={`keep-${group[0].id}`} checked={keep === b.id} onChange={() => setKeep(b.id)} />
+            <Radio name={`keep-${group[0].id}`} checked={keep === b.id} onChange={() => setKeep(b.id)} />
             <NameScroll className="min-w-0 flex-1 text-sm">
               <b>{b.title}</b>
               {b.author && <span style={{ color: 'var(--soft)' }}> · {b.author}</span>}
@@ -2704,7 +2704,7 @@ function DupCard({ group, onMerged, endpoint = '/people/merge', imgURL = personI
       <div className="flex flex-col gap-1">
         {group.map((p) => (
           <label key={p.id} className="flex items-center gap-2" style={{ cursor: 'pointer' }}>
-            <input type="radio" className="tp-radio" name={`dup-${group.map((x) => x.id).join('-')}`} checked={keep === p.id} onChange={() => setKeep(p.id)} />
+            <Radio name={`dup-${group.map((x) => x.id).join('-')}`} checked={keep === p.id} onChange={() => setKeep(p.id)} />
             <Face src={p.image_path} url={imgURL} fallback={null} name={p.name || ''} className="person-dup-face" />
             <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>{p.name}</span>
             {/* HOW MUCH HANGS OFF EACH, because that is what the choice is about:

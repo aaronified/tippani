@@ -90,6 +90,7 @@ import {
   useIsMobileScreen,
   partialDateInputValue,
   FieldShell,
+  CheckBox,
 } from './ui.jsx'
 import { DateField, SAVED_DAY, readDate } from './dateField.jsx'
 
@@ -1708,12 +1709,11 @@ function WaitingFields({ items, picked, toggle, busy, onSubmit }) {
           const from = [p.source, p.credit].filter(Boolean).join(' · ')
           return (
             <li key={key} className="anthology-removed-row">
-              <input
-                type="checkbox"
+              <CheckBox
                 checked={picked.has(key)}
                 // Named by its own passage, so no two boxes sound alike, and described by where
                 // it is from. A bare note has no words, so where it is from names it.
-                aria-label={t('anthologies.waiting.pick.aria', { quote: p.quote || from })}
+                ariaLabel={t('anthologies.waiting.pick.aria', { quote: p.quote || from })}
                 aria-describedby={p.quote ? `${id}-${key}` : undefined}
                 onChange={() => toggle(key)}
               />

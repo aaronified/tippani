@@ -9884,7 +9884,7 @@ export function IconGrip({ size = ICON_SIZE }) {
 // IT IS A REAL CHECKBOX. `appearance: none` on an `input[type=checkbox]` keeps the
 // keyboard, the label association and the announced role, and gives up only the
 // platform's drawing — which is the one thing here that has to match the app.
-export function CheckBox({ checked, onChange, ariaLabel, disabled = false }) {
+export function CheckBox({ checked, onChange, ariaLabel, disabled = false, ...rest }) {
   return (
     <input
       type="checkbox"
@@ -9895,6 +9895,21 @@ export function CheckBox({ checked, onChange, ariaLabel, disabled = false }) {
       // Said in the attribute too, so a journey's `chosen` can ask a box whether it is ticked as it asks a latch.
       aria-checked={!!checked}
       onChange={(e) => onChange?.(e.target.checked)}
+      {...rest}
+    />
+  );
+}
+
+// ONE OF SEVERAL, where picking one unpicks the rest of its `name`.
+export function Radio({ checked, onChange, name, ariaLabel }) {
+  return (
+    <input
+      type="radio"
+      className="tp-radio"
+      name={name}
+      checked={!!checked}
+      aria-label={ariaLabel}
+      onChange={() => onChange?.()}
     />
   );
 }

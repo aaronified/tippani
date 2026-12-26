@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Scroller, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose, Field } from "./ui.jsx";
+import { useBodyScrollLock, ANNOTATION_HEX, CloseButton, ChipSwitches, FieldIconButton, GhostButton, IconCopy, IconDownload, IconShareImage, IconShareMarkdown, IconSharePlain, IconShareReddit, IconShareWhatsApp, InfoDot, MonoLabel, Scroller, Select, Toggle, toast, usePersistedState, useIsMobileScreen, useEscape, useBackToClose, SCRIM, backdropClose, Field, CheckBox } from "./ui.jsx";
 import { buildModel, drawQuoteCard, ensureFonts, loadFaceImages, loadTileImage, readTheme, tileImage } from "./quoteImage.js";
 import { t } from "./i18n.js";
 import { DEFAULT_CREDIT_SEPS, splitCredits } from "./people.jsx";
@@ -1313,12 +1313,9 @@ export function ShareDialog({ share, seen, onClose }) {
                   className="flex items-center gap-2"
                   style={{ cursor: "pointer" }}
                 >
-                  <input
-                    type="checkbox"
+                  <CheckBox
                     checked={!!selected[f.id]}
-                    onChange={(e) =>
-                      setSelected((s) => ({ ...s, [f.id]: e.target.checked }))
-                    }
+                    onChange={(on) => setSelected((s) => ({ ...s, [f.id]: on }))}
                   />
                   <span className="microcopy">{f.label}</span>
                 </label>

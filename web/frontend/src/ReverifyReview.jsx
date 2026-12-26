@@ -39,6 +39,7 @@ import {
   IconChevron,
   toast,
   useConfirm,
+  CheckBox,
 } from './ui.jsx'
 
 const IMAGE_FIELDS = new Set(['cover', 'poster', 'portrait'])
@@ -210,7 +211,7 @@ function FieldDiffRow({ diff, mediaType, picked, onToggle, onChoose }) {
     <div className="flex items-start gap-3 py-2" style={{ borderTop: '1px solid var(--line)' }}>
       <label className="flex items-center gap-2" style={{ cursor: 'pointer', flex: 'none', paddingTop: 2 }}>
         <Tooltip label={t('reverify.field.approve.tip')} side="top">
-          <input type="checkbox" checked={!!picked} onChange={onToggle} />
+          <CheckBox checked={!!picked} onChange={onToggle} />
         </Tooltip>
         <MonoLabel style={{ width: 92 }}>{fieldName(diff.field, mediaType)}</MonoLabel>
       </label>
