@@ -191,7 +191,7 @@ export const LOOKUP_SENTENCES = {
   'IGDB rejected the credentials — re-check BOTH the client id and the secret in Metadata › Sources': 'error.lookup.igdb-rejected',
   'No film/show source is configured — add a TheTVDB key (the default) or a TMDB key in Metadata › Sources': 'error.lookup.no-movie-source',
   'TMDB API key not configured (add one in Metadata › Sources)': 'error.lookup.no-tmdb-key',
-  'TheTVDB API key not configured (set TIPPANI_TVDB_API_KEY or save a key in Metadata › Sources)': 'error.lookup.no-tvdb-key',
+  'TheTVDB API key not configured (save a key in Metadata › Sources)': 'error.lookup.no-tvdb-key',
   'no TheTVDB key configured': 'error.lookup.no-tvdb-key.cast',
   'this title has no TheTVDB id — set one, or use Look up to match it first': 'error.lookup.no-tvdb-id',
   'IGDB needs a Twitch client id AND secret (add both in Metadata › Sources)': 'error.lookup.no-igdb-key',

@@ -18,7 +18,7 @@ import (
 
 // tmdbKeyMissing: manual movie entry still works without a key (PLAN §6).
 const tmdbKeyMissing = "TMDB API key not configured (add one in Metadata › Sources)"
-const tvdbKeyMissing = "TheTVDB API key not configured (set TIPPANI_TVDB_API_KEY or save a key in Metadata › Sources)"
+const tvdbKeyMissing = "TheTVDB API key not configured (save a key in Metadata › Sources)"
 
 // movieKeysMissing is for the case where NEITHER film/show supplier is
 // configured, and it names TheTVDB first because that is the default source
