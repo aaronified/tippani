@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [§6 People, Credits and Metadata Providers](ADR-Index.md#area-6)
-- **Status:** Accepted
+- **Status:** Accepted. **Amended by [ADR-0991](ADR-0991-An-Admins-Signed-In-Client-Can-Read-The-Supplier-Keys-So-The-App-Can-Look-Things-Up-Itself.md) on 26 December 2026:** the pair can be read on `GET /admin/metadata-keys/values` by an admin's signed-in client. The web still never shows it.
 - **Version:** 1.15.3
 
 **Decided.** The Metadata screen's Sources section carries an **IGDB client id** and an **IGDB secret** row, write-only like the other secrets and saved independently. Neither set renders nothing. Exactly one set renders a line naming the blank half.

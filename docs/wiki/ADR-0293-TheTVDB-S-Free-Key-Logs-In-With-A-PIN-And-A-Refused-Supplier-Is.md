@@ -3,7 +3,7 @@
 Source of truth: this wiki page.
 
 - **Area:** [§8 The Review Loop](ADR-Index.md#area-8)
-- **Status:** Accepted
+- **Status:** Accepted. **Amended by [ADR-0991](ADR-0991-An-Admins-Signed-In-Client-Can-Read-The-Supplier-Keys-So-The-App-Can-Look-Things-Up-Itself.md) on 26 December 2026:** the PIN can be read on `GET /admin/metadata-keys/values` by an admin's signed-in client.
 - **Version:** v3.0.0
 
 **Decided.** `TVDB.PIN` is sent in the login exchange when it is set and OMITTED when it is not, stored as its own write-only setting. And a film lookup that got hits from one supplier while the other REFUSED THE KEY now carries a `warning` naming that, which the picker prints above the results.

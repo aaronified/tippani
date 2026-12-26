@@ -342,6 +342,9 @@ func (s *Server) Handler() http.Handler {
 	// Settings-managed metadata keys + admin cover maintenance (§10).
 	mux.Handle("GET /admin/metadata-keys", s.requireAdmin(s.handleGetMetadataKeys))
 	mux.Handle("PUT /admin/metadata-keys", s.requireAdmin(s.handlePutMetadataKeys))
+	// The values themselves, for the app to look things up with (ADR-0991). An admin's session or paired app; no other
+	// credential gets through requireAdmin.
+	mux.Handle("GET /admin/metadata-keys/values", s.requireAdmin(s.handleGetMetadataKeyValues))
 	// Machine translation, on demand (ADR-0950): admin switch, then any signed-in reader may translate.
 	mux.Handle("GET /admin/translate", s.requireAdmin(s.handleGetTranslate))
 	mux.Handle("PUT /admin/translate", s.requireAdmin(s.handlePutTranslate))

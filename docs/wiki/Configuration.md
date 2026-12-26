@@ -4,7 +4,8 @@ Source of truth: this wiki page.
 
 Everything about running Tippani past the one-line quick start in the [README](https://github.com/aaronified/tippani#quick-start): the settings, one-click updates, single sign-on, sign-in by a reverse proxy, Pushover, connecting your Audiobookshelf, Grimmory, KOReader and Readest, the dashboard widget and running without Docker. What was decided and why is in the [ADRs](ADR-Index.md); a log code (`TIP-*`) is in [Troubleshooting](Troubleshooting.md).
 
-Metadata keys (TMDB, TheTVDB, Google Books) are set **in the app**, under Metadata › Sources. The published
+Metadata keys (TMDB, TheTVDB, Google Books) are set **in the app**, under Metadata › Sources. The web page never shows
+a saved key again; an admin's paired Android app can read them, to look things up itself. The published
 images include built-in TMDB and TheTVDB credentials, so films and shows work with nothing configured; a key you
 save always wins. A binary you build yourself has no built-in key until you pass
 `make build TMDB_TOKEN=… TVDB_TOKEN=…`.
@@ -292,7 +293,7 @@ printf '%s\n' 'a-long-password' | ./bin/tippani user add alice   # or create the
 
 > [!CAUTION]
 > **Amazon cookie (optional, at your own risk).** An admin can paste an Amazon session cookie in Metadata ›
-> Sources to fetch book descriptions and genres. It is stored write-only, but it gives access to your Amazon
+> Sources to fetch book descriptions and genres. The web page never shows it again, but it gives access to your Amazon
 > account, and scraping is against Amazon's terms. Covers and Kindle import work without it.
 
 

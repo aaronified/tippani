@@ -265,7 +265,13 @@ import (
 // 33: `min_app_version` on GET /capabilities itself (ADR-0979): the lowest Tippani Android app version this server still
 // serves, as a dotted version string the app can compare with its own and print. No feature string: the field's presence is
 // the signal, and an older server's answer simply lacks it, which an app reads as "no minimum".
-const apiRevision = 33
+//
+// 34: GET /admin/metadata-keys/values (ADR-0991): an admin's signed-in client reads the supplier keys themselves, to look
+// things up on its own. It answers {tmdb_key, tvdb_key, tvdb_pin, google_books_key, amazon_cookie, amazon_domain,
+// igdb_client_id, igdb_secret, google_scrape, default:{tmdb_key, tvdb_key, igdb_client_id, igdb_secret}}, every field always
+// present and "" where there is nothing: the top fields are what is saved, `default` what the server falls back to. 403 for a
+// reader who is not an admin. Writing stays with PUT /admin/metadata-keys. Feature `metadata-key-values`.
+const apiRevision = 34
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -389,6 +395,7 @@ var apiFeatures = []string{
 	"kosync",                  // /kosync/: the kosync protocol over a book's one place, basic auth with a KOReader-scope credential, for Readest (ADR-0975)
 	"opds",                    // /opds/: an OPDS 1.2 catalogue of the reader's ebooks, basic auth with a KOReader-scope credential (ADR-0973)
 	"grimmory-limits",         // grimmory_limited on a book: the fields Grimmory holds only in a nearest form, for an info dot (ADR-0978)
+	"metadata-key-values",     // GET /admin/metadata-keys/values: an admin's client reads the supplier keys to look things up itself (ADR-0991)
 }
 
 // minClientRevision is the oldest client API revision this server still serves
