@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The missing-TheTVDB-key error no longer tells you to set `TIPPANI_TVDB_API_KEY`.** Nothing
+  reads that variable; save the key in Metadata › Sources.
+
 - **The line under a Grimmory sync no longer prints “.;”** after it says sending was switched
   off.
 
