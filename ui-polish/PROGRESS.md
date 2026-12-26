@@ -126,7 +126,7 @@ App: 145 findings in 23 issues (2026-12-22). Fix order: high first, then by numb
 | tippani-app#422 | Small leftovers after tippani-app#421 (A-265..A-267) | low | closed (tippani-app#432) |
 | tippani-app#424 | Statistics must list games and studios before the next server release (A-268) | medium | closed (tippani-app#426) |
 | tippani-app#425 | Plural slips: people chips and the series merge message (A-269, A-270) | low | closed (tippani-app#432) |
-| tippani-app#427 | Small leftovers after tippani-app#426 (A-271..A-274) | low | open: A-273 log lines are the owner's call (rest in tippani-app#428) |
+| tippani-app#427 | Small leftovers after tippani-app#426 (A-271..A-274) | low | closed (owner: leave English) |
 
 Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue tippani#57. Same order.
 
@@ -178,7 +178,7 @@ Web: 177 findings in 16 issues (2026-12-22), under the owner's umbrella issue ti
 | tippani-app#431 | A finished read's row overflows at large text (A-278) | medium | closed (tippani-app#432) |
 | tippani#241 | English lookup messages, bare magnifier button, engine outlives a killed server (W-312..W-314) | low | closed (tippani#242) |
 | tippani#243 | A person fetch fails during a sync, and finds little for a speaker (W-315..W-317) | high | closed (tippani#244, tippani-app#443) |
-| tippani#245 | Small leftovers after #241 and #243 (W-318..W-322) | low | open: only W-322 (owner's call) |
+| tippani#245 | Small leftovers after #241 and #243 (W-318..W-322) | low | closed (owner: keep TMDB) |
 | tippani-app#433 | Page stays cut in half after the keyboard closes (A-279) | high | closed (tippani-app#437), not tried on a phone |
 | tippani-app#434 | The app looks things up itself (A-280) | enhancement | open: owner to choose the scope |
 | tippani-app#435 | Playing a line clips its first or last sound (A-281) | high | closed (tippani-app#438), not tried on a phone |
