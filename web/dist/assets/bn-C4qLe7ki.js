@@ -344,20 +344,32 @@ common.month.sep.label = সেপ
 common.month.oct.label = অক্টো
 common.month.nov.label = নভে
 common.month.dec.label = ডিসে
+common.month.jan.long = জানুয়ারি
+common.month.feb.long = ফেব্রুয়ারি
+common.month.mar.long = মার্চ
+common.month.apr.long = এপ্রিল
+common.month.may.long = মে
+common.month.jun.long = জুন
+common.month.jul.long = জুলাই
+common.month.aug.long = আগস্ট
+common.month.sep.long = সেপ্টেম্বর
+common.month.oct.long = অক্টোবর
+common.month.nov.long = নভেম্বর
+common.month.dec.long = ডিসেম্বর
 # A stored partial date, read back at the precision it was kept at.
 common.date.month-year.label = {month} {year}
 common.date.full.label = {day} {month} {year}
 common.date.picker.aria = তারিখ বাছুন
-common.date.picker.prev.tip = আগের তারিখগুলো দেখান
-common.date.picker.prev.aria = আগের
-common.date.picker.next.tip = পরের তারিখগুলো দেখান
-common.date.picker.next.aria = পরের
+common.date.picker.day.label = দিন
+common.date.picker.month.label = মাস
+common.date.picker.century.label = শতক
+common.date.picker.decade.label = দশক
+common.date.picker.year.label = বছর
+common.date.picker.no-day.label = দিন নেই
+common.date.picker.no-month.label = মাস নেই
+common.date.picker.use.label = {date} বসান
 # The heading of the year / month grid is also the way back up a level.
-common.date.picker.up.tip = এক ধাপ উপরে উঠুন
-common.date.picker.year-range.title = {a}–{b}
 # The button that STOPS at a coarser precision — the whole point of a partial date.
-common.date.picker.just-year.label = শুধু {year}
-common.date.picker.just-month.label = শুধু {month} {year}
 common.date.pick.tip = তারিখ বাছুন
 # {field} is the name of the field being filled in.
 common.date.pick.aria = {field} বাছুন
@@ -365,13 +377,22 @@ common.date.pick.field.fallback = তারিখ
 # The three shapes a date may be typed in. The letters are a format, not words:
 # use whichever letters stand for year, month and day in the reader's language,
 # and keep the punctuation and the count of them.
-common.field.date.placeholder = YYYY, YYYY-MM বা YYYY-MM-DD
-common.field.date.historical.placeholder = 1890, 399 BCE, 1890-03-04
+common.field.date.placeholder = YYYY, MM/YYYY, DD/MM/YYYY
+common.field.date.full.placeholder = DD/MM/YYYY
 common.field.year.info.title = সাল কীভাবে লিখবেন
-common.field.year.info.body = শুধু সাল লিখুন: 1890। খ্রিস্টপূর্ব হলে 380 BCE বা -380। আনুমানিক হলে বাক্সে টিক দিন, বা সামনে "c." লিখুন।
 common.field.date.info.title = তারিখ কীভাবে লিখবেন
-common.field.date.info.body = শুধু সাল দিলেই চলে: 1890। মাস বা দিন জানা থাকলে যোগ করুন: 1890-03 বা 1890-03-04। ক্যালেন্ডার বোতাম দিয়েও বসানো যায়।
-common.field.date.historical.info.body = শুধু সাল দিলেই চলে: 399 বা 1890; খ্রিস্টপূর্ব হলে 399 BCE বা -399। মাস-দিন জানা থাকলে: 1890-03-04। আনুমানিক হলে বাক্সে টিক দিন, বা সামনে "c." লিখুন।
+common.field.date.help.year = সালটা লিখুন, যেমন 1890।
+common.field.date.help.date = সাল (1890), মাস-সাল (03/1890), বা পুরো তারিখ লিখুন, দিন আগে (04/03/1890)।
+common.field.date.help.full = পুরো তারিখ লিখুন, দিন আগে: 04/03/1890।
+common.field.date.help.bce = খ্রিস্টপূর্ব হলে “খ্রি.পূ.” চাপুন।
+common.field.date.help.circa = আনুমানিক হলে “আনুমানিক” চাপুন।
+common.field.date.help.picker = অথবা চাকা ঘুরিয়ে বেছে নিন।
+common.field.date.era.aria = অব্দ
+common.field.date.ce.label = খ্রিস্টাব্দ
+common.field.date.bce.label = খ্রি.পূ.
+common.field.date.circa.label = আনুমানিক
+common.field.date.kept = যেমন লেখা ছিল তেমনই আছে: {value}
+common.field.date.kept.clear = মুছুন
 common.field.year.placeholder = যেমন 1920
 
 # --- shelf states. ONE CONCEPT, TWO WORDS: a book is read and a film is
@@ -806,8 +827,6 @@ common.action.export.shown.tip = যা দেখা যাচ্ছে, এক�
 # deliberate one.
 # ---------------------------------------------------------------------------
 error.save.generic = সেভ করা গেল না
-error.validate.partial-date = YYYY, YYYY-MM বা YYYY-MM-DD — এই তিন আকারের একটায় লিখুন
-error.validate.historical-date = সাল, সাল-মাস, বা পুরো তারিখ — "399 BCE" আর "c. 40" দুটোই চলে
 
 # ---------------------------------------------------------------------------
 # vocab.key.* — the words on a key cap. keys.js draws these; a keyboard's own
@@ -1745,6 +1764,16 @@ common.filters.group.aria = কী ধরে ভাগ
 error.add.starters = ওগুলো যোগ করা গেল না
 error.validate.quote-required = উক্তিটা লিখুন
 error.validate.date = তারিখটা দেখে নিন
+error.validate.date.shape = সাল, MM/YYYY বা DD/MM/YYYY লিখুন।
+error.validate.date.year-only = শুধু সাল লিখুন, চার অঙ্কের মধ্যে।
+error.validate.date.no-day = সাল বা MM/YYYY লিখুন।
+error.validate.date.full = পুরো তারিখ লিখুন: DD/MM/YYYY।
+error.validate.date.year-first = ড্যাশ দিলে সাল আগে লিখুন: {example}।
+error.validate.date.no-era = এই তারিখ খ্রিস্টপূর্ব হতে পারে না।
+error.validate.date.year-zero = 0 সাল বলে কিছু নেই।
+error.validate.date.range = সাল {a} থেকে {b}-এর মধ্যে হতে হবে।
+error.validate.date.month = {n} নম্বর মাস নেই।
+error.validate.date.day = {month} {year}-এ {n} দিন।
 
 # ---------------------------------------------------------------------------
 # SHARING A QUOTE (share.jsx, quoteImage.js)
@@ -2475,7 +2504,6 @@ book.quote.form.chapter-no.placeholder = যেমন 7
 book.quote.form.location.placeholder = যেমন 1042
 
 error.validate.title-required.lower = নাম লাগবে
-error.validate.year = সালটা ঠিকঠাক লিখুন
 error.save.annotation = উদ্ধৃতিটা সেভ করা গেল না
 
 # ---------------------------------------------------------------------------
@@ -2747,6 +2775,7 @@ reverify.why.unread.stored = এখন যা রাখা আছে তা প�
 reverify.note.cover = কভার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
 reverify.note.poster = পোস্টার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
 reverify.note.portrait = মুখের ছবি আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.month-day = মাস ও দিন বসানো হয়নি: রাখা বছরটা আলাদা, বা তারিখ আগে থেকেই আছে
 reverify.note.changed = মিলিয়ে দেখার পরে বদলে গেছে, তাই যেমন ছিল রাখা হল: {fields}
 # Closing the dialog keeps the job running; these toasts say what became of it.
 # Five words or fewer, the house rule for a toast.
@@ -3218,6 +3247,46 @@ metadata.bulk.genres.label = ঘরানা যোগ করুন
 metadata.bulk.genres.placeholder = কমা দিয়ে আলাদা — যোগ হবে, আগেরগুলো থাকবে
 metadata.bulk.apply.label = {n}টায় বসান
 
+# --- Metadata › Works-এ তারিখ খোঁজা (ADR-0993)
+dates.title = অসম্পূর্ণ তারিখ
+dates.info.body = প্রতিটি রচনার ই-বুক, Grimmory, Audiobookshelf, Google Books, ISBN, TheTVDB, TMDB বা IGDB জোড়া থেকে মাস-দিন চায়। Open Library, Amazon, IMDb আর PDF থেকে মেলে না। নাম দিয়ে খোঁজে না; আপনার বসানো তারিখ থাকে।
+dates.start.label = তারিখ খুঁজুন
+dates.list.aria = শেষ খোঁজে যা পাওয়া গেছে
+dates.progress = তারিখ খোঁজা হচ্ছে: {total}টার মধ্যে {done}টা
+dates.progress.start = তারিখ খোঁজা হচ্ছে
+dates.summary = {when}: {counts}
+dates.nothing = কোনো রচনার তারিখ খোঁজার দরকার নেই।
+dates.more = {n}টাই দেখান
+dates.group.filled = বসানো হয়েছে
+dates.group.disagree = সাল মেলে না
+dates.group.failed = আনা যায়নি
+dates.group.none = তারিখ পাওয়া যায়নি
+dates.group.unlinked = কোনো জোড়া উৎস নেই
+dates.word.work.one = রচনা
+dates.word.work.other = রচনা
+dates.row.filled = {date}, {source} থেকে
+dates.row.disagree = আপনার সাল {year}; {source} বলছে {other}। কিছু বদলানো হয়নি।
+dates.row.problem = {source}: {why}
+dates.row.cannot = শুধু {sources}-এর সঙ্গে জোড়া, সেখানে দিন মেলে না
+dates.row.unlinked = তারিখ দিতে পারে এমন কিছুর সঙ্গে জোড়া নেই
+dates.row.none = {sources}-কে জিজ্ঞেস করা হয়েছে: মাস বা দিন নেই
+dates.row.changed = খোঁজার মধ্যে বদলানো হয়েছে
+dates.source.epub = সঙ্গে রাখা EPUB
+dates.source.mobi = সঙ্গে রাখা MOBI
+dates.source.txt = টেক্সট ফাইল
+dates.source.grimmory = Grimmory
+dates.source.abs = Audiobookshelf
+dates.source.google = Google Books
+dates.source.isbn = Google Books (ISBN)
+dates.source.tvdb = TheTVDB
+dates.source.tmdb = TMDB
+dates.source.igdb = IGDB
+dates.source.openlibrary = Open Library
+dates.source.amazon = Amazon
+dates.source.imdb = IMDb
+dates.source.pdf = PDF
+error.dates.failed = তারিখ খোঁজা যায়নি
+
 # --- DUPLICATE WORKS. One copy imported and one added by hand is the case this
 # finds, and it is as common for a film as for a book; merging moves the quotes
 # onto the copy you keep. Each kind is compared only against its own.
@@ -3581,7 +3650,6 @@ settings.speech.state.absent = সার্ভারে নেই
 settings.speech.state.fetching = আনা হচ্ছে
 settings.speech.state.ready = প্রস্তুত
 settings.speech.state.failed = ব্যর্থ
-settings.speech.job.link = কাজটি দেখুন
 settings.speech.fetch.action = সার্ভারে আনুন
 settings.speech.remove.action = সার্ভার থেকে সরান
 settings.speech.removed = সার্ভার থেকে সরানো হল। যে ফোন আগেই নামিয়েছে তাতে থেকে যায়।
@@ -3801,6 +3869,7 @@ settings.jobs.kind.reset = সব ডেটা মুছে ফেলা
 settings.jobs.kind.notify-daily = দৈনিক অনুশীলনী
 # bn: an HTTP request → রিকোয়েস্ট; অনুরোধ is a favour asked of a person
 settings.jobs.kind.request = রিকোয়েস্ট
+settings.jobs.kind.dates = তারিখ খোঁজা
 settings.jobs.kind.other = কাজ
 
 # --- the six states, as a chip and as a row's word. Queued and running are a job
@@ -3848,6 +3917,16 @@ settings.jobs.count.found.one = {n}টি মিলেছে
 settings.jobs.count.found.other = {n}টি মিলেছে
 settings.jobs.count.skipped.one = {n}টা বাদ
 settings.jobs.count.skipped.other = {n}টা বাদ
+settings.jobs.count.filled.one = {n}টা তারিখ বসেছে
+settings.jobs.count.filled.other = {n}টা তারিখ বসেছে
+settings.jobs.count.disagree.one = {n}টার সাল মেলে না
+settings.jobs.count.disagree.other = {n}টার সাল মেলে না
+settings.jobs.count.none.one = {n}টার তারিখ পাওয়া যায়নি
+settings.jobs.count.none.other = {n}টার তারিখ পাওয়া যায়নি
+settings.jobs.count.unlinked.one = {n}টার জিজ্ঞেস করার জায়গা নেই
+settings.jobs.count.unlinked.other = {n}টার জিজ্ঞেস করার জায়গা নেই
+settings.jobs.count.kept.one = {n}টা আপনার মতোই রাখা হয়েছে
+settings.jobs.count.kept.other = {n}টা আপনার মতোই রাখা হয়েছে
 settings.jobs.count.failed.one = {n}টা পারা গেল না
 settings.jobs.count.failed.other = {n}টা পারা গেল না
 # A running job's progress, under its title.
@@ -3971,11 +4050,11 @@ common.field.people.label = মানুষ
 common.field.author.label = লেখক
 common.field.translator.label = অনুবাদক
 common.field.editor.label = সম্পাদক
+common.field.month-day.label = মাস ও দিন
 common.field.year.label = সাল
 common.field.text-order.label = কোন লেখাটি আগে
 common.field.text-order.inherit.action = আমার সেটিংস অনুসরণ করো
 common.field.text-order.inherit.note = এই ভাষার জন্য তোমার সেটিংস অনুসরণ করা হচ্ছে।
-common.field.year.circa.label = সালটা আন্দাজ
 common.field.pages.label = পৃষ্ঠা
 common.field.series.label = সিরিজ
 common.field.series-no.label = সিরিজে নম্বর
@@ -4805,7 +4884,6 @@ quotes.form.region.placeholder = সিলেট, কলকাতা…
 quotes.form.recipient.placeholder = কাকে লেখা
 quotes.form.work-title.placeholder = কোন প্রবন্ধ বা নিবন্ধ থেকে
 quotes.form.locator.placeholder = পৃষ্ঠা, অনুচ্ছেদ, লাইন
-quotes.form.circa.label = তারিখটা আন্দাজ
 identity.person.title = ব্যক্তি
 identity.character.title = চরিত্র
 identity.person.saved = রেকর্ডে সেভ হল
@@ -5318,6 +5396,7 @@ common.source.failed.generic = সার্ভারে কিছু একট�
 common.source.retry = আবার চেষ্টা করুন
 common.source.found.error = লাইব্রেরি খুঁজে কী পাওয়া গেছে, তা পড়া গেল না। {error}
 common.source.to.metadata = সব কাজ আর তাদের ফাইল মেটাডেটা > সূত্র ফাইলে আছে
+common.search.clear.aria = খোঁজার ঘর খালি করুন
 context.none = এই উদ্ধৃতির কোনো প্রসঙ্গ রাখা নেই।
 context.error.load = প্রসঙ্গ আনা গেল না। {why}
 context.rule.error = প্রসঙ্গের আকার আনা গেল না। {why}
