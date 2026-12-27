@@ -412,3 +412,4 @@ Server release is needed too for #243; the app release goes first or together (g
 
 - 2026-12-27 OWNER: "Merge all one by one after ci passes. Resolve conflicts as needed. Then release." Release hold LIFTED. Order: app#457, server#265, #266, #267, app#459, app#460, app#458, then release server and app.
 - Merged: app#457 (fae6f90), server#265 (ed32d3f), #266 (8531691), app#459 (640459b). In CI: server#267 (96adc81), app#460 (5550124). app#458 merge of the audit is committed locally in scratchpad/wt-messages (197bc83, 3731 tests pass, ADR renumbered to 0159); after #460 merges, merge origin/main into it, push, wait CI, merge. Then release server 3.25.0 and app 0.29.0.
+- server#267 merged (6fb68c6), main CI green; release.yml 3.25.0 dispatched (run 52062883688).
