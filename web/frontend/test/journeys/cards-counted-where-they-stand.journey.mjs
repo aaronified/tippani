@@ -14,7 +14,7 @@
 //
 // THE MUTATIONS: make the counter write nothing and the first test fails on
 // "1 · Updates"; drop the one-card rule (number whenever there is a card) and the
-// third fails on "1 · Duplicate works"; put the number back on "All sources" and
+// third fails on "1 · Speaker & character remap"; put the number back on "All sources" and
 // the second fails.
 //
 // The Theme section draws a single card (its rows are ruled, not boxed), so it
@@ -45,8 +45,8 @@ it('Metadata’s sources are one list, and nothing numbers it', async () => {
 })
 
 it('a card alone on its screen has no number', async () => {
-  await app.goto('/metadata/works')
-  await app.see('Duplicate works')
-  await app.gone('1 · Duplicate works')
+  await app.goto('/metadata/characters')
+  await app.see('Speaker & character remap')
+  await app.gone('1 · Speaker & character remap')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

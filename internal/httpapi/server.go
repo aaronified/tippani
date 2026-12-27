@@ -107,7 +107,9 @@ type Server struct {
 	fetchImage     func(ctx context.Context, rawURL, destDir string) (string, error)
 	fetchUserImage func(ctx context.Context, rawURL, destDir string) (string, error) // user-typed URL: no host allowlist
 	searchBooks    func(ctx context.Context, isbn, title, author, googleKey string) ([]metadata.BookCandidate, error)
-	googleVolume   func(ctx context.Context, id, key string) (*metadata.BookCandidate, error) // re-verify by pinned google_id
+	googleVolume   func(ctx context.Context, id, key string) (*metadata.BookCandidate, error)    // re-verify by pinned google_id
+	googleISBN     func(ctx context.Context, isbn, key string) ([]metadata.BookCandidate, error) // the date sweep, by ISBN
+	datePause      time.Duration                                                                 // the date sweep's wait between requests
 	authorLinks    func(ctx context.Context, name string) (map[string]string, error)
 	actorLinks     func(ctx context.Context, t *metadata.TMDB, name string) (map[string]string, error)
 	resolveAuthor  func(ctx context.Context, name string, bookTitles []string) (metadata.AuthorResolution, error)
@@ -256,6 +258,8 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		fetchUserImage: metadata.FetchUserImage,
 		searchBooks:    metadata.SearchBooks,
 		googleVolume:   metadata.FetchGoogleVolume,
+		googleISBN:     metadata.SearchGoogleISBN,
+		datePause:      dateSweepPause,
 		authorLinks:    metadata.AuthorLinks,
 		actorLinks: func(ctx context.Context, t *metadata.TMDB, name string) (map[string]string, error) {
 			return t.PersonLinks(ctx, name)

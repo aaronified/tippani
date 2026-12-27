@@ -11638,6 +11638,8 @@ button.credit-pill-person:hover, button.credit-pill-work:hover { color: var(--in
 .meta-slim-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
 .meta-slim-row > .pref-group-head { margin-block: 0; }
 .meta-none { display: flex; align-items: center; gap: 6px; }
+/* A sweep's list: each outcome under its own name and count. */
+.date-sweep-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0; }
 .meta-found { color: var(--soft); }
 .console-verbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .console-verbs:empty { display: none; }

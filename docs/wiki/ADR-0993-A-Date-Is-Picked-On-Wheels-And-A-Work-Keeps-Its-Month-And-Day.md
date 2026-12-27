@@ -46,7 +46,7 @@ heard of the fields cannot erase them.
 
 **Lookups fill them**, under five rules: only as precise as the source is, never a `01` for what it does not say; only where
 the source's year is the one the work keeps; never over a date already there; never where the reader set or cleared one; and
-through one function, `fillWorkDate`, so a later sweep over existing works can use the same rules.
+through one function, `fillWorkDate`, which the sweep below uses too.
 
 **What the reader did stays.** Saving a month and day, changing one, or removing one (by clearing it, typing a year over the
 whole date, or giving many works a new year at once) marks the field as theirs (`work_field_source`, the same record behind
@@ -74,6 +74,38 @@ instead.
 
 **Instead of.** One date column in place of the year, which every sort, filter and match would have had to learn; and asking
 the reader to retype what a lookup already told the app.
+
+## The sweep over existing works
+
+**Decided.** **Find dates** on Metadata › Works starts a job (kind `dates`, `POST /jobs`) over the reader's works that have a
+year and no month and day. The owner: *"Once the update lands, do a full sweep on all existing works for dates."* Nothing
+starts it but that press. It runs on the server, so closing the tab does not stop it, and it can be run again.
+
+It asks only what a work is already linked to by a stored id, never a title search, because nobody is there to see that a
+title search answered with another work. It writes through `fillWorkDate` alone, so the rules above hold.
+
+| Linked to | Asked | Why |
+|---|---|---|
+| an attached EPUB or MOBI | yes | read on the server, with no network |
+| a Grimmory or Audiobookshelf edition | yes | the reader's own server |
+| a Google Books volume, or an ISBN | yes | Google Books states a day, a month or a year |
+| a TheTVDB, TMDB or IGDB record | yes | as a lookup reads them |
+| an Open Library id or an ASIN | no | read for the year alone |
+| an IMDb id | no | nothing is fetched by it |
+| an attached PDF or text file | no | no date of the work is read from it |
+
+A work's sources are asked until one gives a day of the work's year; a month is kept while the others are asked. Each work
+ends as one of five: filled; year disagrees (both are shown and nothing changes); could not fetch, with why; no date found;
+or no linked source. A work whose month and day the reader set or cleared is not asked about, and is counted. The job waits
+half a second between requests, stops asking a source after five failures in a row or its quota, and sends nothing when
+`TIPPANI_OFFLINE` is set.
+
+**For a client.** `POST /jobs` `{"kind": "dates", "params": {}}`. The counts are `filled`, `disagree`, `failed`, `none`,
+`unlinked` and `kept`; `GET /jobs/{id}/result` adds `works`, one row each, with `type`, `id`, `title`, `outcome`, `year`, and
+where they apply `md`, `source`, `source_year`, `source_md`, `asked`, `cannot` and `problems` (`source`, `why`).
+
+**Instead of.** Running it once as an upgrade step: the lookups go to suppliers under the reader's keys and can fail, so it is
+a job the reader starts, watches and starts again.
 
 **What follows.** A cleared date is not marked in a Markdown export, so the same file imported into an empty library can be
 filled there. IGDB's format names are taken from its published type definitions and have not been checked against a live

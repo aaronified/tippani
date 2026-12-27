@@ -309,6 +309,8 @@ export function openApp({ viewport = DESKTOP, theme = 'light', empty = false, en
     // multipart upload. `file` is a path under test/journeys/fixture, and `kind` is
     // `books` or `movies`. The seeder's own upload, so there is one of it.
     setupCover: async (kind, id, file) => (await readerSetup()).uploadCover(kind, id, file),
+    // setupSource — THE SAME, FOR A WORK'S FILE: `subject` is `book` or `movie`.
+    setupSource: async (subject, id, file) => (await readerSetup()).uploadSource(subject, id, file),
     secondReader,
 
     // downloaded — WAIT FOR THE FILE THE APP JUST HANDED THE READER, and give
