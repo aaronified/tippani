@@ -94,6 +94,8 @@ import {
   SCRIM,
   backdropClose,
   ClampMore,
+  Field,
+  SearchField,
 } from './ui.jsx'
 
 
@@ -276,9 +278,8 @@ export function SearchBox({ q, setQ, chips, setChips, mobile, draft, options, on
   return (
     <div className="space-y-3">
       <div ref={boxRef}>
-        <input
-          ref={inputRef}
-          className="tp-input"
+        <Field
+          inputRef={inputRef}
           // lineHeight:1 tightens the display serif's tall line box so the UA
           // centres the glyphs in the field instead of seating them high.
           style={
@@ -491,8 +492,7 @@ function FacetPanel({ vocabulary, chips, querystring, onAdd, onRemove, onClear, 
             </span>
           </div>
           {narrowable && (
-            <input
-              className="tp-input"
+            <SearchField
               style={{ fontSize: 'var(--type-ui-13)', padding: '5px 9px' }}
               placeholder={t('search.filters.narrow.placeholder', { field: t(f.label).toLowerCase() })}
               value={typed}
@@ -841,12 +841,12 @@ export default function SearchPage({ onOpenBook, onOpenMovie, creditSeparators, 
           {/* Name the whole question, not the half of it that was typed: with
               chips up, "no results for “”" would be reporting an empty search
               over a narrowing the reader can see on screen. */}
-          <p className="tp-empty" style={{ padding: 0 }}>
+          <EmptyState style={{ padding: 0 }}>
             {t(scope === 'all' ? 'search.results.none' : 'search.results.none.scope', {
               query: [freeText.trim(), ...chips.map(chipText)].filter(Boolean).join(' '),
               name: scope,
             })}
-          </p>
+          </EmptyState>
           <div className="flex flex-wrap justify-center gap-2">
             {/* WORDS ON EVERY SCREEN: under "no results" a bare red cross says nothing
                 about what it would throw away. */}

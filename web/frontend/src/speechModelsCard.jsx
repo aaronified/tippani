@@ -24,7 +24,6 @@ import { t } from './i18n.js'
 // older build in front) answers 404 and the card draws nothing.
 
 const soft = { fontSize: 'var(--type-ui-13)', color: 'var(--soft)' }
-const bad = { fontSize: 'var(--type-ui-13)', color: 'var(--error)' }
 const POLL_MS = 3000
 
 // The models the server offers (ADR-0941, ADR-0977), by the word the card gives each. An id this table does not know is shown
@@ -113,7 +112,7 @@ export function SpeechModelsCard() {
                     {megabytes(m.size_bytes)}{' · '}
                     <span data-state={m.state} style={{ color: STATE_INK[m.state] || 'var(--ink)', fontWeight: 600 }}>{t(`settings.speech.state.${m.state}`)}</span>
                   </div>
-                  {m.state === 'failed' && m.message && <p style={bad}>{m.message}</p>}
+                  {m.state === 'failed' && m.message && <ErrorText>{m.message}</ErrorText>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {canFetch && (

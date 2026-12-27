@@ -9,11 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Removing a picture you just added to a board counts as a change.** The ✓ stayed grey, though
+  the upload was already kept and only the ✓ would take it off again.
+
+- **The ring round a focused filter is drawn whole.** Over the lists in Metadata, the outline
+  that shows which search box or filter has the keyboard was cut off at its edges.
+
+- **A Settings section is found by its own name.** Typing "theme" answered that nothing in
+  Settings matched, with a section called Theme. A section whose name holds what you type now
+  shows with all its cards.
+
 - **A rough birth or death year stays rough.** Changing a person's or a character's Born or Died
   dropped the "c." in front of it, so correcting "c. 1881" to "c. 1882" saved "1882". The field
   now opens with Circa on and saving keeps it.
 
 ### Changed
+
+- **Each kind of control now looks and behaves one way.** Text boxes, list searches, tick boxes,
+  radios, chips, the tick and cross, and error lines are each drawn by one component. You will
+  notice that the ✓ is coloured only once something has changed and greyed while there is nothing
+  to save (where it only means you are done, it stays bright), every list search is cleared with the
+  app's own ✕, error messages are one size, and no tick box is the operating system's own.
 
 - **A date is picked on wheels.** The picker behind every date field has a wheel each for Day,
   Month, Century, Decade and Year, turned by thumb, mouse or arrow keys, with the date written

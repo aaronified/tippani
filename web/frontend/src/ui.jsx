@@ -19,6 +19,7 @@ import { anchorsFor, clampDrag, landing } from "./sheetAnchors.js";
 import { PROVIDER_MARKS } from "./providerMarks.js";
 import { Silhouette } from "./silhouette.jsx";
 import { useSlowArrival } from "./imageWait.js";
+import { ProseArea } from "./proseField.jsx";
 
 // ErrorBoundary — a render error anywhere below unmounts only to this fallback
 // instead of white-screening the whole app (there was no boundary before, so
@@ -2892,37 +2893,90 @@ export function useFilePick({ accept, multiple = false, disabled = false, onFile
   };
 }
 
-// `hideLabel` keeps the label as the input's name and takes it off the screen,
-// for a field whose row already says what it is for. Slider had the prop and
-// Field did not, so the one caller that passed it here, the quiz's blank, drew
-// its label anyway and handed `hideLabel` to the <input> as an attribute.
-export function Field({ label, className = "", nameCase = false, hideLabel = false, onChange, inputRef, ...rest }) {
+// THE ONE TEXT FIELD (ADR-0993). Every box a reader types words or a number into
+// is drawn here, and what differs between two of them is a prop:
+//
+//   label     draws the label over the box; left out, the box is bare and its
+//             name is the caller's `aria-label` or placeholder
+//   rows      makes it a textarea of that many lines (ProseArea, so it is
+//             spell-checked while being written and reads its own direction)
+//   language  the dictionary for that textarea
+//   nameCase  asks a phone's keyboard for a capital per word. A hint and not a
+//             rule: press shift and "bell hooks" is what gets stored
+//   type, inputMode, min, max, readOnly and the rest reach the element itself
+//
+// `className` goes to the outermost element — the label when there is one, the
+// box when it is bare — and `inputClassName` always to the box. `inputRef` is
+// named rather than taken as `ref`, which would attach to the wrapper.
+//
+// Dates and years are DateField (dateField.jsx) and never this.
+export function Field({ label, hideLabel = false, className = "", inputClassName = "", rows, nameCase = false, inputRef, ...rest }) {
+  const bare = label === undefined;
+  const cls = [bare ? className : "", inputClassName].filter(Boolean).join(" ");
+  // Before `rest`, so a caller that needs something else can still say so.
+  const casing = { autoCapitalize: nameCase ? "words" : undefined };
+  const box = rows ? (
+    <ProseArea inputRef={inputRef} className={cls} rows={rows} {...casing} {...rest} />
+  ) : (
+    <input className={cls ? "tp-input " + cls : "tp-input"} ref={inputRef} {...casing} {...rest} />
+  );
+  if (bare) return box;
   return (
-    <label className={"tp-field " + className}>
-      <MonoLabel className={hideLabel ? "sr-only" : ""}>{label}</MonoLabel>
-      <input
-        className="tp-input"
-        ref={inputRef}
-        // Before `rest`, so a caller that needs something else can still say so.
-        autoCapitalize={nameCase ? "words" : undefined}
-        {...rest}
-        onChange={onChange}
-      />
-    </label>
+    <FieldShell label={label} hideLabel={hideLabel} className={className}>
+      {box}
+    </FieldShell>
   );
 }
 
-// NameInput is Field's bare twin for the forms that lay out their own inputs
-// rather than using a labelled Field — same keyboard hint, same event shape.
-export function NameInput({ onChange, ...rest }) {
+// FieldShell — the label over a control, once. A field whose control is not a
+// text box (a Select, a token list, a row of swatches) wraps it in this, so the
+// label sits the same way over every one of them. `as` is "div" where the
+// control holds several buttons and a <label> would press the first of them.
+// `hideLabel` keeps the label as the control's name and takes it off the screen.
+export function FieldShell({ label, hideLabel = false, as: As = "label", className = "", children, ...rest }) {
   return (
-    <input
-      className="tp-input"
-      autoCapitalize="words"
-      {...rest}
-      onChange={onChange}
-    />
+    <As className={className ? "tp-field " + className : "tp-field"} {...rest}>
+      {label ? <MonoLabel className={hideLabel ? "sr-only" : ""}>{label}</MonoLabel> : null}
+      {children}
+    </As>
   );
+}
+
+// SearchField — the one box that narrows a list as it is typed into. Its name is
+// `aria-label` where one is passed, else the placeholder. `className` and
+// `wrapStyle` place the box; `style` is the typing's.
+//
+// THE ✕ IS THE APP'S OWN, in the app's colours. The browser draws a clear mark of
+// its own in its own blue on a search input, so index.css takes that one away.
+export function SearchField({ placeholder = t("metadata.search.placeholder"), "aria-label": ariaLabel, value, className = "", wrapStyle, ...rest }) {
+  const box = useRef(null);
+  // SET THE WAY TYPING SETS IT: through the input's own setter and an `input`
+  // event, so the caller's `onChange` hears it as it hears a key.
+  const clear = () => {
+    const el = box.current;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "");
+    el.dispatchEvent(new window.Event("input", { bubbles: true }));
+    returnFocus(el);
+  };
+  return (
+    <span className={"tp-search" + (value ? " has-value" : "") + (className ? " " + className : "")} style={wrapStyle}>
+      <Field type="search" autoComplete="off" placeholder={placeholder} aria-label={ariaLabel || placeholder} value={value} inputRef={box} {...rest} />
+      {value ? (
+        <FieldIconButton icon={<IconClose />} ariaLabel={t("common.search.clear.aria")} wrapClassName="tp-search-clear" onClick={clear} />
+      ) : null}
+    </span>
+  );
+}
+
+// A season and an episode are whole numbers from 0, which is where specials
+// live: spread onto a Field wherever either is asked for.
+export const SEASON_INPUT = { type: "number", min: "0", max: "999" };
+export const EPISODE_INPUT = { type: "number", min: "0", max: "9999" };
+
+// NameInput is Field asking for a capital per word, for the forms that lay out
+// their own bare boxes.
+export function NameInput(props) {
+  return <Field nameCase {...props} />;
 }
 
 // ---- partial dates (§3f) ----------------------------------------------------
@@ -5483,10 +5537,10 @@ export function countChanged(draft, start) {
 // TickSlot — the frame every header ✓ sits in: plain until something has changed, then
 // the accent fill and the number of fields the press will write (`true` fills without a
 // number). One component, so the add surfaces, the dialogs and the panels arm alike.
-export function TickSlot({ changes, children }) {
+export function TickSlot({ changes, resting = false, children }) {
   const armed = changes === true || (typeof changes === "number" && changes > 0);
   return (
-    <span className={"tp-tick-slot" + (armed ? " is-armed" : "")}>
+    <span className={"tp-tick-slot" + (armed ? " is-armed" : "") + (resting ? " is-resting" : "")}>
       {children}
       {armed && typeof changes === "number" ? <span className="tp-tick-count" aria-hidden="true">{changes}</span> : null}
     </span>
@@ -5498,12 +5552,18 @@ export function TickSlot({ changes, children }) {
 // what is stored, so typing a value back to where it started counts as no change.
 export function useReportChanges(host, draft) {
   const stored = useRef(draft);
-  const changes = countChanged(draft, stored.current);
+  useReportDirty(host, countChanged(draft, stored.current));
+}
+
+// useReportDirty — tells the head how much the next save would write. A form that
+// leaves says `undefined`, not 0: 0 is a count of nothing and greys the ✓, and the
+// next form in the same head may be one that does not count.
+export function useReportDirty(host, changes) {
   const setDirty = host?.setDirty;
   useEffect(() => {
     if (!setDirty) return;
     setDirty(changes);
-    return () => setDirty(0);
+    return () => setDirty(undefined);
   }, [setDirty, changes]);
 }
 
@@ -5766,7 +5826,7 @@ export function PanelHost({ stack }) {
   // A COUNT RATHER THAN A BOOLEAN, because the question is worth asking with a
   // number in it: "three fields have unsaved changes" is a different decision
   // from "one".
-  const [dirty, setDirty] = useState(0);
+  const [dirty, setDirty] = useState(undefined);
   const [asking, setAsking] = useState(false);
   // THE PACK'S HEADER IS THE PANEL'S OWN, and publishing it works the way the
   // dirty count already does: the body knows the record, the head draws it.
@@ -5983,17 +6043,14 @@ export function PanelHost({ stack }) {
                 number was on hand the whole time and only the drawing was
                 missing. */}
             {blocked !== null && (
-              <TickSlot changes={dirty}>
-                <IconButton
-                  icon={<IconCheck />}
-                  type="submit"
-                  form={formId}
-                  ariaLabel={t("common.action.save.label")}
-                  tooltip={blocked || panel.saveTip || t("common.action.save.label")}
-                  disabled={!!blocked}
-                  wrapClassName="shrink-0"
-                />
-              </TickSlot>
+              <SaveTick
+                changes={dirty}
+                done={panel.saveDone}
+                form={formId}
+                tooltip={blocked || panel.saveTip || t("common.action.save.label")}
+                disabled={!!blocked}
+                wrapClassName="shrink-0"
+              />
             )}
             {verb}
             {!nested && (
@@ -6058,7 +6115,7 @@ export function PanelHost({ stack }) {
         onConfirm={() => {
           const run = asking;
           setAsking(false);
-          setDirty(0);
+          setDirty(undefined);
           run?.();
         }}
         onCancel={() => setAsking(false)}
@@ -6168,13 +6225,13 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // null = no form has registered, so there is nothing to commit and no ✓.
   const [blocked, setBlocked] = useState(null);
   // What the form itself reports as changed, for a caller that passes no `dirty`.
-  const [reported, setReported] = useState(0);
+  const [reported, setReported] = useState(undefined);
   const host = useMemo(() => ({ formId, setBlocked, setDirty: setReported }), [formId]);
   // ONE OWNER FOR ESCAPE — see useEscape.
   useEscape(open, () => onClose && onClose());
   // A closed dialog holds no form, so its last blocked reason must not survive
   // into the next thing opened under the same instance.
-  useEffect(() => { if (!open) setBlocked(null); }, [open]);
+  useEffect(() => { if (!open) { setBlocked(null); setReported(undefined); } }, [open]);
   if (!open) return null;
   // A tick that looks armed when nothing has changed teaches the reader to stop
   // reading it, so the accent and the badge both wait for a real change.
@@ -6184,17 +6241,14 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
   // Is there a ✓ for the ✕ to be the other half of?
   const paired = blocked !== null;
   const save = !paired ? null : (
-    <TickSlot changes={changes}>
-      <IconButton
-        icon={<IconCheck />}
-        type="submit"
-        form={formId}
-        ariaLabel={saveLabel}
-        tooltip={blocked || saveTip || saveLabel}
-        disabled={!!blocked}
-        wrapClassName="shrink-0"
-      />
-    </TickSlot>
+    <SaveTick
+      changes={changes}
+      form={formId}
+      label={saveLabel}
+      tooltip={blocked || saveTip || saveLabel}
+      disabled={!!blocked}
+      wrapClassName="shrink-0"
+    />
   );
   // INSIDE THE PANEL, WITH THE PANEL'S OWN BACK KEY. Not a scrim over the
   // viewport and not a screen of its own: the popup keeps its frame, its body is
@@ -7536,22 +7590,13 @@ export function InlineField({
           />
         )}
         {editing && (
-          <>
-            <FieldIconButton
-              icon={<IconCheck />}
-              ariaLabel={t("common.action.save.field.aria", { field: String(label).toLowerCase() })}
-              disabled={busy}
-              onClick={commit}
-              tooltip={t("common.action.save.label")}
-              ok
-            />
-            <FieldIconButton
-              icon={<IconClose />}
-              ariaLabel={t("common.action.cancel.label")}
-              disabled={busy}
-              onClick={cancel}
-            />
-          </>
+          <ConfirmPair
+            changed={draft !== value}
+            saveLabel={t("common.action.save.field.aria", { field: String(label).toLowerCase() })}
+            busy={busy}
+            onSave={commit}
+            onCancel={cancel}
+          />
         )}
       </div>
       {editing ? (
@@ -7564,25 +7609,23 @@ export function InlineField({
             // until 1.14.2 the editor a screen reader landed in announced
             // nothing at all. Named here rather than by wiring the MonoLabel up,
             // because that label belongs to the whole row, ✓ and ✕ included.
-            <textarea
-              ref={ref}
-              className="tp-input"
+            <Field
+              inputRef={ref}
               rows={4}
               value={draft}
               aria-label={label}
               onChange={(e) => setTyped(e.target.value)}
             />
           ) : (
-            <input
-              ref={ref}
-              className="tp-input"
+            <Field
+              inputRef={ref}
               value={draft}
               inputMode={inputMode}
               maxLength={maxLength}
               autoComplete="off"
               // A name asks the keyboard for a capital per word; prose keeps the
               // browser default. See "name casing".
-              autoCapitalize={nameCase ? "words" : undefined}
+              nameCase={nameCase}
               aria-label={label}
               onChange={(e) => setTyped(e.target.value)}
             />
@@ -8361,13 +8404,15 @@ export function titleCaseGenre(s) {
 // not this: a genre is a word from a closed vocabulary, normalised on COMMIT
 // rather than per keystroke, so it never fights the person typing.
 
-export function ErrorText({ children }) {
+// ErrorText — the line that says something failed. Extra classes place it; a
+// role of "alert" is the caller's to ask for, where the line arrives after a press.
+export function ErrorText({ children, className = "", ...rest }) {
   if (!children) return null;
-  return <p className="tp-error">{children}</p>;
+  return <p className={"tp-error" + (className ? " " + className : "")} {...rest}>{children}</p>;
 }
 
-export function EmptyState({ children }) {
-  return <p className="tp-empty">{children}</p>;
+export function EmptyState({ children, ...rest }) {
+  return <p className="tp-empty" {...rest}>{children}</p>;
 }
 
 export function Chips({ items, className = "" }) {
@@ -8874,11 +8919,11 @@ export function ChipSwitches({ options, onToggle, ariaLabel, className = "", row
 // `keepLabel` is the same opt-out it is on a button, and the same kind of chip
 // takes it: the one whose meaning must not have to be learned. On the search
 // scopes that is `All` — three characters, the default, and the way back.
-export function FilterChip({ active, icon, keepLabel, label, tooltip, onClick, ...rest }) {
+export function FilterChip({ active, icon, keepLabel, label, tooltip, onClick, className = "", ...rest }) {
   const chip = (
     <button
       type="button"
-      className={filterChipClass(active) + (icon && !keepLabel ? " has-btn-icon" : "")}
+      className={filterChipClass(active) + (icon && !keepLabel ? " has-btn-icon" : "") + (className ? " " + className : "")}
       // Coerced, so an unset `active` says "false" rather than dropping the
       // attribute. A toggle that only announces its state in one of the two states
       // is a toggle a screen reader reads as a plain button half the time.
@@ -8899,6 +8944,30 @@ export function FilterChip({ active, icon, keepLabel, label, tooltip, onClick, .
   // A chip that can never lose its words needs no bubble to explain them.
   if (!icon || keepLabel) return chip
   return <Tooltip label={tooltip || label}>{chip}</Tooltip>
+}
+
+// ChipRadios — one answer out of a few, drawn as chips. A radiogroup and not
+// pressed buttons, because pressing one un-presses the rest.
+export function ChipRadios({ options, value, onChange, ariaLabel, className = "" }) {
+  return (
+    <div role="radiogroup" aria-label={ariaLabel} className={className}>
+      {options.map(([key, label]) => {
+        const on = value === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            className={filterChipClass(on)}
+            onClick={() => onChange(key)}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 // seriesLabel renders a book/movie's series as "Name #1.5" (or just "Name").
@@ -9382,6 +9451,39 @@ export function FieldIconButton({
   )
 }
 
+// SaveTick — the ✓ in the head of a dialog, a panel or a sheet: its glyph, its
+// count badge (TickSlot) and how it commits. `form` makes it the submit button of
+// a form it sits outside; without one it calls `onClick`.
+//
+// IT IS GREYED WHERE THERE IS NOTHING TO WRITE, as a form still missing a field greys it. `changes` of 0 or false is a
+// form that counted and found nothing; `undefined` is a form that does not count (a new record); `done` is a ✓ that is
+// the way out of a screen whose rows save themselves. GREYED AND NOT OFF: the press still sends the form as it stands.
+export function SaveTick({ changes, done = false, label = t("common.action.save.label"), form, wrapClassName, ...rest }) {
+  return (
+    <TickSlot changes={changes} resting={!done && (changes === 0 || changes === false)}>
+      <IconButton
+        icon={<IconCheck />}
+        {...(form ? { type: "submit", form } : {})}
+        ariaLabel={label}
+        wrapClassName={wrapClassName}
+        {...rest}
+      />
+    </TickSlot>
+  );
+}
+
+// ConfirmPair — the ✓ and ✕ of a row edited where it stands. The tick takes its
+// colour only once `changed` says there is something to save; the cross is always
+// the discarding half.
+export function ConfirmPair({ changed, saveLabel, saveTip = t("common.action.save.label"), busy = false, disabled = false, onSave, onCancel }) {
+  return (
+    <>
+      <FieldIconButton icon={<IconCheck />} ariaLabel={saveLabel} tooltip={saveTip} disabled={busy || disabled} onClick={onSave} ok={changed} />
+      <FieldIconButton icon={<IconClose />} ariaLabel={t("common.action.cancel.label")} disabled={busy} onClick={onCancel} />
+    </>
+  );
+}
+
 const iconStroke = { className: "tp-glyph", width: ICON_SIZE, height: ICON_SIZE, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.85, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }
 
 // Slider — a stepped range that commits when the reader lets go.
@@ -9851,7 +9953,7 @@ export function IconGrip({ size = ICON_SIZE }) {
 // IT IS A REAL CHECKBOX. `appearance: none` on an `input[type=checkbox]` keeps the
 // keyboard, the label association and the announced role, and gives up only the
 // platform's drawing — which is the one thing here that has to match the app.
-export function CheckBox({ checked, onChange, ariaLabel, disabled = false }) {
+export function CheckBox({ checked, onChange, ariaLabel, disabled = false, ...rest }) {
   return (
     <input
       type="checkbox"
@@ -9862,6 +9964,21 @@ export function CheckBox({ checked, onChange, ariaLabel, disabled = false }) {
       // Said in the attribute too, so a journey's `chosen` can ask a box whether it is ticked as it asks a latch.
       aria-checked={!!checked}
       onChange={(e) => onChange?.(e.target.checked)}
+      {...rest}
+    />
+  );
+}
+
+// ONE OF SEVERAL, where picking one unpicks the rest of its `name`.
+export function Radio({ checked, onChange, name, ariaLabel }) {
+  return (
+    <input
+      type="radio"
+      className="tp-radio"
+      name={name}
+      checked={!!checked}
+      aria-label={ariaLabel}
+      onChange={() => onChange?.()}
     />
   );
 }

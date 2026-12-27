@@ -40,7 +40,7 @@
 // work of Bengali quotes and one of English quotes inherit different answers. So
 // the chips say which of the four, and the revert glyph says whether the work has
 // an opinion at all.
-import { FieldIconButton, IconReset, IconTextOrder, MonoLabel, Tooltip } from './ui.jsx'
+import { FieldIconButton, IconReset, IconTextOrder, MonoLabel, Tooltip, ChipRadios } from './ui.jsx'
 import { t } from './i18n.js'
 import { TEXT_ORDERS, TEXT_ORDER_DEFAULT, TEXT_ORDER_WORD } from './textOrder.js'
 
@@ -102,23 +102,13 @@ export function TextOrderField({ value, onChange, inherited = TEXT_ORDER_DEFAULT
 // middle, on the chosen chip, with the first one cut in half (#165).
 export function TextOrderChoice({ value, onChange, ariaLabel }) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className="text-order-choice flex flex-wrap gap-2">
-      {TEXT_ORDERS.map((k) => {
-        const on = value === k
-        return (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            className={'tp-filter-chip tactile' + (on ? ' active' : '')}
-            onClick={() => onChange(k)}
-          >
-            {t(TEXT_ORDER_WORD[k])}
-          </button>
-        )
-      })}
-    </div>
+    <ChipRadios
+      className="text-order-choice flex flex-wrap gap-2"
+      ariaLabel={ariaLabel}
+      value={value}
+      onChange={onChange}
+      options={TEXT_ORDERS.map((k) => [k, t(TEXT_ORDER_WORD[k])])}
+    />
   )
 }
 

@@ -5742,6 +5742,7 @@ common.source.failed.generic = Something went wrong on the server. Try again.
 common.source.retry = Try again
 common.source.found.error = Could not read what the library scan found. {error}
 common.source.to.metadata = All works and their files are in Metadata > Source files
+common.search.clear.aria = Clear the search box
 context.none = This quote has no stored context.
 context.error.load = Could not load the context. {why}
 context.rule.error = Could not load the context size. {why}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { errText, json } from './api.js'
-import { Card, ErrorText, MonoLabel, FormModal, GhostButton, IconDelete, IconEdit, useConfirm, useFormHost } from './ui.jsx'
+import { Card, ErrorText, MonoLabel, FormModal, GhostButton, IconDelete, IconEdit, useConfirm, useFormHost, FieldShell } from './ui.jsx'
 import { PrefGroup } from './prefRow.jsx'
 import { ProseArea } from './proseField.jsx'
 import { languageLabel } from './languages.jsx'
@@ -87,24 +87,35 @@ export function SavedWordsCard() {
       </PrefGroup>
 
       {editing && (
-        <FormModal
+        <NoteDialog
           key={editing.id}
+          word={editing}
           onClose={() => setEditing(null)}
-          title={t('settings.savedwords.dialog.title', { word: editing.word })}
-          maxWidth={460}
-          dirty={false}
-          saveTip={t('settings.savedwords.save.tip')}
-        >
-          {/* A CHILD, because useFormHost reads the context FormModal puts around its children. */}
-          <NoteForm word={editing} onDone={() => { setEditing(null); refresh() }} />
-        </FormModal>
+          onDone={() => { setEditing(null); refresh() }}
+        />
       )}
     </Card>
   )
 }
 
-function NoteForm({ word, onDone }) {
+// The note's text is held here, above the form, so the dialog's ✓ can be told whether it differs.
+function NoteDialog({ word, onClose, onDone }) {
   const [note, setNote] = useState(word.note || '')
+  return (
+    <FormModal
+      onClose={onClose}
+      title={t('settings.savedwords.dialog.title', { word: word.word })}
+      maxWidth={460}
+      dirty={note !== (word.note || '') ? 1 : 0}
+      saveTip={t('settings.savedwords.save.tip')}
+    >
+      {/* A CHILD, because useFormHost reads the context FormModal puts around its children. */}
+      <NoteForm word={word} note={note} setNote={setNote} onDone={onDone} />
+    </FormModal>
+  )
+}
+
+function NoteForm({ word, note, setNote, onDone }) {
   const [problem, setProblem] = useState('')
   const [saving, setSaving] = useState(false)
   const host = useFormHost(saving ? t('common.action.save.busy') : '')
@@ -120,10 +131,9 @@ function NoteForm({ word, onDone }) {
 
   return (
     <form id={host?.formId} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--row)' }} onSubmit={(e) => { e.preventDefault(); save() }}>
-      <label className="tp-field">
-        <MonoLabel>{t('settings.savedwords.note.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows="4" maxLength={2000} language={word.language} value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      <FieldShell label={t('settings.savedwords.note.label')}>
+        <ProseArea rows="4" maxLength={2000} language={word.language} value={note} onChange={(e) => setNote(e.target.value)} />
+      </FieldShell>
       <ErrorText>{problem}</ErrorText>
     </form>
   )

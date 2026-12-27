@@ -36,7 +36,6 @@ import {
   IconQuote,
   FilePick,
   IconUpload,
-  MonoLabel,
   MoreMenu,
   PageHeader,
   CountLine,
@@ -48,6 +47,9 @@ import {
   Toggle,
   useFormHost,
   toast,
+  FieldShell,
+  FilterChip,
+  useReportDirty,
 } from './ui.jsx'
 
 // The six the whole app names in Settings, so a board sits in the same palette
@@ -220,6 +222,8 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
   const [description, setDescription] = useState(initial?.description || '')
   const [color, setColor] = useState(initial?.color || 'yellow')
   const [imagePath, setImagePath] = useState(initial?.image_path || '')
+  // The picture the server has: the one the form opened with, or the latest upload, which is kept as it is made.
+  const [keptImage, setKeptImage] = useState(initial?.image_path || '')
   const [kind, setKind] = useState(initial?.kind || 'plain')
   const [languages, setLanguages] = useState(initial?.languages || [])
   // 0073 — which text leads on this board's cards, outranking the reader's
@@ -261,13 +265,10 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
     color !== (initial?.color || 'yellow'),
     kind !== (initial?.kind || 'plain'),
     textOrder !== (initial?.text_order || ''),
-    !imagePath && !!initial?.image_path,
+    imagePath !== keptImage,
     languages.join('\n') !== (initial?.languages || []).join('\n'),
   ].filter(Boolean).length
-  useEffect(() => {
-    host?.setDirty?.(changed)
-    return () => host?.setDirty?.(0)
-  }, [host, changed])
+  useReportDirty(host, changed)
   const formRef = useRef(null)
   const publishedSave = useCallback(() => formRef.current?.requestSubmit(), [])
   useEffect(() => {
@@ -315,7 +316,9 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
     const r = await uploadWithProgress(`/boards/${initial.id}/cover`, form)
     setBusy(false)
     if (!r.ok) return setError(errText(r, t('error.upload.generic')))
-    setImagePath(r.data?.image_path || r.data?.path || imagePath)
+    const kept = r.data?.image_path || r.data?.path || imagePath
+    setImagePath(kept)
+    setKeptImage(kept)
     toast(t('quotes.board.toast.picture-saved'))
   }
 
@@ -378,8 +381,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
           away), and each one also says what the board holds — because that is
           what the reader was choosing all along. Speeches and Others are both
           plain boards; the kind is a column with two values and stays that way. */}
-      <div>
-        <MonoLabel className="mb-1.5 block">{t('quotes.board.form.kind.label')}</MonoLabel>
+      <FieldShell as="div" label={t('quotes.board.form.kind.label')}>
         {initial?.id ? (
           /* On an edit the board already IS something, and chips that silently
              rewrote its name and colour would be a trap rather than a shortcut.
@@ -400,8 +402,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
                 const made = taken.has(s.name.toLowerCase()) ? t('quotes.board.form.starters.made.tip') : undefined
                 return (
                 <Tooltip key={s.key} label={made}>
-                <button
-                  type="button"
+                <FilterChip
                   // Pressed when this starter's name is the one in the box —
                   // which is also what un-presses it the moment somebody types
                   // their own name over it, and that is honest: a board called
@@ -413,16 +414,11 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
                   // was (#165). It stays pressable, and the name box says why
                   // it cannot be created twice.
                   aria-description={made}
-                  aria-pressed={name.trim().toLowerCase() === s.name.toLowerCase()}
+                  active={name.trim().toLowerCase() === s.name.toLowerCase()}
                   onClick={() => useStarter(s)}
-                  className={
-                    'tp-filter-chip tactile' +
-                    (made ? ' starter-made' : '') +
-                    (name.trim().toLowerCase() === s.name.toLowerCase() ? ' active' : '')
-                  }
-                >
-                  {s.name}
-                </button>
+                  className={made ? 'starter-made' : ''}
+                  label={s.name}
+                />
                 </Tooltip>
                 )
               })}
@@ -430,7 +426,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
             <p className="microcopy mt-1.5">{t('quotes.board.form.starters.hint')}</p>
           </>
         )}
-      </div>
+      </FieldShell>
       {/* 0073 — AFTER THE KIND AND BEFORE THE LANGUAGES, and on EVERY board rather
           than only a proverb one: the setting is about how a card reads, which is
           as true of a board of speeches as of a board of proverbs. The languages
@@ -440,8 +436,7 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
           on change, so it lives on a board that exists. */}
       {initial?.id ? <ContextRule scope="board" id={initial.id} /> : null}
       {kind === 'proverb' && (
-        <div>
-          <MonoLabel className="mb-1.5 block">{t('quotes.board.form.languages.label')}</MonoLabel>
+        <FieldShell as="div" label={t('quotes.board.form.languages.label')}>
           <div className="flex flex-wrap items-center gap-2">
             {/* THE OFFER IS THE LIBRARY'S OWN LANGUAGES, and that is the whole
                 offer — a change from the ten hand-picked starters this row used to
@@ -468,19 +463,20 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
               const on = languages.some((x) => x.toLowerCase() === l.toLowerCase())
               const glyph = glyphFor([l])
               return (
-                <button
+                <FilterChip
                   key={l}
-                  type="button"
-                  aria-pressed={on}
+                  active={on}
                   onClick={() => toggleLanguage(l)}
-                  className={'tp-filter-chip tactile' + (on ? ' active' : '')}
-                >
-                  {/* The glyph the board's cover will wear, shown beside the name
-                      so the choice and its consequence are the same control. A
-                      language with no glyph simply shows its name. */}
-                  {glyph && <span aria-hidden="true" style={{ marginRight: 5, opacity: 0.75 }}>{glyph}</span>}
-                  {l}
-                </button>
+                  label={(
+                    <>
+                      {/* The glyph the board's cover will wear, shown beside the name
+                          so the choice and its consequence are the same control. A
+                          language with no glyph simply shows its name. */}
+                      {glyph && <span aria-hidden="true" style={{ marginRight: 5, opacity: 0.75 }}>{glyph}</span>}
+                      {l}
+                    </>
+                  )}
+                />
               )
             })}
           </div>
@@ -528,10 +524,9 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
             </GhostButton>
           </div>
           <p className="microcopy mt-1.5">{t('quotes.board.form.languages.hint')}</p>
-        </div>
+        </FieldShell>
       )}
-      <div>
-        <MonoLabel className="mb-1.5 block">{t('quotes.board.form.colour.label')}</MonoLabel>
+      <FieldShell as="div" label={t('quotes.board.form.colour.label')}>
         <div className="flex flex-wrap items-center gap-2">
           {BOARD_COLORS.map((c) => (
             <button
@@ -545,19 +540,17 @@ export function BoardForm({ initial, onSubmit, onSaveState, existingNames = [] }
             />
           ))}
         </div>
-      </div>
+      </FieldShell>
       {/* A textarea rather than a Field: Field renders an <input>, and a board's
           description is a sentence or two about what it is for. */}
-      <label className="tp-field">
-        <MonoLabel>{t('quotes.board.form.description.label')}</MonoLabel>
-        <textarea
-          className="tp-input"
+      <FieldShell label={t('quotes.board.form.description.label')}>
+        <Field
           rows={2}
           value={description}
           placeholder={t('quotes.board.form.description.placeholder')}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </label>
+      </FieldShell>
       {/* Only once the board exists: the upload posts to /boards/{id}/cover, so
           there has to be an id to post to. A new board gets its picture on the
           next open, which is one tap and needs no second endpoint. */}

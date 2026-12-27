@@ -22,7 +22,7 @@
 import { useEffect, useState } from 'react'
 import { json, errText } from './api.js'
 import { placeholderFor, t } from './i18n.js'
-import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconCheck, IconClose, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip } from './ui.jsx'
+import { Card, ErrorText, FieldIconButton, FormModal, GhostButton, IconEdit, IconNavUsers, IconNavWorks, IconTest, InfoDot, MonoLabel, SourceIcon, sourceFailText, Tally, toast, Toggle, Tooltip, Field, ConfirmPair, FilterChip } from './ui.jsx'
 import { useMasonry } from './masonry.js'
 import { CardHead } from './prefRow.jsx'
 
@@ -116,28 +116,20 @@ function KeyField({ label, hint, set, placeholder, secret = true, value = '', on
             onClick={() => { setPressed(true); setEditing(true) }}
           />
         ) : (
-          <>
-            <FieldIconButton
-              icon={<IconCheck />}
-              ariaLabel={t('common.action.save.field.aria', { field: label })}
-              disabled={busy || !changed}
-              onClick={commit}
-              tooltip={draft.trim() || !saved ? t('common.action.save.label') : t('settings.keys.save.blank.tip')}
-              ok={changed}
-            />
-            <FieldIconButton
-              icon={<IconClose />}
-              ariaLabel={t('common.action.cancel.label')}
-              disabled={busy}
-              onClick={cancel}
-            />
-          </>
+          <ConfirmPair
+            changed={changed}
+            saveLabel={t('common.action.save.field.aria', { field: label })}
+            saveTip={draft.trim() || !saved ? undefined : t('settings.keys.save.blank.tip')}
+            busy={busy}
+            disabled={!changed}
+            onSave={commit}
+            onCancel={cancel}
+          />
         )}
         </span>
       </div>
       {editing && (
-        <input
-          className="tp-input"
+        <Field
           aria-label={label}
           placeholder={placeholder}
           value={draft}
@@ -256,16 +248,16 @@ function SourceRows({ admin, sources, faults = [], scrapeOn = false, info = null
           in it: the one number on this list worth leading with, and silent when
           there is nothing to say, which is this console's rule. */}
       {needKey > 0 && (
-        <p className="microcopy" style={{ color: 'var(--error)' }}>
+        <ErrorText>
           {t('settings.sources.need-key.prose', { count: needKey })}
-        </p>
+        </ErrorText>
       )}
       {/* THE FAILURES, COUNTED ONCE. Each source's own is under its row; the list of
           them that used to close the card printed every one of those again (#162). */}
       {down.length > 0 && (
-        <p className="microcopy" style={{ color: 'var(--error)' }}>
+        <ErrorText>
           {t(allOffline ? 'settings.sources.offline-count.prose' : 'settings.sources.failed-count.prose', { count: down.length })}
-        </p>
+        </ErrorText>
       )}
       {sources.map((row) => {
         const name = sourceName(row.source)
@@ -537,11 +529,11 @@ export function MetadataSources({ user, onPreferences }) {
           onSave={(v) => saveKey('igdb_secret', v)}
         />
         {(!!keys.igdb_client_id_set !== !!keys.igdb_secret_set) && (
-          <p className="microcopy mt-1" style={{ color: 'var(--error)' }}>
+          <ErrorText className="mt-1">
             {t('settings.metadata.igdb.half.prose', {
               half: t(keys.igdb_client_id_set ? 'settings.keys.noun.secret' : 'settings.keys.noun.client-id'),
             })}
-          </p>
+          </ErrorText>
         )}
       </>
     ),
@@ -772,15 +764,7 @@ function CreditSeparators({ user, onPreferences }) {
       <div className="credit-chips flex flex-wrap items-center gap-2">
         {CREDIT_SEP_OPTIONS.map(([key, symbol, aria]) => (
           <Tooltip key={key} label={t('settings.credits.chip.tip')} side="top">
-            <button
-              type="button"
-              className={'tp-filter-chip' + (active.has(key) ? ' active' : '')}
-              aria-pressed={active.has(key)}
-              aria-label={t(aria)}
-              onClick={() => toggle(key)}
-            >
-              {t(symbol)}
-            </button>
+            <FilterChip active={active.has(key)} aria-label={t(aria)} onClick={() => toggle(key)} label={t(symbol)} />
           </Tooltip>
         ))}
       </div>

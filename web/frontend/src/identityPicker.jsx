@@ -38,39 +38,10 @@ import { useMemo, useState } from 'react'
 import { t } from './i18n.js'
 import { personImgURL, usePeople } from './credits.jsx'
 import { Face } from './characterRows.jsx'
-import { FormModal, MonoLabel, NameScroll, filterChipClass, useFormHost } from './ui.jsx'
+import { FormModal, MonoLabel, NameScroll, useFormHost, Field, FilterChip } from './ui.jsx'
 import { DateField, readDate } from './dateField.jsx'
 
 const STACK = { display: 'grid', gap: 'var(--row)' }
-
-// The picker's own input, rather than identity.jsx's `Field`: this one needs no
-// `inputId` (nothing focuses into it — the sheet IS the focus) and it has to be
-// able to draw a textarea for a note.
-function PickerField({ label, value, rows, placeholder, onChange, autoFocus }) {
-  return (
-    <label className="tp-field">
-      <MonoLabel>{label}</MonoLabel>
-      {rows > 0 ? (
-        <textarea
-          className="tp-input"
-          rows={rows}
-          value={value}
-          placeholder={placeholder || undefined}
-          autoFocus={autoFocus}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <input
-          className="tp-input"
-          value={value}
-          placeholder={placeholder || undefined}
-          autoFocus={autoFocus}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-    </label>
-  )
-}
 
 // ---- the person mode ---------------------------------------------------------
 //
@@ -131,16 +102,17 @@ function PersonPickerBody({ spec, draft, onDraft, blocked, onSubmit }) {
   return (
     <form
       id={host?.formId}
+      className="grid"
       style={STACK}
       onSubmit={(e) => { e.preventDefault(); if (!blocked) onSubmit() }}
     >
       {spec.hint ? <p className="microcopy" style={{ color: 'var(--soft)' }}>{spec.hint}</p> : null}
-      <PickerField
+      <Field
         label={spec.personLabel || t('identity.picker.person.label')}
         value={typed}
         placeholder={t('identity.picker.person.placeholder')}
         autoFocus
-        onChange={(v) => onDraft({ ...draft, actor: v })}
+        onChange={(e) => onDraft({ ...draft, actor: e.target.value })}
       />
       {hits.length ? (
         <div className="cs-pick-list">
@@ -173,22 +145,14 @@ function PersonPickerBody({ spec, draft, onDraft, blocked, onSubmit }) {
             {spec.langs.map((l) => {
               const on = fold(draft.lang) === fold(l)
               return (
-                <button
-                  key={l}
-                  type="button"
-                  className={filterChipClass(on)}
-                  aria-pressed={on}
-                  onClick={() => onDraft({ ...draft, lang: on ? '' : l })}
-                >
-                  {l}
-                </button>
+                <FilterChip key={l} active={on} onClick={() => onDraft({ ...draft, lang: on ? '' : l })} label={l} />
               )
             })}
           </div>
-          <PickerField
+          <Field
             label={t('identity.picker.lang.other')}
             value={draft.lang ?? ''}
-            onChange={(v) => onDraft({ ...draft, lang: v })}
+            onChange={(e) => onDraft({ ...draft, lang: e.target.value })}
           />
         </>
       ) : null}
@@ -206,6 +170,7 @@ function PickerForm({ spec, draft, onDraft, blocked, onSubmit }) {
   return (
     <form
       id={host?.formId}
+      className="grid"
       style={STACK}
       onSubmit={(e) => {
         e.preventDefault()
@@ -226,14 +191,14 @@ function PickerForm({ spec, draft, onDraft, blocked, onSubmit }) {
           onChange={(v) => onDraft({ ...draft, [f.key]: v })}
         />
       ) : (
-        <PickerField
+        <Field
           key={f.key}
           label={f.label}
           value={draft[f.key] ?? ''}
-          rows={f.rows || 0}
+          rows={f.rows}
           placeholder={f.placeholder}
           autoFocus={i === 0}
-          onChange={(v) => onDraft({ ...draft, [f.key]: v })}
+          onChange={(e) => onDraft({ ...draft, [f.key]: e.target.value })}
         />
       )))}
     </form>

@@ -9,7 +9,7 @@ import { RESTART_FAILED, RESTART_NEW, RESTART_SAME, waitForRestart } from './upd
 import { LanguagePicker } from './locale.jsx'
 import { createPortal } from 'react-dom'
 import { DEFAULT_LOCALE, fullKeys, t, tNodes } from './i18n.js'
-import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState } from './ui.jsx'
+import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState, Field, SearchField, ErrorText } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
@@ -535,10 +535,13 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
   }
 
   const matching = (key) => settingsMatches(key === 'language' ? 'appearance' : key, q)
+  // A SECTION ANSWERS TO ITS OWN NAME, with every card under it: the word on its tab is the first one a reader types.
+  const word = q.trim().toLowerCase()
+  const named = (id) => !!word && SETTINGS_SECTIONS.some(([s, label]) => s === id && t(label).toLowerCase().includes(word))
   const liveSections = SETTINGS_SECTIONS.filter(([id]) =>
-    (SECTION_CARDS[id] || []).some((k) => cardsByKey[k] && matching(k)))
+    (SECTION_CARDS[id] || []).some((k) => cardsByKey[k] && (named(id) || matching(k))))
   const current = liveSections.some(([id]) => id === section) ? section : (liveSections[0] || [])[0]
-  const shown = current ? (SECTION_CARDS[current] || []).filter((k) => cardsByKey[k] && matching(k)) : []
+  const shown = current ? (SECTION_CARDS[current] || []).filter((k) => cardsByKey[k] && (named(current) || matching(k))) : []
 
   // ── WHAT EACH SECTION PUTS ON THE PHONE'S INDEX ─────────────────────────────
   //
@@ -610,11 +613,9 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
           section alike, as the desk's field is on both. Not where the word goes to the system
           logs, which have a box of their own. */}
       {mobile && !logsHere && (
-        <input
-          className="tp-input screen-top"
-          type="search"
+        <SearchField
+          className="screen-top"
           aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.settings') })}
-          placeholder={t('metadata.search.placeholder')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -906,8 +907,7 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
       ) : (
         <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); apply() }}>
           {/* The placeholder is the typed confirmation itself, not a label. */}
-          <input
-            className="tp-input"
+          <Field
             style={{ maxWidth: 140, fontFamily: 'var(--font-mono)', fontWeight: 'var(--font-mono-weight)', fontStyle: 'var(--font-mono-style)', fontVariantCaps: 'var(--font-mono-caps)', textTransform: 'var(--font-mono-case)', fontVariantNumeric: 'var(--font-mono-figures)' }}
             placeholder="UPDATE"
             value={confirm}
@@ -919,7 +919,7 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
         </form>
       )}
       {phase === 'failed' && (
-        <p className="microcopy" style={{ color: 'var(--error)' }}>{t('settings.updates.failed.prose')}</p>
+        <ErrorText>{t('settings.updates.failed.prose')}</ErrorText>
       )}
     </div>
   )
@@ -1063,9 +1063,9 @@ export function UpdatesCard({ user, update, onUpdateInfo, asking = false, onAski
             404s. It stays on the card after the toast has gone, because this is
             the line that gets pasted into an issue. */}
         {failure && phase === 'failed' && (
-          <p className="microcopy" style={{ color: 'var(--error)', whiteSpace: 'pre-wrap' }}>
+          <ErrorText className="whitespace-pre-wrap">
             {failure}
-          </p>
+          </ErrorText>
         )}
 
         {phase === 'restarting' ? (

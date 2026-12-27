@@ -38,6 +38,7 @@ import {
   sourceFailText,
   Tooltip,
   unansweredText,
+  Field,
 } from './ui.jsx'
 import { DateField, SEARCH_YEAR, readDate } from './dateField.jsx'
 
@@ -440,8 +441,7 @@ export function CoverControls({
     >
       {urlOpen && (
         <div className="flex gap-2">
-          <input
-            className="tp-input"
+          <Field
             placeholder={t('cover.url.placeholder')}
             value={urlText}
             onChange={(e) => setUrlText(e.target.value)}
@@ -455,7 +455,7 @@ export function CoverControls({
                 setUrlText('')
               }}
             tooltip={t('cover.url.use.tip')}
-            ok
+            ok={!!urlText.trim()}
             className="shrink-0"
           />
         </div>
@@ -466,7 +466,7 @@ export function CoverControls({
             {covers.length ? t('cover.pick.prose', { noun }) : unansweredText(tried) || t('cover.pick.none', { nouns })}
           </MonoLabel>
           {!covers.length && [...new Map(tried.filter((a) => a.failed).map((a) => [a.supplier, a.failed]))].map(([supplier, why]) => (
-            <p key={supplier} className="microcopy" style={{ color: 'var(--error)' }}>{sourceFailText(why, sourceName(supplier))}</p>
+            <ErrorText key={supplier}>{sourceFailText(why, sourceName(supplier))}</ErrorText>
           ))}
           <div className="flex flex-wrap gap-2">
             {covers.map((c) => (
@@ -905,7 +905,7 @@ export function MovieLookupPicker({ title, year, mediaType = 'movie', tmdbId, tv
           results below it are real, and painting them red would say the opposite.
           The server sends this string only for a rejected key with hits to
           explain — see handleMovieLookup. */}
-      {warn && <p className="microcopy" style={{ color: 'var(--error)' }}>{warn}</p>}
+      {warn && <ErrorText>{warn}</ErrorText>}
       <MonoLabel className="block">
         {busy
           ? t('cover.editions.busy')
@@ -961,9 +961,8 @@ export function MovieLookupPicker({ title, year, mediaType = 'movie', tmdbId, tv
         />
         {mode === 'title' ? (
           <div className="flex gap-2">
-            <input
-              className="tp-input"
-              autoCapitalize="words"
+            <Field
+              nameCase
               placeholder={t('common.field.title.label')}
               aria-label={t('common.field.title.label')}
               value={q}

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { coverImgURL, json, upload, errText } from './api.js'
 import { t } from './i18n.js'
-import { EmptyState, ErrorText, GhostButton, HandCard, IconPlus, MonoLabel, Scroller, SortableTh, TableActions, Tooltip, useConfirm, useFilePick, useSort } from './ui.jsx'
+import { EmptyState, ErrorText, GhostButton, HandCard, IconPlus, MonoLabel, Scroller, SortableTh, TableActions, Tooltip, useConfirm, useFilePick, useSort, Field } from './ui.jsx'
 
 // How many quotes wear a sticker, of all three kinds (see tagUses in TagsPage.jsx).
 const stickerUses = (sticker) => sticker.annotations + sticker.dialogues + (sticker.utterances || 0)
@@ -227,9 +227,8 @@ function StickerCard({ sticker, index, onChanged }) {
       <div className="sticker-swatch" style={{ height: 72 }}>
         <img src={stickerURL(sticker.path)} alt={sticker.name || t('common.sticker.image.alt')} />
       </div>
-      <input
-        className="tp-input"
-        autoCapitalize="words"
+      <Field
+        nameCase
         placeholder={t('common.field.name.placeholder')}
         maxLength={64}
         value={name}
@@ -297,9 +296,8 @@ function StickerRow({ sticker, ask, onChanged, setError }) {
         </span>
       </td>
       <td>
-        <input
-          className="tp-input"
-          autoCapitalize="words"
+        <Field
+          nameCase
           placeholder={t('common.field.name.placeholder')}
           maxLength={64}
           value={name}

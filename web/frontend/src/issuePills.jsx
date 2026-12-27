@@ -26,7 +26,7 @@
 // standing rule for a row that can overflow: `Scroller` measures, so a row that
 // fits wears no fade and a row that does not says so and can be dragged.
 import { useLayoutEffect, useRef } from 'react'
-import { IconNavLibrary, IconNavQuotes, Scroller } from './ui.jsx'
+import { IconNavLibrary, IconNavQuotes, Scroller, FilterChip } from './ui.jsx'
 import { coverImgURL } from './api.js'
 
 // options: [{ key, label, n }] — `key` is the caller's filter token, `label` its
@@ -54,21 +54,19 @@ export function IssuePills({ value, onChange, options, ariaLabel }) {
       {options.map((o) => {
         const on = value === o.key
         return (
-          <button
+          <FilterChip
             key={o.key}
-            type="button"
-            // A FILTER IS A STATE, NOT A VERB, so it announces itself as one —
-            // `aria-pressed` rather than a nameless button that happens to look
-            // different. The stylesheet's `.active` is the same class every other
-            // chosen chip in this app wears; `is-on` matches nothing here and is
-            // the mistake the repo's own gotchas list.
-            aria-pressed={on}
-            className={'tp-filter-chip tactile issue-pill' + (on ? ' active' : '') + (o.n ? '' : ' is-empty')}
+            // A FILTER IS A STATE, NOT A VERB, so it announces itself as one.
+            active={on}
+            className={'issue-pill' + (o.n ? '' : ' is-empty')}
             onClick={() => onChange(o.key)}
-          >
-            <span className="issue-pill-label">{o.label}</span>
-            <span className="issue-pill-count">{o.n}</span>
-          </button>
+            label={(
+              <>
+                <span className="issue-pill-label">{o.label}</span>
+                <span className="issue-pill-count">{o.n}</span>
+              </>
+            )}
+          />
         )
       })}
     </Scroller>

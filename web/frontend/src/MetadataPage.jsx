@@ -6,7 +6,7 @@ import { t } from './i18n.js'
 import { BookLookupPicker, MovieLookupPicker } from './CoverPicker.jsx'
 import { bookState, EditBook } from './Library.jsx'
 import { EditMovie } from './Movies.jsx'
-import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally } from './ui.jsx'
+import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField, Radio, FilterChip } from './ui.jsx'
 import SourceFilesConsole, { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { personImgURL, ProviderChips, parseCreditSeps, parseLinks, splitCredits } from './people.jsx'
 import { characterPanel, MergeSheet, personPanel } from './identity.jsx'
@@ -876,15 +876,19 @@ function IssueDoors({ rows, onPick }) {
   return (
     <Scroller axis="x" className="issue-pills section-index-pills">
       {rows.map((row) => (
-        <button
+        // A DOOR AND NOT A STATE: it opens the list, so it announces nothing pressed.
+        <FilterChip
           key={row.id}
-          type="button"
-          className="tp-filter-chip issue-pill tactile"
+          aria-pressed={undefined}
+          className="issue-pill"
           onClick={() => onPick(row.go.type, row.go.filter, row.go.section)}
-        >
-          <span className="issue-pill-label">{row.label}</span>
-          <span className="issue-pill-count">{row.n}</span>
-        </button>
+          label={(
+            <>
+              <span className="issue-pill-label">{row.label}</span>
+              <span className="issue-pill-count">{row.n}</span>
+            </>
+          )}
+        />
       ))}
     </Scroller>
   )
@@ -1208,7 +1212,7 @@ function CatalogueConsole({ books, movies, type, setType, filter, setFilter, onO
         {/* PHONE ONLY. The shell's own field drives this `q` on a desk, and a
             second box under it showed different words. */}
         {mobile && (
-          <input className="tp-input w-auto" placeholder={t('metadata.search.placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <SearchField className="w-auto" value={q} onChange={(e) => setQ(e.target.value)} />
         )}
       </ConsoleFilterRow>
       {/* THE GAP FILTER, AS PILLS. The owner on this console: "Works: well covered
@@ -1615,19 +1619,19 @@ function BulkEditForm({ n, busy, onApply }) {
         {/* The FIELD'S OWN NAME, from the shared table: a field is called the same
             thing here as it is on the form that edits one row of it. */}
         <span className="microcopy" style={{ minWidth: 54 }}>{t('common.field.author.label')}</span>
-        <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.author.placeholder')} value={author} disabled={!setAuthor} onChange={(e) => setAuthor2(e.target.value)} />
+        <Field className="w-auto flex-1" placeholder={t('metadata.bulk.author.placeholder')} value={author} disabled={!setAuthor} onChange={(e) => setAuthor2(e.target.value)} />
       </label>
       <label className="flex flex-wrap items-center gap-2">
         <CheckBox checked={setSeries} onChange={setSetSeries} />
         <span className="microcopy" style={{ minWidth: 54 }}>{t('common.field.series.label')}</span>
-        <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.series.placeholder')} value={series} disabled={!setSeries} onChange={(e) => setSeries2(e.target.value)} />
+        <Field className="w-auto flex-1" placeholder={t('metadata.bulk.series.placeholder')} value={series} disabled={!setSeries} onChange={(e) => setSeries2(e.target.value)} />
         {/* "#" is a symbol rather than a word, so it is the same in every language
             — keyed all the same, so the slot has exactly one owner. */}
-        <input className="tp-input w-16 shrink-0" placeholder={t('metadata.bulk.series-no.placeholder')} inputMode="decimal" value={seriesIndex} disabled={!setSeries} onChange={(e) => setSeriesIndex(e.target.value)} />
+        <Field className="w-16 shrink-0" placeholder={t('metadata.bulk.series-no.placeholder')} inputMode="decimal" value={seriesIndex} disabled={!setSeries} onChange={(e) => setSeriesIndex(e.target.value)} />
       </label>
       <label className="flex flex-wrap items-center gap-2">
         <span className="microcopy" style={{ minWidth: 72, marginInlineStart: 30 }}>{t('metadata.bulk.genres.label')}</span>
-        <input className="tp-input w-auto flex-1" placeholder={t('metadata.bulk.genres.placeholder')} value={addGenres} onChange={(e) => setAddGenres(e.target.value)} />
+        <Field className="w-auto flex-1" placeholder={t('metadata.bulk.genres.placeholder')} value={addGenres} onChange={(e) => setAddGenres(e.target.value)} />
       </label>
       <button className="tp-btn tp-btn-primary" disabled={busy} onClick={apply}>
         {t('metadata.bulk.apply.label', { n })}
@@ -1735,7 +1739,7 @@ function DuplicateGroup({ group, busy, onMerge }) {
       <div className="space-y-1.5">
         {group.map((b) => (
           <label key={b.id} className="flex flex-wrap items-center gap-2">
-            <input type="radio" className="tp-radio" name={`keep-${group[0].id}`} checked={keep === b.id} onChange={() => setKeep(b.id)} />
+            <Radio name={`keep-${group[0].id}`} checked={keep === b.id} onChange={() => setKeep(b.id)} />
             <NameScroll className="min-w-0 flex-1 text-sm">
               <b>{b.title}</b>
               {b.author && <span style={{ color: 'var(--soft)' }}> · {b.author}</span>}
@@ -1981,14 +1985,14 @@ function RemapRow({ label, cast, value, onChange }) {
       {value?.custom && (
         <>
           <NameInput
-            className="tp-input w-auto"
+            className="w-auto"
             style={{ maxWidth: 150 }}
             placeholder={t('common.field.character.label')}
             value={value.character}
             onChange={(e) => onChange({ ...value, character: e.target.value })}
           />
           <NameInput
-            className="tp-input w-auto"
+            className="w-auto"
             style={{ maxWidth: 150 }}
             placeholder={t('common.field.actor.label')}
             value={value.actor}
@@ -2502,9 +2506,8 @@ export function CharactersConsole({ rows = null, onReload = null, onOpenWork = n
           />
           {/* Phone only, as on Works: on a desk the shell's field is the box. */}
           {mobile && (
-            <input
-              className="tp-input w-auto"
-              placeholder={t('metadata.search.placeholder')}
+            <SearchField
+              className="w-auto"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -2704,7 +2707,7 @@ function DupCard({ group, onMerged, endpoint = '/people/merge', imgURL = personI
       <div className="flex flex-col gap-1">
         {group.map((p) => (
           <label key={p.id} className="flex items-center gap-2" style={{ cursor: 'pointer' }}>
-            <input type="radio" className="tp-radio" name={`dup-${group.map((x) => x.id).join('-')}`} checked={keep === p.id} onChange={() => setKeep(p.id)} />
+            <Radio name={`dup-${group.map((x) => x.id).join('-')}`} checked={keep === p.id} onChange={() => setKeep(p.id)} />
             <Face src={p.image_path} url={imgURL} fallback={null} name={p.name || ''} className="person-dup-face" />
             <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>{p.name}</span>
             {/* HOW MUCH HANGS OFF EACH, because that is what the choice is about:
@@ -3107,9 +3110,8 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
           {/* Phone only, as on the other two consoles: on a desk the shell's field
               is the box, and a phone draws no shell field. */}
           {mobile && (
-            <input
-              className="tp-input w-auto"
-              placeholder={t('metadata.search.placeholder')}
+            <SearchField
+              className="w-auto"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />

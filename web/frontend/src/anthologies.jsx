@@ -89,6 +89,10 @@ import {
   useFormHost,
   useIsMobileScreen,
   partialDateInputValue,
+  FieldShell,
+  CheckBox,
+  FilterChip,
+  useReportDirty,
 } from './ui.jsx'
 import { DateField, SAVED_DAY, readDate } from './dateField.jsx'
 
@@ -562,15 +566,12 @@ function FillFromForm({ spec, source, setSource, value, setValue, text, setText,
       {lead}
       <div className="flex flex-wrap gap-2">
         {FILL_SOURCES.map((s) => (
-          <button
+          <FilterChip
             key={s.key}
-            type="button"
-            className={'tp-filter-chip tactile' + (source === s.key ? ' active' : '')}
-            aria-pressed={source === s.key}
+            active={source === s.key}
             onClick={() => setSource(source === s.key ? '' : s.key)}
-          >
-            {t(s.label)}
-          </button>
+            label={t(s.label)}
+          />
         ))}
       </div>
       {/* WHICH ONE, under the chip that asked. Absent for the sources that need no
@@ -763,18 +764,19 @@ function RuleDialog({ anthology, onClose, onFilled }) {
 function FieldSwitch({ row, flags, setFlags }) {
   const on = shown(row, flags)
   return (
-    <button
-      type="button"
-      className={'tp-filter-chip tp-show-chip tactile' + (on ? ' active' : '')}
-      // `aria-pressed` AND NOT A CHECKBOX ROLE: this is a control that stays put and
-      // changes what the document prints, which is what pressed means. A screen
-      // reader then announces the label, the sample, and whether it is on.
-      aria-pressed={on}
+    // PRESSED, NOT A CHECKBOX ROLE: this is a control that stays put and reads
+    // as on or off, which is what a chip says it is.
+    <FilterChip
+      className="tp-show-chip"
+      active={on}
       onClick={() => setFlags((f) => ({ ...f, [row.key]: stored(row, !on) }))}
-    >
-      <span className="tp-show-chip-label">{t(row.label)}</span>
-      <span className="tp-show-chip-eg">{t(row.eg)}</span>
-    </button>
+      label={(
+        <>
+          <span className="tp-show-chip-label">{t(row.label)}</span>
+          <span className="tp-show-chip-eg">{t(row.eg)}</span>
+        </>
+      )}
+    />
   )
 }
 
@@ -917,10 +919,7 @@ export function AnthologyForm({ initial, onSubmit }) {
     ...ALL_SWITCHES.map((row) => flags[row.key] !== seeded(row, initial)),
     !!fill,
   ].filter(Boolean).length
-  useEffect(() => {
-    host?.setDirty?.(changed)
-    return () => host?.setDirty?.(0)
-  }, [host, changed])
+  useReportDirty(host, changed)
 
   async function submit(e) {
     e.preventDefault()
@@ -962,17 +961,15 @@ export function AnthologyForm({ initial, onSubmit }) {
       {/* A textarea rather than a Field: Field renders an <input>, and this is the
           paragraph that says what the gathering is for. The blank line between
           paragraphs survives — the server trims the edges only. */}
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.form.intro.label')}</MonoLabel>
-        <textarea
-          className="tp-input"
+      <FieldShell label={t('anthologies.form.intro.label')}>
+        <Field
           rows={5}
           value={intro}
           maxLength={INTRO_MAX}
           placeholder={t('anthologies.form.intro.placeholder')}
           onChange={(e) => setIntro(e.target.value)}
         />
-      </label>
+      </FieldShell>
       {/* WHAT EACH PASSAGE SHOWS — and therefore what the export writes. BEHIND A
           DOOR EACH, which is the only thing 0074's arrangement got wrong: the
           three headings were already the right three questions, but drawn open
@@ -1053,8 +1050,7 @@ function EntryNoteDialog({ entry, onSave, onCancel }) {
     <FormModal open title={t('anthologies.entry.note.title')} onClose={onCancel} dirty={note !== (entry.note || '') ? 1 : 0}>
       <HostedForm busy={busy} onSubmit={save}>
         <p className="microcopy">{t('anthologies.entry.note.body')}</p>
-        <label className="tp-field">
-          <MonoLabel>{t('common.field.note.label')}</MonoLabel>
+        <FieldShell label={t('common.field.note.label')}>
           {/* A ProseArea: spell-checked while it is being edited, in the entry's
               own language — see proseField.jsx. THE SWEEP FOUND THIS ONE. It is an
               anthology note rather than an add surface, so it was not in the
@@ -1064,14 +1060,13 @@ function EntryNoteDialog({ entry, onSave, onCancel }) {
               rather than writing one out. */}
           <ProseArea
             language={entry.language}
-            className="tp-input"
             rows={5}
             value={note}
             maxLength={NOTE_MAX}
             placeholder={t('anthologies.entry.note.placeholder')}
             onChange={(e) => setNote(e.target.value)}
           />
-        </label>
+        </FieldShell>
         <ErrorText>{error}</ErrorText>
       </HostedForm>
     </FormModal>
@@ -1161,11 +1156,9 @@ function EntryDisplayDialog({ entry, anthology, onSave, onCancel }) {
         </div>
         <MonoLabel>{t('anthologies.display.says.label')}</MonoLabel>
         {DISPLAY_TEXTS.map((d) => (
-          <label key={d.key} className="tp-field">
-            <MonoLabel>{t(d.label)}</MonoLabel>
+          <FieldShell key={d.key} label={t(d.label)}>
             <ProseArea
               language={entry.language}
-              className="tp-input"
               rows={d.rows}
               value={text[d.key]}
               maxLength={DISPLAY_TEXT_MAX}
@@ -1176,7 +1169,7 @@ function EntryDisplayDialog({ entry, anthology, onSave, onCancel }) {
                 {t('anthologies.display.put-back.label')}
               </GhostButton>
             )}
-          </label>
+          </FieldShell>
         ))}
         <ErrorText>{error}</ErrorText>
       </HostedForm>
@@ -1661,10 +1654,9 @@ function SectionFields({ title, setTitle, prose, setProse, error, busy, onSubmit
         autoFocus
         onChange={(e) => setTitle(e.target.value)}
       />
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.section.text.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={4} value={prose} maxLength={4000} onChange={(e) => setProse(e.target.value)} />
-      </label>
+      <FieldShell label={t('anthologies.section.text.label')}>
+        <ProseArea rows={4} value={prose} maxLength={4000} onChange={(e) => setProse(e.target.value)} />
+      </FieldShell>
       <ErrorText>{error}</ErrorText>
     </form>
   )
@@ -1714,12 +1706,11 @@ function WaitingFields({ items, picked, toggle, busy, onSubmit }) {
           const from = [p.source, p.credit].filter(Boolean).join(' · ')
           return (
             <li key={key} className="anthology-removed-row">
-              <input
-                type="checkbox"
+              <CheckBox
                 checked={picked.has(key)}
                 // Named by its own passage, so no two boxes sound alike, and described by where
                 // it is from. A bare note has no words, so where it is from names it.
-                aria-label={t('anthologies.waiting.pick.aria', { quote: p.quote || from })}
+                ariaLabel={t('anthologies.waiting.pick.aria', { quote: p.quote || from })}
                 aria-describedby={p.quote ? `${id}-${key}` : undefined}
                 onChange={() => toggle(key)}
               />
@@ -1918,18 +1909,15 @@ function FrontFields({ anthology, epigraph, setEpigraph, dedication, setDedicati
           )}
         </div>
       </div>
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.front.description.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={4} value={description} maxLength={4000} onChange={(e) => setDescription(e.target.value)} />
-      </label>
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.front.epigraph.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={3} value={epigraph} maxLength={1000} onChange={(e) => setEpigraph(e.target.value)} />
-      </label>
-      <label className="tp-field">
-        <MonoLabel>{t('anthologies.front.dedication.label')}</MonoLabel>
-        <ProseArea className="tp-input" rows={2} value={dedication} maxLength={1000} onChange={(e) => setDedication(e.target.value)} />
-      </label>
+      <FieldShell label={t('anthologies.front.description.label')}>
+        <ProseArea rows={4} value={description} maxLength={4000} onChange={(e) => setDescription(e.target.value)} />
+      </FieldShell>
+      <FieldShell label={t('anthologies.front.epigraph.label')}>
+        <ProseArea rows={3} value={epigraph} maxLength={1000} onChange={(e) => setEpigraph(e.target.value)} />
+      </FieldShell>
+      <FieldShell label={t('anthologies.front.dedication.label')}>
+        <ProseArea rows={2} value={dedication} maxLength={1000} onChange={(e) => setDedication(e.target.value)} />
+      </FieldShell>
       <ErrorText>{error}</ErrorText>
     </form>
   )
@@ -2451,17 +2439,13 @@ function AnthologyPage({ id, onClose, onDeleted, onOpenBook, onOpenMovie }) {
         <div className="anthology-tools no-print">
     <span className="anthology-chips" role="group" aria-label={t('anthologies.chips.aria')}>
       {CHIP_SWITCHES.map((row) => (
-        <button
+        <FilterChip
           key={row.key}
-          type="button"
-          // THE APP'S OWN ON-STATE: `.tp-filter-chip.active`, the accent fill every other chip wears. A bespoke
-          // aria-pressed-only rule drew "on" as a faint ink swap that read as the chip's resting face.
-          className={'tp-filter-chip anthology-chip tactile' + (shown(row, { [row.key]: !!anthology[row.key] }) ? ' active' : '')}
-          aria-pressed={shown(row, { [row.key]: !!anthology[row.key] })}
+          className="anthology-chip"
+          active={shown(row, { [row.key]: !!anthology[row.key] })}
           onClick={() => toggleChip(row)}
-        >
-          {t(row.label)}
-        </button>
+          label={t(row.label)}
+        />
       ))}
     </span>
     <GhostButton icon={<IconPlus />} keepLabel onClick={() => setSectioning({ section: null })}>

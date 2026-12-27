@@ -27,6 +27,8 @@ import {
   useScreenBar,
   useScreenSearch,
   IconArrow,
+  SearchField,
+  CheckBox,
 } from './ui.jsx'
 import { ContextDialog, contextSubject, useHasContext } from './sources.jsx'
 
@@ -405,10 +407,8 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
               narrow this page (W-227). The same name as that field's, because it
               is the same search. */}
           {mobile && (items.length > 0 || q) && (
-            <input
-              className="tp-input w-full"
-              type="search"
-              placeholder={t('metadata.search.placeholder')}
+            <SearchField
+              className="w-full"
               aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.marks') })}
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -478,8 +478,7 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
               this control also the answer to "accept every one of this rule". */}
           {shownFinds.length > 0 && (
             <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
+              <CheckBox
                 checked={allShownPicked}
                 onChange={() => setSel(allShownPicked ? new Set() : new Set(shownFinds.map((x) => x.key)))}
               />
@@ -596,11 +595,10 @@ export default function CleanupPage({ onOpenBook, onOpenMovie, onOpenQuotes, emb
                                       rule, because that line is what the reader is judging
                                       — the snippet below it is the evidence for it. */}
                                   <label className="flex items-center gap-2">
-                                    <input
-                                      type="checkbox"
+                                    <CheckBox
                                       checked={sel.has(targetKey(it, f))}
                                       onChange={() => toggleKey(targetKey(it, f))}
-                                      aria-label={t('cleanup.row.pick.aria', { rule: t(`cleanup.rule.${f.rule}.label`) })}
+                                      ariaLabel={t('cleanup.row.pick.aria', { rule: t(`cleanup.rule.${f.rule}.label`) })}
                                     />
                                   <p className="microcopy">
                                     {[

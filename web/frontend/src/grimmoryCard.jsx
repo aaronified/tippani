@@ -162,10 +162,10 @@ export function GrimmoryCard() {
         <p style={soft}>{t('settings.grimmory.intro')}</p>
 
         {status.offline && (
-          <p className="mt-3" role="alert" style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.grimmory.offline')}</p>
+          <ErrorText className="mt-3" role="alert">{t('settings.grimmory.offline')}</ErrorText>
         )}
         {needsLogin && (
-          <p className="mt-3" role="alert" style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.grimmory.needs-login')}</p>
+          <ErrorText className="mt-3" role="alert">{t('settings.grimmory.needs-login')}</ErrorText>
         )}
 
         {live ? (
@@ -238,7 +238,7 @@ export function GrimmoryCard() {
                 not there: the Android app reads the summary by its exact clauses. */}
             {!status.syncing && status.last_outcome === 'ok' && status.last_message && <p style={soft}>{status.last_message.replaceAll('.; ', '. ')}</p>}
             {!status.syncing && status.last_outcome === 'failed' && status.last_message && (
-              <p style={{ fontSize: 'var(--type-ui-13)', color: 'var(--error)' }}>{t('settings.grimmory.last.failed', { message: status.last_message })}</p>
+              <ErrorText>{t('settings.grimmory.last.failed', { message: status.last_message })}</ErrorText>
             )}
 
             <div className="flex flex-wrap gap-2">

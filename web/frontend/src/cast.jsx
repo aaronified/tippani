@@ -38,7 +38,6 @@ import {
   FieldIconButton,
   FieldSourceTag,
   GhostButton,
-  IconCheck,
   IconClose,
   IconDelete,
   IconEdit,
@@ -59,6 +58,7 @@ import {
   sourceName,
   sourceFailText,
   unansweredText,
+  ConfirmPair,
 } from './ui.jsx'
 
 // The second column's name, from the machine value the server sends. `actor_role`
@@ -623,8 +623,7 @@ export function usePicturePicker({
           <span>{picsBusy ? t('common.state.loading') : t('people.form.image-search')}</span>
         </button>
       )}
-      <input
-        className="tp-input"
+      <Field
         placeholder={t('cast.picture.placeholder')}
         aria-label={urlLabel}
         value={url}
@@ -983,18 +982,13 @@ function CastRow({ row, role, busy, actor, workTitle, mediaType, onSave, onRemov
           {/* NAMED FOR THE ROW. There is a Save in the dialog's header as well, and
               two controls called "Save" on one screen is ambiguous to a screen
               reader before it is ambiguous to a test. */}
-          <FieldIconButton
-            icon={<IconCheck />}
-            ariaLabel={t('common.action.save.field.aria', { field: row.character || '' })}
-            disabled={busy || !character.trim()}
-            ok
-            onClick={commit}
-          />
-          <FieldIconButton
-            icon={<IconClose />}
-            ariaLabel={t('common.action.cancel.label')}
-            disabled={busy}
-            onClick={() => {
+          <ConfirmPair
+            changed={dirty}
+            saveLabel={t('common.action.save.field.aria', { field: row.character || '' })}
+            busy={busy}
+            disabled={!character.trim()}
+            onSave={commit}
+            onCancel={() => {
               setCharacter(row.character || '')
               setWho(row.actor || '')
               setEditing(false)

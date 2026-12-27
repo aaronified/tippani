@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { json } from './api.js'
 import { t } from './i18n.js'
-import { Card, Cover, GhostButton, IconChecks, IconRefresh, IconSourceFile, IconStop, InfoDot, MonoLabel, Tally, Tooltip } from './ui.jsx'
+import { Card, Cover, GhostButton, IconChecks, IconRefresh, IconSourceFile, IconStop, InfoDot, MonoLabel, Tally, Tooltip, FilterChip, ErrorText } from './ui.jsx'
 import MountedFilePicker from './MountedFilePicker.jsx'
 import { actionsFor } from './actions.jsx'
 import {
@@ -113,7 +113,7 @@ export default function SourceFilesConsole({ lib, onOpenBook, onOpenMovie }) {
           )}
           {scan.loadError && <LoadFailed text={scan.loadError} onRetry={scan.mounts?.length ? scan.reload : scan.retry} />}
           {scan.badLines.map((line) => (
-            <p key={line} className="microcopy" role="alert" style={{ color: 'var(--error)' }}>{line}</p>
+            <ErrorText key={line} role="alert">{line}</ErrorText>
           ))}
           <p className="microcopy flex flex-wrap gap-3">
             <button type="button" className="tp-link" onClick={() => goTo('/checks/files')}>
@@ -131,15 +131,7 @@ export default function SourceFilesConsole({ lib, onOpenBook, onOpenMovie }) {
             <span className="flex-1" />
             <div className="flex flex-wrap gap-2" role="group" aria-label={t('files.filter.aria')}>
               {FILTERS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  className={`tp-filter-chip${filter === f ? ' active' : ''}`}
-                  aria-pressed={filter === f}
-                  onClick={() => setFilter(f)}
-                >
-                  {t(`files.filter.${f}`)}
-                </button>
+                <FilterChip key={f} active={filter === f} onClick={() => setFilter(f)} label={t(`files.filter.${f}`)} />
               ))}
             </div>
           </div>
@@ -261,7 +253,7 @@ export function ScanShortcuts() {
       )}
       {scan.loadError && <LoadFailed text={scan.loadError} onRetry={scan.reload} />}
       {scan.badLines.map((line) => (
-        <p key={line} className="microcopy" role="alert" style={{ color: 'var(--error)' }}>{line}</p>
+        <ErrorText key={line} role="alert">{line}</ErrorText>
       ))}
     </>
   )

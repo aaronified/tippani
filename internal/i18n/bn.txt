@@ -5396,6 +5396,7 @@ common.source.failed.generic = সার্ভারে কিছু একট�
 common.source.retry = আবার চেষ্টা করুন
 common.source.found.error = লাইব্রেরি খুঁজে কী পাওয়া গেছে, তা পড়া গেল না। {error}
 common.source.to.metadata = সব কাজ আর তাদের ফাইল মেটাডেটা > সূত্র ফাইলে আছে
+common.search.clear.aria = খোঁজার ঘর খালি করুন
 context.none = এই উদ্ধৃতির কোনো প্রসঙ্গ রাখা নেই।
 context.error.load = প্রসঙ্গ আনা গেল না। {why}
 context.rule.error = প্রসঙ্গের আকার আনা গেল না। {why}
