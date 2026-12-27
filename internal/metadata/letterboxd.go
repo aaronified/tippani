@@ -194,6 +194,7 @@ func parseLetterboxd(page []byte, slug string) (*MovieDetails, error) {
 	if len(ld.DateCreated) >= 4 {
 		d.ReleaseYear, _ = strconv.Atoi(ld.DateCreated[:4])
 	}
+	d.ReleaseMD = MonthDay(ld.DateCreated, d.ReleaseYear)
 	if d.ReleaseYear == 0 {
 		if y := lbYearRe.FindSubmatch(page); y != nil {
 			d.ReleaseYear, _ = strconv.Atoi(string(y[1]))

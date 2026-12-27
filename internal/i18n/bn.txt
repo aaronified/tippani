@@ -344,20 +344,32 @@ common.month.sep.label = সেপ
 common.month.oct.label = অক্টো
 common.month.nov.label = নভে
 common.month.dec.label = ডিসে
+common.month.jan.long = জানুয়ারি
+common.month.feb.long = ফেব্রুয়ারি
+common.month.mar.long = মার্চ
+common.month.apr.long = এপ্রিল
+common.month.may.long = মে
+common.month.jun.long = জুন
+common.month.jul.long = জুলাই
+common.month.aug.long = আগস্ট
+common.month.sep.long = সেপ্টেম্বর
+common.month.oct.long = অক্টোবর
+common.month.nov.long = নভেম্বর
+common.month.dec.long = ডিসেম্বর
 # A stored partial date, read back at the precision it was kept at.
 common.date.month-year.label = {month} {year}
 common.date.full.label = {day} {month} {year}
 common.date.picker.aria = তারিখ বাছুন
-common.date.picker.prev.tip = আগের তারিখগুলো দেখান
-common.date.picker.prev.aria = আগের
-common.date.picker.next.tip = পরের তারিখগুলো দেখান
-common.date.picker.next.aria = পরের
+common.date.picker.day.label = দিন
+common.date.picker.month.label = মাস
+common.date.picker.century.label = শতক
+common.date.picker.decade.label = দশক
+common.date.picker.year.label = বছর
+common.date.picker.no-day.label = দিন নেই
+common.date.picker.no-month.label = মাস নেই
+common.date.picker.use.label = {date} বসান
 # The heading of the year / month grid is also the way back up a level.
-common.date.picker.up.tip = এক ধাপ উপরে উঠুন
-common.date.picker.year-range.title = {a}–{b}
 # The button that STOPS at a coarser precision — the whole point of a partial date.
-common.date.picker.just-year.label = শুধু {year}
-common.date.picker.just-month.label = শুধু {month} {year}
 common.date.pick.tip = তারিখ বাছুন
 # {field} is the name of the field being filled in.
 common.date.pick.aria = {field} বাছুন
@@ -374,7 +386,7 @@ common.field.date.help.date = সাল (1890), মাস-সাল (03/1890), �
 common.field.date.help.full = পুরো তারিখ লিখুন, দিন আগে: 04/03/1890।
 common.field.date.help.bce = খ্রিস্টপূর্ব হলে “খ্রি.পূ.” চাপুন।
 common.field.date.help.circa = আনুমানিক হলে “আনুমানিক” চাপুন।
-common.field.date.help.calendar = ক্যালেন্ডার থেকেও বেছে নিতে পারেন।
+common.field.date.help.picker = অথবা চাকা ঘুরিয়ে বেছে নিন।
 common.field.date.era.aria = অব্দ
 common.field.date.ce.label = খ্রিস্টাব্দ
 common.field.date.bce.label = খ্রি.পূ.
@@ -2763,6 +2775,7 @@ reverify.why.unread.stored = এখন যা রাখা আছে তা প�
 reverify.note.cover = কভার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
 reverify.note.poster = পোস্টার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
 reverify.note.portrait = মুখের ছবি আনা গেল না — বাকি ফিল্ডগুলো বসেছে
+reverify.note.month-day = মাস ও দিন বসানো হয়নি: রাখা বছরটা আলাদা, বা তারিখ আগে থেকেই আছে
 reverify.note.changed = মিলিয়ে দেখার পরে বদলে গেছে, তাই যেমন ছিল রাখা হল: {fields}
 # Closing the dialog keeps the job running; these toasts say what became of it.
 # Five words or fewer, the house rule for a toast.
@@ -3986,6 +3999,7 @@ common.field.people.label = মানুষ
 common.field.author.label = লেখক
 common.field.translator.label = অনুবাদক
 common.field.editor.label = সম্পাদক
+common.field.month-day.label = মাস ও দিন
 common.field.year.label = সাল
 common.field.text-order.label = কোন লেখাটি আগে
 common.field.text-order.inherit.action = আমার সেটিংস অনুসরণ করো

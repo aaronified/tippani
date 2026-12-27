@@ -141,6 +141,7 @@ func SearchGamesWikidata(ctx context.Context, title string, year int) ([]MovieCa
 			MediaType:   "game",
 			Title:       h.Title,
 			ReleaseYear: y,
+			ReleaseMD:   wikidataMonthDay(c, y),
 			Overview:    strings.TrimSpace(h.Description),
 			PosterURL:   wikidataImage(c),
 		})
@@ -225,6 +226,7 @@ func GameDetailsWikidata(ctx context.Context, qid string) (*MovieDetails, error)
 		Publisher:     publisher,
 		StudioLogoURL: logo,
 		ReleaseYear:   wikidataYear(c),
+		ReleaseMD:     wikidataMonthDay(c, wikidataYear(c)),
 		Genres:        genres,
 		Series:        wikidataFirstLabel(c, wdPropSeries, labels),
 		PosterURL:     poster,
@@ -336,6 +338,40 @@ func wikidataYear(claims map[string][]wdStatement) int {
 		}
 		if y := parsed.Year(); y > 0 && (best == 0 || y < best) {
 			best = y
+		}
+	}
+	return best
+}
+
+// wikidataMonthDay is the month and day of the earliest P577 date in year, to the
+// precision Wikidata states it: 11 is a day, 10 a month, anything coarser neither.
+// Wikidata writes an unknown month or day as "00", so the string is read rather
+// than parsed as a time.
+func wikidataMonthDay(claims map[string][]wdStatement, year int) string {
+	best, bestKey := "", "99-99"
+	for _, st := range claims[wdPropPublication] {
+		var v struct {
+			Time      string `json:"time"`
+			Precision int    `json:"precision"`
+		}
+		if json.Unmarshal(st.Mainsnak.DataValue.Value, &v) != nil || v.Precision < 10 {
+			continue
+		}
+		date := strings.TrimPrefix(v.Time, "+")
+		md := MonthDay(date, year)
+		if v.Precision == 10 && len(md) > 2 {
+			md = md[:2]
+		}
+		if md == "" {
+			continue
+		}
+		// A month alone sorts after the days in it, so a day in the same month wins.
+		key := md
+		if len(key) == 2 {
+			key += "-99"
+		}
+		if key < bestKey {
+			best, bestKey = md, key
 		}
 	}
 	return best

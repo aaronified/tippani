@@ -708,7 +708,8 @@ func (r *grimRun) record(editionID, bookID int64, it grimmory.Book) error {
 func grimBookFill(it grimmory.Book) bookFill {
 	return bookFill{Author: it.Author(), Description: it.Description, Publisher: it.Publisher,
 		Subtitle: it.Subtitle, Series: it.Series, SeriesIndex: it.SeriesIndex, ISBN: it.ISBN, Language: it.Language,
-		Narrator: it.Narrator, Year: it.Year, Pages: it.Pages, Genres: it.Genres}
+		Narrator: it.Narrator, Year: it.Year, Pages: it.Pages, Genres: it.Genres,
+		DateYear: dateYear(it.PublishedDate), MD: grimMonthDay(it.PublishedDate)}
 }
 
 // grimFreeFill puts the details a list row carries on a book, each only where the book has none (what is there is the

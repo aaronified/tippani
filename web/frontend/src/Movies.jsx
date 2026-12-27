@@ -49,7 +49,6 @@ import {
   MonoLabel,
   NameInput,
   NameScroll,
-  yearInputValue,
   QuizSkipMark,
   Sprockets,
   TagChip,
@@ -71,7 +70,7 @@ import {
   IconNavQuotes,
   IconNavCatalogue,
 } from './ui.jsx'
-import { DateField, WORK_YEAR, readDate } from './dateField.jsx'
+import { DateField, WORK_YEAR, readWorkDate, workDateInput } from './dateField.jsx'
 
 // The in-progress cap dialog's nouns now come from the kind table's `capWords`,
 // which absorbed the CAP_WORDS that used to live here — and gained the `book` row
@@ -392,7 +391,7 @@ export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded,
   async function submit(e) {
     e.preventDefault()
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
-    const yearRead = readDate(year, WORK_YEAR)
+    const yearRead = readWorkDate(year)
     if (yearRead.error) return setError(yearRead.error)
     onBusy?.(true)
     setError('')
@@ -403,6 +402,7 @@ export function ManualMovie({ mediaType, setMediaType, title, setTitle, onAdded,
       publisher: isGame ? publisher.trim() : undefined,
       release_year: yearRead.year || undefined,
       release_circa: yearRead.year ? yearRead.circa : undefined,
+      release_md: yearRead.year ? yearRead.md : undefined,
       genres,
       series: series.trim() || undefined,
       series_index: Number(seriesIndex) || 0,
@@ -542,7 +542,7 @@ export function EditMovie({ movie, onSaved, onCancel }) {
   const [mediaType, setMediaType] = useState(movie.media_type || 'movie')
   const [director, setDirector] = useState(movie.director || '')
   const [publisher, setPublisher] = useState(movie.publisher || '')
-  const [year, setYear] = useState(yearInputValue(movie.release_year, movie.release_circa))
+  const [year, setYear] = useState(workDateInput(movie.release_year, movie.release_md, movie.release_circa))
   const [genres, setGenres] = useState(movie.genres || [])
   const [genreSuggestions, setGenreSuggestions] = useState([])
   useEffect(() => {
@@ -571,7 +571,7 @@ export function EditMovie({ movie, onSaved, onCancel }) {
   async function submit(e) {
     e.preventDefault()
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
-    const yearRead = readDate(year, WORK_YEAR)
+    const yearRead = readWorkDate(year)
     if (yearRead.error) return setError(yearRead.error)
     setBusy(true)
     setError('')
@@ -589,6 +589,7 @@ export function EditMovie({ movie, onSaved, onCancel }) {
       publisher: publisher.trim(),
       release_year: yearRead.year || undefined,
       release_circa: yearRead.year ? yearRead.circa : undefined,
+      release_md: yearRead.year ? yearRead.md : undefined,
       genres,
       series: series.trim(),
       series_index: Number(seriesIndex) || 0,

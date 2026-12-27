@@ -184,6 +184,16 @@ func dateYear(d string) int {
 	return y
 }
 
+// grimMonthDay is the month and day in a date Grimmory holds. The first of January is not one: Grimmory's column cannot
+// hold a year alone, so a year is kept there as that day (yearSent sends it so), and reading it back as a date would
+// invent one.
+func grimMonthDay(d string) string {
+	if md := metadata.MonthDay(d, dateYear(d)); md != "01-01" {
+		return md
+	}
+	return ""
+}
+
 func f32(v float64) string { return strconv.FormatFloat(float64(float32(v)), 'f', -1, 32) }
 
 func sortedJoin(names []string) string {
@@ -249,7 +259,14 @@ var gFields = []gField{
 				return nil
 			}
 			// A year Grimmory gives is a plain one: the circa flag was Tippani's, about a value that is gone.
-			_, err := tx.Exec(`UPDATE books SET published_year = ?, published_circa = 0, updated_at = datetime('now') WHERE id = ? AND user_id = ?`, y, id, uid)
+			// A new year brings its own month and day, the whole date as Grimmory holds it; in the same year Grimmory's are
+			// taken only where the book has none and the reader never decided it.
+			if _, err := tx.Exec(`UPDATE books SET published_md = CASE WHEN published_year IS ? THEN published_md ELSE ? END,
+				published_year = ?, published_circa = 0, updated_at = datetime('now') WHERE id = ? AND user_id = ?`,
+				y, grimMonthDay(g), y, id, uid); err != nil {
+				return err
+			}
+			_, err := fillWorkDate(tx, uid, "book", id, y, grimMonthDay(g))
 			return err
 		},
 	},

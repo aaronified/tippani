@@ -338,6 +338,8 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 			                         reads_json = CASE WHEN reads_json = '[]' THEN ? ELSE reads_json END,
 			                         cast_json = CASE WHEN cast_json = '[]' THEN ? ELSE cast_json END,
 			                         year_circa = CASE WHEN COALESCE(release_year, 0) = 0 THEN ? ELSE year_circa END,
+			                         release_md = CASE WHEN release_md = '' AND (release_year IS NULL OR release_year = ?)
+			                                           THEN ? ELSE release_md END,
 			                         release_year = COALESCE(release_year, ?)
 			  WHERE id = ?`,
 			nullable(b.ISBN), nullable(b.ASIN), nullable(b.Author),
@@ -350,7 +352,8 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 			encodePos(bookShelf(b).Pos), encodeReads(b.Reads),
 			// The year and its circa as a pair (ADR-0980): the flag is taken only
 			// with the year it qualifies, so block two cannot mark block one's year.
-			encodeCast(b.Cast), stagedCirca(b.Year, b.YearCirca), nullableInt(b.Year), id); err != nil {
+			encodeCast(b.Cast), stagedCirca(b.Year, b.YearCirca),
+			b.Year, stagedMD(b.Year, b.MD), nullableInt(b.Year), id); err != nil {
 			return 0, err
 		}
 		return id, nil
@@ -363,8 +366,8 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 		                           language, orig_language, subtitle, publisher, pages, links,
 		                           isbn, asin, series, series_index,
 		                           status, progress, audio_status, audio_progress,
-		                           pos_json, reads_json, cast_json, release_year, year_circa)
-		 VALUES (?, 'book', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		                           pos_json, reads_json, cast_json, release_year, year_circa, release_md)
+		 VALUES (?, 'book', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		batchID, b.Title, nullable(b.Author), nullable(b.Translator), nullable(b.Editor),
 		b.Language, b.OrigLanguage, // plain strings: NOT NULL DEFAULT '' (0047)
 		b.Subtitle, b.Publisher, b.Pages, b.Links, // and 0061's and 0062's
@@ -372,7 +375,7 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 		nullable(b.Series), nullableFloat(b.SeriesIndex),
 		b.Status, b.Progress, b.AudioStatus, b.AudioProgress,
 		encodePos(bookShelf(b).Pos), encodeReads(b.Reads),
-		encodeCast(b.Cast), nullableInt(b.Year), stagedCirca(b.Year, b.YearCirca))
+		encodeCast(b.Cast), nullableInt(b.Year), stagedCirca(b.Year, b.YearCirca), stagedMD(b.Year, b.MD))
 	if err != nil {
 		return 0, err
 	}
@@ -383,6 +386,16 @@ func stageBookWork(tx *sql.Tx, batchID int64, b importer.Book) (int64, error) {
 // qualify. A `year_circa: true` with no `year:` is a guess about nothing, and
 // holding it would let a later block's year arrive already marked (ADR-0980).
 func stagedCirca(year int, circa bool) bool { return year != 0 && circa }
+
+// stagedMD is the month and day as the queue keeps it: only with a year, and only
+// when it is one that year has. Anything else in a file is left out rather than
+// refusing the import (ADR-0993).
+func stagedMD(year int, md string) string {
+	if normalizeWorkMD("month_day", year, &md) != "" {
+		return ""
+	}
+	return md
+}
 
 // stageMovieWork is stageBookWork for a film or show: same within-batch reuse,
 // keyed on title + media type + year, since that is what anchoring keys on.
@@ -408,7 +421,8 @@ func stageMovieWork(tx *sql.Tx, batchID int64, m importer.MovieHeader) (int64, e
 			                         pos_json = CASE WHEN pos_json = '' THEN ? ELSE pos_json END,
 			                         reads_json = CASE WHEN reads_json = '[]' THEN ? ELSE reads_json END,
 			                         cast_json = CASE WHEN cast_json = '[]' THEN ? ELSE cast_json END,
-			                         year_circa = max(year_circa, ?)
+			                         year_circa = max(year_circa, ?),
+			                         release_md = CASE WHEN release_md = '' THEN ? ELSE release_md END
 			  WHERE id = ?`,
 			nullable(m.Director), nullable(m.IMDbID), nullable(m.Series),
 			nullableFloat(m.SeriesIndex), strings.Join(m.Genres, ", "),
@@ -420,7 +434,7 @@ func stageMovieWork(tx *sql.Tx, batchID int64, m importer.MovieHeader) (int64, e
 			m.Status, m.Progress, encodePos(movieShelf(m).Pos), encodeReads(m.Reads),
 			// The match above keys on the year, so both blocks name the same one and
 			// either saying it is a guess is enough (ADR-0980).
-			encodeCast(m.Cast), stagedCirca(m.Year, m.YearCirca), id); err != nil {
+			encodeCast(m.Cast), stagedCirca(m.Year, m.YearCirca), stagedMD(m.Year, m.MD), id); err != nil {
 			return 0, err
 		}
 		return id, nil
@@ -431,13 +445,13 @@ func stageMovieWork(tx *sql.Tx, batchID int64, m importer.MovieHeader) (int64, e
 	res, err := tx.Exec(
 		`INSERT INTO staged_works
 		   (batch_id, kind, title, series, series_index, release_year, imdb_id, director, genres,
-		    publisher, links, status, progress, pos_json, reads_json, cast_json, year_circa)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		    publisher, links, status, progress, pos_json, reads_json, cast_json, year_circa, release_md)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		batchID, kind, m.Title, nullable(m.Series), nullableFloat(m.SeriesIndex),
 		nullableInt(m.Year), nullable(m.IMDbID), nullable(m.Director),
 		strings.Join(m.Genres, ", "), m.Publisher, m.Links, m.Status, m.Progress,
 		encodePos(movieShelf(m).Pos), encodeReads(m.Reads), encodeCast(m.Cast),
-		stagedCirca(m.Year, m.YearCirca))
+		stagedCirca(m.Year, m.YearCirca), stagedMD(m.Year, m.MD))
 	if err != nil {
 		return 0, err
 	}
@@ -659,6 +673,7 @@ type stagedWorkRow struct {
 	Series      string   `json:"series"`
 	SeriesIndex float64  `json:"series_index"`
 	ReleaseYear int      `json:"release_year"`
+	ReleaseMD   string   `json:"release_md"`
 	IMDbID      string   `json:"imdb_id"`
 	Director    string   `json:"director"`
 	Genres      []string `json:"genres"`
@@ -878,7 +893,7 @@ func (s *Server) listStagedWorks(uid int64) ([]stagedWorkRow, error) {
 	rows, err := s.Store.DB.Query(`
 		SELECT w.id, w.batch_id, w.kind, w.title, COALESCE(w.author, ''), COALESCE(w.isbn, ''),
 		       COALESCE(w.asin, ''), COALESCE(w.series, ''), COALESCE(w.series_index, 0),
-		       COALESCE(w.release_year, 0), COALESCE(w.imdb_id, ''), COALESCE(w.director, ''),
+		       COALESCE(w.release_year, 0), w.release_md, COALESCE(w.imdb_id, ''), COALESCE(w.director, ''),
 		       COALESCE(w.genres, ''), COALESCE(w.target_kind, ''), COALESCE(w.target_id, 0),
 		       (SELECT count(*) FROM staged_quotes q WHERE q.staged_work_id = w.id)
 		  FROM staged_works w
@@ -898,7 +913,7 @@ func (s *Server) listStagedWorks(uid int64) ([]stagedWorkRow, error) {
 		var p pending
 		var genres string
 		if err := rows.Scan(&p.row.ID, &p.row.BatchID, &p.row.Kind, &p.row.Title, &p.row.Author,
-			&p.row.ISBN, &p.row.ASIN, &p.row.Series, &p.row.SeriesIndex, &p.row.ReleaseYear,
+			&p.row.ISBN, &p.row.ASIN, &p.row.Series, &p.row.SeriesIndex, &p.row.ReleaseYear, &p.row.ReleaseMD,
 			&p.row.IMDbID, &p.row.Director, &genres, &p.targetKind, &p.row.TargetID,
 			&p.row.Quotes); err != nil {
 			olog.Warnf(olog.CodeImportRowScan, "[import] staged work row scan failed: %v", err)
@@ -1625,6 +1640,7 @@ type stagedWorkForApproval struct {
 	// whether it is a guess (ADR-0980).
 	ReleaseYear int
 	YearCirca   bool
+	ReleaseMD   string // the year's month and day (0113)
 	IMDbID      string
 	Director    string
 	Genres      []string
@@ -1652,7 +1668,7 @@ func (w stagedWorkForApproval) book() importer.Book {
 		Subtitle: w.Subtitle, Publisher: w.Publisher, Pages: w.Pages, Links: w.Links,
 		ISBN: w.ISBN, ASIN: w.ASIN,
 		Series: w.Series, SeriesIndex: w.SeriesIndex,
-		Year: w.ReleaseYear, YearCirca: w.YearCirca,
+		Year: w.ReleaseYear, YearCirca: w.YearCirca, MD: w.ReleaseMD,
 		Status: w.Status, Progress: w.Progress, Reads: w.Reads, Cast: w.Cast,
 		AudioStatus: w.AudioStatus, AudioProgress: w.AudioProgress,
 		Pos: w.Pos.Pos, PosTotal: w.Pos.PosTotal,
@@ -1661,7 +1677,7 @@ func (w stagedWorkForApproval) book() importer.Book {
 
 func (w stagedWorkForApproval) header() importer.MovieHeader {
 	return importer.MovieHeader{
-		Title: w.Title, Year: w.ReleaseYear, YearCirca: w.YearCirca, IMDbID: w.IMDbID,
+		Title: w.Title, Year: w.ReleaseYear, YearCirca: w.YearCirca, MD: w.ReleaseMD, IMDbID: w.IMDbID,
 		MediaType: importMediaType(w.Kind), Director: w.Director, Genres: w.Genres,
 		Publisher: w.Publisher, Links: w.Links,
 		Series: w.Series, SeriesIndex: w.SeriesIndex,
@@ -1689,7 +1705,7 @@ func loadStagedForApproval(tx *sql.Tx, picked stagedSelection) ([]stagedWorkForA
 			       w.language, w.orig_language, w.subtitle, w.publisher, w.pages, w.links,
 			       COALESCE(w.isbn, ''),
 			       COALESCE(w.asin, ''), COALESCE(w.series, ''), COALESCE(w.series_index, 0),
-			       COALESCE(w.release_year, 0), w.year_circa, COALESCE(w.imdb_id, ''), COALESCE(w.director, ''),
+			       COALESCE(w.release_year, 0), w.year_circa, w.release_md, COALESCE(w.imdb_id, ''), COALESCE(w.director, ''),
 			       COALESCE(w.genres, ''), w.status, w.progress, w.audio_status, w.audio_progress, w.pos_json, w.reads_json,
 			       w.cast_json, COALESCE(w.target_kind, ''), COALESCE(w.target_id, 0), b.source
 			  FROM staged_works w
@@ -1706,7 +1722,7 @@ func loadStagedForApproval(tx *sql.Tx, picked stagedSelection) ([]stagedWorkForA
 			if err := rows.Scan(&wk.ID, &wk.Kind, &wk.Title, &wk.Author,
 				&wk.Translator, &wk.Editor, &wk.Language, &wk.OrigLanguage,
 				&wk.Subtitle, &wk.Publisher, &wk.Pages, &wk.Links, &wk.ISBN, &wk.ASIN,
-				&wk.Series, &wk.SeriesIndex, &wk.ReleaseYear, &wk.YearCirca, &wk.IMDbID, &wk.Director,
+				&wk.Series, &wk.SeriesIndex, &wk.ReleaseYear, &wk.YearCirca, &wk.ReleaseMD, &wk.IMDbID, &wk.Director,
 				&genres, &wk.Status, &wk.Progress, &wk.AudioStatus, &wk.AudioProgress, &posJSON, &readsJSON, &castJSON,
 				&wk.TargetKind, &wk.TargetID, &wk.Source); err != nil {
 				return err

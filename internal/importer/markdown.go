@@ -182,6 +182,8 @@ func parseFrontmatter(lines []string) (*Result, error) {
 			}
 		case "year_circa", "year circa", "circa":
 			res.Book.YearCirca = truthy(strings.ToLower(val))
+		case "month_day", "month day":
+			res.Book.MD = val
 		case "series":
 			res.Book.Series, res.Book.SeriesIndex = parseSeriesValue(val)
 		case "status":

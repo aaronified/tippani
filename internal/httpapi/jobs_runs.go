@@ -84,6 +84,7 @@ func itemName(kind string, id int64, title string) string {
 // the word a person would use.
 var fieldWord = map[string]string{
 	"published_year": "year", "release_year": "year", "series_index": "series number",
+	"published_md": "month and day", "release_md": "month and day",
 	"isbn": "ISBN", "tmdb_id": "TMDB id", "tvdb_id": "TheTVDB id",
 }
 

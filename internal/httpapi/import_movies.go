@@ -140,6 +140,9 @@ func upsertImportMovie(tx *sql.Tx, uid int64, m importer.MovieHeader) (importMov
 		id, uid, m.Title, nullableInt(year), circa, mediaType); err != nil {
 		return importMovieResult{}, err
 	}
+	if _, err := fillWorkDate(tx, uid, "movie", id, year, m.MD); err != nil {
+		return importMovieResult{}, err
+	}
 	if err := recordFilled(tx, uid, "movie", id, nil, store.SourceImport, "", nil); err != nil {
 		return importMovieResult{}, err
 	}
@@ -184,6 +187,11 @@ func backfillImportMovie(tx *sql.Tx, uid, movieID int64, m importer.MovieHeader,
 			`UPDATE movies SET release_year = ?, release_circa = ?, updated_at = datetime('now')
 			  WHERE id = ? AND COALESCE(release_year, 0) = 0`,
 			year, circa, movieID); err != nil {
+			return err
+		}
+	}
+	if year, _ := importedYear(m.Year, m.YearCirca); year != 0 {
+		if _, err := fillWorkDate(tx, uid, "movie", movieID, year, m.MD); err != nil {
 			return err
 		}
 	}

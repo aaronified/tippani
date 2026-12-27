@@ -46,7 +46,6 @@ import {
   HandCard,
   HandNote,
   MonoLabel,
-  yearInputValue,
   QuizSkipMark,
   TagChip,
   titleCaseGenre,
@@ -62,7 +61,7 @@ import {
   PanelHost,
   usePanelStack,
 } from './ui.jsx'
-import { DateField, WORK_YEAR, readDate } from './dateField.jsx'
+import { DateField, WORK_YEAR, readWorkDate, workDateInput } from './dateField.jsx'
 
 const PRIMARY = 'tp-btn tp-btn-primary' // aesthetic-aware primary (§6)
 const QUOTE_STYLE = { ...QUOTE_TEXT, fontSize: 'var(--type-display-17)' }
@@ -323,12 +322,13 @@ export function ManualTab({ onAdded, formId, title, setTitle, onBusy, onDirty })
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
     // The field holds a phrase ("c. 380 BCE"), so a bare Number() would read it
     // as NaN and erase the year on save.
-    let publishedYear, publishedCirca
+    let publishedYear, publishedCirca, publishedMD
     if (year.trim()) {
-      const read = readDate(year, WORK_YEAR)
+      const read = readWorkDate(year)
       if (read.error) return setError(read.error)
       publishedYear = read.year || undefined
       publishedCirca = read.circa
+      publishedMD = read.md
     }
     onBusy?.(true)
     setError('')
@@ -340,6 +340,7 @@ export function ManualTab({ onAdded, formId, title, setTitle, onBusy, onDirty })
       isbn: isbn.trim() || undefined,
       published_year: publishedYear,
       published_circa: publishedCirca,
+      published_md: publishedMD,
     })
     onBusy?.(false)
     if (r.ok) return onAdded(r.data) // hand back the created book (capture targets it)
@@ -445,7 +446,7 @@ export function EditBook({ book, onSaved, onCancel }) {
   const [editor, setEditor] = useState(book.editor || '')
   const [isbn, setIsbn] = useState(book.isbn || '')
   const [asin, setAsin] = useState(book.asin || '')
-  const [year, setYear] = useState(yearInputValue(book.published_year, book.published_circa))
+  const [year, setYear] = useState(workDateInput(book.published_year, book.published_md, book.published_circa))
   const [genres, setGenres] = useState(book.genres || [])
   const [genreSuggestions, setGenreSuggestions] = useState([])
   useEffect(() => {
@@ -475,13 +476,16 @@ export function EditBook({ book, onSaved, onCancel }) {
   // holding exactly that value is credited to the supplier; a box the reader
   // retyped is theirs.
   const taken = useRef({})
+  // Whether a match put a month and day in the year box, so that taking it out
+  // again before saving can be told to the server: it then stays out.
+  const offeredDay = useRef(false)
   function applyCandidate(c, overwrite = false) {
     const has = (x) => x != null && String(x).trim() !== ''
     const take = overwrite ? (v, next) => (has(next) ? next : v) : keep
     const from = (f) => c.sources?.[f] || c.source
     taken.current = {
       title: [from('title'), c.title], author: [from('author'), c.author], isbn: [from('isbn'), c.isbn13],
-      published_year: [from('published_year'), c.published_year ? String(c.published_year) : ''],
+      published_year: [from('published_year'), workDateInput(c.published_year, c.published_md)],
       description: [from('description'), c.description], series: [from('series'), c.series],
       series_index: [from('series_index'), c.series_index ? String(c.series_index) : ''],
       genres: [from('genres'), (c.genres || []).join('\n')],
@@ -489,7 +493,15 @@ export function EditBook({ book, onSaved, onCancel }) {
     setTitle((v) => take(v, c.title))
     setAuthor((v) => take(v, c.author))
     setIsbn((v) => take(v, c.isbn13))
-    setYear((v) => take(v, c.published_year ? String(c.published_year) : ''))
+    // A match that knows only the year does not take away the month and day the
+    // box already has in that year.
+    setYear((v) => {
+      const held = readWorkDate(v)
+      if (held.md && held.year === c.published_year && !c.published_md) return v
+      const next = take(v, workDateInput(c.published_year, c.published_md))
+      if (next !== v && c.published_md) offeredDay.current = true
+      return next
+    })
     setDescription((v) => take(v, c.description))
     setGenres((v) => (overwrite ? (c.genres && c.genres.length ? c.genres : v) : v.length ? v : c.genres || []))
     setSeries((v) => take(v, c.series))
@@ -517,6 +529,7 @@ export function EditBook({ book, onSaved, onCancel }) {
       if (src && value && String(value).trim() === now[f]) out[f] = src
     }
     if (coverUrl && coverSource) out.cover = coverSource
+    if (offeredDay.current && !readWorkDate(year).md) out.published_md = 'manual'
     return out
   }
 
@@ -525,12 +538,13 @@ export function EditBook({ book, onSaved, onCancel }) {
     if (!title.trim()) return setError(t('error.validate.title-required.lower'))
     // The field holds a phrase ("c. 380 BCE"), so a bare Number() would read it
     // as NaN and erase the year on save.
-    let publishedYear, publishedCirca
+    let publishedYear, publishedCirca, publishedMD
     if (year.trim()) {
-      const read = readDate(year, WORK_YEAR)
+      const read = readWorkDate(year)
       if (read.error) return setError(read.error)
       publishedYear = read.year || undefined
       publishedCirca = read.circa
+      publishedMD = read.md
     }
     setBusy(true)
     setError('')
@@ -550,6 +564,7 @@ export function EditBook({ book, onSaved, onCancel }) {
       asin: asin.trim(),
       published_year: publishedYear,
       published_circa: publishedCirca,
+      published_md: publishedMD,
       genres,
       series: series.trim(),
       series_index: Number(seriesIndex) || 0,

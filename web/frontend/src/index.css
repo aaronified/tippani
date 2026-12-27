@@ -5653,7 +5653,7 @@
     gap: 1px;
   }
   /* ---- the one date field (dateField.jsx): the box, its two switches, and the
-     calendar every level of which is a legal answer. ---- */
+     picker of wheels. ---- */
   .date-label { display: block; margin-block-end: 6px; }
   .date-line { display: flex; align-items: center; gap: 8px; }
   .date-line > .tp-input { flex: 1 1 4em; min-width: 0; }
@@ -5670,41 +5670,81 @@
   /* A half row has no room for a box, a calendar and three switches, so while it
      is being edited it takes the whole line. */
   .inline-field-rows > .inline-field.is-half:has(.date-field) { flex-basis: 100%; }
-  .date-pop { position: fixed; z-index: 70; overflow-y: auto; overscroll-behavior: contain; }
-  /* In the type's own unit so large text grows the box, and never wider than the
-     window it is on. */
-  .date-picker { width: max(244px, calc(var(--type-ui-13) * 19)); max-width: calc(100vw - 16px); padding: 8px; }
-  .date-picker > .date-switches { justify-content: space-between; margin-block: 0 8px; }
-  .date-head { display: flex; align-items: center; gap: 4px; margin-block-end: 6px; }
-  .date-step { padding: 2px 8px; }
-  .date-title-wrap { flex: 1; display: flex; }
-  .date-title { flex: 1; display: flex; justify-content: center; background: none; border: none; padding: 4px 0; }
-  button.date-title { cursor: pointer; }
-  .date-grid { display: grid; gap: 2px; }
-  .date-grid-3 { grid-template-columns: repeat(3, 1fr); }
-  .date-grid-7 { grid-template-columns: repeat(7, 1fr); }
-  .date-grid .menu-item { justify-content: center; padding: 7px 2px; font-size: var(--type-ui-13); }
-  .date-grid .menu-item:disabled { opacity: .35; cursor: default; }
-  /* The "just the year / just the month" escape hatch under each grid. */
-  .date-coarse {
-    width: 100%;
-    margin-top: 6px;
-    padding: 6px;
-    border: 1px dashed var(--line);
-    border-radius: 8px;
-    background: transparent;
+  /* The picker is a panel of wheels on a scrim, at every width. Its sizes are in
+     the type's own unit so large text grows it, and never past the window. */
+  .date-scrim { z-index: 70; display: flex; padding: 8px; }
+  .date-picker {
+    --wheel-row: max(44px, calc(var(--type-ui-19) * 2.3));
+    margin: auto;
+    width: min(100%, max(344px, calc(var(--type-ui-13) * 28)));
+    padding: 16px 12px 12px;
+  }
+  .date-words { margin: 0 6px 10px; font-size: var(--type-ui-22); font-weight: 600; line-height: 1.25; color: var(--accent-ui); }
+  .date-picker > .date-switches { margin-block: 0 10px; }
+  .date-wheels { display: flex; gap: 4px; }
+  /* Each column is at least as wide as its own heading, so no heading breaks in
+     two at large type; what is left over is shared out. */
+  .date-col { flex: 1 1 auto; text-align: center; }
+  .date-col.is-wide { flex-grow: 1.8; }
+  .date-col-label {
+    display: block;
+    margin-block-end: 2px;
     font-family: var(--font-mono);
     font-weight: var(--font-mono-weight);
     font-style: var(--font-mono-style);
     font-variant-caps: var(--font-mono-caps);
     text-transform: var(--font-mono-case);
-    font-variant-numeric: var(--font-mono-figures);
-    font-size: var(--type-mono-12);
-    letter-spacing: .06em;
+    /* Held to a share of a narrow window: five headings stand side by side. */
+    font-size: min(var(--type-mono-11), 3.6vw);
+    white-space: nowrap;
     color: var(--soft);
-    cursor: pointer;
   }
-  .date-coarse:hover { color: var(--ink); border-color: var(--ink-border); }
+  .date-band { position: relative; }
+  /* The band the chosen row sits in. */
+  .date-band::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--wheel-row) * 2);
+    height: var(--wheel-row);
+    border-radius: 12px;
+    background: var(--accent);
+    opacity: .16;
+    pointer-events: none;
+  }
+  .date-wheel {
+    height: calc(var(--wheel-row) * 5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+  .date-wheel::-webkit-scrollbar { display: none; }
+  /* A deeper fade than a list's: the rows either side of the band recede. */
+  .date-wheel[data-scroll-v] {
+    -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+    mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  }
+  /* A drag moves between rows; the wheel settles on one when it is let go. */
+  .date-wheel[data-dragging="1"] { scroll-snap-type: none; }
+  /* Two empty rows either end, so the first and last value can reach the band. */
+  .date-wheel::before, .date-wheel::after { content: ''; display: block; height: calc(var(--wheel-row) * 2); }
+  .date-wheel:focus-visible { outline: none; }
+  .date-band:has(.date-wheel:focus-visible) { outline: 2px solid var(--accent-ui); outline-offset: 1px; border-radius: 12px; }
+  .date-wheel-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--wheel-row);
+    scroll-snap-align: center;
+    font-size: var(--type-ui-19);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+  }
+  .date-wheel-row.is-chosen { font-weight: 700; }
+  .date-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-block-start: 14px; }
   /* The read-history popover under a work's ×N chip. */
   .read-log { margin: 0; padding: 2px 4px; display: flex; flex-direction: column; gap: 5px; }
   .read-log li { display: flex; align-items: baseline; gap: 8px; font-size: var(--type-mono-13); color: var(--ink); }
@@ -8424,10 +8464,6 @@ html[data-theme="dark"] .mobile-sheet-footer {
     min-height: 44px;
     padding: 10px 12px;
   }
-  /* Seven days across: room for a thumb each, and no side padding to break
-     "10" over two lines. */
-  .date-picker { width: max(332px, calc(var(--type-ui-13) * 19)); }
-  .date-grid .menu-item { padding-inline: 0; }
   .user-chip {
     width: 44px;
     height: 44px;

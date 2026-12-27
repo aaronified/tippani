@@ -10,12 +10,13 @@ prop. Dates were the first: `DateField` (`dateField.jsx`) is the one box a date 
 place alike. The owner asked: *"All date fields must be the same. Use a single template for all. So that changing them is easy."*
 
 The box takes digits and date dividers only, day first (`1890`, `03/1890`, `04/03/1890`), and reads `1890-03-04` too. A dot or
-a comma becomes a slash, because a phone's number pad has no slash. A calendar beside it can stop at a year, a month or a day
-and goes before the common era, where it draws no weekdays. CE/BCE and Circa are switches in the field and in the calendar.
+a comma becomes a slash, because a phone's number pad has no slash. A picker beside it can stop at a year, a month or a day
+and goes before the common era ([ADR-0993](ADR-0993-A-Date-Is-Picked-On-Wheels-And-A-Work-Keeps-Its-Month-And-Day.md)). CE/BCE
+and Circa are switches in the field and in the picker.
 A date that cannot exist says why under the box and is not saved. What is stored does not change: `YYYY[-MM[-DD]]`, with a
 leading `-` before the common era.
 
-What differs is passed in: how fine a date may be (a work's year is a year; a saved-between end is a whole day), whether an
+What differs is passed in: how fine a date may be (a lookup's year box takes a year; a saved-between end is a whole day), whether an
 era or an estimate can be kept (a read log has neither), and the years allowed. A switch the data cannot hold is not drawn.
 A stored value the box cannot hold, such as `Third Age 2968`, is printed under an empty box and sent back as it came unless
 the reader writes a date or presses Clear.

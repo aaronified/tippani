@@ -492,6 +492,7 @@ func mobiMeta(rec0 []byte) Meta {
 		case 106: // publishing date
 			if g := yearDigits.FindStringSubmatch(val); g != nil {
 				m.Year, _ = strconv.Atoi(g[1])
+				m.Date = val
 			}
 		case 113, 504: // ASIN
 			m.addIdentifier(val)

@@ -84,18 +84,22 @@ type movieReq struct {
 	Publisher string `json:"publisher"`
 	// 0062 — the work's links out, same column and same format as a person's and
 	// a character's. See the migration for why it is free text.
-	Links        string   `json:"links"`
-	ReleaseYear  int      `json:"release_year"`
-	ReleaseCirca bool     `json:"release_circa"`
-	Description  string   `json:"description"`
-	Genres       []string `json:"genres"`
-	MediaType    string   `json:"media_type"` // "movie" (default) | "show"
-	Series       string   `json:"series"`
-	SeriesIndex  float64  `json:"series_index"`
-	Favorite     bool     `json:"favorite"`
-	PosterURL    string   `json:"poster_url"`  // update: set/replace the poster
-	ClearCover   bool     `json:"clear_cover"` // update: drop the current poster
-	ConfirmNew   bool     `json:"confirm_new"` // create-from-source: add a separate title despite a same-name look-alike
+	Links        string `json:"links"`
+	ReleaseYear  int    `json:"release_year"`
+	ReleaseCirca bool   `json:"release_circa"`
+	// ReleaseMD is the month and day of ReleaseYear: "", "MM" or "MM-DD" (0113).
+	// A pointer for the supplier ids' reason above: nil means the body did not
+	// mention it, and it is then kept while the year is the same year.
+	ReleaseMD   *string  `json:"release_md"`
+	Description string   `json:"description"`
+	Genres      []string `json:"genres"`
+	MediaType   string   `json:"media_type"` // "movie" (default) | "show"
+	Series      string   `json:"series"`
+	SeriesIndex float64  `json:"series_index"`
+	Favorite    bool     `json:"favorite"`
+	PosterURL   string   `json:"poster_url"`  // update: set/replace the poster
+	ClearCover  bool     `json:"clear_cover"` // update: drop the current poster
+	ConfirmNew  bool     `json:"confirm_new"` // create-from-source: add a separate title despite a same-name look-alike
 }
 
 func (m *movieReq) validate() string {
@@ -108,6 +112,11 @@ func (m *movieReq) validate() string {
 	}
 	if !validYear(m.ReleaseYear) {
 		return "release_year must be between 4000 BCE and 3000 CE"
+	}
+	if m.ReleaseMD != nil {
+		if msg := normalizeWorkMD("release_md", m.ReleaseYear, m.ReleaseMD); msg != "" {
+			return msg
+		}
 	}
 	// 0073, and the same call a book and a board make — one whitelist for all five
 	// containers rather than a copy each.
@@ -269,31 +278,33 @@ type movieDetail struct {
 	CastRole string `json:"cast_role"`
 	// TextOrder (0073) — see movieReq. '' is inherit, which is what most works
 	// send, and the client falls through to the language and then the master.
-	TextOrder    string                `json:"text_order"`
-	ID           int64                 `json:"id"`
-	Title        string                `json:"title"`
-	Director     string                `json:"director"`
-	Publisher    string                `json:"publisher"`
-	Links        string                `json:"links"`
-	ReleaseYear  int                   `json:"release_year"`
-	ReleaseCirca bool                  `json:"release_circa"`
-	TMDBID       int64                 `json:"tmdb_id"`
-	TVDBID       int64                 `json:"tvdb_id"`
-	IGDBID       int64                 `json:"igdb_id"`
-	IMDbID       string                `json:"imdb_id"`
-	MediaType    string                `json:"media_type"`
-	PosterPath   string                `json:"poster_path"`
-	Description  string                `json:"description"`
-	Genres       []string              `json:"genres"`
-	Series       string                `json:"series"`
-	SeriesIndex  float64               `json:"series_index"`
-	Favorite     bool                  `json:"favorite"`
-	Status       string                `json:"status"`   // "" | watching | paused | abandoned | completed
-	Progress     int                   `json:"progress"` // 0-100, derived from the position when one is set
-	position                           // pos_unit ('' | episode) · pos · pos_total · season · season_total
-	Reads        []readRow             `json:"reads"` // oldest first
-	Cast         []metadata.CastMember `json:"cast"`
-	CreatedAt    string                `json:"created_at"`
+	TextOrder    string `json:"text_order"`
+	ID           int64  `json:"id"`
+	Title        string `json:"title"`
+	Director     string `json:"director"`
+	Publisher    string `json:"publisher"`
+	Links        string `json:"links"`
+	ReleaseYear  int    `json:"release_year"`
+	ReleaseCirca bool   `json:"release_circa"`
+	// "MM" or "MM-DD" of the year above, "" when only the year is known (0113).
+	ReleaseMD   string                `json:"release_md"`
+	TMDBID      int64                 `json:"tmdb_id"`
+	TVDBID      int64                 `json:"tvdb_id"`
+	IGDBID      int64                 `json:"igdb_id"`
+	IMDbID      string                `json:"imdb_id"`
+	MediaType   string                `json:"media_type"`
+	PosterPath  string                `json:"poster_path"`
+	Description string                `json:"description"`
+	Genres      []string              `json:"genres"`
+	Series      string                `json:"series"`
+	SeriesIndex float64               `json:"series_index"`
+	Favorite    bool                  `json:"favorite"`
+	Status      string                `json:"status"`   // "" | watching | paused | abandoned | completed
+	Progress    int                   `json:"progress"` // 0-100, derived from the position when one is set
+	position                          // pos_unit ('' | episode) · pos · pos_total · season · season_total
+	Reads       []readRow             `json:"reads"` // oldest first
+	Cast        []metadata.CastMember `json:"cast"`
+	CreatedAt   string                `json:"created_at"`
 	// Counted as on the list row, for the Details sheet (see bookDetail).
 	DialogueCount  int `json:"dialogue_count"`
 	FavouriteCount int `json:"favourite_count"`
@@ -302,7 +313,7 @@ type movieDetail struct {
 func (s *Server) fetchMovie(uid, id int64) (*movieDetail, error) {
 	var m movieDetail
 	err := s.Store.DB.QueryRow(`
-		SELECT id, title, COALESCE(director, ''), COALESCE(release_year, 0), release_circa, COALESCE(tmdb_id, 0),
+		SELECT id, title, COALESCE(director, ''), COALESCE(release_year, 0), release_circa, release_md, COALESCE(tmdb_id, 0),
 		       COALESCE(tvdb_id, 0), COALESCE(igdb_id, 0), media_type, COALESCE(poster_path, ''), COALESCE(description, ''),
 		       COALESCE(series, ''), COALESCE(series_index, 0), favorite, status, progress,
 		       pos_unit, pos, pos_total, season, season_total, created_at,
@@ -310,7 +321,7 @@ func (s *Server) fetchMovie(uid, id int64) (*movieDetail, error) {
 		       (SELECT count(*) FROM dialogues d WHERE d.movie_id = movies.id),
 		       (SELECT count(*) FROM dialogues d WHERE d.movie_id = movies.id AND d.favorite = 1)
 		FROM movies WHERE id = ? AND user_id = ?`, id, uid).
-		Scan(&m.ID, &m.Title, &m.Director, &m.ReleaseYear, &m.ReleaseCirca, &m.TMDBID,
+		Scan(&m.ID, &m.Title, &m.Director, &m.ReleaseYear, &m.ReleaseCirca, &m.ReleaseMD, &m.TMDBID,
 			&m.TVDBID, &m.IGDBID, &m.MediaType, &m.PosterPath, &m.Description,
 			&m.Series, &m.SeriesIndex, &m.Favorite, &m.Status, &m.Progress,
 			&m.Unit, &m.Pos, &m.PosTotal, &m.Season, &m.SeasonTotal,
@@ -414,11 +425,12 @@ func (s *Server) handleCreateMovie(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, err := tx.Exec(`
 		INSERT INTO movies (id, updated_at, user_id, title, director, release_year, release_circa, description,
-		                    media_type, series, series_index, favorite, imdb_id, publisher, links, text_order)
-		VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		                    media_type, series, series_index, favorite, imdb_id, publisher, links, text_order, release_md)
+		VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, uid, req.Title, nullable(req.Director), nullableInt(req.ReleaseYear), req.ReleaseCirca,
 		nullable(req.Description), req.MediaType, nullable(req.Series),
-		nullableFloat(req.SeriesIndex), req.Favorite, normaliseIMDb(req.IMDbID), req.Publisher, req.Links, req.TextOrder); err != nil {
+		nullableFloat(req.SeriesIndex), req.Favorite, normaliseIMDb(req.IMDbID), req.Publisher, req.Links, req.TextOrder,
+		strOrEmpty(req.ReleaseMD)); err != nil {
 		internalError(w, r, "create movie: insert", err)
 		return
 	}
@@ -449,6 +461,11 @@ func (s *Server) handleCreateMovie(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := store.RecordFieldSources(tx, uid, "movie", id, store.SourceManual, "", typed); err != nil {
 		internalError(w, r, "create movie: record field sources", err)
+		return
+	}
+	// A film typed in by hand with a month and day: they are the reader's.
+	if err := markDayEdit(tx, uid, "movie", id, 0, "", req.ReleaseYear, strOrEmpty(req.ReleaseMD), req.ReleaseMD, req.Sources); err != nil {
+		internalError(w, r, "create movie: date mark", err)
 		return
 	}
 	if err := tx.Commit(); err != nil {
@@ -541,6 +558,11 @@ func (s *Server) createMovieFromSource(w http.ResponseWriter, r *http.Request, s
 	if n, _ := res.RowsAffected(); n == 0 { // (user_id, tmdb_id/tvdb_id) collision
 		s.removeCoverFile(posterPath)
 		writeErr(w, http.StatusConflict, "title already in your library")
+		return
+	}
+	if _, err := fillWorkDate(tx, uid, "movie", id, d.ReleaseYear, d.ReleaseMD); err != nil {
+		s.removeCoverFile(posterPath)
+		internalError(w, r, "create movie: release date", err)
 		return
 	}
 	if err := setGenres(tx, "movie", uid, id, d.Genres); err != nil {
@@ -736,20 +758,22 @@ func (s *Server) fetchSourceDetails(ctx context.Context, source, sourceID, media
 // movieListItem is one row of GET /movies, named and built in one function for the
 // reason bookListItem gives: GET /sync/changes sends the same row (ADR-0950).
 type movieListItem struct {
-	ID           int64    `json:"id"`
-	Title        string   `json:"title"`
-	Director     string   `json:"director"`
-	ReleaseYear  int      `json:"release_year"`
-	ReleaseCirca bool     `json:"release_circa"`
-	MediaType    string   `json:"media_type"`
-	PosterPath   string   `json:"poster_path"`
-	Genres       []string `json:"genres"`
-	Series       string   `json:"series"`
-	SeriesIndex  float64  `json:"series_index"`
-	Favorite     bool     `json:"favorite"`
-	Status       string   `json:"status"`     // "" | watching | paused | abandoned | completed
-	Progress     int      `json:"progress"`   // 0-100; fills the status bar under the poster
-	ReadCount    int      `json:"read_count"` // finished watches, for the "×2" chip
+	ID           int64  `json:"id"`
+	Title        string `json:"title"`
+	Director     string `json:"director"`
+	ReleaseYear  int    `json:"release_year"`
+	ReleaseCirca bool   `json:"release_circa"`
+	// "MM" or "MM-DD" of the year above, "" when only the year is known (0113).
+	ReleaseMD   string   `json:"release_md"`
+	MediaType   string   `json:"media_type"`
+	PosterPath  string   `json:"poster_path"`
+	Genres      []string `json:"genres"`
+	Series      string   `json:"series"`
+	SeriesIndex float64  `json:"series_index"`
+	Favorite    bool     `json:"favorite"`
+	Status      string   `json:"status"`     // "" | watching | paused | abandoned | completed
+	Progress    int      `json:"progress"`   // 0-100; fills the status bar under the poster
+	ReadCount   int      `json:"read_count"` // finished watches, for the "×2" chip
 	// The most recent date this was watched, for the "Last watched" sort.
 	LastReadAt    string `json:"last_read_at"`
 	DialogueCount int    `json:"dialogue_count"`
@@ -804,7 +828,7 @@ func (s *Server) handleListMovies(w http.ResponseWriter, r *http.Request) {
 func (s *Server) movieListRows(uid int64, only []int64, tail string, targs []any) ([]movieListItem, error) {
 	onlyClause, onlyArgs := onlyIDs("m.id", only)
 	q := `
-		SELECT m.id, m.title, COALESCE(m.director, ''), COALESCE(m.release_year, 0), m.release_circa,
+		SELECT m.id, m.title, COALESCE(m.director, ''), COALESCE(m.release_year, 0), m.release_circa, m.release_md,
 		       m.media_type, COALESCE(m.poster_path, ''),
 		       COALESCE(m.series, ''), COALESCE(m.series_index, 0), m.favorite, m.status, m.progress,
 		       (SELECT count(*) FROM dialogues d WHERE d.movie_id = m.id),
@@ -824,7 +848,7 @@ func (s *Server) movieListRows(uid int64, only []int64, tail string, targs []any
 	items := []movieListItem{}
 	for rows.Next() {
 		it := movieListItem{Genres: []string{}}
-		if err := rows.Scan(&it.ID, &it.Title, &it.Director, &it.ReleaseYear, &it.ReleaseCirca,
+		if err := rows.Scan(&it.ID, &it.Title, &it.Director, &it.ReleaseYear, &it.ReleaseCirca, &it.ReleaseMD,
 			&it.MediaType, &it.PosterPath, &it.Series, &it.SeriesIndex,
 			&it.Favorite, &it.Status, &it.Progress, &it.DialogueCount, &it.FavouriteCount,
 			&it.TaggedCount, &it.NotedCount,
@@ -1034,13 +1058,14 @@ func (s *Server) handleUpdateMovie(w http.ResponseWriter, r *http.Request) {
 	var was struct {
 		title, director, description, series, publisher sql.NullString
 		releaseYear                                     sql.NullInt64
+		releaseMD                                       string
 		seriesIndex                                     sql.NullFloat64
 	}
 	if err := tx.QueryRow(`
-		SELECT title, director, description, series, release_year, publisher, series_index
+		SELECT title, director, description, series, release_year, publisher, series_index, release_md
 		  FROM movies WHERE id = ? AND user_id = ?`, id, uid).
 		Scan(&was.title, &was.director, &was.description, &was.series, &was.releaseYear,
-			&was.publisher, &was.seriesIndex); err != nil && err != sql.ErrNoRows {
+			&was.publisher, &was.seriesIndex, &was.releaseMD); err != nil && err != sql.ErrNoRows {
 		failErr("update movie: read current", err)
 		return
 	}
@@ -1049,20 +1074,31 @@ func (s *Server) handleUpdateMovie(w http.ResponseWriter, r *http.Request) {
 		failErr("update movie: read current", err)
 		return
 	}
+	// The month and day a body says nothing of stay while the year is the same
+	// year, and go with it when it changes.
+	md := strOrEmpty(req.ReleaseMD)
+	if req.ReleaseMD == nil && int(was.releaseYear.Int64) == req.ReleaseYear {
+		md = was.releaseMD
+	}
 	res, err := tx.Exec(`
 		UPDATE movies SET title = ?, director = ?, release_year = ?, release_circa = ?, description = ?,
 		                  media_type = ?, series = ?, series_index = ?, favorite = ?, imdb_id = ?,
-		                  publisher = ?, links = ?, text_order = ?, updated_at = datetime('now')
+		                  publisher = ?, links = ?, text_order = ?, release_md = ?, updated_at = datetime('now')
 		WHERE id = ? AND user_id = ?`,
 		req.Title, nullable(req.Director), nullableInt(req.ReleaseYear), req.ReleaseCirca,
 		nullable(req.Description), req.MediaType, nullable(req.Series),
-		nullableFloat(req.SeriesIndex), req.Favorite, normaliseIMDb(req.IMDbID), req.Publisher, req.Links, req.TextOrder, id, uid)
+		nullableFloat(req.SeriesIndex), req.Favorite, normaliseIMDb(req.IMDbID), req.Publisher, req.Links, req.TextOrder, md, id, uid)
 	if err != nil {
 		failErr("update movie: exec", err)
 		return
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		fail(http.StatusNotFound, "movie not found")
+		return
+	}
+	if err := markDayEdit(tx, uid, "movie", id, int(was.releaseYear.Int64), was.releaseMD, req.ReleaseYear, md,
+		req.ReleaseMD, req.Sources); err != nil {
+		failErr("update movie: date mark", err)
 		return
 	}
 	if changePoster {
@@ -1089,7 +1125,9 @@ func (s *Server) handleUpdateMovie(w http.ResponseWriter, r *http.Request) {
 		{"director", was.director.String, req.Director},
 		{"description", was.description.String, req.Description},
 		{"series", was.series.String, req.Series},
-		{"release_year", wasYear, nowYear},
+		// The month and day are part of the one release date, so changing them
+		// is an edit of it.
+		{"release_year", wasYear + " " + was.releaseMD, nowYear + " " + md},
 		{"publisher", was.publisher.String, req.Publisher},
 		{"series_index", floatBlank(was.seriesIndex.Float64), floatBlank(req.SeriesIndex)},
 		{"genres", wasGenres, genreKey(req.Genres)},
@@ -1246,11 +1284,12 @@ func (s *Server) resyncMovieFromSource(w http.ResponseWriter, r *http.Request, i
 		poster = newPoster
 	}
 	res, err := tx.Exec(`
-		UPDATE movies SET title = ?, director = ?, release_year = ?, tmdb_id = ?, tvdb_id = ?, igdb_id = ?,
+		UPDATE movies SET `+keepMonthDay("movie")+`, title = ?, director = ?, release_year = ?, tmdb_id = ?, tvdb_id = ?, igdb_id = ?,
 		                  media_type = ?, poster_path = ?, description = ?, series = ?,
 		                  cast_json = ?, source_metadata = ?, imdb_id = ?, publisher = ?,
 		                  updated_at = datetime('now')
 		WHERE id = ? AND user_id = ?`,
+		nullableInt(d.ReleaseYear),
 		d.Title, nullable(d.Director), nullableInt(d.ReleaseYear),
 		// Each id kept when this supplier did not supply it — see supplierIDOrKeep.
 		// Without this a re-sync from TMDB erased the TheTVDB id the character art
@@ -1274,6 +1313,12 @@ func (s *Server) resyncMovieFromSource(w http.ResponseWriter, r *http.Request, i
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		fail(http.StatusNotFound, "movie not found")
+		return
+	}
+	// The source's month and day, where its year is now the film's and the film
+	// has none of its own.
+	if _, err := fillWorkDate(tx, uid, "movie", id, d.ReleaseYear, d.ReleaseMD); err != nil {
+		failErr("resync movie: release date", err)
 		return
 	}
 	if err := setGenres(tx, "movie", uid, id, d.Genres); err != nil {

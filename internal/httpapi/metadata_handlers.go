@@ -986,6 +986,14 @@ func (s *Server) coversRefetchChunk(ctx context.Context, uid int64, cursor strin
 						}
 					}
 				}
+				if backfill {
+					// The candidate's month and day, where its year is the book's.
+					dated, err := fillWorkDate(tx, b.uid, "book", b.id, cand.PublishedYear, cand.PublishedMD)
+					if err != nil {
+						return fmt.Errorf("publication date: %w", err)
+					}
+					enrichedIt = enrichedIt || dated
+				}
 				if len(genres) > 0 {
 					if err := setGenres(tx, "book", b.uid, b.id, genres); err != nil {
 						return fmt.Errorf("genres: %w", err)

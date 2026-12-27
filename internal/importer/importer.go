@@ -45,6 +45,9 @@ type Book struct {
 	// flag means nothing without the year, and approval fills them as a pair.
 	Year      int
 	YearCirca bool
+	// The year's month and day, `month_day:` in a Tippani export: "MM" or "MM-DD" (ADR-0993). As written; the
+	// server checks it against the year.
+	MD string
 	// Shelf state, round-tripped by the Tippani export (§3f). Status is the
 	// server's own vocabulary ("reading" | "paused" | "abandoned" | "completed");
 	// the parser passes through whatever the file says and lets the server reject
@@ -373,6 +376,7 @@ type MovieHeader struct {
 	Title     string
 	Year      int
 	YearCirca bool   // `year_circa:` — the year is a guess (0030's release_circa), ADR-0980
+	MD        string // `month_day:` — the year's month and day, "MM" or "MM-DD" (ADR-0993)
 	IMDbID    string // as found in the file (ttNNNNN); informational
 	MediaType string // "movie" | "show" | "game"
 	Director  string

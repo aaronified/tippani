@@ -45,6 +45,9 @@ const SourceImport = "import"
 // that would fill a third of the table. Positions, ratings, shelf state and
 // progress are the reader's alone and no supplier has an opinion about them.
 var recordableFields = map[string]bool{
+	// A month and day (0113). Recorded ONLY as the reader's own (SourceManual): that row is what keeps a lookup from
+	// writing over what they set or cleared (httpapi's fillWorkDate).
+	"published_md": true, "release_md": true,
 	// Both kinds.
 	"title": true, "description": true, "genres": true, "poster": true,
 	"series": true, "series_index": true, "publisher": true,
@@ -121,6 +124,16 @@ func (s *Store) FieldSourcesFor(uid int64, kind string, workID int64) ([]FieldSo
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Field < out[j].Field })
 	return out, nil
+}
+
+// ForgetFieldSource drops one field's answer, leaving "we do not know".
+func ForgetFieldSource(q interface {
+	Exec(query string, args ...any) (sql.Result, error)
+}, uid int64, kind string, workID int64, field string) error {
+	_, err := q.Exec(
+		`DELETE FROM work_field_source WHERE user_id = ? AND kind = ? AND work_id = ? AND field = ?`,
+		uid, kind, workID, field)
+	return err
 }
 
 // ForgetFieldSources drops a work's provenance. Called when a work is deleted for

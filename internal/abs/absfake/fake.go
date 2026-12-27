@@ -29,6 +29,7 @@ type Item struct {
 	Series                                 string // "Name #2"
 	Year                                   string
 	ISBN, Description, Publisher           string
+	PublishedDate                          string // ABS's free-text publishedDate, left out when empty
 	Genres                                 []string
 	Duration                               float64
 	NoCover                                bool
@@ -213,6 +214,9 @@ func (it *Item) wire(expanded bool) map[string]any {
 	}
 	if it.Series != "" {
 		meta["seriesName"] = it.Series
+	}
+	if it.PublishedDate != "" {
+		meta["publishedDate"] = it.PublishedDate
 	}
 	if expanded {
 		meta["description"] = it.Description

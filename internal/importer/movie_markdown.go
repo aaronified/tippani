@@ -219,6 +219,8 @@ func parseMovieFrontmatter(lines []string) (*MovieResult, error) {
 		// number and ignores the guess (ADR-0980).
 		case "year_circa", "year circa", "circa":
 			res.Movie.YearCirca = truthy(strings.ToLower(val))
+		case "month_day", "month day":
+			res.Movie.MD = val
 		case "genres":
 			res.Movie.Genres = splitCSV(val)
 		case "collection", "series", "franchise":
