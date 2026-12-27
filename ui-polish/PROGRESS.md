@@ -416,3 +416,5 @@ Server release is needed too for #243; the app release goes first or together (g
 - server v3.25.0 released, docker image built; tippani#263 closed. app#460 merged (417e201). app#458 pushed with main merged (6cac347), in CI; then app 0.29.0 release, then close tippani-app#453 (454/456 close on merge).
 - 2026-12-27 DONE: all seven PRs merged; server v3.25.0 and app-v0.29.0 released; tippani#263, tippani-app#453/#454/#456 closed. No agents running. Left for the owner: update the server to 3.25.0 and press Find dates on Metadata > Works (the sweep).
 - 2026-12-27 OWNER: "Yes, add Find dates to the app". Sonnet app agent running (branch claude/ui-find-dates in tippani-app, PR to main, needs paired server; do not merge or release without the owner asking).
+
+- Find dates in the app: tippani-app#461 (head 7d8e638) open, CI green, verified by main session, pictures shown. Waiting for the owner to say merge / release (would be app-v0.30.0). Needs server 3.25.0+.
