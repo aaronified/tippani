@@ -1,77 +1,54 @@
 // EVERY SETTINGS CARD CAN BE FOUND BY SEARCHING SETTINGS.
 //
-// THE DEFECT THIS EXISTS FOR IS A SILENT DISAPPEARANCE. `settingsMatches` reads a
-// card's searchable words out of its own i18n prefix, and the prefixes live in a map
-// keyed by card id. A card whose id is not in that map falls through to
-// `if (!prefix) return false` — so it matches nothing, and the moment a reader types
-// a single character it VANISHES from Settings. Not greyed, not "no results": gone,
-// while the rest of the page is still there. The reader's conclusion is that the app
-// lost their backup card.
+// THE DEFECT THIS EXISTS FOR IS A SILENT DISAPPEARANCE: a card added to Settings
+// that no search can lead to, so a reader who searches for it is told there is no
+// such thing. The words are matched by the server (settings_search.go) and answered
+// as ids; a card is findable when a row of SETTINGS_ENTRIES stands in it, answers
+// to an id the server has words for, and names the section the card is drawn in.
 //
-// AND THE MAP IS EXACTLY THE SHAPE `settingsMatches`' OWN COMMENT CONDEMNS. That
-// comment argues against a hand-kept list of search terms on the grounds that it
-// agrees on the day it is written and drifts on the next rename — and then keeps a
-// hand-kept list of PREFIXES one line below, with nothing watching it. Deriving the
-// terms from the catalogue was the right half; this is the half that was missed, and
-// a rating found it before a reader did.
+// This file used to guard a map of i18n prefixes the client searched by. The search
+// moved to the server and the map went with it; the promise is the same one.
 //
 // A SCANNER RATHER THAN A RENDER TEST, because the claim is about every card
-// including the ones a given account never draws: Updates and Backup are admin-only,
-// so a jsdom render as an ordinary reader would pass while those two were unfindable.
-// It reads source text, which is this directory's declared exception.
+// including the ones a given account never draws: updates and the server's own are
+// admin-only, so a render as an ordinary reader would pass while they were
+// unfindable. It reads source text, which is this directory's declared exception.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const SRC = process.env.TIPPANI_SRC || join(process.cwd(), 'src')
-const src = readFileSync(join(SRC, 'Settings.jsx'), 'utf8')
+const read = (path) => readFileSync(join(SRC, path), 'utf8')
+const screen = read('Settings.jsx')
+const words = (list) => [...list.matchAll(/'([^']+)'/g)].map((m) => m[1])
 
-// The canonical list of cards, and the map of prefixes that has to answer for it.
-const cards = (src.match(/export const SETTINGS_CARDS = \[([^\]]*)\]/) || [, ''])[1]
-  .split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean)
-
-const prefixBlock = (src.match(/const SETTINGS_PREFIX = \{([\s\S]*?)\n\}/) || [, ''])[1]
-// A CARD MAY DECLARE SEVERAL PREFIXES, so the scan accepts a bare string or a
-// bracketed list. Server is the case: it is one tile holding Updates, Backup and
-// What changed, and its searchable words live under three roots. Reading only
-// single-quoted scalars would have reported it as unprefixed — the scanner's own
-// failure mode, reported as the defect it exists to catch.
-// AN EMPTY LIST IS NOT A PREFIX. The first version of this widening accepted
-// `\[[^\]]*\]`, which matches `server: []` — a card declaring no searchable words
-// at all would have counted as prefixed and vanished on the first keystroke with
-// nothing failing. A list has to carry at least one quoted root to be one.
-// A CARD ID MAY BE QUOTED, because the Jobs cards are `'jobs-current'` and
-// `'jobs-past'` — a hyphen is not an identifier character, so the key has to be a
-// string. Reading only bare keys would have reported both as unprefixed: the
-// scanner's own failure, dressed as the defect it exists to catch.
-const prefixed = [...prefixBlock.matchAll(/^\s*'?([A-Za-z0-9_-]+)'?:\s*(\[\s*'[^']+'[^\]]*\]|'[^']+')/gm)].map((m) => m[1])
+const cards = words((screen.match(/export const SETTINGS_CARDS = \[([^\]]*)\]/) || [, ''])[1])
+const sectionBlock = (screen.match(/export const SECTION_CARDS = \{([\s\S]*?)\n\}/) || [, ''])[1]
+const sectionOf = Object.fromEntries(
+  [...sectionBlock.matchAll(/^\s*(\w+): \[([^\]]*)\]/gm)].flatMap((m) => words(m[2]).map((card) => [card, m[1]])),
+)
+const entries = [...read('settingsFind.jsx').matchAll(/\{ key: '(\w+)', card: '(\w+)', ids: \[([^\]]*)\], section: '(\w+)'/g)]
+  .map((m) => ({ key: m[1], card: m[2], ids: words(m[3]), section: m[4] }))
+const known = Object.keys(JSON.parse(read('../../../internal/httpapi/settings_synonyms.json')))
 
 describe('searching Settings', () => {
   it('found both lists at all, so this file cannot pass by finding nothing', () => {
-    // THE FLOOR IS 1. Settings has two cards left (the update control and the
-    // system logs) and two prefixed entries. What this case is for is a parse that
-    // found NOTHING — a regex that stopped matching after a rename — and zero still
-    // fails it.
     expect(cards.length, 'SETTINGS_CARDS did not parse; the scan is broken').toBeGreaterThan(1)
-    expect(prefixed.length, 'SETTINGS_PREFIX did not parse; the scan is broken').toBeGreaterThan(1)
+    expect(entries.length, 'SETTINGS_ENTRIES did not parse; the scan is broken').toBeGreaterThan(1)
   })
 
   it('can reach every registered card', () => {
-    const unreachable = cards.filter((k) => !prefixed.includes(k))
-    expect(
-      unreachable,
-      'these cards are registered but have no search prefix, so typing anything hides them',
-    ).toEqual([])
+    const unreachable = cards.filter((card) => !entries.some((e) => e.card === card && e.ids.some((id) => known.includes(id))))
+    expect(unreachable, 'these cards are registered and no search result leads to them').toEqual([])
   })
 
-  it('has no prefix for a card that is not registered', () => {
-    // THE OTHER DIRECTION, and it is not symmetry for its own sake: a prefix left
-    // behind by a deleted card is a search term pointing at nothing, and the next
-    // person reads it as evidence the card still exists. `appearance` is the one
-    // legitimate entry that is not in SETTINGS_CARDS — it is drawn above the grid
-    // rather than placed in a column — so it is named here rather than excused by a
-    // rule that would also excuse a mistake.
-    const stray = prefixed.filter((k) => k !== 'appearance' && !cards.includes(k))
-    expect(stray, 'these prefixes name no registered card').toEqual([])
+  it('has no row for a card that is not registered, or in a section that does not draw it', () => {
+    const stray = entries.filter((e) => !cards.includes(e.card) || sectionOf[e.card] !== e.section)
+    expect(stray.map((e) => e.key), 'these rows lead somewhere their card is not').toEqual([])
+  })
+
+  it('names only ids the server has words for', () => {
+    const unknown = entries.flatMap((e) => e.ids).filter((id) => !known.includes(id))
+    expect(unknown).toEqual([])
   })
 })

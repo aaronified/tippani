@@ -139,10 +139,13 @@ it('a screen that is a search has one search box', async () => {
   await app.valueOf('Search people in this library')
   await absent('search…')
 
-  await app.goto('/settings/server')
-  await app.see('System logs')
-  await app.valueOf('Search system logs')
-  await absent('Search the system logs')
+  // Updates & logs keeps two searches apart: the top bar finds settings, and the
+  // log's own box filters its lines. The bar no longer takes the log's over.
+  await app.goto('/settings/updates')
+  await app.see('Server log')
+  await app.valueOf('Search settings')
+  await app.valueOf('Search the server log')
+  await absent('Search system logs')
   nothingThrew()
 })
 

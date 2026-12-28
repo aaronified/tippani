@@ -65,7 +65,7 @@ it('a reader switches the interface language and it survives a reload', async ()
   // reaching it is a press on the tab named for it. This journey is what reported
   // the move: it asked for "Choose a language" on a screen that no longer draws
   // one, and listed every control that was there instead.
-  await app.press('Language and font')
+  await app.press('Look & language')
   await app.press('Choose a language')
   await app.press('বাংলা')
 
@@ -85,7 +85,7 @@ it('a reader switches the interface language and it survives a reload', async ()
   // Leave the world as it was found. The reload landed on Theme again, so the
   // section is pressed again — in Bengali this time, which is its own small proof
   // that the tab was translated along with everything else.
-  await app.press('ভাষা ও ফন্ট')
+  await app.press('চেহারা ও ভাষা')
   await app.press('ভাষা বাছুন')
   await app.press('English')
 

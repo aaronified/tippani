@@ -36,7 +36,7 @@ it('a reader reaches their account from the drawer, and it is a screen they can 
   // Somewhere that is not the account, so "it left me where I was" is a thing
   // this case can actually catch.
   await app.goto('/settings')
-  await app.see('Theme')
+  await app.see('Library tools')
 
   await app.press('Menu')
   // The chip says who you are — which is what makes it the account door rather
@@ -53,14 +53,14 @@ it('a reader reaches their account from the drawer, and it is a screen they can 
 
   // AND THE SECTIONS OF SETTINGS ARE GONE, so this cannot pass by the account
   // having merely been drawn on top of the screen the reader started on.
-  await app.gone('Theme')
+  await app.gone('Library tools')
 
   // THE ADDRESS IS THE ACCOUNT'S OWN. A reload is how a reader finds out whether
   // the app thinks they are somewhere or merely showing them something: a panel
   // over Settings comes back as Settings, and this comes back as the account.
   await app.page.reload({ waitUntil: 'networkidle0' })
   await app.see('Log out')
-  await app.gone('Theme')
+  await app.gone('Library tools')
 
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

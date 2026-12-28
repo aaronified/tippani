@@ -11943,6 +11943,39 @@ button.work-pill:hover { color: var(--ink); }
   width: max(6px, .45em); height: max(6px, .45em);
   border-radius: 50%; background: var(--accent-ui);
 }
+/* ── A ROW THAT GOES SOMEWHERE (settingsFind.jsx) ──────────────────────────────
+   The library's tools and the results of a settings search: an icon, the name,
+   what it is for or where it lives, and an arrow. The whole row is the press. */
+.settings-link {
+  display: flex; width: 100%; align-items: center; gap: var(--edge, 12px);
+  min-height: max(44px, 3.2em); padding: calc(var(--meta-gap, 18px) * .4) 0;
+  border: 0; background: transparent; cursor: pointer; text-align: start; color: var(--ink);
+}
+.settings-link + .settings-link,
+.settings-links > * + * { border-top: 1px solid color-mix(in oklab, var(--line), transparent 45%); }
+.hand-card > .settings-link { padding-inline: .5em; }
+.settings-link-icon { flex: none; display: inline-flex; color: var(--soft); }
+.settings-link-said { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.settings-link-label { font-family: var(--font-ui); font-size: var(--type-ui-15); font-weight: 600; }
+.settings-link-sub { font-family: var(--font-ui); font-size: var(--type-ui-12); line-height: 1.45; color: var(--soft); }
+.settings-link-chevron { flex: none; display: inline-flex; color: var(--faint); }
+.settings-link:hover .settings-link-chevron,
+.settings-link:focus-visible .settings-link-chevron { color: var(--accent-ui); }
+.settings-link:focus-visible { outline: 2px solid var(--accent-ui); outline-offset: -2px; border-radius: 8px; }
+/* THE ROW A SEARCH LANDED ON, marked for a moment. The mark says which, and
+   nothing depends on it: the row is there with or without. */
+[data-setting].is-found { outline: 2px solid var(--accent-ui); outline-offset: 3px; border-radius: 10px; }
+/* A CARD THAT ENDS ON A ROW ENDS WHERE THE ROW'S WORDS DO, so the last row's own air comes off
+   and the card's inset is the same on every side. */
+.section-index-actions .settings-links > .settings-link:last-child { min-height: 0; padding-bottom: 0; }
+.settings-concerns { display: grid; gap: 8px; }
+.settings-concern-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-lookups { display: grid; gap: var(--meta-gap, 16px); }
+.settings-group-head {
+  font-family: var(--font-ui); font-size: var(--type-ui-15); font-weight: 600; color: var(--ink);
+  margin: 0; padding-inline: var(--card-pad, 16px);
+}
+
 /* ── A SUBSECTION IS A CARD ───────────────────────────────────────────────────
    The owner's instruction for every settings screen: "you can make subsection
    wise cards. For all screens. In desktop, some cards will be full width (like

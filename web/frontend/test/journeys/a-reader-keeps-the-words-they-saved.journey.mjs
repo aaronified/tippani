@@ -29,7 +29,7 @@ it('a reader sees the words saved on their phone by language, adds a note, and d
   await app.setup('POST', '/saved-words', { language: 'en-US', word: 'gloaming' })
 
   await app.goto('/settings')
-  await app.press('Language and font')
+  await app.press('Reading')
   await app.see('Saved words')
   await app.see('peregrination')
   await app.see('flâner')
@@ -59,7 +59,7 @@ it('a reader sees the words saved on their phone by language, adds a note, and d
   await app.see('wandering far')
 
   await app.goto('/settings')
-  await app.press('Language and font')
+  await app.press('Reading')
   await app.see('wandering far')
 
   await app.press('Delete word flâner')

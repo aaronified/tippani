@@ -60,12 +60,12 @@ const page = async (user = ADMIN) => {
   } finally {
     quiet.mockRestore()
   }
-  await openSettingsSection('Server')
+  await openSettingsSection('Updates & logs')
 }
 const card = (name) => screen.findByRole('region', { name })
 const logReads = () => CALLS.filter(([m, p]) => m === 'GET' && p.startsWith('/admin/logs?')).map(([, p]) => new URLSearchParams(p.split('?')[1]))
 
-describe('System logs', () => {
+describe('Server log', () => {
 
   // A BROWSER WHOSE CLOCK IS MONTHS BEHIND THE SERVER'S — the journey tier's is
   // fixed at 2026-01-01 — reads, pages and exports the server's window. When the
@@ -78,7 +78,7 @@ describe('System logs', () => {
     try {
       LOGS_MORE = true
       await page()
-      const logs = await card('System logs')
+      const logs = await card('Server log')
       await within(logs).findByText('openlibrary.org answered 503', { exact: false })
       expect(logReads()[0].get('since')).toBe(String(24 * HOUR))
 

@@ -25,7 +25,7 @@ const app = openApp()
 
 it('a reader makes a pairing code, pairs a device with it, and the card shows the device and the steps heard', async () => {
   await app.goto('/settings')
-  await app.press('Server')
+  await app.press('Connections')
   await app.see('KOReader')
   await app.see('Nothing paired')
   await app.see('Tools, then Tippani, then Pair with Tippani')

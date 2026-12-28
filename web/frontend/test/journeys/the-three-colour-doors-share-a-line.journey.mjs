@@ -16,7 +16,7 @@ const app = openApp({ viewport: PHONE })
 
 it('light, dark and accent stand side by side', async () => {
   await app.goto('/settings')
-  await app.see('Language and font')
+  await app.see('Look & language')
   const light = await app.edgesOf('The light ground')
   const dark = await app.edgesOf('The dark ground')
   const accent = await app.edgesOf('The accent')

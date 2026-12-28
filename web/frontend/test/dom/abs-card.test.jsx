@@ -42,7 +42,8 @@ vi.mock('../../src/api.js', async (orig) => ({
 }))
 
 const { AudiobookshelfCard } = await import('../../src/absCard.jsx')
-const { default: Settings, SECTION_CARDS, SETTINGS_CARDS, sectionOfCard, settingsMatches } = await import('../../src/Settings.jsx')
+const { default: Settings, SECTION_CARDS, SETTINGS_CARDS, sectionOfCard } = await import('../../src/Settings.jsx')
+const { entriesFor } = await import('../../src/settingsFind.jsx')
 
 const connected = (extra = {}) => ({
   connected: true, offline: false, address: 'https://abs.example.com', username: 'ana', libraries: ['lib1'],
@@ -214,16 +215,17 @@ describe('the Audiobookshelf card', () => {
 })
 
 describe('the Audiobookshelf card on Settings', () => {
-  it('is registered, on the Server section, and found by its own words', () => {
+  it('is registered, on the Connections section, and found by its own words', () => {
     expect(SETTINGS_CARDS).toContain('abs')
-    expect(sectionOfCard('abs')).toBe('server')
-    expect(SECTION_CARDS.server).toContain('abs')
-    expect(settingsMatches('abs', 'audiobook')).toBe(true)
-    expect(settingsMatches('abs', 'zebra')).toBe(false)
+    expect(sectionOfCard('abs')).toBe('connections')
+    expect(SECTION_CARDS.connections).toContain('abs')
+    // The words are the server's to match (settings_search_test.go); what is this
+    // app's is where the id it answers with leads.
+    expect(entriesFor(['audiobookshelf'], false).map((e) => [e.key, e.section])).toEqual([['abs', 'connections']])
   })
 
   it('is drawn for a reader who is not an admin', async () => {
-    render(<Settings user={{ username: 'a', is_admin: false, preferences: {} }} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} section="server" />)
+    render(<Settings user={{ username: 'a', is_admin: false, preferences: {} }} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} section="connections" />)
     expect(await screen.findByText('Not connected')).toBeTruthy()
   })
 })

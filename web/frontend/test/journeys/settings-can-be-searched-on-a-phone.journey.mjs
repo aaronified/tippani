@@ -13,15 +13,15 @@ const app = openApp({ viewport: PHONE })
 
 it('a word typed on a phone narrows Settings to what answers it', async () => {
   await app.goto('/settings')
-  await app.see('Language and font')
+  await app.see('Look & language')
 
   await app.type('Search settings', 'zzqx')
-  await app.see('Nothing in Settings matches')
+  await app.see('Nothing matches')
 
-  await app.type('Search settings', 'update')
-  await app.see('Update now')
-  await app.gone('Nothing in Settings matches')
-  await app.gone('Language and font')
+  await app.type('Search settings', 'upgrade')
+  await app.see('Updates')
+  await app.gone('Nothing matches')
+  await app.gone('Look & language')
   await app.gone('Colours')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 })

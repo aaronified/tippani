@@ -4,7 +4,7 @@ Source of truth: this wiki page.
 
 Everything about running Tippani past the one-line quick start in the [README](https://github.com/aaronified/tippani#quick-start): the settings, one-click updates, single sign-on, sign-in by a reverse proxy, Pushover, connecting your Audiobookshelf, Grimmory, KOReader and Readest, the dashboard widget and running without Docker. What was decided and why is in the [ADRs](ADR-Index.md); a log code (`TIP-*`) is in [Troubleshooting](Troubleshooting.md).
 
-Metadata keys (TMDB, TheTVDB, Google Books) are set **in the app**, under Metadata › Sources. The web page never shows
+Metadata keys (TMDB, TheTVDB, Google Books) are set **in the app**, under Settings › Connections. The web page never shows
 a saved key again; an admin's paired Android app can read them, to look things up itself. The published
 images include built-in TMDB and TheTVDB credentials, so films and shows work with nothing configured; a key you
 save always wins. A binary you build yourself has no built-in key until you pass
@@ -39,7 +39,7 @@ save always wins. A binary you build yourself has no built-in key until you pass
 | `TIPPANI_OIDC_SCOPES` | `profile email` | Extra scopes beside `openid`. |
 | `GOMAXPROCS` · `GOMEMLIMIT` · `GOGC` | Go defaults | Runtime limits for a busy NAS. |
 
-**TheTVDB's free key needs your subscriber PIN** beside it; both fields are in Metadata › Sources.
+**TheTVDB's free key needs your subscriber PIN** beside it; both fields are in Settings › Connections.
 
 **Plain-file backup.** On the host: `sqlite3 tippani.db "VACUUM INTO 'backup.db'"` against the `/data` folder.
 
@@ -48,7 +48,7 @@ save always wins. A binary you build yourself has no built-in key until you pass
 <details>
 <summary><strong>One-click updates</strong></summary>
 
-Settings › Server can pull the new image and restart the container. Give it Docker access through a socket proxy
+Settings › Updates & logs can pull the new image and restart the container. Give it Docker access through a socket proxy
 rather than the socket itself:
 
 ```yaml
@@ -248,7 +248,7 @@ The key is shown once, and it can only read those numbers: no names, paths or ti
 <details>
 <summary><strong>Your own Audiobookshelf, Grimmory, KOReader and Readest</strong></summary>
 
-Each reader connects their own, from Settings › Server; nothing here is on unless a reader does it.
+Each reader connects their own, from Settings › Connections; nothing here is on unless a reader does it.
 
 - **Audiobookshelf and Grimmory** each have a card there. Tippani signs in as the reader, and a fifteen-minute run keeps a
   connected one in step (the only clock the server has, and it queues nothing while `TIPPANI_OFFLINE` is on). An address that

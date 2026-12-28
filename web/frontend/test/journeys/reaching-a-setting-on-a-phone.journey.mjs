@@ -38,11 +38,11 @@ it('a reader on a phone sees every settings section at once, opens one, and come
   // THE POINT OF THE INDEX. Two sections a reader never pressed anything to
   // reveal. Under a dropdown only the current one is on screen, so this is the
   // assertion the old design cannot pass.
-  await app.see('Theme')
-  await app.see('Server')
-  await app.see('Language and font')
+  await app.see('Look & language')
+  await app.see('Updates & logs')
+  await app.see('Connections')
 
-  await app.press('Server')
+  await app.press('Updates & logs')
 
   // Inside the section: its own content, now in the bar that names the screen
   // rather than in a header of its own, and the other sections gone — so this
@@ -52,7 +52,7 @@ it('a reader on a phone sees every settings section at once, opens one, and come
   // must, because innerText reports a label the stylesheet uppercases as shouting.
   // A one-word section name is a word the app is free to use in a sentence;
   // "Language and font" is not.
-  await app.gone('Language and font')
+  await app.gone('Look & language')
 
   // AND A WAY BACK, which is the half a drill-down gets wrong. It used to be a
   // second back arrow drawn inside the page, directly under a top bar and directly
@@ -61,6 +61,6 @@ it('a reader on a phone sees every settings section at once, opens one, and come
   // it leaves anything else, and the sections a reader did not choose are visible
   // again.
   await app.press('Back')
-  await app.see('Language and font')
-  await app.see('Theme')
+  await app.see('Connections')
+  await app.see('Look & language')
 })

@@ -49,12 +49,12 @@ const app = openApp({ viewport: PHONE })
 it('on a phone the system logs read in a still well, copy from its corner, and filter and export from one row each', async () => {
   // A few screens first, so the server has request lines to show.
   for (const path of ['/', '/library', '/quotes', '/stats']) await app.goto(path)
-  await app.goto('/settings/server')
-  await app.see('System logs')
+  await app.goto('/settings/updates')
+  await app.see('Server log')
   await app.see('What is shown')
 
   const at = await app.page.evaluate(() => {
-    const card = document.querySelector('section[aria-label="System logs"]')
+    const card = document.querySelector('section[aria-label="Server log"]')
     const group = card.querySelector('[role="group"][aria-label="Which levels to show"]')
     const chips = ['Error', 'Warning', 'Info', 'Request', 'File', 'Trace']
       .map((w) => [...group.querySelectorAll('button')].find((b) => b.textContent.trim() === w))
@@ -106,9 +106,9 @@ it('on a phone the system logs read in a still well, copy from its corner, and f
 // way on a phone to find one line among a day's requests. "tippani listening" and "config: data="
 // are both in the log from the server's start, as narrowing-the-system-logs says.
 it('on a phone the system logs can be narrowed by a word', async () => {
-  await app.goto('/settings/server')
+  await app.goto('/settings/updates')
   await app.see('config: data=')
-  await app.type('Search the system logs', 'listening')
+  await app.type('Search the server log', 'listening')
   await app.gone('config: data=')
   await app.see('tippani listening on')
 })

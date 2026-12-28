@@ -61,7 +61,7 @@ it('a reader scans for duplicate works from the metadata home, in one press', as
   // The doors are all still there — the verb is a shortcut, not a replacement.
   await app.see('Works')
   await app.see('People')
-  await app.see('Sources')
+  await app.see('Characters')
 
   // AND NOTHING HAS SCANNED YET. The index draws the verb, not its answer.
   expect(SCANNED.test(await app.onScreen()), 'the index is showing a scan nobody asked for').toBe(false)
@@ -88,7 +88,7 @@ it('a reader scans for duplicate works from the metadata home, in one press', as
   // which is true of every page ever written. Back keeps the app mounted, so the
   // intent is still there to be wrongly re-used.
   await app.press('Back')
-  await app.see('Sources')
+  await app.see('Characters')
   await app.press('Works')
   await app.see('Duplicate works')
   expect(

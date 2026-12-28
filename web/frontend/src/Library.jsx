@@ -178,7 +178,7 @@ function BookList({ onOpen, onOpenMovie, creditSeparators, dataNonce }) {
   const [sort, setSort] = useState('recent')
   const [exporting, setExporting] = useState(false)
   const [error, setError] = useState('')
-  const [coverSize] = useCoverSize('tippani:size:books', 165) // set from Settings
+  const [coverSize] = useCoverSize('tippani:size:books', 165) // kept on this device; no control on the web sets it
   const mobile = useIsMobileScreen()
   const authors = usePeople('author') // name→metadata, for author-group portraits
   // THE PERSON'S OWN SCREEN, REACHABLE FROM HERE AT LAST. A shelf's author credits

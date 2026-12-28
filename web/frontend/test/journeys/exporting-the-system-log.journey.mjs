@@ -39,9 +39,9 @@ const app = openApp()
 it('an admin exports what the System logs card shows, and the file holds the lines on it', async () => {
   await app.goto('/')
   await app.press('Settings')
-  await app.press('Server')
+  await app.press('Updates & logs')
 
-  await app.see('System logs')
+  await app.see('Server log')
   await app.see('POST /api/auth/login')
 
   await app.press('What is shown')

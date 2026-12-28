@@ -125,7 +125,7 @@ it('types the way a person types, so the app notices', async () => {
 it('reports a control that says nothing about itself as null, not as off', async () => {
   await app.goto('/')
   await app.press('Settings')
-  await app.press('Theme')
+  await app.press('Look & language')
   // A swatch is a real toggle and answers true or false. They sit behind the
   // ground's own door now, which the row's sub-line has always described.
   await app.press('The light ground')
@@ -133,13 +133,12 @@ it('reports a control that says nothing about itself as null, not as off', async
   expect(await app.chosen('Sepia')).toBe(false)
   await app.press('Hide the options')
   // The section rail's rows are tabs, and a tab announces itself the same way.
-  expect(await app.chosen('Theme')).toBe(true)
+  expect(await app.chosen('Look & language')).toBe(true)
   // A one-shot verb is not a toggle and must not pretend to be one. Choosing a
   // language is a verb with nowhere to be on or off, and it lives on the next
   // section along. (The language table it opened was cut from the web app, and
   // the button that replaced it draws the same way; what this asserts about
   // `chosen` is unchanged.)
-  await app.press('Language and font')
   expect(await app.chosen('Choose a language')).toBe(null)
 })
 

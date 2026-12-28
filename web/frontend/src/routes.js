@@ -41,7 +41,19 @@
 // opened Profile and closed the drawer in ONE handler, so two of those markers
 // were being pushed and unwound against each other in a single commit. A screen
 // pushes one ordinary route entry and owns it.
-export const ROUTE_TABS = ['search', 'quotes', 'anthologies', 'metadata', 'settings', 'cleanup', 'checks', 'profile']
+export const ROUTE_TABS = ['search', 'quotes', 'anthologies', 'metadata', 'settings', 'cleanup', 'checks']
+
+// ADDRESSES THAT MOVED when Settings was regrouped around what a reader comes
+// about. Each goes on landing where the thing it named now is, because a bookmark
+// is somebody's, and the server still sends a linked account back to /profile.
+// The value is the Settings section; the Shell writes the new address over the old.
+const MOVED = {
+  profile: 'account',
+  'settings/theme': 'look',
+  'settings/lang': 'look',
+  'settings/server': 'connections',
+  'metadata/sources': 'lookups',
+}
 
 // ---- the nav contract ----
 //
@@ -304,6 +316,8 @@ export function parsePath(pathname) {
   // the same review. An unusable id is the bare console, as /books/abc is the
   // bare shelf.
   if (a === 'metadata' && b === 'reverify') return { tab: 'metadata', detail: workID(c) ? { type: 'reverify', id: workID(c) } : null }
+  const moved = MOVED[b ? `${a}/${b}` : a]
+  if (moved) return { tab: 'settings', detail: { type: 'section', id: moved } }
   if ((a === 'settings' || a === 'metadata' || a === 'checks') && b) return { tab: a, detail: { type: 'section', id: b } }
   if (a === 'capture') return { tab: 'capture', detail: null }
   if (ROUTE_TABS.includes(a)) return { tab: a, detail: null }
@@ -354,6 +368,8 @@ export function screenTitleKey(tab) {
 export function helpScreen(tab, detail) {
   if (detail?.type === 'book') return 'book-detail'
   if (detail?.type === 'movie') return 'movie-detail'
+  // The account is a section of Settings with a page of help of its own.
+  if (tab === 'settings' && detail?.id === 'account') return 'profile'
   return tab
 }
 

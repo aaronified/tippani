@@ -467,7 +467,7 @@ func (s *Server) screenDateAsks(run *dateRun, w datedWorkToAsk) (asks []dateAsk)
 	add := func(source, area string, known bool, ask func(context.Context) (*metadata.MovieDetails, error)) {
 		a := dateAsk{source: source, network: true}
 		if !known {
-			a.why = "no key is saved in Metadata › Sources"
+			a.why = "no key is saved in Settings › Connections"
 		} else {
 			a.ask = func(ctx context.Context) (dateAnswer, error) {
 				d, err := ask(ctx)
@@ -545,7 +545,7 @@ func dateWhy(err error) string {
 	case errors.Is(err, outbound.ErrOffline):
 		return "network calls are switched off (" + outbound.EnvVar + ")"
 	case errors.Is(err, metadata.ErrQuota):
-		return "its shared daily quota is used up: add a key in Metadata › Sources"
+		return "its shared daily quota is used up: add a key in Settings › Connections"
 	}
 	switch {
 	case grimmory.KindOf(err) == grimmory.Unauthorised || abs.KindOf(err) == abs.Unauthorised:

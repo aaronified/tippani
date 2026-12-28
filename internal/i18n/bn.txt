@@ -52,7 +52,7 @@ _name = বাংলা
 # ===========================================================================
 
 
-settings.language.title = ভাষা
+settings.language.title = অ্যাপের ভাষা
 settings.changed.count = {n}টি বদলানো
 settings.rail.count.word = বদলানো
 settings.changed.mark.aria = {name}: বদলানো
@@ -66,17 +66,43 @@ settings.reset.all.confirm.title = প্রতিটি বিভাগ রি�
 settings.reset.all.confirm.body.one = একটি পছন্দ ডিফল্টে ফিরে যাবে। আপনার সংগ্রহের কিছু বদলাবে না।
 settings.reset.all.confirm.body.other = সেটিংসের সব জায়গা মিলিয়ে {count}টা সেটিং আগের মতো হয়ে যাবে। আপনার সংগ্রহে কিছু বদলাবে না।
 settings.reset.all.confirm.verb = সবই রিসেট করুন
-settings.section.theme.info.body = অ্যাপ হালকা না গাঢ় দেখাবে, কোন রং, কোন উপাদানের জমিন আর কোন অ্যাকসেন্ট রং — সব এখানে।
-settings.section.lang.info.body = অ্যাপ কোন ভাষায় কথা বলবে, কোন কোন ফন্ট আছে, আর আপনার রাখা শব্দ।
-settings.section.review.info.body = দৈনিক অনুশীলনী কোন উদ্ধৃতি থেকে প্রশ্ন নেবে, কটা কার্ড, কতটা কঠিন, আর কখন কোনটা আবার ফিরবে।
-settings.section.sections.info.body = অ্যাপের কোন অংশগুলো রাখবেন, আর নেভিগেশনে সেগুলো কোন ক্রমে থাকবে।
-settings.section.server.info.body = আপনার Audiobookshelf, Grimmory আর KOReader সংযোগ। অ্যাডমিনের জন্য আপডেট, স্পিচ মডেল আর লগও।
-settings.section.jobs.info.body = কী চলছে, কী অপেক্ষার তালিকায়, আর গত 30 দিনে কী শেষ হল — প্রতিটার সঙ্গে তার লগ। অ্যাডমিন সবার কাজ আর অ্যাপের নিজের লগও দেখতে পান।
 
 settings.section.aria = কোন সেটিংস বদলাবেন
-settings.section.theme.label = থিম
-settings.section.lang.label = ভাষা ও ফন্ট
-settings.section.server.label = সার্ভার
+settings.section.library.info.body = যা নেই বা দুবার আছে তা ঠিক করুন, আর মানুষ ও উৎস ফাইল গুছিয়ে রাখুন।
+settings.section.reading.info.body = পড়তে পড়তে যে শব্দগুলো রেখেছেন।
+settings.section.look.info.body = অ্যাপের ভাষা, হালকা না গাঢ়, উপাদান ও রং, আর ফন্ট।
+settings.section.connections.info.body = Audiobookshelf, Grimmory, KOReader, আর বই ও সিনেমার তথ্য কার কাছে চাওয়া হয়।
+settings.section.account.info.body = আপনার নাম, পাসওয়ার্ড, আর লগ ইন ও লগ আউট।
+settings.section.updates.info.body = সার্ভারে কোন সংস্করণ চলছে, আপডেট আর লগ। শুধু অ্যাডমিন।
+settings.section.admin.info.body = স্পিচ মডেল আর খোঁজের সূচি, সার্ভারের সবার জন্য। শুধু অ্যাডমিন।
+settings.section.library.label = লাইব্রেরির কাজ
+settings.section.reading.label = পড়া
+settings.section.look.label = চেহারা ও ভাষা
+settings.section.connections.label = সংযোগ
+settings.section.account.label = অ্যাকাউন্ট
+settings.section.updates.label = আপডেট ও লগ
+settings.section.admin.label = সার্ভার অ্যাডমিন
+settings.group.fix.title = ঠিক করা
+settings.group.organise.title = গোছানো
+settings.group.language.title = ভাষা
+settings.group.colours.title = রং ও উপাদান
+settings.group.lookups.title = বই ও সিনেমার খোঁজ
+settings.row.missing.label = অসম্পূর্ণ তথ্য
+settings.row.missing.sub = প্রচ্ছদ, তারিখ, অভিনয়শিল্পী
+settings.row.duplicates.label = প্রতিলিপি
+settings.row.duplicates.sub = যে রচনা দুবার রাখা হয়েছে
+settings.row.checks.sub = আলগা চিহ্ন, সংশোধন, সময়, সিরিজ
+settings.row.people.label = মানুষ ও চরিত্র
+settings.row.files.sub = উদ্ধৃতির পেছনের ইবই আর সাবটাইটেল
+settings.find.start = অথবা সমস্যা থেকে শুরু করুন:
+settings.find.results.aria = যে সেটিংস পাওয়া গেল
+settings.find.failed = খোঁজা গেল না।
+settings.concern.sync.label = সিঙ্ক হচ্ছে না
+settings.concern.password.label = পাসওয়ার্ড
+settings.concern.fetch.label = তথ্য আসছে না
+settings.concern.dark.label = ডার্ক মোড
+account.reindex.sub = কোনো উদ্ধৃতি খোঁজে না পাওয়া গেলে
+settings.speech.downloading = মডেলটা এখন নামছে। শেষ হওয়া পর্যন্ত অপেক্ষা করুন।
 # The information dot beside that row.
 settings.language.info.title = ভাষা
 settings.language.info.body = ইংরেজি আর বাংলা অ্যাপেই আছে। অন্য ভাষা চাইলে data/Locales/_TEMPLATE.txt ফাইলটা fr.txt-এর মতো নামে কপি করে অনুবাদ করুন — নতুন করে বিল্ড না করেই এখানে দেখা যাবে।
@@ -1003,7 +1029,6 @@ shell.account.chip.tip = নিজের প্রোফাইল
 shell.account.chip.aria = প্রোফাইল — {name}
 # The profile screen's own name. It is a route rather than a nav tab, so it has
 # no strip entry — the avatar is its door.
-nav.tab.profile.label = প্রোফাইল
 
 # --- the ☰ drawer.
 shell.drawer.open.tip = মেনু খুলুন
@@ -1051,7 +1076,6 @@ shell.search.where.people = এই লাইব্রেরির মানু�
 shell.search.where.people.short = মানুষ
 # The system logs card in Settings › Jobs takes the bar while that section is open.
 # bn: "log" → লগ, the word a programmer says; খাতা stays the read log's ledger
-shell.search.where.logs = সিস্টেম লগ
 shell.search.aria.screen = {where} খুঁজুন
 shell.search.aria.all = সবকিছুতে খুঁজুন
 
@@ -1107,10 +1131,10 @@ vocab.textorder.quote-only.label = শুধু উদ্ধৃতি
 
 
 # --- Appearance.
-settings.search.none = “{q}”-এর সঙ্গে সেটিংসের কিছু মিলছে না।
-settings.appearance.group.material.title = কী দিয়ে গড়া
+settings.search.none = “{q}”-এর সঙ্গে কিছু মিলছে না। একটা সহজ শব্দ দিয়ে দেখুন।
+settings.appearance.group.material.title = উপাদান
 
-settings.appearance.theme.title = আপনি কোনটা দেখেন
+settings.appearance.theme.title = হালকা না গাঢ়
 settings.appearance.theme.light.label = হালকা
 settings.appearance.theme.dark.label = গাঢ়
 settings.appearance.match.label = সিস্টেম যেমন
@@ -2037,7 +2061,7 @@ common.work.resync.info.body = এই উৎস থেকে পুরো তথ
 common.work.resync.toast = সূত্র থেকে সব আবার আনা হল
 
 # THE INFO DOT ON EACH BOOK FIELD.
-book.field.author.info = এক লাইনে একাধিক লেখক লেখা যায়; মেটাডেটা › সূত্র-এর বিভাজক চিহ্ন ঠিক করে কোথায় ভেঙে আলাদা মানুষ হবে।
+book.field.author.info = এক লাইনে একাধিক লেখক লেখা যায়; সেটিংস › সংযোগ-এর বিভাজক চিহ্ন ঠিক করে কোথায় ভেঙে আলাদা মানুষ হবে।
 book.field.translator.info = কে অনুবাদ করেছেন। লেখকের মতোই তাঁর নিজের পাতা হয়, এই বইয়ের পাতায় নাম থাকে — কিন্তু গ্রন্থাগারে বা উদ্ধৃতিতে নয়।
 book.field.editor.info = কে সংকলন বা সম্পাদনা করেছেন — সংকলনে প্রায়ই এটাই আসল নাম। লেখকের লাইনের মতোই বিভাজক চিহ্ন খাটে।
 book.field.series.info = বইটা কোন সিরিজের। গ্রন্থাগারে এই ধরে সাজানো যায়, আর পাশের নম্বর ধরে ক্রম ঠিক হয়।
@@ -2183,7 +2207,7 @@ capture.lookup.empty = কিছু মিলল না
 capture.lookup.edition.none.label = সংস্করণের খবর নেই
 # ⚠ NAMES A SUPPLIER AND A SETTING. A game still searches WITHOUT a key — this
 # says what you are getting rather than that the lookup is off.
-capture.lookup.nokey.game = IGDB-র চাবি নেই — তাই Wikidata-য় খোঁজা হচ্ছে, সেখানে কভার প্রায় থাকে না। পুরো তথ্য পেতে মেটাডেটা › সূত্র-এ Twitch-এর client id আর secret দিন; “নিজে হাতে যোগ করুন” সবসময় চলে।
+capture.lookup.nokey.game = IGDB-র চাবি নেই — তাই Wikidata-য় খোঁজা হচ্ছে, সেখানে কভার প্রায় থাকে না। পুরো তথ্য পেতে সেটিংস › সংযোগ-এ Twitch-এর client id আর secret দিন; “নিজে হাতে যোগ করুন” সবসময় চলে।
 capture.lookup.nokey.film = সিনেমা খোঁজার চাবি বসানো নেই — নিচের “নিজে হাতে যোগ করুন” সবসময়ই চলে।
 # The two doors to hand entry: a real button once the lookup has let you down,
 # and a link that is always there.
@@ -2238,31 +2262,31 @@ error.lookup.retry = খোঁজা গেল না — একটু পরে
 error.lookup.book = বই খোঁজা গেল না
 error.lookup.movie = সিনেমা খোঁজা গেল না
 error.lookup.game = গেম খোঁজা গেল না
-error.lookup.quota = Google Books-এর ভাগ করা কোটা ফুরিয়ে গেছে — মেটাডেটা › সূত্র-এ একটা বিনামূল্যের চাবি যোগ করুন
-error.lookup.books-quota = Google Books-এর বিনামূল্যের ভাগ করা কোটা আজকের মতো ফুরিয়ে গেছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ নিজের বিনামূল্যের Google Books API চাবি যোগ করুন — সঙ্গে সঙ্গেই হয়ে যায়, আর কোটা হবে আপনার নিজের।
-error.lookup.books-key = আপনার Google Books API চাবিটা নেওয়া হয়নি বা তার কোটা ফুরিয়েছে, আর Open Library-তেও কিছু মেলেনি। মেটাডেটা › সূত্র-এ চাবিটা দেখে নিন।
+error.lookup.quota = Google Books-এর ভাগ করা কোটা ফুরিয়ে গেছে — সেটিংস › সংযোগ-এ একটা বিনামূল্যের চাবি যোগ করুন
+error.lookup.books-quota = Google Books-এর বিনামূল্যের ভাগ করা কোটা আজকের মতো ফুরিয়ে গেছে, আর Open Library-তেও কিছু মেলেনি। সেটিংস › সংযোগ-এ নিজের বিনামূল্যের Google Books API চাবি যোগ করুন — সঙ্গে সঙ্গেই হয়ে যায়, আর কোটা হবে আপনার নিজের।
+error.lookup.books-key = আপনার Google Books API চাবিটা নেওয়া হয়নি বা তার কোটা ফুরিয়েছে, আর Open Library-তেও কিছু মেলেনি। সেটিংস › সংযোগ-এ চাবিটা দেখে নিন।
 error.lookup.show = শো খোঁজা গেল না
 error.lookup.tmdb = TMDB-তে খোঁজা গেল না
 error.lookup.tvdb = TheTVDB-তে খোঁজা গেল না
 error.lookup.igdb = IGDB-তে খোঁজা গেল না
 error.lookup.wikidata-record = Wikidata-র ওই রেকর্ডটা পড়া গেল না
 error.lookup.igdb-id = ওই IGDB id দিয়ে কোনও গেম মিলল না
-error.lookup.tmdb-rejected.token = TMDB চাবিটা নেয়নি। v4 টোকেন 'ey' দিয়ে শুরু হয় — মেটাডেটা › সূত্র-এ v3 API চাবিটা বসান (অ্যাকাউন্টের ইউজারনেম নয়), নয়তো টোকেনটা আবার দেখে নিন।
-error.lookup.tmdb-rejected = TMDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন
-error.lookup.tmdb-rejected.stop = TMDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন।
-error.lookup.tvdb-rejected = TheTVDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন
-error.lookup.tvdb-rejected.stop = TheTVDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন।
-error.lookup.tvdb-warning = TheTVDB চাবিটা নেয়নি, তাই এই ফলগুলো TMDB-র। বিনামূল্যের (user-supported) TheTVDB চাবিতে আপনার Subscriber PIN-ও লাগে — মেটাডেটা › সূত্র-এ দিন।
-error.lookup.igdb-rejected.twitch = IGDB client id আর secret নেয়নি। client id ভুল হোক বা secret, Twitch একই উত্তর দেয় — তাই মেটাডেটা › সূত্র-এ দুটোই আবার দেখে নিন।
-error.lookup.igdb-rejected = IGDB client id আর secret নেয়নি — মেটাডেটা › সূত্র-এ দুটোই আবার দেখে নিন
-error.lookup.no-movie-source = সিনেমা বা শো-র কোনও উৎস বসানো নেই — মেটাডেটা › সূত্র-এ একটা TheTVDB চাবি (এটাই ডিফল্ট) বা TMDB চাবি যোগ করুন
-error.lookup.no-tmdb-key = TMDB API চাবি বসানো নেই (মেটাডেটা › সূত্র-এ একটা যোগ করুন)
-error.lookup.no-tvdb-key = TheTVDB API চাবি বসানো নেই (মেটাডেটা › সূত্র-এ একটা চাবি সেভ করুন)
+error.lookup.tmdb-rejected.token = TMDB চাবিটা নেয়নি। v4 টোকেন 'ey' দিয়ে শুরু হয় — সেটিংস › সংযোগ-এ v3 API চাবিটা বসান (অ্যাকাউন্টের ইউজারনেম নয়), নয়তো টোকেনটা আবার দেখে নিন।
+error.lookup.tmdb-rejected = TMDB চাবিটা নেয়নি — সেটিংস › সংযোগ-এ আবার দেখে নিন
+error.lookup.tmdb-rejected.stop = TMDB চাবিটা নেয়নি — সেটিংস › সংযোগ-এ আবার দেখে নিন।
+error.lookup.tvdb-rejected = TheTVDB চাবিটা নেয়নি — সেটিংস › সংযোগ-এ আবার দেখে নিন
+error.lookup.tvdb-rejected.stop = TheTVDB চাবিটা নেয়নি — সেটিংস › সংযোগ-এ আবার দেখে নিন।
+error.lookup.tvdb-warning = TheTVDB চাবিটা নেয়নি, তাই এই ফলগুলো TMDB-র। বিনামূল্যের (user-supported) TheTVDB চাবিতে আপনার Subscriber PIN-ও লাগে — সেটিংস › সংযোগ-এ দিন।
+error.lookup.igdb-rejected.twitch = IGDB client id আর secret নেয়নি। client id ভুল হোক বা secret, Twitch একই উত্তর দেয় — তাই সেটিংস › সংযোগ-এ দুটোই আবার দেখে নিন।
+error.lookup.igdb-rejected = IGDB client id আর secret নেয়নি — সেটিংস › সংযোগ-এ দুটোই আবার দেখে নিন
+error.lookup.no-movie-source = সিনেমা বা শো-র কোনও উৎস বসানো নেই — সেটিংস › সংযোগ-এ একটা TheTVDB চাবি (এটাই ডিফল্ট) বা TMDB চাবি যোগ করুন
+error.lookup.no-tmdb-key = TMDB API চাবি বসানো নেই (সেটিংস › সংযোগ-এ একটা যোগ করুন)
+error.lookup.no-tvdb-key = TheTVDB API চাবি বসানো নেই (সেটিংস › সংযোগ-এ একটা চাবি সেভ করুন)
 error.lookup.no-tvdb-key.cast = কোনও TheTVDB চাবি বসানো নেই
 error.lookup.no-tvdb-id = এই শিরোনামে TheTVDB id নেই — একটা বসান, নয়তো আগে খুঁজে মিলিয়ে নিন
-error.lookup.no-igdb-key = IGDB-র জন্য Twitch-এর client id আর secret দুটোই লাগে (মেটাডেটা › সূত্র-এ দুটোই যোগ করুন)
-error.lookup.company-links = কোম্পানির লিংক আসে IGDB থেকে — আগে মেটাডেটা › সূত্র-এ IGDB client id আর secret যোগ করুন
-error.lookup.people-links = এই লিংকগুলো আসে TMDB থেকে — আগে মেটাডেটা › সূত্র-এ একটা TMDB চাবি যোগ করুন
+error.lookup.no-igdb-key = IGDB-র জন্য Twitch-এর client id আর secret দুটোই লাগে (সেটিংস › সংযোগ-এ দুটোই যোগ করুন)
+error.lookup.company-links = কোম্পানির লিংক আসে IGDB থেকে — আগে সেটিংস › সংযোগ-এ IGDB client id আর secret যোগ করুন
+error.lookup.people-links = এই লিংকগুলো আসে TMDB থেকে — আগে সেটিংস › সংযোগ-এ একটা TMDB চাবি যোগ করুন
 error.add.book = বই যোগ করা গেল না
 error.add.title = টাইটেল যোগ করা গেল না
 error.enrich.title = টাইটেলটার মেটাডেটা আনা গেল না
@@ -2717,8 +2741,8 @@ reverify.skipped.person.one = {name}-এর কিছু সেভ করা ছ
 reverify.skipped.person.other = {n} জনের কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
 reverify.unmatched.person.one = {name}-এর জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
 reverify.unmatched.person.other = {n} জনের জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
-reverify.no-source.person.one = {name}-কে মিলিয়ে দেখা হয়নি: এই ধরনের জন্য কোনও সূত্র সেট করা নেই। মেটাডেটা › সূত্র-এ {source}-এর চাবি দিতে হবে।
-reverify.no-source.person.other = {n} জনকে মিলিয়ে দেখা হয়নি: তাঁদের ধরনের জন্য কোনও সূত্র সেট করা নেই। মেটাডেটা › সূত্র-এ {source}-এর চাবি দিতে হবে।
+reverify.no-source.person.one = {name}-কে মিলিয়ে দেখা হয়নি: এই ধরনের জন্য কোনও সূত্র সেট করা নেই। সেটিংস › সংযোগ-এ {source}-এর চাবি দিতে হবে।
+reverify.no-source.person.other = {n} জনকে মিলিয়ে দেখা হয়নি: তাঁদের ধরনের জন্য কোনও সূত্র সেট করা নেই। সেটিংস › সংযোগ-এ {source}-এর চাবি দিতে হবে।
 reverify.skipped.reason.one = {name} মিলিয়ে দেখা হয়নি: {reason}
 reverify.skipped.reason.other = {n}টা মিলিয়ে দেখা হয়নি: {reason}
 reverify.failed.reason.one = {name} মিলিয়ে দেখা গেল না: {reason}
@@ -2757,17 +2781,17 @@ reverify.flash.other = আবার মিলিয়ে দেখা: {n}ট�
 reverify.flash.failed = {n} পারা গেল না
 reverify.flash.skipped.one = {n}টা ছবি বাদ
 reverify.flash.skipped.other = {n}টা ছবি বাদ
-reverify.why.game-key = গেম খোঁজা হয় IGDB-তে, তার client id আর secret লাগে — মেটাডেটা › সূত্র-এ দিন
+reverify.why.game-key = গেম খোঁজা হয় IGDB-তে, তার client id আর secret লাগে — সেটিংস › সংযোগ-এ দিন
 reverify.why.game-none = IGDB-তে ঠিক এই নামে কোনও গেম নেই — খুঁজে নিয়ে বেঁধে ফেলুন
 reverify.why.game-several = IGDB-তে ঠিক এই নামে একাধিক গেম আছে — খুঁজে নিয়ে একটা বেছে নিন
 reverify.why.game-id = IGDB এমন একটা id দিল যা এই অ্যাপ পড়তে পারে না — খুঁজে নিয়ে বেঁধে ফেলুন
 reverify.why.game-taken = এই নামের IGDB-র গেমটা আপনার সংগ্রহে আগেই «{title}» নামে আছে — খুঁজে নিয়ে অন্যটা বেছে নিন
-reverify.why.pinned-key = বাঁধা সূত্রটার চাবি লাগে — মেটাডেটা › সূত্র-এ দিন
+reverify.why.pinned-key = বাঁধা সূত্রটার চাবি লাগে — সেটিংস › সংযোগ-এ দিন
 reverify.why.unpinned = কোনও বাঁধা id নেই (TMDB/TheTVDB) — আগে খুঁজে নিয়ে বেঁধে ফেলুন
 reverify.why.unread.book = বইটা পড়া গেল না — আবার চেষ্টা করুন
 reverify.why.unread.title = টাইটেলটা পড়া গেল না — আবার চেষ্টা করুন
 reverify.why.book-unpinned = বইটা মিলিয়ে দেখার মতো কোনও id নেই (isbn, asin বা google id) — আগে খুঁজে নিয়ে বেঁধে ফেলুন
-reverify.why.asin-cookie = বইটা ASIN দিয়ে বাঁধা — Amazon-এ খুঁজতে কুকি লাগে, মেটাডেটা › সূত্র-এ দিন
+reverify.why.asin-cookie = বইটা ASIN দিয়ে বাঁধা — Amazon-এ খুঁজতে কুকি লাগে, সেটিংস › সংযোগ-এ দিন
 reverify.why.gone = সূত্রে এই id-তে আর কিছু নেই
 reverify.why.unsaved = এই নামে এখনও কিছু রাখা নেই — আগে মেটাডেটা › মানুষ থেকে আনুন
 reverify.why.no-match = নিশ্চিত কোনও মিল পাওয়া যায়নি
@@ -2855,9 +2879,7 @@ account.logout.proxy = আপনি আপনার সাইন-ইন প্�
 
 
 
-account.maintenance.label = দেখভাল
-account.reindex.title = খোঁজের ইনডেক্স আবার বানান
-account.reindex.info.title = খোঁজের ইনডেক্স আবার বানান
+account.reindex.title = খোঁজের সূচি
 account.reindex.info.body = খোঁজার সূচি নতুন করে তৈরি করে। খুঁজতে গিয়ে ভেতরের কোনো গোলমালের বার্তা এলে এটা চালান। বই, উদ্ধৃতি, সেটিংস কিছুতে হাত পড়ে না।
 account.reindex.action = আবার বানান
 account.reindex.busy = বানানো হচ্ছে…
@@ -3179,11 +3201,9 @@ metadata.section.people.info.body = লেখক, অভিনেতা, পর�
 metadata.section.characters.info.body = প্রতিটা চরিত্র — বই আর তার রূপান্তরে একই চরিত্র একটা রেকর্ডে। একই নামের দুজন নিজে থেকে মেলানো হয় না, এখানে দেখে নিন।
 metadata.section.languages.info.body = আপনার উদ্ধৃতিগুলো কোন কোন ভাষায়, আর প্রতিটা কীভাবে চিহ্নিত। উদ্ধৃতির ভাষাই ঠিক করে লেখা কোন দিক থেকে পড়া হবে।
 metadata.section.categories.info.body = রং বলে উদ্ধৃতিটা কী ধরনের নোট, ট্যাগ বলে সেটা কী নিয়ে, আর স্টিকার হলো উদ্ধৃতিতে লাগানোর চিহ্ন। রঙের নাম বদলালে শুধু দেখানো নামটাই বদলায়; এক্সপোর্টে আসল মান যেমন ছিল থাকে।
-metadata.section.sources.info.body = আনা তথ্য কোথা থেকে আসে। যে সূত্রের চাবি লাগে, চাবি না দেওয়া পর্যন্ত সেটা বাদ থাকে।
 metadata.section.works.label = বই ও ছবি
 metadata.section.people.label = মানুষ
 metadata.section.characters.label = চরিত্র
-metadata.section.sources.label = সূত্র
 metadata.section.languages.label = ভাষা
 metadata.section.categories.label = শ্রেণি
 metadata.section.aria = কোন মেটাডেটা নিয়ে কাজ
@@ -3628,7 +3648,7 @@ common.work.koreader.label = কোরিডার
 common.work.koreader.tip = এই বইটি একটি কোরিডারের তাকে রাখুন
 common.work.koreader.title = কোরিডারের তাক
 common.work.koreader.intro = ডিভাইসের তাকে থাকা বই আপনার লাইব্রেরি ফোল্ডার থেকে নামানোর জন্য সেই কোরিডারকে দেওয়া হয়।
-common.work.koreader.none = এখনও কোনো কোরিডার যুক্ত নেই। সেটিংসে, সার্ভারের অধীনে একটি যুক্ত করুন।
+common.work.koreader.none = এখনও কোনো কোরিডার যুক্ত নেই। সেটিংসে, সংযোগের অধীনে একটি যুক্ত করুন।
 common.work.koreader.device.aria = {name} এর তাকে
 common.work.koreader.device.sub = শেষ দেখা {when}
 common.work.koreader.device.unseen = এখনও কোনো সাড়া পাওয়া যায়নি
@@ -3952,7 +3972,7 @@ settings.jobs.common.people-missing.label = মানুষের না-থা�
 
 
 # --- System logs: the app's own log, for an admin.
-settings.logs.title = সিস্টেম লগ
+settings.logs.title = সার্ভারের লগ
 # bn: a log "level" → স্তর; the chips below name the levels themselves
 settings.logs.level.aria = কোন স্তরের লাইন দেখাবে
 settings.logs.level.error.label = গোলমাল
@@ -3970,7 +3990,7 @@ settings.logs.range.day.label = গত 24 ঘণ্টা
 settings.logs.range.week.label = গত 7 দিন
 settings.logs.range.month.label = গত 30 দিন
 settings.logs.search.placeholder = শব্দ
-settings.logs.search.aria = সিস্টেম লগে খুঁজুন
+settings.logs.search.aria = সার্ভারের লগে খুঁজুন
 settings.logs.lines.aria = সিস্টেম লগের লাইন
 settings.logs.copy.aria = লাইনগুলো কপি করুন
 settings.logs.empty = কোনও লাইন মেলেনি।
@@ -4592,6 +4612,8 @@ cleanup.help.cap.more = কয়েকটা ঠিক করে বাকি�
 # Heading: aliases nav.tab.settings.label, so the screen has ONE name. Nothing to add here.
 
 
+settings.help.find.term = সেটিং খুঁজুন
+settings.help.find.what = সেটিংসে নাম বা সমস্যা লিখে খুঁজুন, ইংরেজিতে বা বাংলায়।
 settings.help.appearance.term = চেহারা
 settings.help.appearance.what = হালকা না গাঢ়, উপাদান-সেট, রং আর অ্যাকসেন্ট। প্রত্যেক ব্যবহারকারীর নিজের নিজের।
 settings.help.appearance.more = আপনার সিস্টেমে বেশি কনট্রাস্ট বা কম স্বচ্ছতা চাওয়া থাকলে Tippani সব জমিন সরিয়ে দেয়, রং আর বিন্যাস যেমন ছিল রাখে।
@@ -4641,7 +4663,7 @@ settings.help.updates.what = শুধু অ্যাডমিনের জন�
 # ---------------------------------------------------------------------------
 
 # The help panel’s heading on the profile panel.
-profile.help.title = প্রোফাইল
+profile.help.title = অ্যাকাউন্ট
 
 
 profile.help.display-name.term = যে নাম দেখা যাবে
@@ -4723,7 +4745,7 @@ common.help.topbar.help.what = এই তালিকা: এখনকার স
 # The avatar chip at the end of the top bar.
 # bn: “Avatar” লোকে মুখে বলে না; চিপটা যা খোলে সেই নামেই — profile.help.photo.what-এর “উপরের বারে আপনার ছবিটা”-র সঙ্গে মিলিয়ে।
 common.help.topbar.avatar.term = প্রোফাইল চিপ
-common.help.topbar.avatar.what = আপনার প্রোফাইল খোলে: নাম, পাসওয়ার্ড, অন্য অ্যাকাউন্টে যাওয়া আর লগ আউট — আর অ্যাডমিনের জন্য খোঁজের ইনডেক্স নতুন করে গড়া।
+common.help.topbar.avatar.what = সেটিংসে আপনার অ্যাকাউন্ট খোলে: নাম, পাসওয়ার্ড, অন্য অ্যাকাউন্টে যাওয়া আর লগ আউট।
 
 # Favouriting one quote from its own menu.
 common.help.favourite.term = একটাকে প্রিয় করা
@@ -4771,7 +4793,7 @@ common.help.long-press.more = কার্ডে চেপে ধরলে ক�
 # The shortcuts, and the sheet ? opens.
 common.help.keyboard.term = কীবোর্ড
 common.help.keyboard.what = / চাপলে খোঁজ, N চাপলে উদ্ধৃতি রাখা, আর G-এর পর H, L, C বা Q চাপলে যথাক্রমে হোম, গ্রন্থাগার, ক্যাটালগ বা উক্তি।
-common.help.keyboard.more = G-এর পর A, M, P বা কমা চাপলে যথাক্রমে সংকলন, মেটাডেটা, আপনার প্রোফাইল বা সেটিংস।
+common.help.keyboard.more = G-এর পর A, M, P বা কমা চাপলে যথাক্রমে সংকলন, মেটাডেটা, আপনার অ্যাকাউন্ট বা সেটিংস।
 
 # The always-visible desktop tab strip that stands in for the drawer.
 common.help.tab-strip.term = সাইডবার

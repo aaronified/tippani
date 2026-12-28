@@ -256,10 +256,7 @@ export const HELP = {
     entry('metadata.help.speakers'),
     entry('metadata.help.people'),
     entry('metadata.help.bulk-edit', { icon: <IconEdit /> }),
-    entry('metadata.help.metadata-sources', { more: true }),
-    entry('metadata.help.igdb', { more: true }),
     entry('metadata.help.source-files', { icon: <IconSourceFile />, more: true }),
-    entry('metadata.help.credit-separators', { more: true }),
   ]),
   // Stray marks sits next to the bin: both are pages you are sent to rather
   // than pages you browse.
@@ -278,10 +275,15 @@ export const HELP = {
     entry('checks.help.marks', { more: true }),
   ]),
   settings: section('nav.tab.settings.label', [
+    entry('settings.help.find'),
     entry('settings.help.appearance', { more: true }),
     entry('settings.help.type', { icon: <IconType /> }),
     entry('settings.help.upload-font'),
     entry('settings.help.updates'),
+    // Book and film lookups, under Connections.
+    entry('metadata.help.metadata-sources', { more: true }),
+    entry('metadata.help.igdb', { more: true }),
+    entry('metadata.help.credit-separators', { more: true }),
   ]),
   profile: section('profile.help.title', [
     entry('profile.help.display-name'),

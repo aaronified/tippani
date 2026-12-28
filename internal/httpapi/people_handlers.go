@@ -1152,7 +1152,7 @@ func (s *Server) lookupLinks(ctx context.Context, kind, name string) (map[string
 		igdb, _ := s.resolveIGDB()
 		if igdb == nil {
 			return nil, &refusal{http.StatusServiceUnavailable,
-				"company links come from IGDB — add the IGDB client id and secret in Metadata › Sources first"}
+				"company links come from IGDB — add the IGDB client id and secret in Settings › Connections first"}
 		}
 		var logo string
 		who = linkSupplierFor(kind)
@@ -1170,7 +1170,7 @@ func (s *Server) lookupLinks(ctx context.Context, kind, name string) (map[string
 		tmdb, _ := s.resolveTMDB()
 		if tmdb == nil {
 			return nil, &refusal{http.StatusServiceUnavailable,
-				"these links come from TMDB — add a TMDB key in Metadata › Sources first"}
+				"these links come from TMDB — add a TMDB key in Settings › Connections first"}
 		}
 		who = linkSupplierFor(kind)
 		links, err = s.actorLinks(ctx, tmdb, name)
@@ -1183,7 +1183,7 @@ func (s *Server) lookupLinks(ctx context.Context, kind, name string) (map[string
 		if errors.Is(err, metadata.ErrTMDBAuth) {
 			// A rejected key never fixes itself on retry — say so, don't tell the
 			// user to "try again in a moment".
-			return nil, &refusal{http.StatusBadGateway, "TMDB rejected the key — re-check it in Metadata › Sources."}
+			return nil, &refusal{http.StatusBadGateway, "TMDB rejected the key — re-check it in Settings › Connections."}
 		}
 		return nil, &refusal{http.StatusBadGateway, "lookup failed — try again in a moment"}
 	}

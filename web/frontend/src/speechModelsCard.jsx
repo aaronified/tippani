@@ -74,7 +74,10 @@ export function SpeechModelsCard() {
     setFlash('')
     try {
       const r = await json(method, path)
-      if (!r.ok) setRefusal({ id, words: errText(r, t('error.generic')) })
+      // `busy` is a job holding the model. The server's sentence for it sends the
+      // reader to a jobs page this app does not have.
+      if (r.data?.busy) setRefusal({ id, words: t('settings.speech.downloading') })
+      else if (!r.ok) setRefusal({ id, words: errText(r, t('error.generic')) })
       else if (done) setFlash(done)
       await refresh()
     } finally {

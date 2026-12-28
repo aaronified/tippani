@@ -16,16 +16,14 @@
 // THREE CLAIMS, AND EACH IS A DIFFERENT WAY THIS COULD BE WRONG:
 //   - THE FIELD SAYS WHERE IT IS. The words are in the field itself, not only in a
 //     pill, because that is what the owner asked for twice.
-//   - IT NARROWS AS YOU TYPE, AND ON THIS SCREEN. The Server card is admin-only and
-//     always present for this reader; "update" must leave it standing and take
-//     Appearance away. Asserting BOTH matters: a filter that hid nothing would pass
-//     on the first half alone.
+//   - IT ANSWERS AS YOU TYPE, AND ON THIS SCREEN. "wallpaper" must offer the
+//     Colours row and take the section that was open away.
 //   - AND THE READER IS STILL IN SETTINGS. A bar that navigated on Enter would also
 //     show the right word for a moment first.
 //
-// THE MUTATION: make `settingsMatches` return true for everything and the `gone` of
-// Theme fails, because nothing was filtered. Drop the `useScreenSearch` call and the
-// field never says Settings, so the first `see` fails.
+// THE MUTATION: leave the section drawn under the results and the `gone` of
+// Missing details fails. Drop the `useScreenSearch` call and no field is named
+// Search settings, so the `type` fails.
 
 import { expect, it } from 'vitest'
 
@@ -43,23 +41,14 @@ it('a reader searches Settings from the top bar and stays in Settings', async ()
   // whose NAME is its invitation tells a screen reader user what to do and never
   // what they are doing it to. An earlier cut of this journey typed into the
   // placeholder and passed, because the field's name was wrongly the same string.
-  await app.see('Which one you see')
-  await app.type('Search settings', 'update')
+  await app.see('Missing details')
+  await app.type('Search settings', 'wallpaper')
 
-  // NARROWED, AND IT IS THIS SCREEN THAT NARROWED.
-  //
-  // THE WORD "UPDATE" IS NOT THE ASSERTION, and for a while it was. When nothing
-  // matches, Settings says so in a sentence that QUOTES what was typed — "Nothing
-  // in Settings matches “update”" — and `see` folds case, so a screen that found
-  // the card and a screen that found nothing both contain the word. What only the
-  // card itself shows is the control on it.
-  await app.see('Check for updates')
-  // Appearance is gone with the rest: its words are not about updates.
-  //
-  // BY A ROW OF ITS OWN, NOT BY THE WORD "THEME". This watched for "Theme" to go,
-  // and a card that stays can carry the word in its prose. "Which one you see" is
-  // drawn by the Theme card and nowhere else.
-  await app.gone('Which one you see')
+  // ANSWERED, ON THIS SCREEN. The word typed is not the row's: a result shows the
+  // setting's own name, which only the answer can have put there.
+  await app.see('Colours')
+  // And the section that was open has made way.
+  await app.gone('Missing details')
 
   // AND NOBODY WENT ANYWHERE. Settings draws the signed-in account beside its own
   // title and no other screen does, so this is the assertion that the press did not
@@ -106,11 +95,11 @@ it('the bar is the metadata console\'s own field', async () => {
 // and `see` could not tell this from any other empty screen.
 //
 // THE MUTATION: drop the effect that clears `q` on a context change and this fails
-// with 'update' still in the box.
+// with 'wallpaper' still in the box.
 it('what was typed for one screen does not follow the reader to the next', async () => {
   await app.goto('/settings')
-  await app.type('Search settings', 'update')
-  await app.see('Check for updates')
+  await app.type('Search settings', 'wallpaper')
+  await app.see('Colours')
 
   await app.press('Home')
 

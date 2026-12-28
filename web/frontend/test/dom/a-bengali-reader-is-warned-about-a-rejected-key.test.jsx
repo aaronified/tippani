@@ -12,7 +12,7 @@ vi.mock('../../src/api.js', async (orig) => ({
     ok: true,
     data: {
       candidates: [],
-      warning: "TheTVDB rejected the key, so these results are TMDB's. A free (user-supported) TheTVDB key also needs your subscriber PIN — add it in Metadata › Sources.",
+      warning: "TheTVDB rejected the key, so these results are TMDB's. A free (user-supported) TheTVDB key also needs your subscriber PIN — add it in Settings › Connections.",
     },
   })),
 }))

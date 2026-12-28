@@ -86,11 +86,11 @@ func (s *Server) handleBookLookup(w http.ResponseWriter, r *http.Request) {
 			olog.Errorf(olog.CodeMetaLookupFailed, "[meta] book lookup isbn=%q title=%q: google quota/key rejected (own key set=%t): %v",
 				isbn, req.Title, gkey != "", searchErr)
 			msg := "Google Books' free shared quota is used up for today, and Open Library " +
-				"had no match. Add your own free Google Books API key in Metadata › Sources " +
+				"had no match. Add your own free Google Books API key in Settings › Connections " +
 				"— it's instant and gives you a private quota."
 			if gkey != "" {
 				msg = "Your Google Books API key was rejected or is out of quota, and Open " +
-					"Library had no match. Check the key in Metadata › Sources."
+					"Library had no match. Check the key in Settings › Connections."
 			}
 			writeErr(w, http.StatusBadGateway, msg)
 			return
@@ -288,10 +288,10 @@ func (s *Server) handleMovieLookup(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(firstErr, metadata.ErrTMDBAuth):
 			writeErr(w, http.StatusBadGateway,
 				"TMDB rejected the key. A v4 token starts with 'ey' — paste the v3 API key "+
-					"(not the account username) in Metadata › Sources, or re-check the token.")
+					"(not the account username) in Settings › Connections, or re-check the token.")
 		case errors.Is(firstErr, metadata.ErrTVDBAuth):
 			writeErr(w, http.StatusBadGateway,
-				"TheTVDB rejected the key — re-check it in Metadata › Sources.")
+				"TheTVDB rejected the key — re-check it in Settings › Connections.")
 		case len(down) > 0: // TheTVDB did not answer: the two sentences below, with the field beside them.
 			sentence := "movie lookup failed"
 			if mediaType == "show" {
@@ -323,7 +323,7 @@ func (s *Server) handleMovieLookup(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(tvdbErr, metadata.ErrTVDBAuth) && len(cands) > 0 {
 		out["warning"] = "TheTVDB rejected the key, so these results are TMDB's. " +
 			"A free (user-supported) TheTVDB key also needs your subscriber PIN — " +
-			"add it in Metadata › Sources."
+			"add it in Settings › Connections."
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -451,7 +451,7 @@ func (s *Server) gameLookup(w http.ResponseWriter, r *http.Request, title string
 		if errors.Is(searchErr, metadata.ErrIGDBAuth) {
 			writeErr(w, http.StatusBadGateway,
 				"IGDB rejected the credentials. Twitch answers a wrong client id OR secret the same way, "+
-					"so re-check both in Metadata › Sources.")
+					"so re-check both in Settings › Connections.")
 			return
 		}
 		writeErr(w, http.StatusBadGateway, "game lookup failed")

@@ -40,7 +40,8 @@ it('on a phone, each screen’s help promises only what is there', async () => {
     ['/checks', ['what a file scan proposes for your works'], ['Imports waiting', 'Rows here only open the work']],
     ['/settings/theme', ['Light or dark, the material set, colours and the accent.'],
       ['cover sizes', 'Button labels', 'Which sections of the app', 'shown doing its own job', 'the font draws that row']],
-    ['/metadata', ['Which separators split'], ['Language marks']],
+    ['/metadata', [], ['Language marks']],
+    ['/settings/connections', ['Which separators split'], []],
     ['/profile', ['Your username: the name you sign in with.'], ['user list']],
   ]
   for (const [path, says, not] of screens) {

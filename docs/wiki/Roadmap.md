@@ -94,11 +94,11 @@ The files a work's quotes came from, which the app used to refuse to hold:
 ## Built in 3.8.0 to 3.21.0
 
 - **Anthologies look like a book** (3.8.0 to 3.10.0): a landscape poster, a description, and a passage that can show or say its own
-  parts for that anthology only. **Change one surface yourself** on Settings › Theme (3.10.0; [Plan: tile slots](Plan-Tile-Slots.md)
+  parts for that anthology only. **Change one surface yourself** in the Theme settings (3.10.0; [Plan: tile slots](Plan-Tile-Slots.md)
   holds the rest).
 - **For the Android app** (3.9.0 on): create routes honour an `Idempotency-Key`, a quote can come from voice, the phone syncs only
   what changed (`GET /sync/changes`, 3.15.1) and can ask for a small cover, and another reader's picture is no longer served.
-- **Audiobookshelf** (3.11.0 to 3.15.0): the server handles the reader's own Audiobookshelf, with a card on Settings › Server, a
+- **Audiobookshelf** (3.11.0 to 3.15.0): the server handles the reader's own Audiobookshelf, with a card in Settings, a
   gateway for the phone's player, separate shelf state for the audiobook, and edits sent back
   ([ADR-0937](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself.md)). The server can also hold the speech models for the
   phone ([ADR-0941](ADR-0941-The-Server-Holds-The-Speech-Models-And-Phones-Download-Them-From-It.md)), and translation on demand is
@@ -462,9 +462,9 @@ A material set dresses four surfaces at once — the ground, the furniture, a ca
 
 ### An Admin section that never reads your library
 
-Settings › Server becomes Admin: the users on the server with their sign-on state, single sign-on set up in the app, maintenance, and a temporary password issued from a user's row. (Admin-set passwords are already temporary as of 3.0.0.)
+Settings › Server admin takes in the users on the server with their sign-on state, single sign-on set up in the app, maintenance, and a temporary password issued from a user's row. (Admin-set passwords are already temporary as of 3.0.0.)
 
-Everything personal stays on Profile — your own API keys, notifications and sign-on link — and nothing in Admin opens another reader's quotes.
+Everything personal stays in Settings › Account — your own API keys, notifications and sign-on link — and nothing in Admin opens another reader's quotes.
 
 ### Quotes read aloud, in the browser only
 

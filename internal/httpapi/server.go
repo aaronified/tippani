@@ -41,6 +41,9 @@ type Server struct {
 	mountKey     []byte
 	mountKeyOnce sync.Once
 
+	// settingsSearch is the in-memory index the settings search reads (settings_search.go).
+	settingsSearch settingsSearch
+
 	// contextFill and contextTried are the catch-up of quotes added since a file was
 	// attached (source_context_fill.go): one fill at a time, and what each source was
 	// last asked to place, so a quote no file holds is not looked for on every load.
@@ -324,6 +327,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PUT /auth/me", s.requireAuth(s.handleUpdateMe))
 	mux.Handle("PUT /auth/me/preferences", s.requireAuth(s.handleUpdatePreferences))
 	mux.Handle("POST /auth/me/preferences/reset", s.requireAuth(s.handleResetPreferences))
+	// Which settings answer a reader's words, in either language (settings_search.go).
+	mux.Handle("GET /settings/search", s.requireAuth(s.handleSettingsSearch))
 	mux.Handle("POST /auth/me/avatar", s.requireAuth(s.handleUploadAvatar))
 	mux.Handle("DELETE /auth/me/avatar", s.requireAuth(s.handleDeleteAvatar))
 	mux.Handle("POST /auth/password", s.requireAuth(s.handlePassword))

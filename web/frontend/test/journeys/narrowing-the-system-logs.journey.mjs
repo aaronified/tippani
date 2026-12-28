@@ -53,13 +53,13 @@ const app = openApp()
 const KEPT = 'tippani listening on http://127.0.0.1'
 const HIDDEN = 'config: data='
 
-it('an admin narrows the system logs from the top bar and exports what is shown', async () => {
-  await app.goto('/settings/server')
-  await app.see('System logs')
+it('an admin narrows the server log by a word and exports what is shown', async () => {
+  await app.goto('/settings/updates')
+  await app.see('Server log')
   await app.see(KEPT)
   await app.see(HIDDEN)
 
-  await app.type('Search system logs', 'listening')
+  await app.type('Search the server log', 'listening')
   await app.gone(HIDDEN)
   await app.see(KEPT)
 

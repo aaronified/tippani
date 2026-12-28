@@ -6,12 +6,11 @@ import { t } from './i18n.js'
 import { BookLookupPicker, MovieLookupPicker } from './CoverPicker.jsx'
 import { bookState, EditBook } from './Library.jsx'
 import { EditMovie } from './Movies.jsx'
-import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavSources, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField, Radio, FilterChip } from './ui.jsx'
+import { BulkBar, CheckBox, EmptyState, ErrorText, GhostButton, HandCard, IconBooks, IconButton, IconCheck, IconChecks, IconDelete, IconEdit, IconMerge, IconMetadata, IconOpen, IconPerson, IconFetch, IconSearch, IconUsers, MonoLabel, NameInput, NameScroll, MobileSheet, ProgressBar, IconReel, Scroller, Select, splitCommas, toast, Tooltip, PanelHost, usePanelStack, useConfirm, useIsMobileScreen, usePersistedState, useScreenBar, useScreenSearch, InfoDot, IconArrow, IconHighlight, Lightbox, IconRoleActor, IconRoleAuthor, IconRoleDirector, IconRolePublisher, IconRoleSpeaker, IconRoleStudio, IconRoleTranslator, IconPlaying, IconNavMasks, IconNavTags, IconNavUsers, IconNavWorks, IconNavQuotes, IconNavLibrary, IconSourceFile, Tally, Field, SearchField, Radio, FilterChip } from './ui.jsx'
 import SourceFilesConsole, { ScanShortcuts } from './SourceFilesConsole.jsx'
 import { personImgURL, ProviderChips, parseCreditSeps, parseLinks, splitCredits } from './people.jsx'
 import { characterPanel, MergeSheet, personPanel } from './identity.jsx'
 import { CardHead } from './prefRow.jsx'
-import { MetadataSources } from './MetadataSources.jsx'
 import { Face } from './characterRows.jsx'
 import { RecordRow, RowArt } from './recordRow.jsx'
 import { SectionRail } from './sectionRail.jsx'
@@ -69,16 +68,15 @@ const WORKS_DOOR = { type: 'all', filter: 'flagged' }
 // went through them: "give icons to all the sections, from the icon sources, do not
 // make them up yourself. Tag has the icon. People: filled in people icon. Character
 // will get the drama mask icon, filled in. Sources and works: you decide."
+// (Sources has since moved to Settings, Connections, with the lookups' keys.)
 //
 // People and Characters BOTH DREW A HEAD before this — IconUsers and IconPerson, two
 // doors side by side distinguished only by their words. People takes the filled
 // IconNavUsers; Characters takes the drama mask, which is the one glyph in the set
 // that says "a part somebody plays" rather than "a person".
 //
-// Works and Sources were mine to pick. Works is `shapes` (see IconNavWorks for why a
-// mixture of books and films has no glyph and what was chosen instead); Sources is the
-// key, because that section is where the API keys are kept and a key is what a reader
-// goes there holding.
+// Works was mine to pick: `shapes` (see IconNavWorks for why a mixture of books and
+// films has no glyph and what was chosen instead).
 // What each section's info dot says. Derived from the id rather than kept as a
 // fourth column, for the reason `sectionInfoKey` gives in Settings.jsx: a column
 // that is the same expression for every row is a rule, not data — and a rule typed
@@ -89,7 +87,6 @@ const METADATA_SECTIONS = [
   ['works', 'metadata.section.works.label', <IconNavWorks />],
   ['people', 'metadata.section.people.label', <IconNavUsers />],
   ['characters', 'metadata.section.characters.label', <IconNavMasks />],
-  ['sources', 'metadata.section.sources.label', <IconNavSources />],
   // SOURCE FILES: every work with quotes and the file they came from, with the library
   // folders and their scan on top. A work's own panel shows the same rows for one work.
   ['files', 'metadata.section.files.label', <IconSourceFile />],
@@ -109,7 +106,7 @@ const METADATA_SECTIONS = [
 // handed and this screen's own words for it.
 
 
-export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, onPreferences, section: routed = null, onSection = null, onRedirectSection = null, reverifyJob = null, onReverifyClose = null }) {
+export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, section: routed = null, onSection = null, onRedirectSection = null, reverifyJob = null, onReverifyClose = null }) {
   const [lib, setLib] = useState(null)
   const [error, setError] = useState('')
   const [flash, setFlash] = useState('')
@@ -344,10 +341,7 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
     works: lib ? worksWithIssues(lib) : null,
     people: people ? withAnyIssue(PERSON_ISSUES, people) : null,
     characters: chars ? withAnyIssue(CHARACTER_ISSUES, chars) : null,
-    // The sources row carries no number. Every other door counts records or gaps;
-    // this one is a set of settings, and "5 keys" answers a question nobody has.
-    sources: null,
-    // Nor Source files, whose list is fetched by the section behind the door.
+    // Source files carry none: their list is fetched by the section behind the door.
     files: null,
   }
   // Built here rather than inside the sheet: the sheet is mounted only while open,
@@ -522,8 +516,6 @@ export default function MetadataPage({ user, onOpenBook, onOpenMovie, onSearch, 
                 onReverify={(selection) => setReverify(selection)}
               />
             </>
-          ) : sect === 'sources' ? (
-            <MetadataSources user={user} onPreferences={onPreferences} />
           ) : sect === 'files' ? (
             <SourceFilesConsole
               lib={lib}

@@ -17,15 +17,15 @@ import (
 )
 
 // tmdbKeyMissing: manual movie entry still works without a key (PLAN §6).
-const tmdbKeyMissing = "TMDB API key not configured (add one in Metadata › Sources)"
-const tvdbKeyMissing = "TheTVDB API key not configured (save a key in Metadata › Sources)"
+const tmdbKeyMissing = "TMDB API key not configured (add one in Settings › Connections)"
+const tvdbKeyMissing = "TheTVDB API key not configured (save a key in Settings › Connections)"
 
 // movieKeysMissing is for the case where NEITHER film/show supplier is
 // configured, and it names TheTVDB first because that is the default source
 // since 2.2.0. The two above answer "the supplier you asked for has no key"; this
 // one answers "you have asked for a lookup and there is nothing to look in", so
 // it has to say where to start rather than which of two named suppliers failed.
-const movieKeysMissing = "No film/show source is configured — add a TheTVDB key (the default) or a TMDB key in Metadata › Sources"
+const movieKeysMissing = "No film/show source is configured — add a TheTVDB key (the default) or a TMDB key in Settings › Connections"
 
 // showLookupFailed: a film search and a show search share a handler, and each says which it was.
 const showLookupFailed = "show lookup failed"
@@ -34,7 +34,7 @@ const showLookupFailed = "show lookup failed"
 // saved one of them: a client id with no secret is indistinguishable from no key
 // at all, and "IGDB key not configured" would send you looking at the field you
 // already filled in.
-const igdbKeyMissing = "IGDB needs a Twitch client id AND secret (add both in Metadata › Sources)"
+const igdbKeyMissing = "IGDB needs a Twitch client id AND secret (add both in Settings › Connections)"
 
 type movieReq struct {
 	// TMDBID/TVDBID are the supplier ids, and they are POINTERS on purpose:
@@ -662,7 +662,7 @@ func (s *Server) fetchSourceDetails(ctx context.Context, source, sourceID, media
 			logOutwardFailure(olog.CodeMetaIGDBLookup, err, "[movie] igdb details source_id=%s failed: %v", sourceID, err)
 			if errors.Is(err, metadata.ErrIGDBAuth) {
 				return nil, "IGDB rejected the credentials — re-check BOTH the client id and the secret " +
-					"in Metadata › Sources", http.StatusBadGateway
+					"in Settings › Connections", http.StatusBadGateway
 			}
 			return nil, "IGDB lookup failed", http.StatusBadGateway
 		}
@@ -724,7 +724,7 @@ func (s *Server) fetchSourceDetails(ctx context.Context, source, sourceID, media
 			// Both callers (create + resync) only surface the message; log the cause here.
 			logOutwardFailure(olog.CodeMetaLookupFailed, err, "[movie] tvdb details source_id=%s show=%t failed: %v", sourceID, show, err)
 			if errors.Is(err, metadata.ErrTVDBAuth) {
-				return nil, "TheTVDB rejected the key — re-check it in Metadata › Sources", http.StatusBadGateway
+				return nil, "TheTVDB rejected the key — re-check it in Settings › Connections", http.StatusBadGateway
 			}
 			return nil, "TheTVDB lookup failed", http.StatusBadGateway
 		}
@@ -747,7 +747,7 @@ func (s *Server) fetchSourceDetails(ctx context.Context, source, sourceID, media
 			// Both callers (create + resync) only surface the message; log the cause here.
 			logOutwardFailure(olog.CodeMetaLookupFailed, err, "[movie] tmdb details source_id=%s show=%t failed: %v", sourceID, show, err)
 			if errors.Is(err, metadata.ErrTMDBAuth) {
-				return nil, "TMDB rejected the key — re-check it in Metadata › Sources", http.StatusBadGateway
+				return nil, "TMDB rejected the key — re-check it in Settings › Connections", http.StatusBadGateway
 			}
 			return nil, "TMDB lookup failed", http.StatusBadGateway
 		}

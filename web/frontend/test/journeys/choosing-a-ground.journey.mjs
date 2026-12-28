@@ -26,7 +26,7 @@ it('a reader changes the ground, and the app is standing on it afterwards', asyn
   // Theme is the section this opens on, but say so rather than rely on it: the
   // section is remembered per device and a previous journey is not this one's
   // setup.
-  await app.press('Theme')
+  await app.press('Look & language')
 
   // The swatches are named by the ground they select, and the shipped one is the
   // one already chosen — so pressing a different one is a real change.
@@ -59,7 +59,7 @@ it('a reader changes the ground, and the app is standing on it afterwards', asyn
 // THE MUTATION: drop the dark door from the row and this fails on the press.
 it('a reader dresses the night while standing in the day, and it is kept', async () => {
   await app.goto('/settings')
-  await app.press('Theme')
+  await app.press('Look & language')
 
   await app.press('The dark ground')
   await app.press('Tobacco')
@@ -88,7 +88,7 @@ it('a reader dresses the night while standing in the day, and it is kept', async
   await app.press('Hide the options')
 
   await app.goto('/settings')
-  await app.press('Theme')
+  await app.press('Look & language')
   await app.press('The dark ground')
   expect(await app.chosen('Tobacco'), 'the night was not kept').toBe(true)
 

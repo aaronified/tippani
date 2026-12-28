@@ -72,7 +72,7 @@ async function setType(factor) {
 
 it('the settings index does not slide sideways on a phone', async () => {
   await app.goto('/settings')
-  await app.see('Language and font')
+  await app.see('Look & language')
   expect(await app.sideways()).toBe(0)
 })
 
@@ -84,9 +84,9 @@ it('the System logs card keeps its export buttons inside it at the largest type'
   // THE SMALLEST PHONE, 320 wide, where the pair is wider than the card at 175% and
   // has to wrap onto two lines rather than slide.
   await app.page.setViewport({ width: 320, height: 720 })
-  await app.goto('/settings/server')
-  await app.see('System logs')
+  await app.goto('/settings/updates')
+  await app.see('Server log')
   await app.see('What is shown')
-  expect(await app.sideways(), 'the Server section slides sideways at 175% type').toBe(0)
+  expect(await app.sideways(), 'the Updates & logs section slides sideways at 175% type').toBe(0)
   await setType(100)
 })

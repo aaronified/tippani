@@ -239,7 +239,8 @@ func (s *Server) handleSpeechDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.liveSpeechJob(m.ID) != 0 {
-		writeErr(w, http.StatusConflict, "That model is being downloaded. Stop the download in Settings > Jobs first.")
+		// `busy` says a job holds it, so a client with no jobs page can say so in its own words.
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "That model is being downloaded. Stop the download in Settings > Jobs first.", "busy": true})
 		return
 	}
 	if err := s.speechStore.Remove(m); err != nil {

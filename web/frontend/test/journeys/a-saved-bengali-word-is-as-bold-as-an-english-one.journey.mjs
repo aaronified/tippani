@@ -42,7 +42,7 @@ it('the Bengali word is drawn bold, as the English one is', async () => {
   await app.setup('POST', '/saved-words', { language: 'bn', word: 'গোধূলি' })
   await app.setup('POST', '/saved-words', { language: 'en', word: 'peregrination' })
   await app.goto('/settings')
-  await app.press('Language and font')
+  await app.press('Reading')
   await app.see('গোধূলি')
   await app.page.evaluate(() => document.fonts.ready.then(() => true))
   expect(await faceOf('peregrination'), 'the English word is not bold').toMatch(/Bold$/)
