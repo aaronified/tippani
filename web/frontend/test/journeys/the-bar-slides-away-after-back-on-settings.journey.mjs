@@ -54,8 +54,8 @@ it('after tapping Back on Settings, scrolling a section still slides the bar awa
   // THE SERVER SECTION, WHICH IS LONG ENOUGH TO SCROLL. The Theme section now holds
   // two rows and a set of doors, shorter than the phone, so a wheel over it moves
   // nothing and there is no slide to see.
-  await app.press('Updates & logs')
-  await app.see('Server log')
+  await app.press('Connections')
+  await app.see('Make a pairing code')
 
   // THE POINTER IS PUT OVER THE PAGE FIRST. A wheel fired at the pointer's
   // starting point, the corner over the top bar, scrolls nothing, and the bar
@@ -107,8 +107,8 @@ it('after pressing Back with the keyboard, a tapped section still slides the bar
   // THE SERVER SECTION, WHICH IS LONG ENOUGH TO SCROLL. The Theme section now holds
   // two rows and a set of doors, shorter than the phone, so a wheel over it moves
   // nothing and there is no slide to see.
-  await app.press('Updates & logs')
-  await app.see('Server log')
+  await app.press('Connections')
+  await app.see('Make a pairing code')
 
   await app.page.mouse.move(195, 400)
   await app.page.mouse.wheel({ deltaY: 1200 })

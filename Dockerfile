@@ -59,6 +59,9 @@ COPY web/frontend/ ./
 # that starts depending on something else in the repository fails here instead of
 # quietly succeeding.
 COPY internal/i18n/*.txt /src/internal/i18n/
+# And the settings search's words, one more file the SPA reaches out of its tree for: the
+# server embeds them and the demo's stand-in search reads the same bytes.
+COPY internal/httpapi/settings_synonyms.json /src/internal/httpapi/
 # `npm run build` ends by rewriting web/dist-inputs.json, the record of which
 # bytes the bundle was built from (scripts/dist-inputs.mjs says why it exists).
 # The image throws that file away — it is checked in the repository, by a Go test
