@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings redesign mockup</title>
+<meta name="claude:search" content="Playable mockup of a reorganised Settings screen for a reading and audiobook app. Tap through the rows, search for a setting by the problem you have, and see where each old setting moved. Light and dark.">
+<style>
+:root{--bg:#fff8f6;--card:#fdefeb;--line:#eeddd8;--ink:#231917;--dim:#6b5752;--acc:#8f4c3b;--acc-soft:#ffdbd1;--danger:#b3261e;--page:#e9e2df}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1211;--card:#2a201e;--line:#3d302d;--ink:#f1dfda;--dim:#c0a9a3;--acc:#ffb4a1;--acc-soft:#5d4037;--danger:#ffb4ab;--page:#0e0a09}}
+:root[data-theme=dark]{--bg:#1a1211;--card:#2a201e;--line:#3d302d;--ink:#f1dfda;--dim:#c0a9a3;--acc:#ffb4a1;--acc-soft:#5d4037;--danger:#ffb4ab;--page:#0e0a09}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 Inter,system-ui,sans-serif;background:var(--page);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:start}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:1.4em;height:1.4em;fill:currentColor;flex:none}
+#bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.sep{width:1px;background:var(--line);margin:0 4px}
+main{display:flex;justify-content:center;padding:0 12px 24px}
+.phone{width:390px;height:790px;background:var(--bg);border-radius:36px;border:8px solid #111;overflow:hidden;display:flex;flex-direction:column}
+.web{width:min(980px,100%);height:760px;background:var(--bg);border-radius:12px;border:1px solid var(--line);display:flex;overflow:hidden}
+.web nav{width:250px;border-inline-end:1px solid var(--line);padding:14px 10px;overflow:auto;flex:none}
+.web .col{flex:1;min-width:0;display:flex;flex-direction:column}
+.web .scroll>*{max-width:640px}
+.scroll{flex:1;overflow:auto;padding:0 14px 18px}
+.head{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}
+.head h1{font-size:22px}
+.back{display:flex;padding:4px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;margin-bottom:10px}
+.search input{border:0;background:none;flex:1;min-width:0;outline:0}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.search button{display:flex;color:var(--dim)}
+.search button[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:8px}
+h2{font-size:12.5px;color:var(--acc);margin:14px 8px 6px;font-weight:700}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:10px 16px;min-height:52px}
+.row .t{flex:1;min-width:0}
+.row b{display:block;font-weight:600}
+.row small{display:block;color:var(--dim);font-size:12.5px}
+.row>.i{color:var(--dim)}
+.badge{background:var(--acc);color:var(--bg);border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px}
+.warn,.warn small{color:var(--danger)}
+.warn>.i{color:var(--danger)}
+.val{color:var(--acc);font-weight:600;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.tg{width:46px;height:27px;border-radius:999px;border:2px solid var(--dim);position:relative;flex:none}
+.tg:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:var(--dim);top:4px;inset-inline-start:4px}
+[aria-checked=true] .tg{background:var(--acc);border-color:var(--acc)}
+[aria-checked=true] .tg:after{background:var(--bg);width:19px;height:19px;top:2px;inset-inline-start:21px}
+.menu{margin:0 12px 8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.menu button{display:flex;justify-content:space-between;width:100%;padding:9px 16px}
+.menu button[aria-selected=true]{background:var(--acc-soft);font-weight:600}
+.sl{padding:8px 16px 12px}
+.sl label{display:flex;justify-content:space-between;font-weight:600}
+.sl output{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.sw{display:flex;gap:10px;flex-wrap:wrap;padding:6px 16px 14px}
+.sw button{width:34px;height:34px;border-radius:999px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:11px}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--acc-soft);border-radius:999px;padding:8px 16px;font-weight:600;white-space:nowrap}
+.status{padding:12px 16px;display:flex;align-items:center;gap:12px}
+.status .t{flex:1;min-width:0}
+.row.top{min-height:40px;padding:8px 16px 2px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px 8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:11.5px;line-height:1.25;padding:6px 2px;border-radius:14px}
+.dot{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:var(--acc-soft);font-size:15px}
+.dot em{position:absolute;top:-4px;inset-inline-start:28px;background:var(--acc);color:var(--bg);border-radius:999px;font-size:10px;font-weight:700;line-height:1;font-style:normal;padding:3px 5px}
+.tabs{display:flex;justify-content:space-around;margin:0 10px 10px;background:var(--card);border-radius:24px;padding:8px 4px}
+.tabs button{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px;padding:2px 12px;border-radius:16px}
+.tabs [aria-current=page]{font-weight:700;background:var(--acc-soft)}
+.flash{animation:f 1.6s ease-out}
+@keyframes f{0%,40%{background:var(--acc-soft)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;background:var(--acc-soft)}}
+.moved{width:min(860px,100%);background:var(--bg);border-radius:12px;padding:16px}
+.moved table{width:100%;border-collapse:collapse;font-size:13.5px}
+.moved th,.moved td{text-align:start;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.moved p{color:var(--dim);margin:0 0 12px}
+.hint{color:var(--dim);font-size:12.5px;padding:2px 8px 8px}
+@media (max-width:560px){
+ main{padding:0}
+ .phone{width:100%;height:calc(100dvh - 104px);border:0;border-radius:0}
+ .web{border:0;border-radius:0;flex-direction:column;height:calc(100dvh - 104px)}
+ .web nav{width:auto;display:flex;overflow-x:auto;border:0;border-bottom:1px solid var(--line);padding:8px;flex:none}
+ .web nav .row{white-space:nowrap;width:auto}.web nav small{display:none}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main id="stage"></main>
+<script>
+const I=/*ICONS*/;
+const ic=n=>{const g=I[n];return g?`<svg class="i" aria-hidden="true" viewBox="0 ${-g.a} ${g.w} ${g.u}"><path transform="scale(1 -1)" d="${g.d}"/></svg>`:''};
+let view='phone',admin=true,trouble=false,stack=['root'],open=null,q='',flash=null,focus=false;
+const val={};
+
+/* rows: tg toggle, sel dropdown, sl slider, nav door, btn action, sw swatches, info line.
+   o: {k:search words, s:sub line, ic, was:old place, p:'a' app only|'w' web only, ad:admin only} */
+const tg=(l,on,o={})=>({t:'tg',l,v:on,...o});
+const sel=(l,opts,v,o={})=>({t:'sel',l,opts,v,...o});
+const sl=(l,min,max,v,u,o={})=>({t:'sl',l,min,max,v,u,...o});
+const nav=(l,go,o={})=>({t:'nav',l,go,...o});
+const btn=(l,o={})=>({t:'btn',l,...o});
+const sw=(l,cols,v,o={})=>({t:'sw',l,cols,v,...o});
+const info=(l,o={})=>({t:'info',l,...o});
+
+const HOME=[
+ ['lib','books','Library tools','Import, fix, tags, people, bin'],
+ ['listen','headphones','Listening','Player, car, downloads, voice'],
+ ['read','book2','Reading & review','Daily review, dictionaries, open books in'],
+ ['look','palette','Look & language','Colours, materials, text size, tabs'],
+ ['conn','cloudCheck','Connections','Server, sync, Audiobookshelf, e-readers'],
+ ['acct','userCircle','Account & alerts','Name, password, notifications'],
+ ['back','deviceFloppy','Backup, updates & help','Back up, restore, versions, logs'],
+ ['adm','shieldLock','Server admin','Users, folders, translation',true],
+];
+
+const S={
+look:{title:'Look & language',g:[
+ ['Language',[sel('App language',['Phone’s language','English','বাংলা'],'Phone’s language',{k:'bengali bangla translate',was:'Preferences › Language'})]],
+ ['Colours and materials',[
+  sw('App colours',['Wallpaper','Photo','#8f4c3b','#4a55a2','#00696d','#3a693b','#9c4068','#7d5700','#52606d'],2,{p:'a',k:'theme dark light palette accent',was:'Look › App colours'}),
+  info('Light or dark follows your phone',{p:'a',k:'dark mode night theme'}),
+  sel('Light or dark',['Match system','Light','Dark'],'Match system',{p:'w',k:'dark mode night theme'}),
+  sel('Material',['Manuscript','Film assembly','Office','School','Atelier','Bindery','Quarry','Atrium'],'Manuscript',{k:'texture paper leather background',was:'Look › Materials'}),
+  nav('Surfaces and light','surf',{p:'a',s:'Background, bars, cards, covers',k:'material texture shine',was:'Look › Materials'}),
+  nav('Quote colours','qcol',{s:'Names and shades of highlights',k:'highlight colour',dots:1,was:'Preferences › Colours'}),
+ ]],
+ ['Text',[
+  sl('Text size',75,200,100,'%',{p:'a',k:'font bigger smaller zoom too small',was:'Preferences › Text and quotes'}),
+  sl('Quote size',75,200,100,'%',{p:'a',k:'font bigger smaller',was:'Preferences › Text and quotes'}),
+  sel('Line height',['Tight','Normal','Loose'],'Normal',{p:'a',k:'spacing',was:'Preferences › Text and quotes'}),
+  sel('Line length',['Narrow','Medium','Wide'],'Medium',{p:'a',k:'width column',was:'Preferences › Text and quotes'}),
+  nav('Typeface by language','x',{p:'a',k:'font bengali',was:'Preferences › Text and quotes'}),
+  nav('Fonts','x',{p:'w',s:'Built in and uploaded',k:'font upload typeface',was:'Language and font › Fonts'}),
+ ]],
+ ['Screen',[
+  nav('Bottom tabs','tabs',{p:'a',s:'Which sections show',k:'library catalogue quotes anthologies hide section',was:'Preferences › Sections'}),
+  tg('See-through widgets',false,{p:'a',s:'White marks on your wallpaper',k:'widget transparent monochrome home screen',was:'Listening settings › Widgets'}),
+  btn('Widget key',{p:'a',s:'Lets a home-screen widget show quotes',go:'Make a key',k:'widget quote',was:'Account › Widget key'}),
+ ]],
+]},
+surf:{title:'Surfaces and light',g:[['Each surface',['Background','Bars','Cards','Covers'].map(n=>sel(n,['From the material','Paper','Linen','Leather','Wood'],'From the material'))],
+ ['How the light catches',[sl('Hardness',0,100,40,''),sl('Glow through',0,100,20,''),sl('Colour spread',0,100,30,''),sl('Reflects the room',0,100,50,''),btn('Factory settings',{go:'Reset'})]]]},
+qcol:{title:'Quote colours',g:[['Offered when you save a quote',['Yellow','Rose','Blue','Green','Violet','Grey'].map((n,i)=>i?tg(n,true,{s:'Tap the name to rename, the dot for a shade'}):info(n,{s:'The default is always offered'}))]]},
+tabs:{title:'Bottom tabs',g:[['Show',['Library','Catalogue','Quotes','Anthologies'].map(n=>tg(n,n!=='Anthologies'))]]},
+
+listen:{title:'Listening',p:'a',g:[
+ ['Player',[
+  sel('Jump back',['5 s','10 s','15 s','30 s','60 s'],'10 s',{k:'rewind skip',was:'Listening settings'}),
+  sel('Jump forward',['5 s','10 s','30 s','60 s','5 min'],'30 s',{k:'skip',was:'Listening settings'}),
+  tg('Step back a little on resume',true,{k:'rewind pause',was:'Listening settings'}),
+  tg('Fade out before sleep',true,{k:'sleep timer',was:'Listening settings'}),
+  tg('Whole-book progress',true,{k:'seek bar player',was:'only inside the player'}),
+  tg('Chapter progress',true,{k:'seek bar player',was:'only inside the player'}),
+  tg('Times at playing speed',false,{k:'speed remaining',was:'only inside the player'}),
+ ]],
+ ['In the car (Android Auto)',[
+  sel('Left button',['Jump back','Jump forward','Speed','Bookmark'],'Jump back',{k:'car auto',was:'Listening settings'}),
+  sel('Right button',['Jump back','Jump forward','Speed','Bookmark'],'Bookmark',{k:'car auto',was:'Listening settings'}),
+  sel('Seek bar',['This chapter','Whole book'],'This chapter',{k:'car auto',was:'Listening settings'}),
+ ]],
+ ['Downloads',[
+  tg('Wi-Fi only',true,{k:'wifi mobile data download metered',was:'Listening settings'}),
+  sel('Storage limit',['1 GB','2 GB','5 GB','10 GB','50 GB'],'5 GB',{s:'942 MB used',k:'space full download',was:'Listening settings'}),
+  tg('Delete a book after finishing it',false,{k:'space download',was:'Listening settings'}),
+ ]],
+ ['Bookmarks and voice',[
+  sel('Kept before you press',['30 s','60 s','90 s','120 s'],'90 s',{k:'bookmark clip',was:'Listening settings'}),
+  sel('Kept after you press',['10 s','30 s','60 s'],'30 s',{k:'bookmark clip',was:'Listening settings'}),
+  nav('Clips into words','speech',{s:'Speech engine and models',k:'transcribe transcription whisper microphone wrong words',was:'Listening settings and Servers and sync'}),
+  nav('Read aloud','aloud',{s:'Voice, speed, pitch',k:'tts speak voice',was:'Audiobooks and voice › Read aloud'}),
+ ]],
+ ['Something missing?',[nav('Audiobookshelf connection','abs',{ic:'cloud',s:'Books or progress not showing',k:'not syncing books missing'})]],
+]},
+speech:{title:'Clips into words',g:[
+ ['On this phone',[tg('Allow online speech recognition',false,{s:'Only when the phone cannot do it itself',k:'transcribe',was:'two screens'}),
+  sel('Tippani’s own model',['None','Small','Bigger'],'Small',{k:'whisper download offline',was:'Speech check'}),
+  btn('Try each way on a sample',{go:'Test',k:'speech check',was:'Speech check'})]],
+ ['On the server',[sel('Server’s speech models',['None','Small','Small and bigger'],'Small',{ad:1,k:'whisper',was:'Servers and sync › Speech models'})]],
+]},
+aloud:{title:'Read aloud',g:[['Voice',[sel('Voice language',['English','বাংলা'],'English'),sel('Voice',['Automatic','Voice 1','Voice 2'],'Automatic'),sl('Speed',50,200,100,'%'),sl('Pitch',50,200,100,'%'),btn('Try this voice',{go:'Play'})]]]},
+
+conn:{title:'Connections',g:[
+ ['Your Tippani server',[nav('Server and sync','server',{ic:'server',p:'a',s:'tippani.example.org · synced 2 min ago',k:'sync offline pair address',was:'Server, and Servers and sync'})]],
+ ['Other services',[
+  nav('Audiobookshelf','abs',{ic:'headphones',s:'Connected · progress in sync',k:'audiobooks listening',was:'two places'}),
+  nav('Grimmory','grim',{ic:'books',s:'Books, ratings, notes',k:'ebooks ratings'}),
+  nav('E-readers','ereader',{ic:'deviceMobile',s:'KOReader and Readest',k:'koreader readest kindle kobo highlights',was:'Servers and sync › KOReader and Readest'}),
+  nav('Book and film lookups','look_',{ic:'worldSearch',s:'Who is asked for details and covers, and their keys',k:'fetch failed details cover api key tmdb tvdb igdb google amazon metadata',was:'Library › Keys and credentials, and Metadata sources'}),
+ ]],
+]},
+server:{title:'Server and sync',g:[
+ ['Sync',[tg('Sync automatically',true,{p:'a',was:'Sync with server, one level down'}),btn('Sync now',{p:'a',go:'Sync',k:'refresh',was:'Sync with server'}),
+  nav('Conflicts','x',{p:'a',s:'Nothing to settle',k:'sync conflict',was:'Sync conflicts'}),
+  tg('Keep covers and details on this phone',true,{p:'a',s:'Uses more storage',k:'offline space',was:'Servers and sync'}),
+  nav('Send what is only on this phone','x',{p:'a',k:'upload library',was:'Send library to server'})]],
+ ['This connection',[nav('Server address','x',{p:'a',s:'tippani.example.org',k:'host port https url',was:'Settings root › Server'}),
+  nav('Paired devices','x',{p:'a',k:'phones sign out',was:'Servers and sync'}),
+  nav('Disconnect this phone','x',{p:'a',s:'Unpair, or forget the server',k:'unpair forget log out',danger:1,was:'two rows in Servers and sync'})]],
+]},
+abs:{title:'Audiobookshelf',g:[['Connected to abs.example.org',[btn('Sync now',{go:'Sync'}),
+  tg('Audiobooks · keep progress in step',true,{k:'library sync',was:'Audiobookshelf'}),
+  tg('Audiobooks · show in my library',false,{p:'a',k:'mirror',was:'Audiobooks and voice › Mirror'}),
+  nav('Refresh the mirrored books','x',{p:'a',s:'Fetch covers, or undo the last run',k:'mirror',was:'Audiobooks and voice › Mirror'}),
+  btn('Disconnect',{go:'Disconnect',danger:1})]]]},
+grim:{title:'Grimmory',g:[['Connected',[btn('Sync now',{go:'Sync'}),tg('Books · bring in',true,{k:'library'}),tg('Send ratings and reading state',false,{k:'rating'}),nav('Faster reading','x',{s:'Read Grimmory’s database directly',k:'slow database'}),btn('Disconnect',{go:'Disconnect',danger:1})]]]},
+ereader:{title:'E-readers',g:[['KOReader',[btn('Make a pairing code',{go:'Code',k:'koreader'}),nav('Your KOReaders','x',{s:'1 paired'}),btn('Folder on this phone',{p:'a',go:'Choose',s:'Import highlights from KOReader’s folder',k:'import koreader'})]],['Readest',[btn('Readest password',{p:'a',go:'Make',k:'readest progress'})]]]},
+look_:{title:'Book and film lookups',g:[['Your keys',['TMDB','TheTVDB','IGDB','Google Books','Amazon'].map(n=>nav(n,'x',{s:n==='TMDB'?'Key added':'No key',k:'api key lookup'}))],['Choices',[tg('Google image results',false,{s:'Last resort for pictures',k:'covers',was:'two places'}),tg('Multi-author credits',true,{p:'w',was:'Metadata › Sources'})]],['Whole server',[btn('Test every source',{ad:1,go:'Test',k:'fetch failed'})]]]},
+
+read:{title:'Reading & review',g:[
+ ['Opening books',[sel('Open books in',['KOReader','Readest'],'KOReader',{p:'a',k:'reader app ebook',was:'KOReader and Readest'})]],
+ ['Daily review',[sl('Cards a day',5,20,10,'',{k:'quiz practice',was:'Preferences › Daily review'}),
+  nav('What it asks and when','review',{s:'Sources, difficulty, question types',k:'quiz schedule questions',was:'Preferences › Daily review'})]],
+ ['Words',[nav('Dictionaries','x',{p:'a',s:'English built in',k:'meaning define offline',was:'Preferences'}),nav('Saved words','x',{s:'Words you kept while reading',k:'vocabulary',was:'Preferences'})]],
+ ['Around a quote',[sl('Lines before',0,10,2,'',{p:'a',k:'context',was:'Preferences › Context around a quote'}),sl('Lines after',0,10,2,'',{p:'a',k:'context',was:'Preferences › Context around a quote'}),
+  nav('Splitting names in a credit','x',{p:'a',s:'Commas, semicolons, &, “and”',k:'author actor two people',was:'Text and quotes'})]],
+]},
+review:{title:'What it asks and when',g:[
+ ['Drawn from',[tg('Library',true),tg('Catalogue',true),tg('Quotes',true)]],
+ ['Questions',[sel('How hard',['Easy','Medium','Hard','Random'],'Medium'),sel('A new quote counts as',['New to you','Already known'],'New to you'),tg('Confirm each answer',false),nav('Question types','x',{s:'Six for review, seven for practice'})]],
+ ['Schedule',[sl('Wait longer for quotes you see',0,100,30,'%'),tg('Practice counts',true)]],
+]},
+
+lib:{title:'Library tools',g:[
+ ['Bring in',[nav('Import a file','x',{ic:'fileImport',s:'Kindle, Goodreads, IMDb, Markdown…',k:'import upload',was:'inside Import and checks'}),
+  nav('Waiting for approval','x',{ic:'listCheck',s:'Imported quotes',badge:'1,234',k:'pending queue review import',was:'inside Import and checks'}),
+  nav('Jobs','x',{ic:'refresh',s:'What the server is doing',k:'running progress stuck',was:'Library, or Server administration'})]],
+ ['Fix',[nav('Missing details','x',{ic:'worldSearch',s:'Covers, dates, cast · Find dates',k:'cover date fetch gaps',was:'Details and duplicates'}),
+  nav('Duplicates','x',{ic:'copy',s:'Works saved twice',k:'merge twice',was:'two places'}),
+  nav('Checks','x',{ic:'check',s:'Stray marks, corrections, times, series',k:'typo ocr',was:'Import and checks'})]],
+ ['Organise',[nav('Tags','x',{ic:'tag',k:'rename merge colour'}),nav('People and characters','x',{ic:'users',k:'author actor photo spelling'}),nav('Source files','x',{ic:'folder',s:'Ebooks and subtitles behind your quotes',k:'epub srt context'}),
+  nav('Statistics','x',{ic:'chartBar'}),nav('Bin','x',{ic:'trash',s:'Bring back what you deleted',k:'deleted restore undo lost'})]],
+]},
+
+acct:{title:'Account & alerts',g:[
+ ['You',[nav('Name and picture','x',{k:'avatar display name'}),nav('Change password','x',{k:'password login',top:1}),btn('Log out',{p:'w',go:'Log out',k:'switch account',was:'Profile'})]],
+ ['Tell me when',[tg('Daily review is ready',true,{p:'a',k:'notification alert',was:'Account, far down'}),tg('An import is waiting',true,{p:'a',k:'notification alert',was:'Account, far down'}),tg('A lookup finishes',false,{p:'a',k:'notification alert',was:'Account, far down'}),tg('A backup finishes',false,{p:'a',k:'notification alert',was:'Account, far down'}),
+  nav('Where alerts are sent','x',{p:'a',s:'Pushover keys, send a test',k:'notification pushover not arriving',was:'Account'})]],
+]},
+
+back:{title:'Backup, updates & help',g:[
+ ['Back up',[btn('This phone',{p:'a',go:'Back up',s:'Library and settings on this phone',k:'backup save restore',was:'About › Backup and restore'}),
+  btn('The server',{ad:1,go:'Back up',s:'Everyone’s libraries',k:'backup restore',was:'Server administration › Server backup'}),
+  nav('Restore','x',{k:'restore backup lost'})]],
+ ['Updates',[btn('App',{p:'a',go:'Check',s:'Version 0.29.0',k:'update upgrade version',was:'About and updates'}),btn('Server',{ad:1,go:'Check',s:'Version 3.25.0',k:'update upgrade version release',was:'Server administration › Server updates'})]],
+ ['Help',[nav('What’s new','x'),nav('Take the tour','x',{p:'a',k:'help guide'}),nav('About and licences','x',{p:'a'})]],
+ ['Logs',[nav('This phone’s log','x',{p:'a',k:'error crash log',was:'About › App log'}),nav('Server log','x',{ad:1,k:'error log',was:'Administration › Server log'})]],
+]},
+
+adm:{title:'Server admin',ad:1,g:[
+ ['People',[nav('Users','x',{ic:'users',k:'account add remove'})]],
+ ['Server',[nav('Speech models','speech',{p:'w',k:'whisper transcribe',was:'Server › Speech models'}),tg('Offer translation',true,{s:'Readers can translate a quote',k:'translate',was:'Administration › Translation, alone on a screen'}),
+  nav('Library folders','x',{ic:'folder',s:'Where ebooks and subtitles are read from',k:'mount path'}),
+  btn('Search index',{go:'Rebuild',s:'If a quote is missing from search',k:'search broken missing',was:'Server administration › Search'})]],
+]},
+x:{title:'',g:[]},
+};
+
+const CONCERNS=[['Not syncing','sync'],['Text too small','text size'],['Car buttons','car'],['Password','password'],['Back up','backup'],['Details won’t fetch','fetch'],['Dark mode','dark'],['Deleted by mistake','restore']];
+const shows=r=>(!r.ad||admin)&&(!r.p||r.p===(view==='web'?'w':'a'));
+const home=()=>HOME.filter(h=>(!h[4]||admin)&&!(view==='web'&&S[h[0]].p==='a'));
+
+function index(){
+ const out=[];
+ const seen=new Set();
+ const walk=(id,crumb)=>{if(seen.has(id))return;seen.add(id);
+  S[id].g.forEach(([h,rows])=>rows.forEach(r=>{if(!shows(r))return;
+   out.push({r,id,crumb,hay:[r.l,r.s,r.k,h,S[id].title].join(' ').toLowerCase()});
+   if(r.t==='nav'&&r.go!=='x')walk(r.go,crumb+' › '+S[r.go].title);}));};
+ home().forEach(h=>walk(h[0],h[1]?S[h[0]].title:''));
+ return out;
+}
+function results(){
+ const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+ const all=index(),find=end=>all.filter(e=>words.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[^a-z0-9]/g,'.')+end).test(e.hay)));
+ let hits=find('([^a-z0-9]|$)');if(!hits.length)hits=find('');
+ const lead=e=>e.r.top&&words.some(w=>e.r.l.toLowerCase().includes(w))?-1:words.some(w=>e.r.l.toLowerCase().includes(w))?0:1;hits.sort((a,b)=>lead(a)-lead(b));
+ if(!hits.length)return `<p class="hint">Nothing matches “${q.replace(/</g,'&lt;')}”. Try one plain word.</p>`;
+ return `<div class="card">${hits.map(e=>`<button class="row" data-hit="${e.id}|${e.r.l}"><span class="t"><b>${e.r.l}</b><small>${e.crumb}</small></span>${ic('chevronRight')}</button>`).join('')}</div>`;
+}
+
+function row(r,key){
+ const lead=r.ic?ic(r.ic):'';
+ const t=`<span class="t"><b>${r.l}</b>${r.s?`<small>${r.s}</small>`:''}</span>`;
+ const v=key in val?val[key]:r.v;
+ const cls='row'+(r.danger?' warn':'')+(flash===r.l?' flash':'');
+ if(r.t==='tg')return `<button class="${cls}" role="switch" aria-checked="${v}" data-tg="${key}">${lead}${t}<span class="tg"></span></button>`;
+ if(r.t==='sel')return `<button class="${cls}" aria-expanded="${open===key}" data-sel="${key}">${lead}${t}<span class="val">${v}${ic('chevronDown')}</span></button>`+
+   (open===key?`<div class="menu" role="listbox">${r.opts.map(o=>`<button role="option" aria-selected="${o===v}" data-opt="${key}|${o}">${o}${o===v?ic('check'):''}</button>`).join('')}</div>`:'');
+ if(r.t==='sl')return `<div class="sl ${flash===r.l?'flash':''}"><label for="${key}"><span>${r.l}</span><output>${v}${r.u}</output></label><input id="${key}" type="range" min="${r.min}" max="${r.max}" value="${v}" data-sl="${r.u}"></div>`;
+ if(r.t==='sw')return `<div class="${flash===r.l?'flash':''}"><div class="row">${t}</div><div class="sw">${r.cols.map((c,i)=>`<button data-sw="${key}|${i}" aria-pressed="${i===+v}" aria-label="${c[0]==='#'?'Palette '+(i-1):c}" style="background:${c[0]==='#'?c:'var(--bg)'}">${c==='Wallpaper'?ic('deviceMobile'):c==='Photo'?ic('photo'):''}</button>`).join('')}</div></div>`;
+ if(r.t==='btn')return `<div class="${cls}">${lead}${t}<button class="btn" data-say="${r.go}">${r.go}</button></div>`;
+ if(r.t==='info')return `<div class="${cls}">${lead}${t}</div>`;
+ const dots=r.dots?['#f2c94c','#e89aa8','#7fb2e5','#8fc98f'].map(c=>`<i style="width:12px;height:12px;border-radius:9px;background:${c}"></i>`).join(''):'';
+ return `<button class="${cls}" data-go="${r.go}" data-l="${r.l}">${lead}${t}${r.badge?`<span class="badge">${r.badge}</span>`:''}${dots}${ic('chevronRight')}</button>`;
+}
+function screen(id){
+ if(id==='x')return `<p class="hint">This screen stays as it is today.</p>`;
+ return S[id].g.map(([h,rows],gi)=>{const vis=rows.map((r,i)=>shows(r)?row(r,`${id}-${gi}-${i}`):'').join('');return vis?`<h2>${h}</h2><div class="card">${vis}</div>`:''}).join('');
+}
+function status(){
+ const tile=(icon,a,b,cls,go,act)=>`<div class="status ${cls}">${ic(icon)}<button class="t" data-go="${go}"><b>${a}</b><small style="display:block">${b}</small></button>${act}</div>`;
+ if(trouble)return `<div class="card">${tile('cloudOff','Can’t reach your server','Last synced yesterday','warn','server','<button class="btn" data-say="Trying…">Try again</button>')}${tile('alertTriangle','3 sync conflicts','Choose which copy to keep','warn','server','')}</div>`;
+ return `<div class="card">${tile('cloudCheck','tippani.example.org','Synced 2 min ago','','server','<button class="btn" data-say="Synced">Sync now</button>')}</div>`;
+}
+const clear=()=>`<button id="clear" data-a="clear" aria-label="Clear search" ${q||focus?'':'hidden'}>${ic('x')}</button>`;
+function root(){
+ return `<div class="search">${ic('search')}<input id="q" type="search" placeholder="Search settings" aria-label="Search settings" value="${q.replace(/"/g,'&quot;')}">${clear()}</div><div id="below">${below()}</div>`;
+}
+/* The most-used cards: their common items sit on the first screen. [icon, label, screen to open | 'screen|row' to jump to, badge] */
+const TOP={
+ lib:[['fileImport','Import','x:Import a file'],['listCheck','Approve','x:Waiting for approval','1,234'],['worldSearch','Missing details','x:Missing details'],['copy','Duplicates','x:Duplicates'],
+  ['check','Checks','x:Checks'],['tag','Tags','x:Tags'],['users','People','x:People and characters'],['trash','Bin','x:Bin']],
+ listen:[['playerPlayFilled','Player','listen|Jump back'],['devices','In the car','listen|Left button'],['download','Downloads','listen|Wi-Fi only'],['speakerphone','Read aloud','aloud']],
+ read:[['school','Daily review','read|Cards a day'],['textSize','Text size','look|Text size'],['externalLink','Open books in','read|Open books in'],['book','Dictionaries','x:Dictionaries']],
+};
+function tile([icon,l,to,badge]){
+ const attr=to.startsWith('x:')?`data-go="x" data-l="${to.slice(2)}"`:to.includes('|')?`data-hit="${to}"`:`data-go="${to}"`;
+ return `<button class="tile" ${attr}><span class="dot">${ic(icon)}${badge?`<em>${badge}</em>`:''}</span>${l}</button>`;
+}
+const topCard=h=>`<section class="card" aria-label="${h[2]}"><button class="row top" data-go="${h[0]}"><span class="t"><b>${h[2]}</b></span><span class="val">All${ic('chevronRight')}</span></button><div class="tiles">${TOP[h[0]].map(tile).join('')}</div></section>`;
+function below(){
+ if(q)return results();
+ if(focus)return `<p class="hint">Or start from the problem:</p><div class="chips">${CONCERNS.map(([l,w])=>`<button class="chip" data-q="${w}">${l}</button>`).join('')}</div>`;
+ return status()+home().filter(h=>TOP[h[0]]).map(topCard).join('')+`<div class="card">${home().filter(h=>!TOP[h[0]]).map(h=>`<button class="row" data-go="${h[0]}">${ic(h[1])}<span class="t"><b>${h[2]}</b><small>${h[3]}</small></span>${ic('chevronRight')}</button>`).join('')}</div>`;
+}
+
+const MOVED_EXTRA=[['Browse audiobooks, history, bookmarks','Audiobooks and voice','Listen tab (today’s Downloads tab)'],['Check again (connection)','Settings root','Gone. The status card offers Try again when the server is out of reach'],['Back to the defaults (resets four areas)','Daily review','Each screen resets only itself']];
+function movedPage(){
+ const rows=[];
+ Object.keys(S).forEach(id=>S[id].g.forEach(([h,rs])=>rs.forEach(r=>{if(r.was)rows.push([r.l,r.was,S[id].title])})));
+ return `<div class="moved"><p>Every row that changes place, renames or merges. Rows not listed stay with their screen. Order on the first screen is my estimate of how often each is needed; the app records no usage.</p><table><thead><tr><th>Setting</th><th>Today</th><th>New home</th></tr></thead><tbody>${[...MOVED_EXTRA,...rows].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function render(keep){
+ const old=document.querySelector('.scroll'),top=keep&&old?old.scrollTop:0;
+ const chip=(a,l,on)=>`<button class="chip" data-a="${a}" aria-pressed="${on}">${l}</button>`;
+ bar.innerHTML=chip('v-phone','Phone',view==='phone')+chip('v-web','Web',view==='web')+chip('v-moved','What moved',view==='moved')+'<span class="sep"></span>'+chip('admin','Admin',admin)+chip('trouble','Server down',trouble)+chip('theme','Dark',dark());
+ if(view==='moved'){stage.innerHTML=movedPage();return}
+ let id=stack[stack.length-1];
+ const title=id==='root'?'Settings':S[id].title||stack.title;
+ const head=`<div class="head">${id!=='root'&&!(view==='web'&&stack.length===2)?`<button class="back" data-a="back" aria-label="Back">${ic('arrowLeft')}</button>`:''}<h1>${title}</h1></div>`;
+ if(view==='phone'){
+  const tabs=[['home','Home'],['layoutBoard','Boards'],['headphones','Listen'],['settings','Settings']];
+  stage.innerHTML=`<div class="phone">${head}<div class="scroll">${id==='root'?root():screen(id)}</div><nav class="tabs" aria-label="App">${tabs.map(([i,l])=>`<button data-say="${l==='Listen'?'Downloads, all audiobooks, history, bookmarks':l}" ${l==='Settings'?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</nav></div>`;
+ }else{
+  if(id==='root'&&!q&&!focus){stack=['root','lib'];return render(keep)}
+  const top1=stack[1];
+  stage.innerHTML=`<div class="web"><nav aria-label="Settings sections">${home().map((h,n,a)=>(n&&!TOP[h[0]]&&TOP[a[n-1][0]]?'<hr style="border:0;border-top:1px solid var(--line);margin:8px">':'')+`<button class="row" data-side="${h[0]}" ${top1===h[0]?'aria-current="page" style="background:var(--card);border-radius:14px"':''}>${ic(h[1])}<span class="t"><b>${h[2]}</b></span></button>`).join('')}</nav><div class="col">${head}<div class="scroll"><div class="search">${ic('search')}<input id="q" type="search" placeholder="Search settings" aria-label="Search settings" value="${q.replace(/"/g,'&quot;')}">${clear()}</div><div id="below">${q||focus?below():screen(id==='root'?'lib':id)}</div></div></div></div>`;
+ }
+ const s=document.querySelector('.scroll'); if(s)s.scrollTop=top;
+ if(flash){const f=document.querySelector('.flash');if(f)f.scrollIntoView({block:'center'});flash=null}
+}
+const dark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+function toast(m){let t=document.getElementById('toast');if(t)t.remove();t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.textContent=m+' (mockup)';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;z-index:9;font-size:13px;max-width:92%';document.body.append(t);setTimeout(()=>t.remove(),1800)}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'); if(!b)return;
+ const d=b.dataset;
+ if(d.a){
+  if(d.a.startsWith('v-')){view=d.a.slice(2);stack=['root'];q='';focus=false}
+  else if(d.a==='admin'){admin=!admin;stack=['root']}
+  else if(d.a==='trouble')trouble=!trouble;
+  else if(d.a==='theme')document.documentElement.dataset.theme=dark()?'light':'dark';
+  else if(d.a==='back')stack.pop();
+  else if(d.a==='clear'){q='';focus=false}
+  open=null;return render()
+ }
+ if(d.go){if(d.go==='x')stack.title=d.l;stack.push(d.go);open=null;q='';focus=false;return render()}
+ if(d.side){stack=['root',d.side];q='';focus=false;return render()}
+ if(d.hit){const[id,l]=d.hit.split('|');const p=index().find(x=>x.id===id&&x.r.l===l)||{crumb:S[id].title};const home_=home().find(h=>p.crumb.startsWith(S[h[0]].title));
+  stack=['root'];if(home_&&home_[0]!==id)stack.push(home_[0]);stack.push(id);flash=l;q='';focus=false;return render()}
+ if(d.q){q=d.q;focus=false;return render()}
+ if(d.tg){val[d.tg]=b.getAttribute('aria-checked')!=='true';return render(true)}
+ if(d.sel){open=open===d.sel?null:d.sel;return render(true)}
+ if(d.opt){const[k,o]=d.opt.split('|');val[k]=o;open=null;return render(true)}
+ if(d.sw){const[k,i]=d.sw.split('|');val[k]=i;return render(true)}
+ if(d.say)toast(d.say);
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q'){q=e.target.value;document.getElementById('clear').hidden=!q&&!focus;document.getElementById('below').innerHTML=view==='web'&&!q?screen(stack[stack.length-1]):below()}
+ else if(e.target.dataset.sl!==undefined){val[e.target.id]=e.target.value;e.target.parentNode.querySelector('output').textContent=e.target.value+e.target.dataset.sl}
+});
+document.addEventListener('focusin',e=>{if(e.target.id==='q'&&!focus&&!q&&view==='phone'){focus=true;document.getElementById('clear').hidden=false;document.getElementById('below').innerHTML=below()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(open)open=null;else if(q||focus){q='';focus=false}else if(stack.length>1)stack.pop();render(true)}});
+render();
+</script>
+</body>
+</html>
