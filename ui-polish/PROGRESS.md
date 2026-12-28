@@ -418,3 +418,5 @@ Server release is needed too for #243; the app release goes first or together (g
 - 2026-12-27 OWNER: "Yes, add Find dates to the app". Sonnet app agent running (branch claude/ui-find-dates in tippani-app, PR to main, needs paired server; do not merge or release without the owner asking).
 
 - Find dates in the app: tippani-app#461 (head 7d8e638) open, CI green, verified by main session, pictures shown. Waiting for the owner to say merge / release (would be app-v0.30.0). Needs server 3.25.0+.
+- Settings redesign: playable mockup at https://claude.ai/artifact/Fpf2tmZv4h4JkjDTA8nuTw (source in scratchpad/settings-mock/). Waiting for the owner's comments; no app code until approved. Find dates (#461) merge held because the redesign moves it under Library tools > Missing details.
+- Android Auto (owner ask): Downloads opens first, Library tab says Connecting then lists all books, posters in both. Agent running on branch claude/ui-auto-library; drops Continue/Recent/Authors folders unless the owner wants them kept. Do not merge without approval.
