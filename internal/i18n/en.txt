@@ -89,6 +89,7 @@ settings.row.duplicates.sub = Works saved twice
 settings.row.checks.sub = Stray marks, corrections, times, series
 settings.row.people.label = People and characters
 settings.row.files.sub = Ebooks and subtitles behind your quotes
+settings.row.savedwords.sub = Words you kept while reading
 settings.find.start = Or start from the problem:
 settings.find.results.aria = Settings found
 settings.find.failed = The search did not work.

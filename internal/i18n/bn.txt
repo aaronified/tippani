@@ -94,6 +94,7 @@ settings.row.duplicates.sub = যে রচনা দুবার রাখা �
 settings.row.checks.sub = আলগা চিহ্ন, সংশোধন, সময়, সিরিজ
 settings.row.people.label = মানুষ ও চরিত্র
 settings.row.files.sub = উদ্ধৃতির পেছনের ইবই আর সাবটাইটেল
+settings.row.savedwords.sub = পড়ার সময় সংরক্ষণ করা শব্দ
 settings.find.start = অথবা সমস্যা থেকে শুরু করুন:
 settings.find.results.aria = যে সেটিংস পাওয়া গেল
 settings.find.failed = খোঁজা গেল না।

@@ -463,6 +463,11 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
         {organiseRows()}
       </div>
     ),
+    reading: (
+      <div className="settings-links">
+        <LinkRow name="savedwords" icon={<IconReading />} label={t('settings.savedwords.title')} sub={t('settings.row.savedwords.sub')} onOpen={() => setSection('reading')} />
+      </div>
+    ),
     look: (
       <>
         <Appearance prefs={prefs} onPreferences={onPreferences} compact />
