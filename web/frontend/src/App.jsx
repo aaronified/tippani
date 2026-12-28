@@ -118,12 +118,12 @@ import {
   useResolvedDark,
 } from './ui.jsx'
 import { takeSearchSeed } from './facets.js'
-import { PasswordForm, Profile } from './Account.jsx'
+import { PasswordForm } from './Account.jsx'
 import { PageHelp, ScreenHelpSheet } from './help.jsx'
 import { formatDate, t, tNodes } from './i18n.js'
 import ProxyNotice from './proxyNotice.jsx'
 import { UserAvatar } from './avatar.jsx'
-import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, restoreProblemKey, signInProblemKey, signOnProblemHere, sniffArchiveKey } from './secret.js'
+import { PASSPHRASE_MAX, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, restoreProblemKey, signInProblemKey, signOnLinkedHere, signOnProblemHere, sniffArchiveKey } from './secret.js'
 import { bookPasses, moviePasses } from './libraryGaps.js'
 
 // DEMO: the read-only GitHub Pages build (VITE_DEMO=1). A fetch shim (demo/
@@ -1754,7 +1754,7 @@ function MobileDock({ keys, hidden, canBack, onBack, onJumpBack, onSearch, onAdd
 }
 
 // The screens that lost features in the web strip; each wears the one-line pointer to the apps that kept them.
-const CUT_DOWN_TABS = ['home', 'library', 'movies', 'quotes', 'metadata', 'settings', 'profile', 'checks', 'cleanup']
+const CUT_DOWN_TABS = ['home', 'library', 'movies', 'quotes', 'metadata', 'settings', 'checks', 'cleanup']
 
 // HOME_TOOLS — the three screens ABOUT the library rather than in it, behind the
 // dock's second key. Tags is deliberately not among them: a tag is a thing you
@@ -1823,6 +1823,10 @@ function warmScreens() {
 
 export function Shell({ user, onLogout, onPreferences, onUser }) {
   const initial = parsePath(typeof window !== 'undefined' ? window.location.pathname : '/')
+  // What the address said about single sign-on, read before the address is
+  // rewritten without its query: Settings, which says it, is loaded after that.
+  const signOnSaid = useRef(undefined)
+  if (signOnSaid.current === undefined) signOnSaid.current = { refusal: signOnProblemHere(), linked: signOnLinkedHere() }
   // /import isn't a tab any more — start on Home and open the Add surface there.
   // Neither /import nor /capture is a tab: both are the Add surface over Home.
   const initialTab = initial.tab === 'capture' ? 'home' : initial.tab
@@ -2023,6 +2027,8 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   }, [tab, detail, screenOwnsScroll])
 
   // go() updates state AND pushes a history entry so the URL + back/forward track.
+  const goAccount = () => go('settings', { type: 'section', id: 'account' })
+
   function go(nextTab, nextDetail) {
     if (!detail) rememberScroll(statePath(tab, null)) // leaving a list — keep its place
     setTab(nextTab)
@@ -2117,9 +2123,8 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
       case 'go-anthologies': go('anthologies'); break
       case 'go-metadata': go('metadata'); break
       case 'go-settings': go('settings'); break
-      // Profile is a panel rather than a tab — the account chip opens it in both
-      // bars — so this opens the panel rather than navigating.
-      case 'go-profile': go('profile'); break
+      // The account is a section of Settings; the account chip opens it too.
+      case 'go-profile': goAccount(); break
       default: break
     }
   }), [tab, detail, globalSearch]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -2312,7 +2317,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         sections={sections}
         order={order}
         user={user}
-        onAccount={() => go('profile')}
+        onAccount={goAccount}
         onChecks={() => go('checks', null)}
         // Through visibleTabs like every other nav list: a badge computed for a
         // section the reader has switched off is work done for a row that will not
@@ -2477,7 +2482,6 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
               onOpenBook={openBook}
               onOpenMovie={openMovie}
               onSearch={searchFor}
-              onPreferences={onPreferences}
               // THE SECTION COMES FROM THE ADDRESS NOW — see routes.js. It was
               // localStorage, so it pushed no history and the dock's Back walked
               // out of the whole screen; the page drew its own second back arrow to
@@ -2561,17 +2565,10 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
               // because "go to Metadata" and "go to the language table" are
               // different asks and only one of them is a door.
               onGo={(nextTab, id = null) => go(nextTab, id ? { type: 'section', id } : null)}
+              onUser={onUser}
+              logout={logout}
+              signOn={signOnSaid}
             />
-          </div>
-        )}
-        {/* PROFILE IS A SCREEN, NOT A PANEL OVER ONE. It draws no bar of its own:
-            the shell's names it, the dock's Back leaves it, and the ⋯ finds its
-            help through helpScreen like every other screen — which is why the
-            hardcoded screen="profile" that used to sit in the overlay's own
-            header is gone rather than moved. */}
-        {tab === 'profile' && (
-          <div data-screen-label="profile">
-            <Profile user={user} onUser={onUser} logout={logout} />
           </div>
         )}
         {/* Stray marks, the bin's neighbour in every sense: one door in from
@@ -2656,7 +2653,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         // leave no way to escape a scope you did not choose.
         onSearch={() => searchScoped('all')}
         onAdd={() => openAdd('book')}
-        onAccount={() => go('profile')}
+        onAccount={goAccount}
         user={user}
         stats={stats}
         strayCount={strayCount}

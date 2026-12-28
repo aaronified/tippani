@@ -446,7 +446,7 @@ func sameGenreSet(a, b []string) bool {
 func reverifyLookupError(what string, err error) string {
 	logOutwardFailure(olog.CodeMetaReverifyFetch, err, "[meta] re-verify %s lookup failed: %v", what, err)
 	if errors.Is(err, metadata.ErrQuota) {
-		return "Google Books' shared quota is used up — add a free key in Metadata › Sources"
+		return "Google Books' shared quota is used up — add a free key in Settings › Connections"
 	}
 	return "lookup failed — try again in a moment"
 }
@@ -565,7 +565,7 @@ func (s *Server) reverifyBook(ctx context.Context, uid, id int64, gkey, cookie, 
 		// Pinned by ASIN, but the Amazon source needs its cookie — say so
 		// instead of the misleading "no pinned identity".
 		failStatus = "fetch_failed"
-		failMsg = "this book is pinned by ASIN — Amazon lookups need the cookie in Metadata › Sources"
+		failMsg = "this book is pinned by ASIN — Amazon lookups need the cookie in Settings › Connections"
 	default:
 		failStatus = "unpinned"
 		failMsg = "no re-checkable identity (isbn, asin or google id) — use Look up to re-pin this book first"
@@ -817,7 +817,7 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 	if mediaType == "game" && igdbID == 0 && tmdbID == 0 && tvdbID == 0 {
 		if igdb == nil {
 			it.Status = "unpinned"
-			it.Error = "games are looked up in IGDB, which needs its client id and secret — add them in Metadata › Sources"
+			it.Error = "games are looked up in IGDB, which needs its client id and secret — add them in Settings › Connections"
 			return it
 		}
 		found, why, rerr := s.resolveGameByTitle(ctx, uid, id, igdb, title, year)
@@ -859,11 +859,11 @@ func (s *Server) reverifyMovie(ctx context.Context, uid, id int64, tmdb *metadat
 		// A GAME PINNED TO IGDB ON AN INSTALL WITH NO PAIR names the pair, as the
 		// unpinned game above does, and not a film supplier's key.
 		it.Status = "fetch_failed"
-		it.Error = "games are looked up in IGDB, which needs its client id and secret — add them in Metadata › Sources"
+		it.Error = "games are looked up in IGDB, which needs its client id and secret — add them in Settings › Connections"
 		return it
 	case tmdbID != 0 || tvdbID != 0 || igdbID != 0:
 		it.Status = "fetch_failed"
-		it.Error = "the pinned source needs its key — add it in Metadata › Sources"
+		it.Error = "the pinned source needs its key — add it in Settings › Connections"
 		return it
 	default:
 		it.Status = "unpinned"
@@ -1159,7 +1159,7 @@ func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name strin
 		// somebody was asked.
 		if slug, label := s.unsetPersonSupplier(kind); slug != "" {
 			it.Status, it.Source = "no_source", slug
-			it.Error = "no source is set up for this kind: " + label + " needs its key in Metadata › Sources"
+			it.Error = "no source is set up for this kind: " + label + " needs its key in Settings › Connections"
 			return it
 		}
 		it.Status, it.Error = "not_found", "no confident match found"

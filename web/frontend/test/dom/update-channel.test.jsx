@@ -53,7 +53,7 @@ beforeEach(() => {
 
 async function openUpdates() {
   render(<Settings user={ADMIN} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} onStartTour={() => {}} />)
-  await openSettingsSection('Server')
+  await openSettingsSection('Updates & logs')
   fireEvent.click(await screen.findByText('Check for updates'))
   return await screen.findByText('Pre-release')
 }

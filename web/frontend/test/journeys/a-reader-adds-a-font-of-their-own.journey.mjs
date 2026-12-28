@@ -62,7 +62,7 @@ const FONT = join(HERE, 'fixture', 'assets', 'Fraunces-BoldItalic.woff2')
 
 it('a reader uploads a font, sees it listed, still sees it after a reload, and deletes it', async () => {
   await app.goto('/settings')
-  await app.press('Language and font')
+  await app.press('Look & language')
   await app.see('Libron')
   await app.see('Atkinson Hyperlegible')
   await app.see('Literata')
@@ -81,7 +81,7 @@ it('a reader uploads a font, sees it listed, still sees it after a reload, and d
   expect(await roomAbove('Yours'), '"Yours" is glued to the font above it').toBeGreaterThanOrEqual(await roomAbove('Built in') - 2)
 
   await app.goto('/settings')
-  await app.press('Language and font')
+  await app.press('Look & language')
   await app.see('Italic · 700 · WOFF2')
 
   await app.press('Delete font')
@@ -99,7 +99,7 @@ it('the language box shows its whole name at the largest type', async () => {
   await app.setup('PUT', '/auth/me/preferences', { sizeDisplay: 175, sizeUi: 175, sizeMono: 175 })
   await app.page.setViewport({ width: 390, height: 844, hasTouch: true })
   await app.goto('/settings')
-  await app.press('Language and font')
+  await app.press('Look & language')
   await app.see('English · 100%')
 
   expect(await cutShort('English · 100%'), 'the language box clips its own name').toEqual([false])

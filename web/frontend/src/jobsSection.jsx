@@ -37,7 +37,6 @@ import {
   Select,
   toast,
   Tooltip,
-  useIsMobileScreen,
   SearchField,
 } from './ui.jsx'
 
@@ -115,15 +114,10 @@ function breakable(line) {
 
 // SystemLogsCard — the app's own log, for an admin.
 //
-// THE KEYWORD IS THE SHELL'S. Settings hands this card the query the top bar's
-// search field types while the Server section is open — the omnibar rule: there,
-// searching searches the logs — so `q` and `onQuery` come from the screen rather
-// than living here. ONE SEARCH BOX TO A SCREEN (ADR-0983): the card draws its own
-// field only on a phone, which has no field in its top bar, as the Metadata
-// consoles do. It was the other way round, two boxes on a desk and none on a
-// phone (W-226, W-227).
+// THE KEYWORD IS THE CARD'S OWN, at every width. The top bar's field finds
+// settings on every Settings screen, so the log's box stands with the log's
+// other filters (ADR-0994).
 export function SystemLogsCard({ q = '', onQuery = null }) {
-  const mobile = useIsMobileScreen()
   const [levels, setLevels] = useState(DEFAULT_LOG_LEVELS)
   const [range, setRange] = useState(DEFAULT_LOG_RANGE)
   const [lines, setLines] = useState(null)
@@ -190,7 +184,7 @@ export function SystemLogsCard({ q = '', onQuery = null }) {
             onChange={setRange}
             options={LOG_RANGES.map(([id]) => [id, t(`settings.logs.range.${id}.label`)])}
           />
-          {mobile && onQuery && (
+          {onQuery && (
             <SearchField
               className="w-auto"
               wrapStyle={{ minWidth: 0, flex: '1 1 8em' }}

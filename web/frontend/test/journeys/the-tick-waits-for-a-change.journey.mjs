@@ -73,7 +73,7 @@ it('greys a saved word’s note tick until the note differs', async () => {
   await app.page.setViewport(PHONE)
   await app.setup('POST', '/saved-words', { language: 'en', word: 'gloaming' })
   await app.goto('/settings')
-  await app.press('Language and font')
+  await app.press('Reading')
   await app.press('Edit note for gloaming')
 
   await expect.poll(() => greyed('Save'), { message: 'nothing is written' }).toBe(true)

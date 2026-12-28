@@ -14,7 +14,7 @@ import { PHONE, openApp } from './harness/world.mjs'
 const app = openApp({ viewport: PHONE })
 
 it('the open mark beside the version number sits on the version number line', async () => {
-  await app.goto('/settings/server')
+  await app.goto('/settings/updates')
   await app.see('Check for updates')
   expect(await app.offTheLine('dev')).toEqual([])
 })

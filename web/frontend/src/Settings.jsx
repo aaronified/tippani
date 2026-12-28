@@ -8,8 +8,11 @@ import { SECTIONS, sectionOrder } from './routes.js'
 import { RESTART_FAILED, RESTART_NEW, RESTART_SAME, waitForRestart } from './update.js'
 import { LanguagePicker } from './locale.jsx'
 import { createPortal } from 'react-dom'
-import { DEFAULT_LOCALE, fullKeys, t, tNodes } from './i18n.js'
-import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconLanguages, IconMoveTo, IconPalette, IconQuiz, IconUpdate, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, Slider, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState, Field, SearchField, ErrorText } from './ui.jsx'
+import { DEFAULT_LOCALE, t, tNodes } from './i18n.js'
+import { Concerns, LinkRow, SearchResults, useFound, useSettingsSearch } from './settingsFind.jsx'
+import { MetadataSources } from './MetadataSources.jsx'
+import { Profile, SearchIndexCard } from './Account.jsx'
+import { ariaLabelText, backdropClose, Card, CloseButton, formatPartialDate, FormModal, ConfirmDialog, GhostButton, IconChevron, IconOpen, IconBooks, IconChecks, IconLink, IconMerge, IconPalette, IconPerson, IconReading, IconSearchGlobe, IconSourceFile, IconUpdate, IconUsers, IconReset, IconServer, isPartialDate, MobileSheet, MonoLabel, SCRIM_CENTERED, SectionTitle, Select, StickerButton, toast, Toggle, Tooltip, useBackToClose, useIsMobileScreen, useScreenBar, useScreenSearch, usePersistedState, Field, SearchField, ErrorText } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { SystemLogsCard } from './jobsSection.jsx'
 import { AudiobookshelfCard } from './absCard.jsx'
@@ -19,9 +22,9 @@ import { SpeechModelsCard } from './speechModelsCard.jsx'
 import { FontsCard } from './fontsCard.jsx'
 import { SavedWordsCard } from './savedWordsCard.jsx'
 
-// Settings: Theme, Language, and (admin only) Server — the update control and the
-// system logs. Appearance applies instantly via applyTheme and persists via
-// PUT /auth/me/preferences.
+// Settings: the library's tools, reading, look and language, connections, the
+// account, and for an admin updates and the server. Appearance applies instantly
+// via applyTheme and persists via PUT /auth/me/preferences.
 // Where the roadmap lives. It is a self-contained static page under docs/ and is
 // NOT embedded in the binary, so a self-hosted instance cannot serve it from its
 // own origin — it links out to the published copy. The demo uses a relative path
@@ -30,65 +33,38 @@ import { SavedWordsCard } from './savedWordsCard.jsx'
 // landing page.
 const WIKI_BASE = 'https://github.com/aaronified/tippani/wiki/'
 
-// useColumnCount tracks how many masonry columns fit: 1 (mobile) / 2 / 3 (wide).
+// SETTINGS_CARDS — every card, in the order the sections below draw them. A card
+// the reader has no business with (Updates, the logs, the server's own for an
+// admin) is registered here and simply not built for them.
+export const SETTINGS_CARDS = ['fix', 'organise', 'savedwords', 'language', 'appearance', 'fonts', 'abs', 'grimmory', 'koreader', 'lookups', 'profile', 'updates', 'logs', 'speech', 'search']
 
-
-// SETTINGS_CARDS — every card, in the order a single column shows them. This is
-// the canonical list; SETTINGS_LAYOUT below has to agree with it, and a test
-// says so.
-// Type and Language marks are NOT here. Each is a button with a pop-up behind
-// it (1.15.2) — Type on the Appearance card, Language marks on Metadata. See the
-// note above `Appearance` for why they are doors, and the door itself on
-// Metadata for why the marks moved.
-// 'clean' (Stray marks) sits directly after 'trash' for the same reason colours
-// sits under metadata: both are the corner of Settings you come to when something
-// has gone wrong — one for what you deleted, one for what a page left in your
-// quotes — and each is a tile in front of a page of its own.
-// ONBOARDING IS NOT IN THIS LIST EITHER, and for a different reason from Devices.
-// The owner: "no need for a global onboarding settings". The walkthrough did not go
-// away — it moved to where a reader asks for it, which is the "?" on the screen that
-// confused them, one screen's worth at a time. A card replaying the whole tour from
-// Settings was a door to the app's least-wanted journey, six cards down a scroll.
-// `OnboardingCard` is deleted rather than unregistered: unlike Devices, nothing is
-// coming back for it — Help's own button is a replacement, not a relocation.
+// ---- THE SECTIONS -------------------------------------------------------
 //
-// 'trash' AND 'clean' LEFT THIS LIST, AND THEY LEFT THE PAGE LONG AGO. The note
-// above still explains why the bin and stray-marks TILES were removed; the two ids
-// stayed behind in this list and in the layout below, naming cards the `cards` object
-// has not built since. Harmless, because `settingsColumns` places only what is
-// present — and so invisible, which is why they outlived the tiles by several
-// releases. Found by the scanner that pairs this list against the search prefixes:
-// two ids with nowhere to look them up.
-// 'logs' is built for an admin only, exactly as 'server' is: registering it is
-// what draws it, and a reader has no business with the server's own log.
-// 'abs' and 'grimmory' are every reader's (each connection is the signed-in account's own, ADR-0937 and ADR-0959) and
-// 'speech' the admin's (the server holds one copy for every phone, ADR-0944).
-export const SETTINGS_CARDS = ['fonts', 'savedwords', 'server', 'abs', 'grimmory', 'koreader', 'speech', 'logs']
-
-// ---- THE SIX SECTIONS -------------------------------------------------------
-//
-// Settings was one scrolling grid of cards and the v3 pack makes it five named
-// screens behind a rail. The reason is not tidiness: the page had grown to where
-// the only way to find a preference was to scroll past every other one, and the
-// pack's own note for it is that a setting you cannot find is a setting you do
-// not have.
+// NAMED FOR WHAT A READER COMES ABOUT, AND THE MOST USED FIRST: mending and
+// sorting the library, then the words kept while reading, then how the app looks
+// and what it talks to, and last what is set up once. The first screen of a
+// desk is the first of these.
 //
 // THE RAIL IS `sectionRail.jsx`, WHICH METADATA ALSO DRAWS. One control, one
-// behaviour, per the repo's directive — tabs across a desk, a field on a phone.
-//
-// THE CARDS ARE NOT REWRITTEN TO GET HERE, and that is deliberate. Every control
-// on this page keeps working exactly as it did; what changed is which screen it
-// is on. Decomposing a card into the pack's row grammar is worth doing and is
-// worth doing one section at a time, with the page working in between — a
-// rewrite of five cards and a shell in one step is a page nobody can bisect.
+// behaviour, per the repo's directive — tabs across a desk, an index on a phone.
 //
 // `id` is a route-stable key: it is in the URL and in a bookmark, so renaming one
-// breaks somebody's link. The LABEL is a locale key and may be renamed freely.
+// breaks somebody's link (routes.js carries the old ones over). The LABEL is a
+// locale key and may be renamed freely.
 export const SETTINGS_SECTIONS = [
-  ['theme', 'settings.section.theme.label', 'palette'],
-  ['lang', 'settings.section.lang.label', 'languages'],
-  ['server', 'settings.section.server.label', 'server'],
+  ['library', 'settings.section.library.label', 'books'],
+  ['reading', 'settings.section.reading.label', 'reading'],
+  ['look', 'settings.section.look.label', 'palette'],
+  ['connections', 'settings.section.connections.label', 'link'],
+  ['account', 'settings.section.account.label', 'person'],
+  ['updates', 'settings.section.updates.label', 'update'],
+  ['admin', 'settings.section.admin.label', 'server'],
 ]
+
+// An address that opens a row inside a section rather than a section of its own:
+// where the lookups used to be a screen (`/metadata/sources`), their address
+// still lands on them.
+export const SECTION_ROWS = { lookups: 'connections' }
 
 // What each section's info dot says. Derived from the id rather than kept as a
 // sixth column, because a column that is `'settings.section.' + id + '.info.body'`
@@ -96,26 +72,30 @@ export const SETTINGS_SECTIONS = [
 // to typo one of them into a key that resolves to nothing.
 export const sectionInfoKey = (id) => `settings.section.${id}.info.body`
 
-// Which cards each section draws, in order. A card named here that the `cards`
-// object has not built — Updates and Backup for a non-admin — simply does not
-// appear, exactly as the column layout already behaved.
 // The rail's glyphs, resolved here rather than held as JSX in SETTINGS_SECTIONS:
 // that table is a plain data table a test can read, and an element in it would
 // make it a render.
 export const SECTION_GLYPH = {
+  books: <IconBooks />,
+  reading: <IconReading />,
   palette: <IconPalette />,
-  languages: <IconLanguages />,
-  quiz: <IconQuiz />,
-  move: <IconMoveTo />,
+  link: <IconLink />,
+  person: <IconPerson />,
+  update: <IconUpdate />,
   server: <IconServer />,
 }
 
+// Which cards each section draws, in order. A card named here that the screen has
+// not built for this reader simply does not appear, and a section left with none
+// is not offered.
 export const SECTION_CARDS = {
-  theme: ['appearance'],
-  lang: ['language', 'fonts', 'savedwords'],
-  // The server card and the log are the admin's; Audiobookshelf and Grimmory are every reader's, so a reader who is not
-  // an admin has this section with those two cards. Speech models are the admin's.
-  server: ['server', 'abs', 'grimmory', 'koreader', 'speech', 'logs'],
+  library: ['fix', 'organise'],
+  reading: ['savedwords'],
+  look: ['language', 'appearance', 'fonts'],
+  connections: ['abs', 'grimmory', 'koreader', 'lookups'],
+  account: ['profile'],
+  updates: ['updates', 'logs'],
+  admin: ['speech', 'search'],
 }
 
 // ── WHICH PREFERENCES EACH SECTION OWNS, and why this table exists at all.
@@ -139,16 +119,21 @@ export const SECTION_CARDS = {
 export const ALL_SECTIONS = '*'
 
 export const SECTION_PREFS = {
-  theme: [
+  library: [],
+  reading: [],
+  look: [
     'theme', 'accent', 'contrast', 'materialSet',
     'groundLight', 'groundDark', 'texTweak', 'trueGlass', 'savedThemes',
     'tileGround', 'tileShell', 'tileCard', 'tileCover',
+    'locale', 'localeFallback',
   ],
-  lang: ['locale', 'localeFallback'],
-  // SERVER OWNS NONE. What it holds are ACTS (check, install) and one admin setting
-  // the server keeps itself (the release channel, via /admin/update/channel) —
-  // none of them a user preference this table is for.
-  server: [],
+  connections: [],
+  account: [],
+  // UPDATES AND ADMIN OWN NONE. What they hold are ACTS (check, install, fetch,
+  // rebuild) and one setting the server keeps itself (the release channel, via
+  // /admin/update/channel) — none of them a user preference this table is for.
+  updates: [],
+  admin: [],
 }
 
 // NOT A SETTING A READER CHOSE, so not counted anywhere. Each of these is stored
@@ -156,7 +141,8 @@ export const SECTION_PREFS = {
 //
 // - `tour`/`tourStep` are where a reader got to in a tour, which is progress.
 // - `defaultBoardId` is chosen on the board, not here.
-// - `creditSeparators` is a Metadata-screen decision about how credits are written.
+// - `creditSeparators` is how a lookup's credits are read, drawn with the lookups
+//   with no dot of its own, so it is not counted and no reset here names it.
 // - the `cat*` triples are the colour categories. Their card was cut from the web
 //   app (ADR-0945); the server still stores them, and counting them under Theme
 //   would put a number on a tab that has nothing to do with the screen.
@@ -281,151 +267,70 @@ export function sectionOfCard(cardKey) {
   return null
 }
 
-// SETTINGS_LAYOUT AND settingsColumns ARE GONE, and what replaced them is
-// SECTION_CARDS above. They answered "which of nine cards does a reader scroll
-// past first" — a per-column-count table, plus a paragraph of rendered card
-// heights defending the balance, all in service of one long page. The page is
-// five named sections now and each draws its own cards in one column, so there is
-// no packing left to decide. Deleted rather than left unregistered: unlike the
-// Devices card, nothing is coming back for it.
-
-// ---- searching Settings from the shell's own field --------------------------
-//
-// THE OWNER NAMED THIS SCREEN: "in metadata, it will search in metadata, in settings
-// it will search within settings as well. it should behave like an omnibar." So the
-// bar's field narrows this page as it is typed, and the words it matches are the
-// card's OWN words.
-//
-// DERIVED FROM THE CATALOGUE, NOT A LIST KEPT BESIDE IT. The obvious shape is a map
-// of card id -> search terms, and it is the shape this repo keeps writing warnings
-// about: it agrees with the screen on the day it is written and drifts on the next
-// rename, silently, because nothing renders it. Every string a card can draw already
-// lives under that card's own prefix, so the prefix IS the term list — rename a
-// label and the search follows it, add a control and the search finds it, with
-// nothing to keep in step.
-//
-// `.title` AND `.label` ONLY, which is the difference between searching an interface
-// and searching its prose. The explanatory paragraphs under these headings are where
-// most of the words on this page are; matching them would find "backup" on four
-// cards that merely mention it, and a filter that returns most of the page has told
-// the reader nothing.
-const SETTINGS_PREFIX = {
-  appearance: 'settings.appearance.',
-  fonts: 'settings.fonts.',
-  savedwords: 'settings.savedwords.',
-  // THREE PREFIXES FOR ONE CARD. Server is a single tile holding Updates, Backup
-  // and What changed, so the words a reader might search for live under three roots.
-  server: ['settings.updates.', 'settings.backup.', 'settings.changelog.'],
-  abs: 'settings.abs.',
-  grimmory: 'settings.grimmory.',
-  koreader: 'settings.koreader.',
-  speech: 'settings.speech.',
-  logs: 'settings.logs.',
-}
-
-// settingsMatches — does this card answer to what was typed?
-//
-// EXPORTED AND PURE, because it is the one part of this that is a function rather
-// than a screen: given a card and a query it either matches or it does not, and that
-// is checkable without mounting Settings at all.
-export function settingsMatches(cardKey, query) {
-  const q = String(query || '').trim().toLowerCase()
-  if (!q) return true
-  const declared = SETTINGS_PREFIX[cardKey]
-  if (!declared) return false
-  const prefixes = Array.isArray(declared) ? declared : [declared]
-  for (const key of fullKeys()) {
-    if (!prefixes.some((p) => key.startsWith(p))) continue
-    if (!key.endsWith('.title') && !key.endsWith('.label')) continue
-    if (t(key).toLowerCase().includes(q)) return true
-  }
-  return false
-}
-
-export default function Settings({ user, onPreferences, update, onUpdateInfo, section: routed = null, onSection = null }) {
+export default function Settings({ user, onPreferences, update, onUpdateInfo, section: routed = null, onSection = null, onGo = null, onUser, logout, signOn = null }) {
   const mobile = useIsMobileScreen()
-  
-  // ── THE PHONE'S SEAT, and it is the one verb on this page.
-  //
-  // Everything else in Settings is a preference — you change it where it is
-  // drawn, and a dock key pointing at a toggle would be a door to a switch. The
-  // update is an ACT: install the release now. It lives in an admin-only card on
-  // the Server section, and this key closes the distance to it.
-  //
-  // THE KEY DOES NOT SKIP THE DECISION. The update still asks for the word UPDATE
-  // typed out — a one-tap update on a phone is precisely the accident that
-  // confirmation exists to prevent. What the key skips is the scrolling.
-  // THE SECTION IS THE ADDRESS, AND THE LAST ONE IS REMEMBERED. Two facts, and
-  // they used to be one: the section lived only in localStorage, so it pushed no
-  // history — the dock's Back key walked out of the whole screen and the page grew
-  // its own second back arrow to make up for it, which is the second header the
-  // owner reported. It is a route now (`/settings/<section>`), so Back walks out of a
-  // section into the index and a section can be linked to.
-  //
-  // THE REMEMBERED ONE IS WHAT A BARE ADDRESS RESOLVES TO, not a replacement for
-  // the address: "somewhere you come back to, usually for the thing you were last
-  // looking at" is still true, and landing on Theme every time is the scroll the rail
-  // was supposed to have removed. So the address wins where there is one, the
-  // memory answers where there is not, and every change writes both.
-  const [remembered, remember] = usePersistedState('tippani:settings:section', 'theme')
+  // THE SECTION IS THE ADDRESS, AND THE LAST ONE IS REMEMBERED. The route
+  // (`/settings/<section>`) is what Back walks out of and what a link names; the
+  // remembered one is what a bare address resolves to, so a reader comes back to
+  // what they were last looking at.
+  const [remembered, remember] = usePersistedState('tippani:settings:section', 'library')
   const known = (id) => SETTINGS_SECTIONS.some(([k]) => k === id)
-  const section = known(routed) ? routed : known(remembered) ? remembered : 'theme'
+  const asked = SECTION_ROWS[routed] || routed
+  const section = known(asked) ? asked : known(remembered) ? remembered : 'library'
   const setSection = (id) => { remember(id); if (onSection) onSection(id) }
   const [updateNow, setUpdateNow] = useState(false)
-  // WHAT THE SHELL'S FIELD IS ASKING ABOUT WHILE THIS SCREEN IS UP.
+  // THE PHONE'S SEAT, the one verb on this screen: install the release now. The
+  // key opens the card that does it, because the card is what asks for the word
+  // UPDATE; what the key skips is the finding, never the confirmation.
+  const askUpdate = () => {
+    setSection('updates')
+    setUpdateNow(true)
+  }
+
+  // ── SEARCHING SETTINGS ─────────────────────────────────────────────────────
+  // The shell's field on a desk and this screen's own box on a phone, both over
+  // one word, answered by the server. `asks` moves the shell's context key when a
+  // result is pressed, which is what empties the field that no longer describes
+  // the screen.
   const [q, setQ] = useState('')
-  // …EXCEPT ON JOBS, FOR AN ADMIN, WHERE IT SEARCHES THE SYSTEM LOGS. The omnibar
-  // rule is that the bar searches what you are looking at, and on that section
-  // what an admin is looking at is a log with a keyword filter. So the keyword
-  // lives HERE, and this screen publishes one context or the other — never both:
-  // two publishers of one bar settle on whichever effect ran last, which is a
-  // child before its parent on every render and the reverse on some.
-  //
-  // "OPEN" MEANS ON SCREEN. On a desk the remembered section is drawn beside the
-  // tabs; on a phone the index is drawn until a section is routed, and the bar
-  // over the index is still Settings' own.
-  const [logsQ, setLogsQ] = useState('')
-  const logsHere = !!user.is_admin && (mobile ? routed === 'server' : section === 'server')
-  useScreenSearch(logsHere
-    ? { key: 'settings-logs', label: t('shell.search.where.logs'), onQuery: setLogsQ }
-    : { key: 'settings', label: t('shell.search.where.settings'), onQuery: setQ })
-  // The bar empties itself when its context changes (App's TopBarSearch), so the
-  // context it left must empty too: a Settings filter still holding "backup" would
-  // go on hiding sections behind a field that no longer shows the word.
+  const [asks, setAsks] = useState(0)
+  const [boxFocused, setBoxFocused] = useState(false)
+  useScreenSearch({ key: `settings-${asks}`, label: t('shell.search.where.settings'), onQuery: setQ })
+  const search = useSettingsSearch(q)
+  const searching = !!q.trim()
+  const markFound = useFound()
+  const openFound = (entry) => {
+    setQ('')
+    setAsks((n) => n + 1)
+    setBoxFocused(false)
+    markFound(entry.card ? entry.key : null)
+    setSection(entry.section)
+  }
+  // An address that names a row (`/settings/lookups`) scrolls to it.
   useEffect(() => {
-    if (logsHere) setQ('')
-    else setLogsQ('')
-  }, [logsHere])
+    if (SECTION_ROWS[routed]) markFound(routed)
+  }, [routed]) // eslint-disable-line react-hooks/exhaustive-deps
+  // What the word over the box was searching is not the section's: typing and then
+  // going elsewhere through the rail leaves nothing narrowed behind.
+  const chooseSection = (id) => {
+    if (q) {
+      setQ('')
+      setAsks((n) => n + 1)
+    }
+    setSection(id)
+  }
+
+  const [logsQ, setLogsQ] = useState('')
   useScreenBar({
-    // WHO YOU ARE, UNDER THE WORD "SETTINGS". It was a mono label inside
-    // .page-header, and on a phone that header has its <h1> visually hidden —
-    // so "admin" became the only thing left in it and took a whole sticky row to
-    // say one word. The shell's own bar already draws the screen's name with a
-    // sub-line under it, which is where a caption for a title belongs.
+    // WHO YOU ARE, UNDER THE WORD "SETTINGS", on the bar that already names the screen.
     sub: mobile ? (user.is_admin ? t('account.users.admin.chip') : user.username) : null,
     keys: mobile && user.is_admin ? [
-      { id: 'update', label: t('settings.updates.now.label'), icon: <IconUpdate />, onClick: () => setUpdateNow(true) },
+      { id: 'update', label: t('settings.updates.now.label'), icon: <IconUpdate />, onClick: askUpdate },
     ] : null,
-    // RESET EVERY SECTION — the one verb this screen has that no card can carry,
-    // because it is about all five of them at once. The tab row's Reset section is
-    // scoped to the tab you are on and the phone has no tab row at all, so before
-    // this there was no way to undo a whole configuration except five presses and
-    // five confirms.
-    //
-    // ⋯ RATHER THAN A BUTTON ON THE SCREEN, and the rule is the repo's own: what
-    // is genuinely rare goes behind a door. A reader resets everything once, if
-    // ever; a control for it standing on the index would be the most prominent
-    // thing on a screen whose job is the five doors under it.
-    //
-    // ABSENT, NOT DISABLED, WHEN NOTHING IS SET. Same reasoning as the tab row's:
-    // it is the one row here that DOES something, and a greyed row a reader cannot
-    // press is a row they have to read to find that out. The menu still has Help,
-    // so it is never the empty card the shell's note warns about.
-    //
-    // ON EVERY SECTION PAGE AS WELL AS THE INDEX, because this builder belongs to
-    // the screen and the sections are not screens — they are this one, routed. The
-    // count in the row is app-wide either way, which is the point: from inside
-    // Review it says how much is set everywhere, not how much is set here.
+    // RESET EVERY SECTION — the one verb this screen has that no card can carry.
+    // ⋯ RATHER THAN A BUTTON ON THE SCREEN: a reader resets everything once, if
+    // ever. ABSENT, NOT DISABLED, WHEN NOTHING IS SET — the menu still has Help, so
+    // it is never the empty card the shell's note warns about.
     actions: () => {
       const n = changedEverywhere(user.preferences || {})
       return n > 0
@@ -439,16 +344,58 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
         : []
     },
   })
+
+  // ── THE LIBRARY'S TOOLS ─────────────────────────────────────────────────────
+  // Rows that go to where the work is done. Drawn on the section and on a
+  // phone's index by one function, so the two cannot offer different doors.
+  const go = (tab, id = null) => onGo?.(tab, id)
+  const fixRows = () => (
+    <>
+      <LinkRow name="missing" icon={<IconSearchGlobe />} label={t('settings.row.missing.label')} sub={t('settings.row.missing.sub')} onOpen={() => go('metadata', 'works')} />
+      <LinkRow name="duplicates" icon={<IconMerge />} label={t('settings.row.duplicates.label')} sub={t('settings.row.duplicates.sub')} onOpen={() => go('metadata', 'works')} />
+      <LinkRow name="checks" icon={<IconChecks />} label={t('checks.title')} sub={t('settings.row.checks.sub')} onOpen={() => go('checks')} />
+    </>
+  )
+  const organiseRows = () => (
+    <>
+      <LinkRow name="people" icon={<IconUsers />} label={t('settings.row.people.label')} onOpen={() => go('metadata', 'people')} />
+      <LinkRow name="files" icon={<IconSourceFile />} label={t('metadata.section.files.label')} sub={t('settings.row.files.sub')} onOpen={() => go('metadata', 'files')} />
+      {/* Scan the library folders, and the findings waiting on Checks. */}
+      {user.is_admin && <ScanShortcuts />}
+    </>
+  )
+
   const cards = {
-    // AUDIOBOOKSHELF IS EVERY READER'S. The Jobs section is gone from the web app (ADR-0945), so the card has no link to it.
+    fix: <PrefGroup title={t('settings.group.fix.title')}>{fixRows()}</PrefGroup>,
+    organise: <PrefGroup title={t('settings.group.organise.title')}>{organiseRows()}</PrefGroup>,
+    savedwords: <SavedWordsCard />,
+    language: (
+      <PrefGroup title={t('settings.group.language.title')}>
+        <Appearance prefs={user.preferences} onPreferences={onPreferences} part="lang" />
+      </PrefGroup>
+    ),
+    appearance: (
+      <PrefGroup title={t('settings.group.colours.title')}>
+        <Appearance prefs={user.preferences} onPreferences={onPreferences} part="theme" />
+      </PrefGroup>
+    ),
+    fonts: <FontsCard />,
+    // EVERY READER'S OWN CONNECTIONS (ADR-0937, ADR-0959, ADR-0953).
     abs: <AudiobookshelfCard />,
-    // GRIMMORY IS EVERY READER'S TOO, for the same reason (ADR-0959).
     grimmory: <GrimmoryCard />,
-    // KOREADER IS EVERY READER'S TOO: a device is paired to the signed-in account (ADR-0953, ADR-0972).
     koreader: <KOReaderCard />,
+    // WHO IS ASKED FOR BOOK AND FILM DETAILS, under its own heading: the cards are
+    // the ones Metadata drew as Sources.
+    lookups: (
+      <div className="settings-lookups">
+        <h2 className="settings-group-head" data-setting="lookups">{t('settings.group.lookups.title')}</h2>
+        <MetadataSources user={user} onPreferences={onPreferences} />
+      </div>
+    ),
+    profile: <Profile user={user} onUser={onUser} logout={logout} signOn={signOn} className="space-y-5" />,
     ...(user.is_admin
       ? {
-          server: (
+          updates: (
             <ServerCard
               user={user}
               update={update}
@@ -457,30 +404,17 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
               onUpdateAsking={setUpdateNow}
             />
           ),
-          speech: <SpeechModelsCard />,
           logs: <SystemLogsCard q={logsQ} onQuery={setLogsQ} />,
+          speech: <SpeechModelsCard />,
+          search: <SearchIndexCard />,
         }
       : {}),
   }
-  const cardsByKey = { appearance: <Appearance prefs={user.preferences} onPreferences={onPreferences} part="theme" />,
-      language: <Appearance prefs={user.preferences} onPreferences={onPreferences} part="lang" />,
-      fonts: <FontsCard />,
-      savedwords: <SavedWordsCard />,
-    ...cards }
 
-  // WHAT THE TYPED WORD DOES TO A SECTIONED PAGE, and it is not what it did to a
-  // grid. Narrowing a single scroll meant hiding cards; narrowing five screens
-  // means some sections have nothing left in them, and a rail offering a door to
-  // an empty room is worse than no rail. So a section whose cards all fail the
-  // query drops out of the rail entirely, and if the section you were on is one of
-  // them you are moved to the first that survived — because the alternative is
-  // standing in the empty room you were just told about.
   const prefs = user.preferences || {}
 
   // RESETTING A SECTION IS UNSENDING EVERY DECISION IN IT, so it asks first. The
-  // repo's rule is that a destructive act wears a confirm, and this one is exactly
-  // as destructive as it looks: a reader who spent an evening on their theme can
-  // undo the evening with one press.
+  // repo's rule is that a destructive act wears a confirm.
   //
   // IT SENDS EMPTY, NOT DEFAULTS. Every card reads its value as `p.x || <default>`
   // with the default written at the point of use, so clearing a key is what
@@ -488,45 +422,19 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
   // the card. Sending a table of defaults would be a second copy of all of them.
   const [resetting, setResetting] = useState(null)
   // AND IT WRITES — TO THE ROUTE THAT CAN CLEAR, WHICH THE ORDINARY PUT CANNOT.
-  //
-  // This called `onPreferences` and stopped: that is App's local `setUser`, so
-  // the press emptied the screen and kept nothing. Set How hard to Hard, press
-  // Reset section, reload, and Hard was back.
-  //
-  // ADDING THE ORDINARY PUT DID NOT FIX IT, and the reason is worth keeping. Its
-  // convention is that an empty value means "leave this alone" — `if in.SRDaily
-  // != nil && *in.SRDaily != 0`, and the same guard on every string and number —
-  // which is exactly what lets one card write its own field without clobbering
-  // another's, and exactly what makes it unable to clear. Sending "" for ten keys
-  // was a no-op for six of them and a 400 for the whole body because of the other
-  // four: `srSeen` is a float and `srPracticeCounts`, `srLadder` and `srSubmit`
-  // are bools, and none of them unmarshals from a string. So nothing was written,
-  // which is how a green suite and a working-looking button coexisted.
-  //
-  // The reset route DELETES the keys, and `loadPrefs` supplies each default on
-  // read — one home for every default, rather than a table of them here that
-  // would start lying the day one moved.
+  // The PUT's convention is that an empty value means "leave this alone", which is
+  // what lets one card write its own field without clobbering another's, and
+  // exactly what makes it unable to clear. The reset route DELETES the keys, and
+  // `loadPrefs` supplies each default on read.
   //
   // `'*'` IS EVERY SECTION AT ONCE — the ⋯ menu's row. One function rather than
   // two because the only difference between the two resets is which keys are
-  // named: the write, the local patch and the confirm are identical, and written
-  // twice the day one of them learns something the other would not.
+  // named.
   const resetSection = (id) => {
     const keys = id === ALL_SECTIONS ? resetKeysEverywhere() : (SECTION_PREFS[id] || [])
-    // THE LOCAL PATCH IS THE DEFAULT, NOT AN EMPTY STRING, AND THAT WAS A BUG THIS
-    // CONTROL MADE VISIBLE. `changedIn` counts a key as changed when its value
-    // differs from `PREF_DEFAULTS[k]` — and `''` differs from `"system"`, so
-    // clearing a key locally made it read as SET. The screen therefore went on
-    // offering the reset it had just performed, over a confirm reading "9
-    // preferences go back to their defaults" with nothing set, and the tab row's
-    // pill read "9 changed" for a section that was stock. It corrected itself on
-    // the next load, which is the shape of defect a reload hides: both `gone`
-    // assertions were written after a `goto` and passed straight over it.
-    //
-    // WHAT THE SERVER WILL HAND BACK IS THE ONLY RIGHT VALUE HERE. The route
-    // DELETES the keys and `loadPrefs` supplies each default on read, so the local
-    // state that agrees with the server is the default — `''` only for the keys
-    // that have none, where the zero value IS the default.
+    // THE LOCAL PATCH IS THE DEFAULT, NOT AN EMPTY STRING: `changedIn` counts a
+    // key that differs from its default, so `''` where the default is "system"
+    // would offer the reset just performed until the next load.
     const patch = {}
     for (const k of keys) patch[k] = k in PREF_DEFAULTS ? PREF_DEFAULTS[k] : ''
     onPreferences?.(patch)
@@ -534,136 +442,108 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
     setResetting(null)
   }
 
-  const matching = (key) => settingsMatches(key === 'language' ? 'appearance' : key, q)
-  // A SECTION ANSWERS TO ITS OWN NAME, with every card under it: the word on its tab is the first one a reader types.
-  const word = q.trim().toLowerCase()
-  const named = (id) => !!word && SETTINGS_SECTIONS.some(([s, label]) => s === id && t(label).toLowerCase().includes(word))
-  const liveSections = SETTINGS_SECTIONS.filter(([id]) =>
-    (SECTION_CARDS[id] || []).some((k) => cardsByKey[k] && (named(id) || matching(k))))
-  const current = liveSections.some(([id]) => id === section) ? section : (liveSections[0] || [])[0]
-  const shown = current ? (SECTION_CARDS[current] || []).filter((k) => cardsByKey[k] && (named(current) || matching(k))) : []
+  const liveSections = SETTINGS_SECTIONS.filter(([id]) => (SECTION_CARDS[id] || []).some((k) => cards[k]))
+  const current = liveSections.some(([id]) => id === section) ? section : liveSections[0][0]
+  const shown = (SECTION_CARDS[current] || []).filter((k) => cards[k])
+  const labelOf = (id) => t(SETTINGS_SECTIONS.find(([s]) => s === id)[1])
 
   // ── WHAT EACH SECTION PUTS ON THE PHONE'S INDEX ─────────────────────────────
   //
-  // The owner's ask, and the standing rule behind it: "use the space available,
-  // think like the user, whatever will be used more needs to be up front." The
-  // phone's Settings home was five doors and then most of a screen's height of
-  // nothing under them, so the handful of controls a reader actually opens
-  // Settings FOR sat one press behind an empty surface.
-  //
-  // PHONE ONLY, AND THE DESKTOP IS UNTOUCHED. A desk has the tab row and the
-  // section beside it in one view, so the same controls would be the same rows
-  // drawn twice on one screen — which is the "a row says a thing once" rule
-  // broken by a shortcut to something already visible.
-  //
-  // THE SECTION PAGE IS UNCHANGED TOO. These are shortcuts, not a move: every
-  // control here is still where it was, with everything around it that did not
-  // fit. A card that replaced the section would have cost the rows it cannot
-  // carry.
-  //
-  // EACH SLICE IS RENDERED BY THE COMPONENT THAT OWNS THE CONTROL, never by a
-  // copy of it here. That is the repo's "two things that look the same behave the
-  // same" — a second mode toggle written in this file would be right on the day
-  // it was written and quietly wrong from the first time the real one changed. So
-  // the four cards take a `compact` prop and answer with their own two or three
-  // rows; Server is the exception only because its verbs were already separate
-  // components and already wired to this screen's own prompts.
+  // The standing rule: "use the space available, think like the user, whatever
+  // will be used more needs to be up front." The library's tools lead the index
+  // as rows, and the two or three controls a reader opens a section FOR sit
+  // under its row, so they are not one press further away than the empty space.
+  // PHONE ONLY: a desk has the tab row and the section beside it in one view.
+  // Each slice is rendered by the component that owns the control, never by a
+  // copy of it here.
   const sectionActions = mobile ? {
-    theme: <Appearance prefs={prefs} onPreferences={onPreferences} compact />,
-    lang: <Appearance prefs={prefs} onPreferences={onPreferences} part="lang" compact />,
-    // THE SAME VERB THE DOCK CARRIES, through the same state, so the confirm a
-    // reader meets is the one they would have met from the dock. The version rides
-    // with it because it is the fact that press is about — "am I behind?" is the
-    // question, and a button with no version beside it cannot answer it.
+    library: (
+      <div className="settings-links">
+        {fixRows()}
+        {organiseRows()}
+      </div>
+    ),
+    reading: (
+      <div className="settings-links">
+        <LinkRow name="savedwords" icon={<IconReading />} label={t('settings.savedwords.title')} sub={t('settings.row.savedwords.sub')} onOpen={() => setSection('reading')} />
+      </div>
+    ),
+    look: (
+      <>
+        <Appearance prefs={prefs} onPreferences={onPreferences} compact />
+        <Appearance prefs={prefs} onPreferences={onPreferences} part="lang" compact />
+      </>
+    ),
+    // THE SAME VERB THE DOCK CARRIES. The version rides with it because it is the
+    // fact that press is about: "am I behind?"
     ...(user.is_admin ? {
-      server: (
+      updates: (
         <>
-          {/* `keepLabel`, as the Server section's own copy of this verb draws it: a
-              primary act keeps its words at every width. */}
           <div className="section-index-verbs">
-            <GhostButton icon={<IconUpdate />} keepLabel onClick={() => setUpdateNow(true)}>
+            <GhostButton icon={<IconUpdate />} keepLabel onClick={askUpdate}>
               {t('settings.updates.now.label')}
             </GhostButton>
           </div>
           <p className="microcopy">
             {t('settings.updates.version.now', { v: user?.version || t('settings.updates.version.dev') })}
           </p>
-          {/* THE LIBRARY GROUP'S TWO SHORTCUTS, the same component Metadata's index draws:
-              Scan the folders, and the findings waiting on Checks. */}
-          <ScanShortcuts />
         </>
       ),
     } : {}),
   } : {}
 
+  const results = searching ? (
+    <SearchResults
+      search={search}
+      q={q}
+      admin={!!user.is_admin}
+      sectionLabel={labelOf}
+      sectionIcon={(id) => SECTION_GLYPH[SETTINGS_SECTIONS.find(([s]) => s === id)[2]]}
+      onOpen={openFound}
+    />
+  ) : null
+
   return (
     <section className="space-y-6">
-      {/* NO PAGE HEADER AT ALL, on any width. It went from a phone first, for
-          being a sticky row restating the bar directly above it; the same was true
-          on a desk and took longer to see, because what survived there was a lone
-          word — "ADMIN" — floating over the tabs. The owner, looking at it: "there
-          is still a second header bar with 'admin'… Neither of which were in the
-          prototype."
-
-          THE PACK HAS NOTHING HERE: its desktop frame goes from the top bar
-          straight into the tab row (settings-restructured.dc.html:120-122), and
-          the shell's own breadcrumb already says Settings. A role is not a page
-          title, and the users list is where somebody looks up who is an admin. */}
-      {/* A PHONE DRAWS NO SHELL FIELD, so the filter brings its own box, on the index and on a
-          section alike, as the desk's field is on both. Not where the word goes to the system
-          logs, which have a box of their own. */}
-      {mobile && !logsHere && (
+      {/* A PHONE DRAWS NO SHELL FIELD, so the search brings its own box, on the index
+          and on a section alike, as the desk's field is on both. */}
+      {mobile && (
         <SearchField
           className="screen-top"
           aria-label={t('shell.search.aria.screen', { where: t('shell.search.where.settings') })}
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          onFocus={() => setBoxFocused(true)}
+          onBlur={() => setBoxFocused(false)}
         />
       )}
-      {/* SAY SO RATHER THAN GO BLANK. A page that empties under a typed word looks
-          like a page that broke, and the reader's next move is to reload rather than
-          to correct the word. */}
-      {liveSections.length === 0 && <p className="microcopy">{t('settings.search.none', { q })}</p>}
-      {liveSections.length > 0 && (
+      {mobile && boxFocused && !searching && <Concerns onPick={setQ} />}
+      {/* THE RESULTS STAND WHERE THE SECTION DID. On a desk the tabs stay, and
+          choosing one puts the word away; a phone shows the list alone. */}
+      {searching && mobile ? results : (
         <SectionRail
           sections={liveSections.map(([id, label, glyph]) => ({
             id,
             label: t(label),
             icon: SECTION_GLYPH[glyph],
-            // A COUNT OF PREFERENCES YOU HAVE SET, and it is never a warning — a
-            // reader who has configured six things has not got six problems, so
-            // `warn` stays off and the number wears the ordinary count colour.
+            // A COUNT OF PREFERENCES YOU HAVE SET, and it is never a warning.
             count: changedIn(prefs, id) || null,
             countWord: t('settings.rail.count.word'),
             info: t(sectionInfoKey(id)),
             pill: sectionPill(changedIn(prefs, id)),
-            // Drawn under the row on a phone's index and nowhere else — the rail
-            // ignores it on a desk, where the section itself is already on screen.
             actions: sectionActions[id] || null,
           }))}
           value={current}
-          // CONTROLLED ONLY WHERE THERE IS AN ADDRESS TO CONTROL IT WITH. Passing
-          // `!!routed` unconditionally pinned the rail shut on every mount that has
-          // no navigator — a test, a screen rendered on its own — because `false`
+          // CONTROLLED ONLY WHERE THERE IS AN ADDRESS TO CONTROL IT WITH: `false`
           // is a controlled value and `undefined` is the ask to keep your own.
-          // Nine suites' worth of the phone flow reported the index where a section
-          // should have been, which is exactly what a reader would have got.
           open={onSection ? !!routed : undefined}
-          onChange={setSection}
+          onChange={chooseSection}
           ariaLabel={t('settings.section.aria')}
           total={sectionPill(liveSections.reduce((a, [id]) => a + changedIn(prefs, id), 0))}
-          // ONE CONTROL ON THE TAB ROW NOW, NOT TWO. The pack puts the info dot and
-          // "Reset section" together at the right-hand end of the tab row
-          // (settings-restructured.dc.html:134-138), and the dot was there because
-          // nothing else named the section. The crumb names it now and carries the
-          // dot with the name, which is where a reader looks for it; a second dot at
-          // the far end of a tab row is a dot beside nothing.
-          //
-          // RESET STAYS, and only when there is something to reset. It is the one
-          // control on this row that DOES anything.
-          aside={current && {
+          // RESET, only when there is something to reset.
+          aside={current && !searching && {
             action: setIn(prefs, current) > 0 && (
-              <Tooltip label={t('settings.section.reset.tip', { section: t(liveSections.find(([id]) => id === current)[1]) })}>
+              <Tooltip label={t('settings.section.reset.tip', { section: labelOf(current) })}>
                 <GhostButton icon={<IconReset />} onClick={() => setResetting(current)}>
                   {t('settings.section.reset.label')}
                 </GhostButton>
@@ -671,20 +551,20 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
             ),
           }}
         >
-          <div className="space-y-6">
-            {shown.map((k) => <div key={k}>{cardsByKey[k]}</div>)}
-          </div>
+          {searching ? results : (
+            <div className="space-y-6">
+              {shown.map((k) => <div key={k} data-setting={k === 'lookups' ? undefined : k}>{cards[k]}</div>)}
+            </div>
+          )}
         </SectionRail>
       )}
       {/* REVERSIBLE IS LEFT OUT DELIBERATELY. Nothing is destroyed — the section
-          goes back to what a new account sees, and every choice can be made again
-          in the place it was made. Saying "cannot be undone" over that would put
-          the bin's words on a settings screen. */}
+          goes back to what a new account sees. */}
       <ConfirmDialog
         open={!!resetting}
         title={resetting === ALL_SECTIONS
           ? t('settings.reset.all.confirm.title')
-          : t('settings.section.reset.confirm.title', { section: resetting ? t(SETTINGS_SECTIONS.find(([id]) => id === resetting)[1]) : '' })}
+          : t('settings.section.reset.confirm.title', { section: resetting ? labelOf(resetting) : '' })}
         body={resetting === ALL_SECTIONS
           ? t('settings.reset.all.confirm.body', { count: changedEverywhere(prefs) })
           : t('settings.section.reset.confirm.body')}
@@ -699,8 +579,6 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
 }
 
 
-// The eye pair: whether a category is offered in the pickers. Not a delete —
-// nothing about a quote changes — so an eye rather than a bin.
 // UpdatesCard (admin only) — the version + update control. "Check for updates"
 // queries GitHub on demand (never automatically); if a newer release exists it
 // offers a one-click update when the Docker socket is mounted (pull + recreate
@@ -708,9 +586,7 @@ export default function Settings({ user, onPreferences, update, onUpdateInfo, se
 // Exported for `update-released.test.jsx`, which drives the card from the fields
 // /auth/me actually sends. Mounting the whole Settings screen to read one row
 // would make the case fail for a dozen reasons that are not this row.
-// ServerCard — the update control, admin only. It was one panel with Backup and
-// the release log beside it; both are gone, and the system logs are a card of
-// their own in the same section.
+// ServerCard — the update control, admin only.
 function ServerCard({ user, update, onUpdateInfo, updateAsking, onUpdateAsking }) {
   return (
     <Card>
@@ -1343,6 +1219,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
     <>
       <PrefRow
         label={t('settings.appearance.theme.title')}
+        rowProps={compact ? null : { 'data-setting': 'theme' }}
         {...mark('theme', t('settings.appearance.theme.title'))}
         control={
           <Toggle
@@ -1359,6 +1236,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
       />
       <PrefRow
         label={t('settings.appearance.group.material.title')}
+        rowProps={compact ? null : { 'data-setting': 'material' }}
         {...mark('materialSet', t('settings.appearance.group.material.title'))}
         control={
           <Select
@@ -1371,6 +1249,7 @@ function Appearance({ prefs, onPreferences, part = 'all', compact = false }) {
       />
       <PrefRow
         label={t('settings.appearance.colours.title')}
+        rowProps={compact ? null : { 'data-setting': 'colours' }}
         control={colourDoors()}
       >
         {/* THE ANSWER, WHICH THE FIRST CUT OF THIS CARD LEFT BEHIND. The doors

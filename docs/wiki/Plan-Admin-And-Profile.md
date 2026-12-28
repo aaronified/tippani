@@ -4,14 +4,13 @@ Source of truth: this wiki page.
 
 Not built. Tasks, one per ask:
 
-- [ ] Rename Settings › Server to Settings › Admin; keep `/settings/server` working as an alias.
-- [ ] Move the "Users on this server" card from Profile to Admin.
+- [ ] Move the "Users on this server" card from Profile to Server admin.
 - [ ] Show each user's SSO state on their row: linked or not (and the provider), how the account was made (password or SSO auto-create), and whether it has a password anyone knows.
 - [ ] Add "Unlink SSO" to a user's row in Admin.
 - [ ] Replace the command-line-only password reset with "Issue temporary password" on a user's row.
 - [ ] End every session and device made before a person's first own password, when they set it.
 - [ ] Tell the person when an admin resets their password (Pushover, if they have it set).
-- [ ] Keep SSO linking on Profile.
+- [ ] Keep SSO linking in Settings › Account.
 - [ ] Add an SSO setup card to Admin: issuer, client ID, client secret, button name, scopes, auto-create, link-by-username, the callback URL to copy, and a Test button.
 - [ ] Let a `TIPPANI_OIDC_*` variable still win over the card, shown as a locked "set by the environment" field.
 - [ ] Make the client secret write-only in the card: replaceable, never shown back.
@@ -23,8 +22,8 @@ Not built. Tasks, one per ask:
 - [ ] Keep an API key to its scope (the widget for now); it never reaches the rest of the API.
 - [ ] Show in Admin only how many API keys each account has: no names, no outputs.
 - [ ] The Devices card is back on the Server section (3.7.0), for every reader. When Admin is built it moves to Profile, with a monitoring-only list in Admin.
-- [ ] Keep Notifications on Profile only.
-- [ ] Move the Maintenance card (reindex, factory reset) from Profile to Admin.
+- [ ] Keep Notifications in Settings › Account only.
+- [ ] Move the Maintenance card (factory reset) to Server admin; rebuilding the search index is there already.
 - [ ] Reuse a cover, poster or portrait already on disk when the same image is needed again, instead of downloading or storing another copy.
 - [ ] When these ship, update the placement entry in Design-decisions ("Where the three live") to say they are built.
 

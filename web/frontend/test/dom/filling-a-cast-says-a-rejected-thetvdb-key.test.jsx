@@ -25,7 +25,7 @@ const { CastFills } = await import('../../src/cast.jsx')
 beforeAll(ensureBuiltins)
 afterEach(() => applyLocale('en'))
 
-const REJECTED = 'TheTVDB rejected the key — re-check it in Metadata › Sources.'
+const REJECTED = 'TheTVDB rejected the key — re-check it in Settings › Connections.'
 
 async function fill(locale = 'en') {
   applyLocale(locale)
@@ -37,7 +37,7 @@ const tmdbOnly = {
   ok: true,
   data: {
     candidates: [{ source: 'tmdb', source_id: '42', title: 'Lantern Street' }],
-    warning: "TheTVDB rejected the key, so these results are TMDB's. A free (user-supported) TheTVDB key also needs your subscriber PIN — add it in Metadata › Sources.",
+    warning: "TheTVDB rejected the key, so these results are TMDB's. A free (user-supported) TheTVDB key also needs your subscriber PIN — add it in Settings › Connections.",
   },
 }
 
@@ -51,7 +51,7 @@ it('says so when TMDB answers for the title', async () => {
 it('says so in the reader’s language', async () => {
   LOOKUP = tmdbOnly
   await fill('bn')
-  expect(await screen.findByText('TheTVDB চাবিটা নেয়নি — মেটাডেটা › সূত্র-এ আবার দেখে নিন।')).toBeTruthy()
+  expect(await screen.findByText('TheTVDB চাবিটা নেয়নি — সেটিংস › সংযোগ-এ আবার দেখে নিন।')).toBeTruthy()
 })
 
 it('says so when nothing answers for the title', async () => {

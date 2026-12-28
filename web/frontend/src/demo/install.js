@@ -10,6 +10,7 @@
 // show real-looking artwork without a cover route. See App.jsx (DEMO) for the
 // routing/banner side.
 
+import SETTINGS_WORDS from '../../../../internal/httpapi/settings_synonyms.json'
 const USER = {
   id: 1,
   username: 'reader',
@@ -944,6 +945,22 @@ const demoCommonJobs = () => DEMO_COMMON.map(({ mine, ...row }) => ({
   current: null,
 }))
 
+// The settings search, stood in for: the server ranks with FTS5, the demo only asks
+// that every word typed begin some word of the setting. The chips' sentences are
+// added to the settings they answer, in the order the server adds them.
+const CONCERNS = ['sync', 'text_size', 'car', 'password', 'backup', 'lookups', 'theme', 'bin']
+function settingsSearch(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  return Object.entries(SETTINGS_WORDS).filter(([id, v]) => {
+    if (!v.en) return false
+    const i = CONCERNS.indexOf(id)
+    const said = i < 0 ? '' : `${SETTINGS_WORDS.concerns.en[i]} ${SETTINGS_WORDS.concerns.bn[i]}`
+    const has = `${v.en} ${v.bn} ${said}`.toLowerCase().split(/\s+/)
+    return words.every((w) => has.some((h) => h.startsWith(w)))
+  }).map(([id]) => id)
+}
+
 // Exported for tests. It is a pure (method, path, params, body) function with
 // no fetch and no DOM, so the shim's shapes can be asserted directly — and the
 // shapes are the whole risk here: a demo answer that is close but not identical
@@ -995,6 +1012,7 @@ export function route(method, path, params, body) {
   const id = (p) => Number(path.slice(p.length))
   switch (true) {
     case path === '/auth/me': return [200, USER]
+    case path === '/settings/search': return [200, { results: settingsSearch(params.get('q') || '') }]
     case path === '/auth/status': return [200, { needs_onboarding: false }]
     // The words the interface is in. A static host has no data/Locales, so the
     // honest answer is the two languages that ship in the box and no added files

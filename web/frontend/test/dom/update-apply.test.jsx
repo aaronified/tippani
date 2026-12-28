@@ -95,7 +95,7 @@ afterEach(() => {
 // Drive the card to the point where the update has been started.
 async function startUpdate() {
   render(<Settings user={ADMIN} onPreferences={() => {}} update={CHECK} onUpdateInfo={() => {}} onStartTour={() => {}} />)
-  await openSettingsSection('Server')
+  await openSettingsSection('Updates & logs')
   const confirm = await screen.findByPlaceholderText('UPDATE')
   fireEvent.change(confirm, { target: { value: 'UPDATE' } })
   await act(async () => {

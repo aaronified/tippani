@@ -26,7 +26,7 @@ const resetTheme = async () => {
 
 it('a section reset shows on the controls at once and stays reset', async () => {
   await app.goto('/settings')
-  await app.press('Theme')
+  await app.press('Look & language')
 
   await app.press('Dark')
   await app.press('The light ground')
@@ -47,7 +47,7 @@ it('a section reset shows on the controls at once and stays reset', async () => 
   await app.press('The accent')
   await app.press('Slate')
   await app.goto('/settings')
-  await app.press('Theme')
+  await app.press('Look & language')
   expect(await app.chosen('Match system'), 'the old mode was saved back').toBe(true)
   await app.said('The light ground — Cream')
   await app.said('The accent — Slate: changed')

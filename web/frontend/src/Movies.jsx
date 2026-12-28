@@ -188,7 +188,7 @@ function MovieList({ onOpen, creditSeparators, dataNonce }) {
   const [exporting, setExporting] = useState(false)
   const [error, setError] = useState('')
   const [editWork, setEditWork] = useState(null)
-  const [coverSize] = useCoverSize('tippani:size:movies', 150) // set from Settings
+  const [coverSize] = useCoverSize('tippani:size:movies', 150) // kept on this device; no control on the web sets it
   const mobile = useIsMobileScreen()
 
   async function load() {

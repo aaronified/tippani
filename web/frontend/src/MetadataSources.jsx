@@ -673,7 +673,7 @@ export function MetadataSources({ user, onPreferences }) {
           the facts come from"; this is "what does one of those facts MEAN" — a
           lookup hands back "Gaiman & Pratchett" as one string and this decides
           whether that is one person or two. */}
-      <Card pad="" className="pref-group">
+      <Card pad="" className="pref-group" data-setting="credits">
         <CreditSeparators user={user} onPreferences={onPreferences} />
       </Card>
 
@@ -759,7 +759,8 @@ function CreditSeparators({ user, onPreferences }) {
   }
   return (
     <div>
-      <CardHead title={t('settings.credits.title')} info={t('settings.credits.info.body')} />
+      {/* A footnote to the sources list above it, so neither is counted (#162). */}
+      <CardHead title={t('settings.credits.title')} info={t('settings.credits.info.body')} numbered={false} />
       <p className="microcopy mb-2">{t('settings.credits.split.label')}</p>
       <div className="credit-chips flex flex-wrap items-center gap-2">
         {CREDIT_SEP_OPTIONS.map(([key, symbol, aria]) => (

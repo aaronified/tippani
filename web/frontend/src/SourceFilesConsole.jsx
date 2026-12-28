@@ -229,8 +229,8 @@ function WorkFiles({ w, acts, scan, onAdd, onPick, onOpen }) {
   )
 }
 
-// ScanShortcuts — the two shortcuts a phone's index draws for the library folders, on
-// Metadata > Source files and on Settings > Server: Scan (the same scan as the section's
+// ScanShortcuts — the two shortcuts for the library folders, on a phone's index of
+// Metadata > Source files and in Settings > Library tools: Scan (the same scan as the section's
 // own button, with its progress and any failure) and Found files (Checks, with how many
 // findings wait there). Nothing is drawn while no folder is set up.
 export function ScanShortcuts() {

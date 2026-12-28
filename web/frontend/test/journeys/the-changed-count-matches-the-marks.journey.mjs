@@ -29,7 +29,7 @@ it('the changed count is the number of marked settings', async () => {
 
   await app.press('Dark')
   await app.see('1 changed')
-  await app.said('Which one you see: changed')
+  await app.said('Light or dark: changed')
 
   await app.press('The accent')
   await app.said(/^Ochre$/)
@@ -60,7 +60,7 @@ it('the changed count is the number of marked settings', async () => {
 
 it('the release line and its two choices start with a capital', async () => {
   await app.goto('/settings')
-  await app.press('Server')
+  await app.press('Updates & logs')
   await app.press('Check for updates')
   await app.said(/^Release line$/)
   await app.said(/^Stable$/)

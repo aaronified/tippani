@@ -2,7 +2,7 @@
 
 Source of truth: this wiki page.
 
-903 architecture decision records, each its own page, grouped by what they are about rather than by when they happened. This index replaces the single decision log that held them all (see [ADR-0904](ADR-0904-Decisions-Are-Records-One-Page-Each.md)). Add a decision as a new `ADR-NNNN-Title.md` page and one line here: never edit the history of an old one, reverse it in a new one and say so.
+904 architecture decision records, each its own page, grouped by what they are about rather than by when they happened. This index replaces the single decision log that held them all (see [ADR-0904](ADR-0904-Decisions-Are-Records-One-Page-Each.md)). Add a decision as a new `ADR-NNNN-Title.md` page and one line here: never edit the history of an old one, reverse it in a new one and say so.
 
 ## How to read an ADR
 
@@ -1192,5 +1192,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0991](ADR-0991-An-Admins-Signed-In-Client-Can-Read-The-Supplier-Keys-So-The-App-Can-Look-Things-Up-Itself.md): An admin's signed-in client can read the supplier keys, so the app can look things up itself
 - [ADR-0992](ADR-0992-One-Template-Per-Kind-Of-Field-And-Every-Date-Is-Typed-Into-The-Same-One.md): One template per kind of field, and every date is typed into the same one
 - [ADR-0993](ADR-0993-A-Date-Is-Picked-On-Wheels-And-A-Work-Keeps-Its-Month-And-Day.md): A date is picked on wheels, and a work keeps its month and day beside its year
+- [ADR-0994](ADR-0994-Settings-Is-Grouped-By-What-A-Reader-Comes-About-And-Searched-On-The-Server-In-Both-Languages.md): Settings is grouped by what a reader comes about, and searched on the server in both languages
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

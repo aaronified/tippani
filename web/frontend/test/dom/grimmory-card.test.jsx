@@ -56,7 +56,8 @@ vi.mock('../../src/api.js', async (orig) => ({
 }))
 
 const { GrimmoryCard } = await import('../../src/grimmoryCard.jsx')
-const { default: Settings, SECTION_CARDS, SETTINGS_CARDS, sectionOfCard, settingsMatches } = await import('../../src/Settings.jsx')
+const { default: Settings, SECTION_CARDS, SETTINGS_CARDS, sectionOfCard } = await import('../../src/Settings.jsx')
+const { entriesFor } = await import('../../src/settingsFind.jsx')
 
 const connected = (extra = {}) => ({
   connected: true, offline: false, address: 'https://grimmory.example.com', username: 'aro', libraries: ['lib1'],
@@ -273,16 +274,17 @@ describe('the Grimmory card', () => {
 })
 
 describe('the Grimmory card on Settings', () => {
-  it('is registered, on the Server section, and found by its own words', () => {
+  it('is registered, on the Connections section, and found by its own words', () => {
     expect(SETTINGS_CARDS).toContain('grimmory')
-    expect(sectionOfCard('grimmory')).toBe('server')
-    expect(SECTION_CARDS.server).toContain('grimmory')
-    expect(settingsMatches('grimmory', 'grimmory')).toBe(true)
-    expect(settingsMatches('grimmory', 'zebra')).toBe(false)
+    expect(sectionOfCard('grimmory')).toBe('connections')
+    expect(SECTION_CARDS.connections).toContain('grimmory')
+    // The words are the server's to match (settings_search_test.go); what is this
+    // app's is where the id it answers with leads.
+    expect(entriesFor(['grimmory'], false).map((e) => [e.key, e.section])).toEqual([['grimmory', 'connections']])
   })
 
   it('is drawn for a reader who is not an admin', async () => {
-    render(<Settings user={{ username: 'a', is_admin: false, preferences: {} }} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} section="server" />)
+    render(<Settings user={{ username: 'a', is_admin: false, preferences: {} }} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} section="connections" />)
     // Both connection cards say "Not connected" here, so it is the Grimmory card's own title that proves it is drawn.
     expect(await screen.findByText('Grimmory')).toBeTruthy()
   })

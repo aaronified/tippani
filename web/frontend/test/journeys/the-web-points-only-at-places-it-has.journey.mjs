@@ -69,7 +69,7 @@ it('closing a running check names no jobs page', async () => {
   // The toast, whole: it fades by itself, so words waited to be gone from it would be gone either way.
   await app.said('Still running')
   // The server refuses a rebuild under a running job, and its own sentence sends the reader to a jobs page.
-  await app.goto('/profile')
+  await app.goto('/settings/admin')
   await app.press('Rebuild')
   await app.see('A job is running. Try this again when it has finished.')
   await app.gone('Settings → Jobs')

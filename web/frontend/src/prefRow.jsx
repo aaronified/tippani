@@ -98,7 +98,7 @@ export function PrefRow({ label, sub = null, said = null, info = null, infoTitle
 // was "4 ·" on a screen with three other groups and "5 ·" on another, and six
 // groups carried no number at all.
 //
-// `numbered={false}` keeps a head out of the count: Metadata › Sources is one long
+// `numbered={false}` keeps a head out of the count: Settings › Connections is one long
 // list and a footnote to it, and "1 ·" over the list read as a stray figure (#162).
 //
 // `aside` is a fact at the far end (which material set is on, how many groups

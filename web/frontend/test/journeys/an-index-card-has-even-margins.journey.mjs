@@ -15,7 +15,7 @@
 // on a card holding a row that scrolls sideways — a row of chips there runs under
 // a fade on purpose, so its right edge is the card's border by design.
 //
-// THE SETTINGS CARD HERE IS THE UPDATE CARD, ALONE. The System logs card sits in
+// THE SETTINGS CARD HERE IS THE UPDATE CARD, ALONE. The Server log card sits in
 // the same section, but its log lines are a scrolling list that paints well past
 // its own box, so "the lowest painted thing" is a line far below the card and
 // the measure says nothing about the card's edge. The Theme section draws no
@@ -72,7 +72,7 @@ async function insets(names) {
 }
 
 it('every section card on the phone index has even margins', async () => {
-  for (const [where, names] of [['/metadata', ['Works', 'People', 'Characters', 'Sources']], ['/settings', ['Theme', 'Language and font', 'Server']]]) {
+  for (const [where, names] of [['/metadata', ['Works', 'People', 'Characters']], ['/settings', ['Library tools', 'Look & language', 'Updates & logs']]]) {
     await app.goto(where)
     await app.see(names[0])
     for (const c of await insets(names)) {
@@ -87,10 +87,10 @@ it('every section card on the phone index has even margins', async () => {
 })
 
 it('every card in a Settings section has even margins, a card ending on a control too', async () => {
-  await app.goto('/settings/server')
+  await app.goto('/settings/updates')
   await app.see('Updates')
   for (const c of await insets(['Updates'])) {
-    expect(c.missing, `${c.name} is not on Server`).toBeFalsy()
+    expect(c.missing, `${c.name} is not on Updates & logs`).toBeFalsy()
     expect(Math.abs(c.top - c.left), `Server ${c.name}: top ${c.top.toFixed(1)} against left ${c.left.toFixed(1)}`).toBeLessThanOrEqual(3)
     expect(Math.abs(c.bottom - c.left), `Server ${c.name}: bottom ${c.bottom.toFixed(1)} against left ${c.left.toFixed(1)}`).toBeLessThanOrEqual(3)
   }

@@ -43,7 +43,7 @@ const app = openApp()
 
 it('a reader puts every section back from the screen menu', async () => {
   await app.goto('/settings')
-  await app.press('Theme')
+  await app.press('Look & language')
 
   // Something set, in a section, so there is a configuration to undo.
   await app.press('The light ground')
@@ -74,7 +74,7 @@ it('a reader puts every section back from the screen menu', async () => {
   // Not the state the press left behind — a fresh navigation, asking the server
   // what it actually kept.
   await app.goto('/settings')
-  await app.press('Theme')
+  await app.press('Look & language')
   await app.press('The light ground')
   expect(await app.chosen('Cream'), 'the shipped ground should be back').toBe(true)
   expect(await app.chosen('Sepia'), 'the reset did not reach the server').toBe(false)

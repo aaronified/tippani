@@ -72,7 +72,7 @@ it('no screen slides sideways', async () => {
   await dials(175)
 
   await app.goto('/settings/theme')
-  await app.see('Which one you see')
+  await app.see('Light or dark')
   expect(await app.sideways(), 'the theme screen slides').toBe(0)
 
   // A title of long words, which no book in the library has.

@@ -46,9 +46,9 @@ it('a reader changes the theme from the phone settings home, without opening a s
   await app.goto('/settings')
 
   // The doors are all still there — the cards are a shortcut, not a replacement.
-  await app.see('Theme')
-  await app.see('Language and font')
-  await app.see('Server')
+  await app.see('Look & language')
+  await app.see('Connections')
+  await app.see('Account')
 
   // AND THE CONTROL IS ON THE INDEX, with nothing pressed to reveal it. This is
   // the whole of what changed: before, reaching this toggle meant pressing Theme.
@@ -61,8 +61,8 @@ it('a reader changes the theme from the phone settings home, without opening a s
   // press would have walked into Theme instead, and the assertion above could
   // still have passed — the section draws the same toggle. The other doors
   // being on screen is what says we did not go anywhere.
-  await app.see('Language and font')
-  await app.see('Server')
+  await app.see('Connections')
+  await app.see('Account')
 
   // AND THE COLOURS OPEN, WHICH THEY DID NOT. The first cut of this card drew the
   // three colour doors and left the panel they open behind on the section page —
@@ -77,7 +77,7 @@ it('a reader changes the theme from the phone settings home, without opening a s
   // THE SECTION AGREES. One preference, one writer: the card and the section page
   // draw the same control through the same save, so the section is where a reader
   // would notice if they had drifted apart.
-  await app.press('Theme')
+  await app.press('Look & language')
   expect(await app.chosen('Dark'), 'the section disagrees with the card that set it').toBe(true)
 
   // Not the state the presses left behind — a fresh navigation, asking the server.

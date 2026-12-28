@@ -55,7 +55,8 @@ vi.mock('../../src/api.js', async (orig) => ({
 }))
 
 const { SpeechModelsCard } = await import('../../src/speechModelsCard.jsx')
-const { default: Settings, SECTION_CARDS, SETTINGS_CARDS, sectionOfCard, settingsMatches } = await import('../../src/Settings.jsx')
+const { default: Settings, SECTION_CARDS, SETTINGS_CARDS, sectionOfCard } = await import('../../src/Settings.jsx')
+const { entriesFor } = await import('../../src/settingsFind.jsx')
 
 const sent = (method, pathPart) => CALLS.filter((c) => c.method === method && c.path.includes(pathPart))
 const rowOf = (name) => screen.getByRole('listitem', { name })
@@ -215,15 +216,16 @@ describe('the speech models card', () => {
 
 describe('the speech models card on Settings', () => {
   const settings = (is_admin) => render(
-    <Settings user={{ username: 'a', is_admin, preferences: {} }} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} section="server" />,
+    <Settings user={{ username: 'a', is_admin, preferences: {} }} onPreferences={() => {}} update={null} onUpdateInfo={() => {}} section="admin" />,
   )
 
-  it('is registered on the Server section and found by its own words', () => {
+  it('is registered on the Server admin section and found by its own words', () => {
     expect(SETTINGS_CARDS).toContain('speech')
-    expect(sectionOfCard('speech')).toBe('server')
-    expect(SECTION_CARDS.server).toContain('speech')
-    expect(settingsMatches('speech', 'speech')).toBe(true)
-    expect(settingsMatches('speech', 'zebra')).toBe(false)
+    expect(sectionOfCard('speech')).toBe('admin')
+    expect(SECTION_CARDS.admin).toContain('speech')
+    // The words are the server's to match (settings_search_test.go); what is this
+    // app's is where the id it answers with leads.
+    expect(entriesFor(['speech'], true).map((e) => [e.key, e.section])).toEqual([['speech', 'admin']])
   })
 
   it('is drawn for an admin', async () => {
@@ -233,7 +235,7 @@ describe('the speech models card on Settings', () => {
 
   it('is not drawn, and not even asked for, when the reader is not an admin', async () => {
     settings(false)
-    expect(await screen.findByText('Not connected')).toBeTruthy() // the page is up: Audiobookshelf is every reader's
+    expect(await screen.findByText('Missing details')).toBeTruthy() // the page is up: the library's tools are every reader's
     expect(screen.queryByText('Speech models')).toBeNull()
     expect(sent('GET', '/models/speech').length).toBe(0)
   })

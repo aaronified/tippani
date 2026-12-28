@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Settings is grouped by what you come about.** Library tools lead, then Reading, Look &
+  language, Connections and Account, and for an admin Updates & logs and Server admin. The
+  lookups that were Metadata › Sources are under Connections, and your profile is the Account
+  section. Old addresses and bookmarks still arrive. The top bar searches settings on every
+  section, so the server log is filtered from a keyword box on its own card.
+
+### Added
+
+- **Search Settings by the problem, in English or Bengali.** "Wallpaper", "কিন্ডল" or "Not
+  syncing" each lead to the setting that answers, whichever language the screen is in, and
+  pressing a result takes you to it.
+
 ## [3.25.0] - 2026-12-27
 
 ### Fixed

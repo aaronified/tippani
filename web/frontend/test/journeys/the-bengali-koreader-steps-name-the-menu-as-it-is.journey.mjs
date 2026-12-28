@@ -19,7 +19,7 @@ const app = openApp()
 it('the Bengali steps name the KOReader menu entries in the words on the device', async () => {
   await app.setup('PUT', '/auth/me/preferences', { locale: 'bn' })
   await app.goto('/settings')
-  await app.press('সার্ভার')
+  await app.press('সংযোগ')
   await app.see('তারপর Tippani, তারপর Pair with Tippani')
   await app.see('তারপর Tippani, তারপর Test connection')
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])

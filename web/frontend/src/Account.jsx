@@ -4,21 +4,20 @@ import { Card, ErrorText, Field, GhostButton, IconKey, IconLogout, IconSwitchUse
 import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, signInProblemKey, signOnLinkedHere, signOnProblemHere } from './secret.js'
 import { t, tNodes } from './i18n.js'
 import { UserAvatar } from './avatar.jsx'
+import { CardHead } from './prefRow.jsx'
 
 // The display name's ceiling. Not a security bound — just the width the greeting
 // can lay out without wrapping into two lines.
 const NAME_MAX = 40
 
-// Account.jsx — the ONE chip-reached account surface: Profile. On desktop it
-// renders inside a pop-up (see AccountOverlay in App.jsx); on mobile it fills a
-// page. It is a plain content component; the overlay owns the framing + close.
+// Account.jsx — the account cards (Profile), which Settings draws as its Account
+// section. The avatar chip opens that section.
 //
 // 1.4.1 collapsed a menu into this screen. The avatar chip used to open a
 // dropdown offering Profile, User management (admins) and Log out, and the
 // drawer repeated the same three rows — so "my account" was a menu of screens
-// rather than a screen. The chip now opens Profile directly and everything that
-// menu offered is a section here: switching accounts and logging out. One tap
-// instead of two, and one place to look.
+// rather than a screen. Everything that menu offered is a card here: switching
+// accounts and logging out. One place to look.
 
 function FieldLabel({ children }) {
   return <MonoLabel className="mb-1.5 block">{children}</MonoLabel>
@@ -251,7 +250,9 @@ function SwitchAccount({ me }) {
 // MaintenanceCard (admin only) — the search-index rebuild, the fix for "search
 // failed / internal error" from a corrupt full-text index. Non-destructive. The
 // factory reset that used to sit beside it is cut from the web app (ADR-0945).
-function MaintenanceCard() {
+// SearchIndexCard — rebuilding what search reads, for everyone on the server
+// (Settings, Server admin).
+export function SearchIndexCard() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const errRef = useRef(null)
@@ -274,44 +275,38 @@ function MaintenanceCard() {
   }
 
   return (
-    <Card pad="p-5">
-      <FieldLabel>{t('account.maintenance.label')}</FieldLabel>
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
-            <p className="text-sm font-semibold">{t('account.reindex.title')}</p>
-            <InfoDot
-              title={t('account.reindex.info.title')}
-              text={t('account.reindex.info.body')}
-            />
-          </div>
-          <GhostButton disabled={busy} onClick={reindex}>
-            {busy ? t('account.reindex.busy') : t('account.reindex.action')}
-          </GhostButton>
-        </div>
-
-        {err && <div ref={errRef}><ErrorText>{err}</ErrorText></div>}
-      </div>
-    </Card>
+    <section className="hand-card pref-group" aria-label={t('account.reindex.title')}>
+      <CardHead title={t('account.reindex.title')} info={t('account.reindex.info.body')}>
+        <GhostButton disabled={busy} onClick={reindex}>
+          {busy ? t('account.reindex.busy') : t('account.reindex.action')}
+        </GhostButton>
+      </CardHead>
+      <p className="pref-group-sub">{t('account.reindex.sub')}</p>
+      {err && <div ref={errRef}><ErrorText>{err}</ErrorText></div>}
+    </section>
   )
 }
 
 // Profile — everything about "you on this server", in the order you would ask
 // it: who you are, then which account you are in, then your password, then (for
 // an admin) everyone else's accounts and the recovery tools.
-export function Profile({ user, onUser, logout }) {
-  // Read as the page first draws: the shell rewrites the address without its query straight after.
-  const [signOnRefusal] = useState(signOnProblemHere)
-  const [justLinked] = useState(signOnLinkedHere)
+// `signOn` IS THE SHELL'S NOTE OF WHAT THE ADDRESS SAID WHEN THE APP OPENED, held
+// in a ref: the shell rewrites the address without its query, and this page can
+// arrive after that. It is read once and then put away, so coming back to the
+// page does not say it again. Rendered without one, the page reads the address.
+export function Profile({ user, onUser, logout, signOn = null, className = 'screen-top space-y-5' }) {
+  const [said] = useState(() => signOn?.current || { refusal: signOnProblemHere(), linked: signOnLinkedHere() })
+  useEffect(() => () => { if (signOn) signOn.current = { refusal: null, linked: false } }, [signOn])
+  const { refusal: signOnRefusal, linked: justLinked } = said
   return (
-    <div className="screen-top space-y-5">
+    <div className={className}>
       {signOnRefusal && <Card pad="p-5"><ErrorText>{t(signOnRefusal.key, signOnRefusal.vars)}</ErrorText></Card>}
       {justLinked && user?.oidc_linked && user?.oidc && (
         <Card pad="p-5"><p role="status" className="text-sm">{t('account.sso.linked', { name: user.oidc.name })}</p></Card>
       )}
-      <Card pad="p-5"><NameForm user={user} onUser={onUser} /></Card>
+      <Card pad="p-5" data-setting="name"><NameForm user={user} onUser={onUser} /></Card>
       {/* Session: switching accounts and logging out. */}
-      <Card pad="p-5">
+      <Card pad="p-5" data-setting="logout">
         <div className="space-y-4">
           <SwitchAccount me={user} />
           <hr style={{ border: 'none', borderTop: '1px dashed var(--line)' }} />
@@ -331,8 +326,7 @@ export function Profile({ user, onUser, logout }) {
           </div>
         </div>
       </Card>
-      <Card pad="p-5"><PasswordForm /></Card>
-      {user?.is_admin && <MaintenanceCard />}
+      <Card pad="p-5" data-setting="password"><PasswordForm /></Card>
     </div>
   )
 }

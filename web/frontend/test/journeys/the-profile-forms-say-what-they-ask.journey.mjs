@@ -52,7 +52,7 @@ it('the form for another account says who you are, and nags only once you type',
 })
 
 it('a rebuilt search index is said in a pop-up that goes', async () => {
-  await app.goto('/profile')
+  await app.goto('/settings/admin')
   await app.press('Rebuild')
   await app.see('Search index rebuilt')
   await app.gone('Search index rebuilt', { timeout: 20000 })

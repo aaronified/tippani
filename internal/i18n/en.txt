@@ -43,7 +43,7 @@ _name = English
 # ===========================================================================
 
 
-settings.language.title = Language
+settings.language.title = App language
 # THE NUMBER ON A SECTION, and the one word for when there is no number. The pack
 # prints "3 changed", and nothing at all where nothing differs — see sectionPill.
 # SET rather than about values that differ, because a default is written at the
@@ -61,17 +61,44 @@ settings.reset.all.confirm.title = Reset every section?
 settings.reset.all.confirm.body.one = One preference goes back to its default. Nothing in your library changes.
 settings.reset.all.confirm.body.other = {count} settings return to their defaults, across all of Settings. Your library is not changed.
 settings.reset.all.confirm.verb = Reset them all
-settings.section.theme.info.body = Light or dark, the colours, the surface materials and the accent.
-settings.section.lang.info.body = The interface language, the fonts, and the words you saved.
-settings.section.review.info.body = What the daily quiz draws from, how many cards, how hard, and how the schedule moves.
-settings.section.sections.info.body = Which parts of the app you use, and their order in the navigation.
-settings.section.server.info.body = Your Audiobookshelf, Grimmory and KOReader connections. For an admin, also updates, speech models and logs.
-settings.section.jobs.info.body = What is running, what is waiting its turn, and what finished in the last 30 days, each with its log. An admin also sees every reader's jobs and the app's own logs.
 
 settings.section.aria = Which settings to change
-settings.section.theme.label = Theme
-settings.section.lang.label = Language and font
-settings.section.server.label = Server
+settings.section.library.info.body = Fix what is missing or doubled, and keep your people and source files in order.
+settings.section.reading.info.body = The words you kept while reading.
+settings.section.look.info.body = The interface language, light or dark, the material and colours, and fonts.
+settings.section.connections.info.body = Audiobookshelf, Grimmory, KOReader, and who is asked for book and film details.
+settings.section.account.info.body = Your name, your password, and signing in and out.
+settings.section.updates.info.body = The version this server runs, updates, and its log. Admin only.
+settings.section.admin.info.body = Speech models and the search index, for everyone on this server. Admin only.
+settings.section.library.label = Library tools
+settings.section.reading.label = Reading
+settings.section.look.label = Look & language
+settings.section.connections.label = Connections
+settings.section.account.label = Account
+settings.section.updates.label = Updates & logs
+settings.section.admin.label = Server admin
+settings.group.fix.title = Fix
+settings.group.organise.title = Organise
+settings.group.language.title = Language
+settings.group.colours.title = Colours and materials
+settings.group.lookups.title = Book and film lookups
+settings.row.missing.label = Missing details
+settings.row.missing.sub = Covers, dates, cast
+settings.row.duplicates.label = Duplicates
+settings.row.duplicates.sub = Works saved twice
+settings.row.checks.sub = Stray marks, corrections, times, series
+settings.row.people.label = People and characters
+settings.row.files.sub = Ebooks and subtitles behind your quotes
+settings.row.savedwords.sub = Words you kept while reading
+settings.find.start = Or start from the problem:
+settings.find.results.aria = Settings found
+settings.find.failed = The search did not work.
+settings.concern.sync.label = Not syncing
+settings.concern.password.label = Password
+settings.concern.fetch.label = Details won't fetch
+settings.concern.dark.label = Dark mode
+account.reindex.sub = If a quote is missing from search
+settings.speech.downloading = That model is being downloaded. Wait for it to finish.
 # The information dot beside that row.
 settings.language.info.title = Language
 settings.language.info.body = English and Bengali are built in. To add another, copy data/Locales/_TEMPLATE.txt to a file like fr.txt and translate it — it appears here without a rebuild.
@@ -1016,7 +1043,6 @@ shell.account.chip.tip = Your profile
 shell.account.chip.aria = Profile — {name}
 # The profile screen's own name. It is a route rather than a nav tab, so it has
 # no strip entry — the avatar is its door.
-nav.tab.profile.label = Profile
 
 # --- the ☰ drawer.
 shell.drawer.open.tip = Open the navigation menu
@@ -1063,8 +1089,6 @@ shell.search.where.characters = characters in this library
 shell.search.where.characters.short = characters
 shell.search.where.people = people in this library
 shell.search.where.people.short = people
-# The system logs card in Settings › Jobs takes the bar while that section is open.
-shell.search.where.logs = system logs
 shell.search.aria.screen = Search {where}
 shell.search.aria.all = Search everything
 shell.search.global.aria = Search everything
@@ -1120,10 +1144,10 @@ vocab.textorder.quote-only.label = quotation only
 
 
 # --- Appearance.
-settings.search.none = Nothing in Settings matches “{q}”.
-settings.appearance.group.material.title = What it is made of
+settings.search.none = Nothing matches “{q}”. Try one plain word.
+settings.appearance.group.material.title = Material
 
-settings.appearance.theme.title = Which one you see
+settings.appearance.theme.title = Light or dark
 settings.appearance.theme.light.label = Light
 settings.appearance.theme.dark.label = Dark
 settings.appearance.match.label = Match system
@@ -2101,7 +2125,7 @@ common.work.resync.info.body = Replaces the whole record from this source — po
 common.work.resync.toast = re-synced from source
 
 # THE INFO DOT ON EACH BOOK FIELD.
-book.field.author.info = Several authors can share one line; the separators in Metadata › Sources decide where it splits into people.
+book.field.author.info = Several authors can share one line; the separators in Settings › Connections decide where it splits into people.
 book.field.translator.info = Who translated it. They get a page like an author, and appear on this book's page — but not in the Library or on quotes.
 book.field.editor.info = Who compiled or edited it — often the main credit for an anthology. Uses the same separators as the author line.
 book.field.series.info = The series this book belongs to. The Library can group by it and sorts by the number beside it.
@@ -2267,7 +2291,7 @@ capture.lookup.empty = no matches found
 capture.lookup.edition.none.label = no edition details
 # ⚠ NAMES A SUPPLIER AND A SETTING. A game still searches WITHOUT a key — this
 # says what you are getting rather than that the lookup is off.
-capture.lookup.nokey.game = No IGDB key — searching Wikidata instead, which rarely has covers. Add a Twitch client id and secret in Metadata › Sources for full records; “Add manually” always works.
+capture.lookup.nokey.game = No IGDB key — searching Wikidata instead, which rarely has covers. Add a Twitch client id and secret in Settings › Connections for full records; “Add manually” always works.
 capture.lookup.nokey.film = no movie-lookup key configured — “Add manually” below always works.
 # The two doors to hand entry: a real button once the lookup has let you down,
 # and a link that is always there.
@@ -2320,31 +2344,31 @@ error.lookup.retry = lookup failed — try again in a moment
 error.lookup.book = book lookup failed
 error.lookup.movie = movie lookup failed
 error.lookup.game = game lookup failed
-error.lookup.quota = Google Books' shared quota is used up — add a free key in Metadata › Sources
-error.lookup.books-quota = Google Books' free shared quota is used up for today, and Open Library had no match. Add your own free Google Books API key in Metadata › Sources — it's instant and gives you a private quota.
-error.lookup.books-key = Your Google Books API key was rejected or is out of quota, and Open Library had no match. Check the key in Metadata › Sources.
+error.lookup.quota = Google Books' shared quota is used up — add a free key in Settings › Connections
+error.lookup.books-quota = Google Books' free shared quota is used up for today, and Open Library had no match. Add your own free Google Books API key in Settings › Connections — it's instant and gives you a private quota.
+error.lookup.books-key = Your Google Books API key was rejected or is out of quota, and Open Library had no match. Check the key in Settings › Connections.
 error.lookup.show = show lookup failed
 error.lookup.tmdb = TMDB lookup failed
 error.lookup.tvdb = TheTVDB lookup failed
 error.lookup.igdb = IGDB lookup failed
 error.lookup.wikidata-record = that Wikidata record could not be read
 error.lookup.igdb-id = that IGDB id did not resolve to a game
-error.lookup.tmdb-rejected.token = TMDB rejected the key. A v4 token starts with 'ey' — paste the v3 API key (not the account username) in Metadata › Sources, or re-check the token.
-error.lookup.tmdb-rejected = TMDB rejected the key — re-check it in Metadata › Sources
-error.lookup.tmdb-rejected.stop = TMDB rejected the key — re-check it in Metadata › Sources.
-error.lookup.tvdb-rejected = TheTVDB rejected the key — re-check it in Metadata › Sources
-error.lookup.tvdb-rejected.stop = TheTVDB rejected the key — re-check it in Metadata › Sources.
-error.lookup.tvdb-warning = TheTVDB rejected the key, so these results are TMDB's. A free (user-supported) TheTVDB key also needs your subscriber PIN — add it in Metadata › Sources.
-error.lookup.igdb-rejected.twitch = IGDB rejected the credentials. Twitch answers a wrong client id OR secret the same way, so re-check both in Metadata › Sources.
-error.lookup.igdb-rejected = IGDB rejected the credentials — re-check BOTH the client id and the secret in Metadata › Sources
-error.lookup.no-movie-source = No film/show source is configured — add a TheTVDB key (the default) or a TMDB key in Metadata › Sources
-error.lookup.no-tmdb-key = TMDB API key not configured (add one in Metadata › Sources)
-error.lookup.no-tvdb-key = TheTVDB API key not configured (save a key in Metadata › Sources)
+error.lookup.tmdb-rejected.token = TMDB rejected the key. A v4 token starts with 'ey' — paste the v3 API key (not the account username) in Settings › Connections, or re-check the token.
+error.lookup.tmdb-rejected = TMDB rejected the key — re-check it in Settings › Connections
+error.lookup.tmdb-rejected.stop = TMDB rejected the key — re-check it in Settings › Connections.
+error.lookup.tvdb-rejected = TheTVDB rejected the key — re-check it in Settings › Connections
+error.lookup.tvdb-rejected.stop = TheTVDB rejected the key — re-check it in Settings › Connections.
+error.lookup.tvdb-warning = TheTVDB rejected the key, so these results are TMDB's. A free (user-supported) TheTVDB key also needs your subscriber PIN — add it in Settings › Connections.
+error.lookup.igdb-rejected.twitch = IGDB rejected the credentials. Twitch answers a wrong client id OR secret the same way, so re-check both in Settings › Connections.
+error.lookup.igdb-rejected = IGDB rejected the credentials — re-check BOTH the client id and the secret in Settings › Connections
+error.lookup.no-movie-source = No film/show source is configured — add a TheTVDB key (the default) or a TMDB key in Settings › Connections
+error.lookup.no-tmdb-key = TMDB API key not configured (add one in Settings › Connections)
+error.lookup.no-tvdb-key = TheTVDB API key not configured (save a key in Settings › Connections)
 error.lookup.no-tvdb-key.cast = no TheTVDB key configured
 error.lookup.no-tvdb-id = this title has no TheTVDB id — set one, or use Look up to match it first
-error.lookup.no-igdb-key = IGDB needs a Twitch client id AND secret (add both in Metadata › Sources)
-error.lookup.company-links = company links come from IGDB — add the IGDB client id and secret in Metadata › Sources first
-error.lookup.people-links = these links come from TMDB — add a TMDB key in Metadata › Sources first
+error.lookup.no-igdb-key = IGDB needs a Twitch client id AND secret (add both in Settings › Connections)
+error.lookup.company-links = company links come from IGDB — add the IGDB client id and secret in Settings › Connections first
+error.lookup.people-links = these links come from TMDB — add a TMDB key in Settings › Connections first
 error.add.book = could not add book
 error.add.title = could not add title
 error.enrich.title = could not enrich that title
@@ -2804,8 +2828,8 @@ reverify.skipped.person.one = {name} had nothing saved, so was not checked.
 reverify.skipped.person.other = {n} people had nothing saved, so they were not checked.
 reverify.unmatched.person.one = No confident match was found for {name}, so it was not checked.
 reverify.unmatched.person.other = No confident match was found for {n} people, so they were not checked.
-reverify.no-source.person.one = {name} was not checked: no source is set up for this kind. {source} needs its key in Metadata › Sources.
-reverify.no-source.person.other = {n} people were not checked: no source is set up for their kind. {source} needs its key in Metadata › Sources.
+reverify.no-source.person.one = {name} was not checked: no source is set up for this kind. {source} needs its key in Settings › Connections.
+reverify.no-source.person.other = {n} people were not checked: no source is set up for their kind. {source} needs its key in Settings › Connections.
 reverify.skipped.reason.one = {name} was not checked: {reason}
 reverify.skipped.reason.other = {n} were not checked: {reason}
 reverify.failed.reason.one = {name} could not be checked: {reason}
@@ -2844,17 +2868,17 @@ reverify.flash.other = re-verify: {n} items updated
 reverify.flash.failed = {n} failed
 reverify.flash.skipped.one = {n} image skipped
 reverify.flash.skipped.other = {n} images skipped
-reverify.why.game-key = games are looked up in IGDB, which needs its client id and secret — add them in Metadata › Sources
+reverify.why.game-key = games are looked up in IGDB, which needs its client id and secret — add them in Settings › Connections
 reverify.why.game-none = IGDB has no game called exactly this — use Look up to pin it
 reverify.why.game-several = IGDB has several games called exactly this — use Look up to choose one
 reverify.why.game-id = IGDB answered with an id this app cannot read — use Look up to pin it
 reverify.why.game-taken = IGDB's game by this title is already «{title}» in your library — use Look up to choose another
-reverify.why.pinned-key = the pinned source needs its key — add it in Metadata › Sources
+reverify.why.pinned-key = the pinned source needs its key — add it in Settings › Connections
 reverify.why.unpinned = no pinned identity (TMDB/TheTVDB id) — use Look up to pin this title first
 reverify.why.unread.book = could not read this book — try again
 reverify.why.unread.title = could not read this title — try again
 reverify.why.book-unpinned = no re-checkable identity (isbn, asin or google id) — use Look up to re-pin this book first
-reverify.why.asin-cookie = this book is pinned by ASIN — Amazon lookups need the cookie in Metadata › Sources
+reverify.why.asin-cookie = this book is pinned by ASIN — Amazon lookups need the cookie in Settings › Connections
 reverify.why.gone = the source no longer returns this identity
 reverify.why.unsaved = nothing saved for this name yet — fetch it from the People console first
 reverify.why.no-match = no confident match found
@@ -2943,9 +2967,7 @@ account.logout.proxy = You are signed in by your sign-in proxy, so Tippani canno
 
 
 
-account.maintenance.label = Maintenance
-account.reindex.title = Rebuild search index
-account.reindex.info.title = Rebuild search index
+account.reindex.title = Search index
 account.reindex.info.body = Rebuilds the search index. Use it if search fails with an internal error. Your books, quotes and settings are not touched.
 account.reindex.action = Rebuild
 account.reindex.busy = Rebuilding…
@@ -3289,11 +3311,9 @@ metadata.section.people.info.body = Photos and reference links for authors, acto
 metadata.section.characters.info.body = Every character, with one record across a book and its adaptations. Two with the same name are not merged automatically — check them here.
 metadata.section.languages.info.body = The languages your quotes are in, and how each is marked. A quote's language also sets which way it reads.
 metadata.section.categories.info.body = Colours say what kind of note a quote is, tags what it is about, and stickers are marks you put on one. Renaming a colour changes only its label; exports keep the stored value.
-metadata.section.sources.info.body = Where fetched details come from. A source that needs a key is skipped until it has one.
 metadata.section.works.label = Works
 metadata.section.people.label = People
 metadata.section.characters.label = Characters
-metadata.section.sources.label = Sources
 metadata.section.languages.label = Languages
 metadata.section.categories.label = Categories
 metadata.section.aria = Which metadata to work on
@@ -3770,7 +3790,7 @@ common.work.koreader.label = KOReader
 common.work.koreader.tip = Put this book on a KOReader's shelf
 common.work.koreader.title = KOReader shelf
 common.work.koreader.intro = A book on a device's shelf is offered to that KOReader to download from your library folder.
-common.work.koreader.none = No KOReader is paired yet. Pair one in Settings, under Server.
+common.work.koreader.none = No KOReader is paired yet. Pair one in Settings, under Connections.
 common.work.koreader.device.aria = On the shelf of {name}
 common.work.koreader.device.sub = last seen {when}
 common.work.koreader.device.unseen = not heard from yet
@@ -4125,7 +4145,7 @@ settings.jobs.common.people-missing.label = Fetch missing people
 
 
 # --- System logs: the app's own log, for an admin.
-settings.logs.title = System logs
+settings.logs.title = Server log
 settings.logs.level.aria = Which levels to show
 settings.logs.level.error.label = Error
 settings.logs.level.warn.label = Warning
@@ -4142,7 +4162,7 @@ settings.logs.range.day.label = Last 24 hours
 settings.logs.range.week.label = Last 7 days
 settings.logs.range.month.label = Last 30 days
 settings.logs.search.placeholder = Keyword
-settings.logs.search.aria = Search the system logs
+settings.logs.search.aria = Search the server log
 settings.logs.lines.aria = System log lines
 # The glyph-only press floating in a log well's top-right corner: its name, to a hover, a hold and a screen reader.
 settings.logs.copy.aria = Copy these lines
@@ -4776,6 +4796,8 @@ cleanup.help.cap.more = Fix some, then check again for the rest.
 # Heading: aliases nav.tab.settings.label, so the screen has ONE name. Nothing to add here.
 
 
+settings.help.find.term = Find a setting
+settings.help.find.what = Search Settings for the name or for the trouble, in English or Bengali.
 settings.help.appearance.term = Appearance
 settings.help.appearance.what = Light or dark, the material set, colours and the accent. Each user has their own.
 settings.help.appearance.more = If your system asks for more contrast or less transparency, Tippani drops all textures and keeps the colours and layout.
@@ -4825,7 +4847,7 @@ settings.help.updates.what = Admin only, checked on demand — never in the back
 # ---------------------------------------------------------------------------
 
 # The help panel’s heading on the profile panel.
-profile.help.title = Profile
+profile.help.title = Account
 
 
 profile.help.display-name.term = Display name
@@ -4906,7 +4928,7 @@ common.help.topbar.help.what = This list: the controls on the current screen, pl
 
 # The avatar chip at the end of the top bar.
 common.help.topbar.avatar.term = Avatar chip
-common.help.topbar.avatar.what = Opens your profile: name, password, switching accounts and logging out — and for admins, rebuilding the search index.
+common.help.topbar.avatar.what = Opens your account in Settings: name, password, switching accounts and logging out.
 
 # Favouriting one quote from its own menu.
 common.help.favourite.term = Favourite one thing
@@ -4954,7 +4976,7 @@ common.help.long-press.more = On a card, it opens the card’s menu. On a contro
 # The shortcuts, and the sheet ? opens.
 common.help.keyboard.term = Keyboard
 common.help.keyboard.what = / searches, N captures a quote, and G then H, L, C or Q goes to Home, Library, Catalogue or Quotes.
-common.help.keyboard.more = G then A, M, P or a comma goes to Anthologies, Metadata, your profile or Settings.
+common.help.keyboard.more = G then A, M, P or a comma goes to Anthologies, Metadata, your account or Settings.
 
 # The always-visible desktop tab strip that stands in for the drawer.
 common.help.tab-strip.term = Sidebar
