@@ -439,3 +439,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - Mockup (awaiting approval): https://claude.ai/artifact/KZCXrA7inEgcYVzNsmH7uq . Nothing built yet.
 - Owner approved the mockup ("Build it"). Building on branch claude/ui-person-choice in both repos (workflow wf_bdda2a46-be2). Nothing merged or released.
 - Next after it (owner, 29 December): attach a loose quote to a work later; columns that fit carry over, the rest joins the note, space separated. Own PR.
+- Owner, 29 December: "Once all done, release." Both features (chooser, attach to a work), then merge and release server and app. Existing-test line changes still need approval first.
