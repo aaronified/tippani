@@ -437,3 +437,5 @@ Server release is needed too for #243; the app release goes first or together (g
 - Report: signature lookup misses Bhagat Singh. Cause: several Open Library authors share the name; the most-works record wins (a mixed record, no Wikidata link). Wikidata Q377808 has the signature.
 - Owner's ruling: when several people share a name and nothing in the library picks one, the reader chooses, in Checks; all person kinds. Each option: full name, years, image, signature, up to 5 works, plus the reader's work.
 - Mockup (awaiting approval): https://claude.ai/artifact/KZCXrA7inEgcYVzNsmH7uq . Nothing built yet.
+- Owner approved the mockup ("Build it"). Building on branch claude/ui-person-choice in both repos (workflow wf_bdda2a46-be2). Nothing merged or released.
+- Next after it (owner, 29 December): attach a loose quote to a work later; columns that fit carry over, the rest joins the note, space separated. Own PR.
