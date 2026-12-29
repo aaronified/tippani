@@ -17,14 +17,30 @@ them, the lookup took the one with the most works: a record mixing the revolutio
 no Wikidata item, so no signature could be found. The revolutionary's own record names Q377808, which has one.
 
 **Decided.** For every kind of person (author, translator, editor, speaker, actor, director, studio, publisher), a by-name
-lookup asks its suppliers for everybody of the name. The same person in two suppliers counts once, joined by the Wikidata id
-or another id one supplier gives for the other. Names are compared without case, accents, punctuation or spacing. Then:
+lookup asks its suppliers for everybody of the name. The question is about two or more **different** people, not two or more
+records:
+
+- The same person in two suppliers counts once, joined by the Wikidata id or another id one supplier gives for the other.
+  Names are compared without case, accents, punctuation or spacing.
+- A record is **identified** when it has a Wikidata id, a year of birth, death or founding, a picture, a description or a
+  biography. Otherwise it is **bare**: a name and some titles.
+- A record with no Wikidata id whose years are all one namesake's, and exactly one namesake's, is that person. Open Library's
+  second "Rabindranath Tagore", which says only that he died in 1941, is the poet.
+- Where anybody of the name is identified, a bare record is neither offered nor counted, unless it holds a work of the
+  reader's that credits the name.
+
+Then:
 
 1. A film's or game's own cast or crew that names an actor or director by id has said who they are. Nothing is asked.
-2. One person of the name: filled in.
-3. Several, and exactly one of them has among their works a work of the reader's that credits the name: filled in.
+2. One person left: filled in.
+3. Several, and exactly one of the identified has among their works a work of the reader's that credits the name: filled in.
+   Where none of them is identified, exactly one holding such a work settles it. A bare record is never taken by itself over
+   identified namesakes, which would be the defect again.
 4. Otherwise a question is kept (migration 0114) with up to eight people, those the library knows something of first, then
    those with the most to show. Nothing about that name is filled from a by-name lookup while it waits.
+
+A supplier that answers the people search with 429 or 503 is asked again, twice at most, after the wait its `Retry-After`
+names (one second where it names none, five at most), within the request.
 
 Each option keeps the name, years, a line of description, a picture, a signature, up to five works and the suppliers it came
 from; the question shows the reader's own works crediting the name. It is answered by picking one, by "None of these", which
@@ -33,18 +49,27 @@ is not asked again, or by pasting a Wikipedia, Wikidata, Open Library or TMDB li
 identity, which is how a wrong one is put right. Nothing is re-asked on upgrade: a record with an identity keeps it, and a
 later lookup that leads to somebody else by name asks about that identity instead.
 
+**Crossing that question out leaves no trace.** A question "Not this person?" raises on a record that has an identity is set
+aside (state `asked`): answered by its id, but not listed, not counted and in no lookup's way. Asking again replaces it. A
+question that was already waiting, or answered "None of these", stays as it was.
+
 **Choosing over an earlier answer** replaces the identity and what was fetched for it. A picture or a signature recorded as
 uploaded or picked by the reader is kept, and so is one whose source was never recorded, which cannot be told from an upload.
 A link the reader typed is kept, unless it is the old identity's own page. Biography, birth and death years carry no record
-of who wrote them: they are replaced when the record had an identity, and only filled where empty when it had none.
+of who wrote them: they are replaced when the record had an identity, and only filled where empty when it had none. So the
+chooser says, above the choices, that choosing replaces the biography and years, wherever the record has an identity and
+either (`replaces` on the question). "None of these" over a record that already holds something says it was kept, not left
+blank (`filled`).
 
 **What it costs.** A lookup of a new name now searches Wikidata beside the role's own supplier and reads up to twelve people
 from each, and a supplier that does not answer fails the whole lookup: a list built from the rest would be offered as
-everybody. Famous names are asked about too. Where Open Library holds two records of one person and neither names the other
-or a Wikidata item, they are offered as two. Without a TMDB or IGDB key an actor, director or studio gets nothing by name,
-as before, and so is not asked about.
+everybody. Famous names are asked about too. Without a TMDB or IGDB key an actor, director or studio gets nothing by name,
+as before, and so is not asked about. Two records of one person that state no year and name no Wikidata item are one bare
+record beside an identified one, and are dropped; two that each state the same years and nothing else are still offered as
+two. Two different people with the same name and the same years, one of them with no Wikidata item, would be read as one.
 
-**On the web** the waiting names are a third tab of Checks with their count, and one chooser answers all of them. The
+**On the web** the waiting names are a third tab of Checks with their count, which the Checks row of the sidebar and the ☰
+menu carries too, beside the stray marks' own, and one chooser answers all of them. The
 person's record has "Not this person?", every Fetch a reader presses on a shared name opens the chooser, and the bulk fill
 and the re-check count the names they leave and lead to the tab. On a phone the chooser is a screen of its own even from
 inside a record's panel, because eight cards of portraits and signatures do not fit a sheet over half of it.

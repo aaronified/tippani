@@ -14,7 +14,8 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { t } from './i18n.js'
 import { IconHighlight, IconPerson, IconSourceFile, PageHeader } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
-import { PeopleChoices, useWaitingChoices } from './personChoice.jsx'
+import { useWaitingChoices } from './credits.jsx'
+import { PeopleChoices } from './personChoice.jsx'
 
 const CleanupPage = lazy(() => import('./CleanupPage.jsx'))
 const LocatorsPage = lazy(() => import('./LocatorsPage.jsx'))

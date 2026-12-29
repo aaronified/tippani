@@ -257,7 +257,9 @@ func bhagatSingh() *choiceSuppliers {
 		},
 		items: []wdItem{{id: "Q377808", label: "Bhagat Singh", about: "Indian revolutionary (1907–1931)",
 			born: "1907", died: "1931", image: "Bhagat Singh 1929.jpg", signature: "Bhagat Singh signature.svg",
-			article: "Bhagat Singh", openLibrary: []string{"OL4769985A", "OL179543A"}}},
+			article: "Bhagat Singh", openLibrary: []string{"OL4769985A", "OL179543A"}},
+			// What makes the fourth record a person and not a bare copy of the name.
+			{id: "Q1000001", label: "Bhagat SINGH", about: "writer of pamphlets", openLibrary: []string{"OL14995950A"}}},
 	}
 }
 

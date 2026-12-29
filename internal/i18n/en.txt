@@ -2840,8 +2840,8 @@ reverify.unmatched.person.other = No confident match was found for {n} people, s
 # A name two or more people carry: waiting for the reader, or left blank by them.
 reverify.choose.person.one = {name} waits for you to say which person is meant.
 reverify.choose.person.other = {n} names wait for you to say which person is meant.
-reverify.choose-none.person.one = {name} was left blank: you answered None of these.
-reverify.choose-none.person.other = {n} names were left blank: you answered None of these.
+reverify.choose-none.person.one = {name} was not looked up: you answered None of these.
+reverify.choose-none.person.other = {n} names were not looked up: you answered None of these.
 reverify.no-source.person.one = {name} was not checked: no source is set up for this kind. {source} needs its key in Settings › Connections.
 reverify.no-source.person.other = {n} people were not checked: no source is set up for their kind. {source} needs its key in Settings › Connections.
 reverify.skipped.reason.one = {name} was not checked: {reason}
@@ -3055,6 +3055,8 @@ people.choice.works.games = Games
 people.choice.works.some = {list} · {n} of {total}
 people.choice.none = None of these
 people.choice.nobody = Nobody found by this name.
+# Above the choices, where picking would write over what nobody can say who wrote.
+people.choice.replaces = Choosing replaces the biography and years on this page.
 people.choice.link.label = Or paste their link
 # {sources} is a list such as "Wikipedia, Wikidata, or Open Library".
 people.choice.link.hint = A {sources} link works.
@@ -3063,6 +3065,8 @@ people.choice.use.aria = Use this person
 people.choice.saved = Saved.
 people.choice.saved-link = Saved your link
 people.choice.left-blank = Left blank, never asked again
+# The same answer over a record that already holds something.
+people.choice.kept = Kept, never asked about again
 people.choice.gone = No longer asked
 people.choice.answered-none = You answered None of these
 people.choice.reopen = Show the choices

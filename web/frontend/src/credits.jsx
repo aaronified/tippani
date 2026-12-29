@@ -17,7 +17,7 @@
 // changed is that review.jsx can import the portrait without importing the
 // panel.
 import { useEffect, useState } from 'react'
-import { coverImgURL, json } from './api.js'
+import { coverImgURL, errText, json } from './api.js'
 import { Face } from './characterRows.jsx'
 
 export function personImgURL(path) {
@@ -168,6 +168,23 @@ export function splitCredits(s, seps = DEFAULT_CREDIT_SEPS) {
 // signal holds no state of its own, so there is no module-level memory of a response to forget.
 export function peopleChanged() {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('tippani:people'))
+}
+
+// The names waiting for the reader to say which person is meant (ADR-0995): the list on Checks,
+// its tab's count and the number on the nav's Checks row, read again whenever a person changed.
+// Here and not beside the chooser, so the shell can count them without loading it.
+export function useWaitingChoices() {
+  const [state, setState] = useState({ list: null, error: '' })
+  async function reload() {
+    const r = await json('GET', '/people/choices')
+    setState(r.ok ? { list: r.data?.choices || [], error: '' } : { list: null, error: errText(r) })
+  }
+  useEffect(() => {
+    reload()
+    window.addEventListener('tippani:people', reload)
+    return () => window.removeEventListener('tippani:people', reload)
+  }, [])
+  return { ...state, reload }
 }
 
 export function usePeople(kind) {

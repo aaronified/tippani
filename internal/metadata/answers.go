@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
+	"strings"
 	"sync"
+	"time"
 
 	"tippani/internal/outbound"
 )
@@ -50,12 +53,71 @@ func Settle(ctx context.Context, err error) {
 	}
 }
 
+// A SUPPLIER THAT IS BUSY SAYS SO AND SAYS FOR HOW LONG. Wikidata answers 429
+// with `Retry-After: 1`, and a search for everybody of a name asks it several
+// things in a row, so one busy second failed the whole lookup. Under
+// retryingBusy a 429 or a 503 is asked again, twice at most, after the wait the
+// supplier named: one second where it named none, five at most, and never past
+// the request's own context.
+const (
+	busyRetries = 2
+	busyWait    = time.Second
+	busyWaitMax = 5 * time.Second
+)
+
+type retryBusyKey struct{}
+
+func retryingBusy(ctx context.Context) context.Context {
+	return context.WithValue(ctx, retryBusyKey{}, true)
+}
+
+// retryAfter reads a Retry-After header, which is seconds or an HTTP date.
+func retryAfter(header string) time.Duration {
+	wait := busyWait
+	if n, err := strconv.Atoi(strings.TrimSpace(header)); err == nil && n >= 0 {
+		wait = time.Duration(min(n, int(busyWaitMax/time.Second))) * time.Second
+	} else if at, err := http.ParseTime(header); err == nil {
+		wait = max(time.Until(at), 0)
+	}
+	return min(wait, busyWaitMax)
+}
+
+// do is httpClient.Do, asked again while the supplier says it is busy.
+func do(req *http.Request) (*http.Response, error) {
+	ctx := req.Context()
+	again, _ := ctx.Value(retryBusyKey{}).(bool)
+	for tried := 0; ; tried++ {
+		resp, err := httpClient.Do(req)
+		if err != nil || !again || tried == busyRetries ||
+			(resp.StatusCode != http.StatusTooManyRequests && resp.StatusCode != http.StatusServiceUnavailable) {
+			return resp, err
+		}
+		wait := time.NewTimer(retryAfter(resp.Header.Get("Retry-After")))
+		resp.Body.Close()
+		select {
+		case <-ctx.Done():
+			wait.Stop()
+			return nil, ctx.Err()
+		case <-wait.C:
+		}
+		// A POST's body was read by the attempt before.
+		if req.GetBody != nil {
+			body, err := req.GetBody()
+			if err != nil {
+				return nil, err
+			}
+			req = req.Clone(ctx)
+			req.Body = body
+		}
+	}
+}
+
 // send is httpClient.Do, heard. Every request this package makes goes through it.
 //
 // A 404 (and a 410) IS AN ANSWER: the supplier was reached and holds nothing at
 // that address. Any other status of 400 and up is the supplier refusing or failing.
 func send(req *http.Request) (*http.Response, error) {
-	resp, err := httpClient.Do(req)
+	resp, err := do(req)
 	switch {
 	case err != nil:
 		Settle(req.Context(), outbound.RedactError(err))

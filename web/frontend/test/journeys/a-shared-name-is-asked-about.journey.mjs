@@ -24,6 +24,14 @@
 //     the first case fails at the second "Which Bhagat Singh?";
 //   - "Choose in Checks" leading nowhere (personChoice.jsx's `goToChoices` emptied): the second
 //     case fails at "2 possible";
+//   - the nav not counting the people waiting (App.jsx's choiceCount held at 0): the first case
+//     fails at "Checks 1 quote 1 person";
+//   - a question asked afresh left on Checks (person_choice.go's `state = choiceAside` removed):
+//     the first case fails at "Nothing waiting." after the cross;
+//   - nothing said about what picking replaces (personChoice.jsx's `detail.replaces` line removed):
+//     the first case fails at "Choosing replaces";
+//   - "None of these" saying it left a filled record blank (`filled` not passed to the toast):
+//     the first case fails at "Kept, never asked about again";
 //   - a failed lookup taking the record away (identity.jsx's `err && !data` put back to `err`):
 //     the first case fails at "Indian revolutionary" after "lookup failed".
 
@@ -171,6 +179,9 @@ beforeAll(async () => {
     books[key] = await app.setup('POST', '/books', { title, author })
   }
   await app.setup('POST', '/annotations', { book_id: books.bs.id, quote: 'Any man who stands for progress has to criticise.' })
+  // A record that holds only a name and titles counts where it holds a book of the reader's, as
+  // the mixed one does with this.
+  await app.setup('POST', '/books', { title: 'Jail Diary', author: 'Bhagat Singh' })
 })
 
 // ---- the journeys ------------------------------------------------------------------------
@@ -183,6 +194,9 @@ it.skipIf(!linux)('a shared name waits on Checks until the reader picks who is m
   await app.goto('/checks/people')
   await app.see('Why I Am an Atheist')
   await app.see('3 possible')
+  // The Checks row counts the person waiting, beside the fixture's one stray mark.
+  await app.press('Checks 1 quote 1 person')
+  await app.goto('/checks/people')
   await app.press('Bhagat Singh')
 
   // The reader's own work and line, then each candidate by what tells them apart.
@@ -208,6 +222,16 @@ it.skipIf(!linux)('a shared name waits on Checks until the reader picks who is m
   await app.see('1907')
   await app.gone('More than one person has this name')
 
+  // ASKED AFRESH AND CROSSED OUT LEAVES NOTHING: nothing on Checks, and the record as it was.
+  await app.press('Not this person?')
+  await app.see('Choosing replaces the biography and years on this page.')
+  await app.press('Back to Bhagat Singh')
+  await app.goto('/checks/people')
+  await app.see('Nothing waiting.')
+  await app.goto(`/books/${books.bs.id}`)
+  await app.press('Bhagat Singh')
+  await app.see('Indian revolutionary')
+
   // A SUPPLIER THAT CANNOT ANSWER is a line on the record, and the record stays.
   down = true
   try {
@@ -226,6 +250,13 @@ it.skipIf(!linux)('a shared name waits on Checks until the reader picks who is m
   await app.see('Saved.')
   await app.see('1965')
   await app.gone('1907')
+
+  // NONE OF THESE over a record that holds something keeps it, and says so.
+  await app.press('Not this person?')
+  await app.press('None of these')
+  await app.press('Use this person')
+  await app.see('Kept, never asked about again')
+  await app.see('1965')
 
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 }, 120000)

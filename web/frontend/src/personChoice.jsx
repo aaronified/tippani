@@ -152,6 +152,9 @@ function ChooserForm({ detail, pick, link, onPick, onLink, busy, error, onAnswer
       }}
     >
       <CreditedWorks works={detail.works} />
+      {/* NOTHING RECORDS WHO WROTE A BIOGRAPHY OR A YEAR, so they cannot be kept
+          as the reader's own: said before the tick, not after it. */}
+      {detail.replaces && <p className="microcopy">{t('people.choice.replaces')}</p>}
       {detail.options.length === 0 && <EmptyState>{t('people.choice.nobody')}</EmptyState>}
       {detail.options.map((o) => (
         <OptionCard key={o.id} option={o} kind={detail.kind} picked={pick === o.id && !link.trim()} onPick={() => onPick(o.id)} />
@@ -187,7 +190,12 @@ function ChooserForm({ detail, pick, link, onPick, onLink, busy, error, onAnswer
   )
 }
 
-const answeredToast = { picked: 'people.choice.saved', linked: 'people.choice.saved-link', none: 'people.choice.left-blank' }
+// "None of these" leaves a record that holds nothing blank, and one that holds something as it was.
+const answeredToast = (answered, filled) => {
+  if (answered === 'linked') return 'people.choice.saved-link'
+  if (answered === 'none') return filled ? 'people.choice.kept' : 'people.choice.left-blank'
+  return 'people.choice.saved'
+}
 
 // The chooser for one question. `detail` is passed where the caller already holds
 // it (a question just asked afresh); otherwise it is read by id.
@@ -230,7 +238,7 @@ export function PersonChooser({ id, detail: given = null, onClose, onAnswered })
       else setError(errText(r))
       return
     }
-    toast(t(answeredToast[r.data?.answered] || 'people.choice.saved'))
+    toast(t(answeredToast(r.data?.answered, detail?.filled)))
     peopleChanged()
     onAnswered?.(r.data)
     onClose()
@@ -294,22 +302,6 @@ export function usePersonChooser({ onAnswered, onClosed } = {}) {
     ? <PersonChooser key={open.id} id={open.id} detail={open.detail} onClose={close} onAnswered={onAnswered} />
     : null
   return { open: show, offer, node }
-}
-
-// The questions waiting for an answer, read by the Checks screen for its tab count
-// and its list, and read again whenever a person in the library changed.
-export function useWaitingChoices() {
-  const [state, setState] = useState({ list: null, error: '' })
-  const load = useCallback(async () => {
-    const r = await json('GET', '/people/choices')
-    setState(r.ok ? { list: r.data?.choices || [], error: '' } : { list: null, error: errText(r) })
-  }, [])
-  useEffect(() => {
-    load()
-    window.addEventListener('tippani:people', load)
-    return () => window.removeEventListener('tippani:people', load)
-  }, [load])
-  return { ...state, reload: load }
 }
 
 // The Checks tab: one row a question, oldest first.

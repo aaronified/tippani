@@ -11,9 +11,11 @@
 -- leaves behind are swept when its last credit goes.
 --
 -- `state` is open vocabulary with no CHECK, as the other vocabularies here are:
--- 'waiting' and 'none' (the reader answered "None of these", so the name is not
--- asked about again). A picked or linked answer deletes the row, and the record
--- carries the identity from then on.
+-- 'waiting', 'none' (the reader answered "None of these", so the name is not
+-- asked about again) and 'asked' ("Not this person?" on a record that already
+-- has an identity: answerable, listed nowhere, in no lookup's way). A picked or
+-- linked answer deletes the row, and the record carries the identity from then
+-- on.
 CREATE TABLE person_choices (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

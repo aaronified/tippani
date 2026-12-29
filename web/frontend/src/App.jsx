@@ -56,6 +56,7 @@ import {
   searchScope,
   statePath,
 } from './routes.js'
+import { useWaitingChoices } from './credits.jsx'
 import { jumpBack, navigateBack, noteRoute, popIsOverlay, pushRoute, recentRoutes, seedRoute } from './history.js'
 import { DEMO, apiURL, coverImgURL, json, uploadWithProgress } from './api.js'
 import { SESSION_UNREADABLE, busyCode, onDatabaseBusy } from './databaseBusy.js'
@@ -89,6 +90,7 @@ import {
   IconNavCatalogue,
   IconNavLibrary,
   IconNavQuotes,
+  IconPerson,
   Sprockets,
   StickerButton,
   ActionMenu,
@@ -862,8 +864,20 @@ const NAV_NOUNS = {
   movies: [['unit.title', <IconNavCatalogue />], ['unit.quote', <IconNavQuotes />]],
   quotes: [['unit.board', <IconGrid />], ['unit.quote', <IconNavQuotes />]],
   anthologies: [['unit.anthology', <IconNavAnthologies />], ['unit.entry', <IconNavQuotes />]],
-  // The Checks row's one number is quotes with something flagged in them.
-  checks: [['unit.quote', <IconNavQuotes />]],
+}
+
+// ChecksCount — what is waiting on Checks: quotes with something flagged in them, and names
+// waiting for the reader to say which person is meant. Two nouns, so two figures, each with its
+// own drawing; one that is nothing is not drawn.
+function ChecksCount({ quotes, people, className }) {
+  if (!quotes && !people) return null
+  return (
+    <span className={className}>
+      {quotes > 0 && <Tally n={quotes} word={t('unit.quote', { count: quotes })} icon={<IconNavQuotes />} />}
+      {quotes > 0 && people > 0 && ' '}
+      {people > 0 && <Tally n={people} word={t('unit.person', { count: people })} icon={<IconPerson />} />}
+    </span>
+  )
 }
 
 // NavCount — a destination's count, drawn: each figure with the glyph of what it
@@ -1281,7 +1295,7 @@ function TopBarSearch({ scope, scopeLabel, onSearch, onDropScope }) {
 // right shape for a row of peers and the wrong one for a column of destinations:
 // a segment implies "one of these", and this column also holds a rule, the bin and
 // an account. The rows are buttons and the rule is a span — see below.
-export function NavRail({ tab, onChange, sections, order = null, user, onAccount, onChecks, badges = {}, strayCount = 0 }) {
+export function NavRail({ tab, onChange, sections, order = null, user, onAccount, onChecks, badges = {}, strayCount = 0, choiceCount = 0 }) {
   const dark = useResolvedDark()
   const railRef = useRef(null)
   // Nine destinations in a short window outrun the column, and the app's own rule
@@ -1349,7 +1363,7 @@ export function NavRail({ tab, onChange, sections, order = null, user, onAccount
         >
           <span className="rail-icon"><IconChecks /></span>
           <span className="rail-label">{t('checks.title')}</span>
-          {strayCount > 0 ? <NavCount kind="checks" className="rail-count" value={String(strayCount)} /> : null}
+          <ChecksCount className="rail-count" quotes={strayCount} people={choiceCount} />
         </button>
         <button
           type="button"
@@ -1405,7 +1419,7 @@ function rememberScroll(key) {
 // Drawer — the hamburger nav (§7 redesign): primary nav on mobile, opened by
 // the ☰ button or the avatar chip. Scrim tap / Escape / any navigation closes
 // it. Library/Catalogue show live counts.
-export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccount, user, stats, metaIssues, dark, onUser, sections, order = null, checkCount = 0, strayCount = 0 }) {
+export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccount, user, stats, metaIssues, dark, onUser, sections, order = null, checkCount = 0, strayCount = 0, choiceCount = 0 }) {
   // Metadata "issues" = items the console flags (a book with no cover or no
   // ids; a film/show with no poster, cast or source) — the same predicate the
   // Metadata page uses. Fetched lazily the first time the drawer opens (it's a
@@ -1539,7 +1553,7 @@ export function Drawer({ open, onClose, tab, selectTab, onSearch, onAdd, onAccou
           >
             <IconChecks />
             {t('checks.title')}
-            {strayCount > 0 ? <NavCount kind="checks" className="drawer-badge" value={String(strayCount)} /> : null}
+            <ChecksCount className="drawer-badge" quotes={strayCount} people={choiceCount} />
           </button>
         </div>
         {/* The footer chip IS the way to Profile, exactly as in both top bars —
@@ -1902,6 +1916,8 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
   // strayCount — quotes with something odd still flagged in them, the number on the
   // rail's Checks row.
   const [strayCount, setStrayCount] = useState(0)
+  // And the names waiting to be chosen, the other half of that row's count.
+  const choiceCount = useWaitingChoices().list?.length || 0
   // Update-check result, shared so the mobile drawer's "update available" link
   // mirrors the Settings → Updates card. Populated on demand when an admin runs
   // the check (Tippani never contacts GitHub on its own), then cached here for
@@ -2332,6 +2348,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         // one badge is exactly the kind of standing cost this app refuses. It is
         // counted when you open Checks, where you are about to read it anyway.
         strayCount={strayCount}
+        choiceCount={choiceCount}
       />
       <header className="topbar" ref={setTopbar}>
         <div className="topbar-inner">
@@ -2657,6 +2674,7 @@ export function Shell({ user, onLogout, onPreferences, onUser }) {
         user={user}
         stats={stats}
         strayCount={strayCount}
+        choiceCount={choiceCount}
         dark={dark}
         onUser={onUser}
       />

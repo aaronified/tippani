@@ -7,10 +7,11 @@ package metadata
 // ranked into being the answer. Choosing is httpapi's business (the reader's
 // library, or the reader); this file only finds and describes.
 //
-// Nothing here guesses that two records are one person. They are merged only
-// where a source says so itself: a Wikidata id that Open Library or TMDB carries,
-// the Open Library and TMDB ids Wikidata carries, or the Wikipedia article IGDB
-// lists for a company.
+// Two records are one person where a source says so itself: a Wikidata id that
+// Open Library or TMDB carries, the Open Library and TMDB ids Wikidata carries,
+// or the Wikipedia article IGDB lists for a company. One thing more is read as
+// saying so: a record with no Wikidata id whose years are exactly one namesake's
+// (absorbDatedCopies). Nothing else is guessed.
 
 import (
 	"context"
@@ -89,6 +90,15 @@ func familyOf(kind string) personFamily {
 		return companies
 	}
 	return bookPeople
+}
+
+// Identified says there is something to tell this person by: a Wikidata id, a
+// year, a picture, a description or a biography. Without one a record is BARE, a
+// name and some titles, which is what Open Library's empty duplicates of a
+// well-known author are.
+func (p PersonOption) Identified() bool {
+	return p.Wikidata != "" || p.Born != "" || p.Died != "" || p.Founded != "" ||
+		p.ImageURL != "" || p.About != "" || p.Bio != ""
 }
 
 // Identity is the (source, id) a record of this role stores for the person: the
@@ -193,6 +203,7 @@ const maxPerSource = 12
 // An error is a supplier that did not answer. A list built from the others would
 // be kept and offered as everybody, so there is none.
 func SearchPeople(ctx context.Context, kind, name string, src PersonSources) ([]PersonOption, error) {
+	ctx = retryingBusy(ctx)
 	name = strings.TrimSpace(name)
 	key := FoldName(name)
 	if key == "" {
@@ -230,6 +241,7 @@ func SearchPeople(ctx context.Context, kind, name string, src PersonSources) ([]
 	if slices.ContainsFunc(out, func(p PersonOption) bool { return p.Exact }) {
 		out = slices.DeleteFunc(out, func(p PersonOption) bool { return !p.Exact })
 	}
+	out = absorbDatedCopies(out)
 	addWikipediaBios(ctx, out, fam)
 	rankPeople(out)
 	return out, nil
@@ -324,7 +336,7 @@ func combine(g []*personNode) PersonOption {
 		p.SignatureURL = firstNonEmpty(p.SignatureURL, o.SignatureURL)
 	}
 	works := map[string]bool{}
-	sources := map[string]bool{}
+	var sources []string
 	total := 0
 	for _, n := range g {
 		o := n.opt
@@ -347,19 +359,100 @@ func combine(g []*personNode) PersonOption {
 			}
 		}
 		total += o.WorksTotal
-		sources[n.source] = true
+		sources = append(sources, n.source)
 	}
 	p.WorksTotal = max(total, len(p.Works))
-	if sources["wikidata"] && p.Links["wikipedia"] != "" {
-		delete(sources, "wikidata")
-		sources["wikipedia"] = true
-	}
-	for _, s := range []string{"tmdb", "igdb", "wikipedia", "wikidata", "openlibrary"} {
-		if sources[s] {
-			p.Sources = append(p.Sources, s)
+	if p.Links["wikipedia"] != "" {
+		for i, s := range sources {
+			if s == "wikidata" {
+				sources[i] = "wikipedia"
+			}
 		}
 	}
+	p.Sources = orderedSources(sources)
 	return p
+}
+
+// absorbDatedCopies folds a record with no Wikidata id into the one namesake
+// whose years it states. Open Library keeps a second record of a well-known
+// author with nothing on it but a year of death, and that record is the author.
+// Every year the record states has to be the namesake's, and exactly one
+// namesake's: where two have them, nothing says which it is.
+func absorbDatedCopies(list []PersonOption) []PersonOption {
+	years := func(p PersonOption) [3]string { return [3]string{p.Born, p.Died, p.Founded} }
+	states := func(namesake, copied PersonOption) bool {
+		have := years(namesake)
+		for i, y := range years(copied) {
+			if y != "" && y != have[i] {
+				return false
+			}
+		}
+		return true
+	}
+	for i := 0; i < len(list); i++ {
+		p := list[i]
+		if p.Wikidata != "" || years(p) == ([3]string{}) {
+			continue
+		}
+		var into []int
+		for j, q := range list {
+			if j != i && (p.Exact && q.Exact || FoldName(p.Name) == FoldName(q.Name)) && states(q, p) {
+				into = append(into, j)
+			}
+		}
+		if len(into) != 1 {
+			continue
+		}
+		list[into[0]] = absorb(list[into[0]], p)
+		list = slices.Delete(list, i, i+1)
+		// One record fewer may leave another with only one namesake to be.
+		i = -1
+	}
+	return list
+}
+
+// absorb adds to p what another record of the same person holds and p does not.
+func absorb(p, other PersonOption) PersonOption {
+	p.About = firstNonEmpty(p.About, other.About)
+	p.Born = firstNonEmpty(p.Born, other.Born)
+	p.Died = firstNonEmpty(p.Died, other.Died)
+	p.Founded = firstNonEmpty(p.Founded, other.Founded)
+	p.Bio = firstNonEmpty(p.Bio, other.Bio)
+	p.ImageURL = firstNonEmpty(p.ImageURL, other.ImageURL)
+	p.SignatureURL = firstNonEmpty(p.SignatureURL, other.SignatureURL)
+	p.OpenLibrary = firstNonEmpty(p.OpenLibrary, other.OpenLibrary)
+	p.TMDB = firstNonEmpty(p.TMDB, other.TMDB)
+	p.IGDB = firstNonEmpty(p.IGDB, other.IGDB)
+	p.Exact = p.Exact || other.Exact
+	for slug, address := range other.Links {
+		if p.Links[slug] == "" {
+			p.Links[slug] = address
+		}
+	}
+	works := map[string]bool{}
+	for _, w := range p.Works {
+		works[FoldName(w)] = true
+	}
+	for _, w := range other.Works {
+		if f := FoldName(w); f != "" && !works[f] {
+			works[f] = true
+			p.Works = append(p.Works, w)
+		}
+	}
+	p.WorksTotal = max(p.WorksTotal+other.WorksTotal, len(p.Works))
+	p.Sources = orderedSources(append(slices.Clone(p.Sources), other.Sources...))
+	return p
+}
+
+// orderedSources is the slugs in the order an option names them, each once.
+func orderedSources(have []string) []string {
+	var out []string
+	for _, s := range []string{"tmdb", "igdb", "wikipedia", "wikidata", "openlibrary"} {
+		if slices.Contains(have, s) {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // rankPeople puts the people with the most to show first, so a list cut short
@@ -1110,6 +1203,7 @@ func ParsePersonLink(link string) (PersonRef, bool) {
 // that person is cross-referenced to add. (nil, nil) is nobody: no such record,
 // or one that is not a person (or, for a studio or a publisher, not a company).
 func PersonByRef(ctx context.Context, kind string, ref PersonRef, src PersonSources) (*PersonOption, error) {
+	ctx = retryingBusy(ctx)
 	fam := familyOf(kind)
 	var nodes []*personNode
 	qid := ""

@@ -31,6 +31,11 @@ import (
 const (
 	choiceWaiting = "waiting"
 	choiceNone    = "none"
+	// choiceAside is a question "Not this person?" raised on a record that
+	// already says who it is. It is answered by its id like any other, and until
+	// then it is nowhere: not on Checks, not in its count, and it stops no lookup,
+	// so crossing it out leaves the record as it was.
+	choiceAside = "asked"
 
 	// maxChoiceOptions is how many people one question offers, and
 	// maxChoiceWorks how many of each one's works it lists.
@@ -141,6 +146,9 @@ func (s *Server) standingChoice(uid int64, kind, name string) (*choiceRef, error
 	}
 	if err != nil {
 		return nil, err
+	}
+	if ref.State == choiceAside {
+		return nil, nil
 	}
 	if ref.State == choiceWaiting {
 		if ref.Options == 0 {
@@ -526,10 +534,11 @@ func (s *Server) worksByName(uid int64, want map[string]bool) (map[string][]choi
 // settlePeople is the library's say between namesakes: the one person, or the
 // people to ask the reader about.
 //
-// Only those a source calls exactly the name count, where any is. One of them is
-// taken. Of several, the one whose works hold one of the reader's works credited
-// to the name is taken, and only if it is exactly one. Nobody is taken for having
-// written the most.
+// Only those a source calls exactly the name count, where any is, and only those
+// offered keeps. One of them is taken. Of several, the one whose works hold one
+// of the reader's works credited to the name is taken, and only if it is exactly
+// one; a bare record among identified namesakes is never that one, however much
+// it holds. Nobody is taken for having written the most.
 func (s *Server) settlePeople(uid int64, name string, people []metadata.PersonOption) (one *metadata.PersonOption, ask []metadata.PersonOption) {
 	pool := slices.DeleteFunc(slices.Clone(people), func(p metadata.PersonOption) bool { return !p.Exact })
 	if len(pool) == 0 {
@@ -538,6 +547,36 @@ func (s *Server) settlePeople(uid int64, name string, people []metadata.PersonOp
 	if len(pool) == 1 {
 		return &pool[0], nil
 	}
+	pool, holds := s.offered(uid, name, pool)
+	if len(pool) == 1 {
+		return &pool[0], nil
+	}
+	identified := slices.ContainsFunc(pool, metadata.PersonOption.Identified)
+	var holding []int
+	for i, p := range pool {
+		if holds(p) && (p.Identified() || !identified) {
+			holding = append(holding, i)
+		}
+	}
+	if len(holding) == 1 {
+		return &pool[holding[0]], nil
+	}
+	if len(pool) > maxChoiceOptions {
+		pool = pool[:maxChoiceOptions]
+	}
+	return nil, pool
+}
+
+// offered is which of the people of a name a question puts to the reader, and
+// the test of whether the library knows something of one.
+//
+// A BARE RECORD IS NOT ANOTHER PERSON. Open Library keeps empty copies of a
+// well-known author, a name and some titles, and eight of them made Tagore a
+// question. Where anybody of the name is identified, a bare record is offered
+// only where it holds one of the reader's works credited to the name. Those the
+// library knows something of come first, so a cut to maxChoiceOptions cannot
+// lose them.
+func (s *Server) offered(uid int64, name string, people []metadata.PersonOption) ([]metadata.PersonOption, func(metadata.PersonOption) bool) {
 	key := metadata.FoldName(name)
 	works, err := s.worksByName(uid, map[string]bool{key: true})
 	if err != nil {
@@ -553,22 +592,12 @@ func (s *Server) settlePeople(uid int64, name string, people []metadata.PersonOp
 	holds := func(p metadata.PersonOption) bool {
 		return slices.ContainsFunc(p.Works, func(t string) bool { return mine[metadata.FoldTitle(t)] })
 	}
-	var holding []int
-	for i, p := range pool {
-		if holds(p) {
-			holding = append(holding, i)
-		}
+	pool := slices.Clone(people)
+	if slices.ContainsFunc(pool, metadata.PersonOption.Identified) {
+		pool = slices.DeleteFunc(pool, func(p metadata.PersonOption) bool { return !p.Identified() && !holds(p) })
 	}
-	if len(holding) == 1 {
-		return &pool[holding[0]], nil
-	}
-	// Those the library does know something of come first, so the cut below
-	// cannot lose them.
 	sort.SliceStable(pool, func(a, b int) bool { return holds(pool[a]) && !holds(pool[b]) })
-	if len(pool) > maxChoiceOptions {
-		pool = pool[:maxChoiceOptions]
-	}
-	return nil, pool
+	return pool, holds
 }
 
 // ---- keeping a question ----
@@ -600,6 +629,11 @@ func (s *Server) downloadChoicePictures(ctx context.Context, kind, name, imageUR
 // raiseChoice keeps a question about name, offering people. replace puts it in
 // the place of a question already there (the reader asking afresh); otherwise
 // the one already there stands, and is what is answered.
+//
+// WHAT A REPLACEMENT IS: what the one it replaces was, where that one was
+// waiting on Checks or answered "None of these", so asking again undoes neither.
+// Otherwise it is waiting, or set aside (choiceAside) for a record that already
+// has an identity. One set aside gives way to any lookup that has to ask.
 func (s *Server) raiseChoice(ctx context.Context, uid int64, kind, name string, personID int64, people []metadata.PersonOption, replace bool) (*choiceRef, error) {
 	if len(people) > maxChoiceOptions {
 		people = people[:maxChoiceOptions]
@@ -658,7 +692,30 @@ func (s *Server) raiseChoice(ctx context.Context, uid int64, kind, name string, 
 		defer tx.Rollback()
 		oldImages, oldSignatures, kept = nil, nil, false
 		key := metadata.FoldName(name)
+		state := choiceWaiting
+		var was string
+		var offered int
+		err = tx.QueryRow(`SELECT c.state, (SELECT count(*) FROM person_choice_options o WHERE o.choice_id = c.id)
+			FROM person_choices c WHERE c.user_id = ? AND c.name_key = ?`, uid, key).Scan(&was, &offered)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
 		if replace {
+			switch {
+			case was == choiceNone || was == choiceWaiting && offered > 0:
+				state = was
+			default:
+				var identified bool
+				if err := tx.QueryRow(`SELECT EXISTS (SELECT 1 FROM people WHERE id = ? AND user_id = ? AND source <> '' AND source_id <> '')`,
+					personID, uid).Scan(&identified); err != nil {
+					return err
+				}
+				if identified {
+					state = choiceAside
+				}
+			}
+		}
+		if replace || was == choiceAside {
 			if oldImages, oldSignatures, err = deleteChoiceOn(tx, uid, `name_key = ?`, key); err != nil {
 				return err
 			}
@@ -678,8 +735,8 @@ func (s *Server) raiseChoice(ctx context.Context, uid int64, kind, name string, 
 			person = personID
 		}
 		res, err := tx.Exec(`
-			INSERT INTO person_choices (user_id, name_key, name, kind, person_id) VALUES (?, ?, ?, ?, ?)
-			ON CONFLICT (user_id, name_key) DO NOTHING`, uid, key, name, kind, person)
+			INSERT INTO person_choices (user_id, name_key, name, kind, person_id, state) VALUES (?, ?, ?, ?, ?, ?)
+			ON CONFLICT (user_id, name_key) DO NOTHING`, uid, key, name, kind, person, state)
 		if err != nil {
 			return err
 		}
@@ -703,7 +760,7 @@ func (s *Server) raiseChoice(ctx context.Context, uid int64, kind, name string, 
 				return err
 			}
 		}
-		ref = choiceRef{ID: id, State: choiceWaiting, Options: len(data)}
+		ref = choiceRef{ID: id, State: state, Options: len(data)}
 		kept = true
 		return tx.Commit()
 	})
@@ -887,6 +944,12 @@ type choiceDetail struct {
 	Options   []choiceOption `json:"options"`
 	Works     []choiceWork   `json:"works"`
 	LinkKinds []string       `json:"link_kinds"`
+	// Filled says the record the answer is written on already holds something, so
+	// "None of these" keeps it as it is and does not leave it blank.
+	Filled bool `json:"filled"`
+	// Replaces says picking somebody else would write over a biography or years.
+	// Nothing records who wrote those, so a screen says so before the tick.
+	Replaces bool `json:"replaces"`
 }
 
 type storedOption struct {
@@ -929,6 +992,12 @@ func (s *Server) choiceDetail(uid int64, c choiceRow, works []choiceWork) (choic
 	if c.PersonID.Valid {
 		d.PersonID = &c.PersonID.Int64
 	}
+	if rec, ok := s.choiceRecord(uid, c); ok {
+		facts := rec.Bio != "" || rec.Born != "" || rec.Died != ""
+		identified := rec.Source != "" && rec.SourceID != ""
+		d.Filled = facts || identified || rec.ImagePath != "" || rec.SignaturePath != "" || strings.TrimSpace(rec.Links) != ""
+		d.Replaces = facts && identified
+	}
 	options, err := s.choiceOptions(uid, c.ID)
 	if err != nil {
 		return d, err
@@ -946,6 +1015,18 @@ func (s *Server) choiceDetail(uid int64, c choiceRow, works []choiceWork) (choic
 		d.Options = append(d.Options, out)
 	}
 	return d, nil
+}
+
+// choiceRecord is the record an answer to c is written on, where there is one:
+// the one it was raised about while that still carries the name, else the one
+// the name writes to (applyChoice makes the same choice).
+func (s *Server) choiceRecord(uid int64, c choiceRow) (personRow, bool) {
+	if c.PersonID.Valid {
+		if p, err := s.personByID(uid, c.PersonID.Int64); err == nil && metadata.FoldName(p.Name) == metadata.FoldName(c.Name) {
+			return p, true
+		}
+	}
+	return s.recordByName(uid, c.Name)
 }
 
 // handlePersonChoices: GET /people/choices, the questions waiting.
@@ -1063,6 +1144,7 @@ func (s *Server) handleAskPersonChoice(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadGateway, errPortraitLookup)
 		return
 	}
+	people, _ = s.offered(uid, p.Name, people)
 	// Kept even with nobody to offer: the reader can still paste a link.
 	ref, err := s.raiseChoice(r.Context(), uid, kind, p.Name, id, people, true)
 	if err != nil {
