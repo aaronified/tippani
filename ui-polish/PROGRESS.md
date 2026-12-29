@@ -425,3 +425,9 @@ Server release is needed too for #243; the app release goes first or together (g
 - Owner: "Settings search should do fts5 and also common synonyms in both bengali and english. Otherwise, build. Make sure that the theme blends with the rest of the app." Spec saved in ui-polish/settings-redesign/ (mockup.html, synonyms.json, inventory.json). Building app and web with one sonnet agent each. No merge or release without the owner.
 - Redesign PRs: web tippani#268 (head 04c1a51, CI 13 success 2 skipped; test changes listed in its body; agent resumed to fill the empty Reading card on Settings home). App: agent running, branch claude/ui-settings. Both need the owner's approval of test changes before merge; no release without the owner.
 - "Release when all done": tippani#268 and tippani-app#463 merged, test-only fix tippani-app#464 (racy BrowseBudgetTest). Released server v3.26.0 and app-v0.30.0. Open: inner screen titles "Import and checks" / "Details and duplicates" differ from the rows that open them; the app's pairing screen points to a web screen that does not exist.
+
+## 2026-12-29: owner's four app reports after app-v0.30.0
+
+- Fields hidden behind the keyboard (Status sheet); popup without borders; Audiobookshelf Connect gives no sign; hints look like typed text.
+- Root cause of the borders: dynamic_color 1.8.1 names no surface-container roles (app-wide with wallpaper colours).
+- Fixed on tippani-app branch claude/ui-sheet-keyboard (commit b6fe14a, ADR-0163): gates green, being rated; then PR, CI, owner's say on merge and release.
