@@ -39,6 +39,13 @@ var httpClient = &http.Client{
 // httpGet performs one hygienic outbound GET and returns body + HTTP status.
 // bearer, when non-empty, is sent as an Authorization: Bearer header (TMDB v4).
 func httpGet(ctx context.Context, url, bearer string) ([]byte, int, error) {
+	return httpGetMax(ctx, url, bearer, maxJSONBody)
+}
+
+// httpGetMax is httpGet with the body cap stated: a batch of Wikidata items
+// carries every claim each one has, and a handful of famous people pass the
+// ordinary cap (person_search.go).
+func httpGetMax(ctx context.Context, url, bearer string, maxBody int64) ([]byte, int, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, 0, err
@@ -59,7 +66,7 @@ func httpGet(ctx context.Context, url, bearer string) ([]byte, int, error) {
 		return nil, 0, err
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxJSONBody))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
 	if err != nil {
 		olog.Tracef("[meta] GET %s -> %d, body read failed: %v", outbound.Redact(url), resp.StatusCode, err)
 		return nil, 0, err

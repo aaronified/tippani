@@ -196,11 +196,12 @@ func (s *Server) removeSignatureFile(name string) {
 	s.removeCoverThumbs(name)
 }
 
-// signatureNamed is whether any person row, or any bin row, still names the file.
+// signatureNamed is whether any person row, waiting question or bin row still
+// names the file.
 // Errs toward "named": a query that fails must keep a file, never delete one.
 func (s *Server) signatureNamed(name string) bool {
 	var n int
-	if err := s.Store.DB.QueryRow(`SELECT count(*) FROM people WHERE signature_path = ?`, name).Scan(&n); err != nil || n > 0 {
+	if err := s.Store.DB.QueryRow(signatureRows, name).Scan(&n); err != nil || n > 0 {
 		return true
 	}
 	// A bin row parks its images' names as a JSON array in `files`. The name is
@@ -211,6 +212,11 @@ func (s *Server) signatureNamed(name string) bool {
 	}
 	return n > 0
 }
+
+// signatureRows counts the live rows naming a signature file: people, and the
+// options of questions about them.
+const signatureRows = `SELECT (SELECT count(*) FROM people WHERE signature_path = ?1)
+	+ (SELECT count(*) FROM person_choice_options WHERE signature_path = ?1)`
 
 // fetchSignatureImage downloads a signature raster by its address, through the
 // same gated, allowlisted fetcher a portrait uses, and answers it cleaned at the
@@ -300,10 +306,16 @@ func (s *Server) handleSignatureFetch(w http.ResponseWriter, r *http.Request) {
 	}
 	jobSubject(r.Context(), p.Name)
 	kind := s.fetchKind(uid, id)
-	_, _, _, _, _, _, _, signatureURL, _, err := s.resolvePersonPortrait(r.Context(), uid, kind, p.Name)
+	a, err := s.resolveRecord(r.Context(), uid, kind, p.Name, &p)
+	signatureURL := a.signatureURL
 	if err != nil {
 		logOutwardFailure(olog.CodePeopleLookupFailed, err, "[people] signature kind=%s name=%q failed: %v", kind, p.Name, err)
 		writeErr(w, http.StatusBadGateway, errPortraitLookup)
+		return
+	}
+	// Whose signature it would be is the reader's to say first (ADR-0995).
+	if a.choice != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"found": false, "choice": a.choice})
 		return
 	}
 	if signatureURL == "" {

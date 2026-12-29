@@ -1,0 +1,54 @@
+# ADR-0995: A name several people share is asked about, and never guessed
+
+Source of truth: this wiki page.
+
+- **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
+- **Status:** Accepted and built as the server half (feature `person-choices`, API revision 35); the web and Android screens
+  are separate changes. It replaces the "most-published namesake" fallback of the author lookup, and narrows
+  [ADR-0990](ADR-0990-A-Speaker-Is-Looked-Up-By-Name-And-Only-One-Clear-Person-Answers.md): Wikipedia's one article at a name
+  no longer settles it when other people carry the name too. Of a signature the app could not find, I said: "This exists, but
+  the lookup is inable to find this." Then: "Then just let the user select, no? The pending choices can live somewhere in the
+  checks. The selection shall spell out their full names, birth year, year of death, image, signature, at most 5 books,
+  whatever of these are available for each option. And when choosing, i should also be able to see which work the person is
+  related to." And: "Same thing for directors, game studios, actors, speakers, etc. All people, same type of choice."
+
+**The defect.** Open Library holds several authors named exactly "Bhagat Singh". With no book of the reader's on any of
+them, the lookup took the one with the most works: a record mixing the revolutionary's books with computer textbooks, naming
+no Wikidata item, so no signature could be found. The revolutionary's own record names Q377808, which has one.
+
+**Decided.** For every kind of person (author, translator, editor, speaker, actor, director, studio, publisher), a by-name
+lookup asks its suppliers for everybody of the name. The same person in two suppliers counts once, joined by the Wikidata id
+or another id one supplier gives for the other. Names are compared without case, accents, punctuation or spacing. Then:
+
+1. A film's or game's own cast or crew that names an actor or director by id has said who they are. Nothing is asked.
+2. One person of the name: filled in.
+3. Several, and exactly one of them has among their works a work of the reader's that credits the name: filled in.
+4. Otherwise a question is kept (migration 0114) with up to eight people, those the library knows something of first, then
+   those with the most to show. Nothing about that name is filled from a by-name lookup while it waits.
+
+Each option keeps the name, years, a line of description, a picture, a signature, up to five works and the suppliers it came
+from; the question shows the reader's own works crediting the name. It is answered by picking one, by "None of these", which
+is not asked again, or by pasting a Wikipedia, Wikidata, Open Library or TMDB link. Waiting questions are listed by
+`GET /people/choices`. "Not this person?" (`POST /people/id/{id}/choices`) asks afresh for a record that already has an
+identity, which is how a wrong one is put right. Nothing is re-asked on upgrade: a record with an identity keeps it, and a
+later lookup that leads to somebody else by name asks about that identity instead.
+
+**Choosing over an earlier answer** replaces the identity and what was fetched for it. A picture or a signature recorded as
+uploaded or picked by the reader is kept, and so is one whose source was never recorded, which cannot be told from an upload.
+A link the reader typed is kept, unless it is the old identity's own page. Biography, birth and death years carry no record
+of who wrote them: they are replaced when the record had an identity, and only filled where empty when it had none.
+
+**What it costs.** A lookup of a new name now searches Wikidata beside the role's own supplier and reads up to twelve people
+from each, and a supplier that does not answer fails the whole lookup: a list built from the rest would be offered as
+everybody. Famous names are asked about too. Where Open Library holds two records of one person and neither names the other
+or a Wikidata item, they are offered as two. Without a TMDB or IGDB key an actor, director or studio gets nothing by name,
+as before, and so is not asked about.
+
+**The options are a cache.** An account's bin keeps the questions and what was answered, not the options or their pictures;
+a waiting question with nothing to offer is neither listed nor in the way, and the next lookup asks again.
+
+**Rejected:** taking the person Wikipedia means by the name, which decides for a reader whose book is by somebody else;
+keeping the most-published fallback for names with one famous bearer, which is the guess this replaces; and asking on screen
+as each name is looked up, which a bulk fetch over hundreds of names cannot do.
+
+See also: [ADR Index](ADR-Index.md) · [Design decisions](Design-decisions.md) · [Home](Home.md)

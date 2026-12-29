@@ -139,7 +139,9 @@ type fetchedSource struct {
 // "no_source" (person only: the supplier their kind is looked up with has no
 // key, so nothing was asked; Source names it),
 // "not_found" (not the caller's row — indistinguishable from missing; or, for a
-// person, no confident match for the name, which Error says).
+// person, no confident match for the name, which Error says),
+// "choose" (person only: more than one person has the name; Choice is the
+// question, waiting or answered "None of these", ADR-0995).
 type reverifyItem struct {
 	Type  string `json:"type"` // "book" | "movie" | "person"
 	ID    int64  `json:"id,omitempty"`
@@ -162,6 +164,7 @@ type reverifyItem struct {
 	// being offered (a cast list, which is a panel and not a row). See
 	// field_offers.go for why the two questions cannot share one answer.
 	Offers []fieldDiff `json:"offers,omitempty"`
+	Choice *choiceRef  `json:"choice,omitempty"`
 	Error  string      `json:"error,omitempty"`
 }
 
@@ -367,6 +370,8 @@ func reverifyLine(it reverifyItem) (level, line string) {
 		return jobs.LevelInfo, name + " — " + it.Error
 	case it.Status == "not_found":
 		return jobs.LevelWarn, name + " — not found"
+	case it.Status == "choose":
+		return jobs.LevelInfo, name + " — " + it.Error
 	case it.Status == "unpinned":
 		return jobs.LevelInfo, name + " — unpinned, so there is nothing to ask: " + it.Error
 	case it.Status != "ok":
@@ -1143,7 +1148,16 @@ func (s *Server) reverifyPerson(ctx context.Context, uid int64, kind, name strin
 	// the stored cast (no network), an author via Open Library disambiguated by
 	// their books. Links come back only for authors; actor links stay the
 	// People console's job (a by-name TMDB search could drift to a namesake).
-	source, sourceID, imageURL, bio, born, died, links, _, unanswered, rerr := s.resolvePersonPortrait(ctx, uid, kind, name)
+	a, rerr := s.resolveRecord(ctx, uid, kind, name, &p)
+	source, sourceID, imageURL, bio, born, died, links, unanswered := a.source, a.sourceID, a.imageURL, a.bio, a.born, a.died, a.links, a.unanswered
+	if a.choice != nil {
+		it.Status, it.Choice = "choose", a.choice
+		it.Error = "more than one person has this name: choose in Checks"
+		if a.choice.State == choiceNone {
+			it.Error = "you answered None of these for this name"
+		}
+		return it
+	}
 	if rerr != nil {
 		it.Status, it.Error = "fetch_failed", reverifyLookupError("person", rerr)
 		return it

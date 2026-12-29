@@ -34,6 +34,10 @@ var jobKinds = map[string]string{
 	"POST /people/lookup":   "lookup.links",
 	// One person's portrait and links together, the People row's Fetch.
 	"POST /people/id/{id}/fetch": "lookup.person",
+	// Which person is meant (person_choice.go): asking the suppliers afresh, and
+	// an answer given as a link, which is read from its supplier.
+	"POST /people/id/{id}/choices":     "lookup.person",
+	"POST /people/choices/{id}/answer": "lookup.person",
 	// One person's signature alone, the signature slot's own Fetch.
 	"POST /people/id/{id}/signature/fetch": "lookup.signature",
 	"POST /metadata/reverify":              "lookup.reverify",

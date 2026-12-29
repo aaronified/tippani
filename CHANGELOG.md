@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A name several people share is asked about instead of guessed.** Where more than one author,
+  speaker, actor, director or studio has a name and nothing in your library settles which, the
+  server now keeps the question and fills nothing until you answer: it took the namesake with
+  the most works, so an author could get another person's life and no signature. A book that
+  only one of them wrote still settles it. This is the server's half: the screens for answering
+  follow.
+
 ## [3.26.0] - 2026-12-28
 
 ### Changed

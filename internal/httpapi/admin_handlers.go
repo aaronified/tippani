@@ -261,6 +261,9 @@ func (s *Server) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
 	// holds the same file (parkSignature). Listed in the entry either way, so a restore
 	// finds them and a purge knows to release them.
 	signatures := s.userSignatureFiles(id)
+	// What their questions about people offered goes for good: the options are not
+	// binned (accountSkipTables), so nothing would name these files again.
+	choiceImages, choiceSignatures := s.userChoiceFiles(id)
 	var username string
 	if err := s.Store.DB.QueryRow(`SELECT username FROM users WHERE id = ?`, id).Scan(&username); err != nil {
 		internalError(w, r, "load username", err)
@@ -323,6 +326,12 @@ func (s *Server) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
 	if err := tx.Commit(); err != nil {
 		internalError(w, r, "delete user: commit", err)
 		return
+	}
+	for _, f := range choiceImages {
+		s.removeCoverFile(f)
+	}
+	for _, f := range choiceSignatures {
+		s.removeSignatureFile(f)
 	}
 	s.parkFiles(covers)
 	s.parkSourceFiles(sources)

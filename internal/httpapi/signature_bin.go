@@ -21,7 +21,7 @@ func binnedSignature(row map[string]any) string {
 }
 
 // parkSignature moves a binned person's signature into the bin's corner unless a
-// person row still names it. Under the signature lock, so a reader storing the same
+// person row or a waiting question still names it. Under the signature lock, so a reader storing the same
 // file cannot be between its store and its commit while this renames it away.
 func (s *Server) parkSignature(name string) {
 	if name == "" {
@@ -30,7 +30,7 @@ func (s *Server) parkSignature(name string) {
 	signatureFiles.Lock()
 	defer signatureFiles.Unlock()
 	var n int
-	if err := s.Store.DB.QueryRow(`SELECT count(*) FROM people WHERE signature_path = ?`, name).Scan(&n); err != nil || n > 0 {
+	if err := s.Store.DB.QueryRow(signatureRows, name).Scan(&n); err != nil || n > 0 {
 		return // named, or unknown: keeping it is the safe answer
 	}
 	s.parkFiles([]string{name})

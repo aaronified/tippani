@@ -47,6 +47,9 @@ var errNoSuchPerson = errors.New("not found")
 // errNoSuchPerson. A reference-page lookup that fails costs the links and not
 // the fetch, as it did in the browser: the portrait is still worth having.
 //
+// A NAME SEVERAL PEOPLE CARRY WRITES NOTHING (ADR-0995): the standing question
+// is answered in choice, the record as it was, and no links.
+//
 // EVERY LOOKUP FIRST, THEN ONE WRITE. The portrait, its download and the
 // reference pages are all asked for before anything is written, and what they
 // found is written in one transaction (saveFetchedPerson). It was a write after
@@ -54,19 +57,23 @@ var errNoSuchPerson = errors.New("not found")
 // links were asked for left a record with a new portrait and its old links: half
 // a fetch. Now a Stop anywhere before the write leaves the record exactly as it
 // was, and the portrait that had downloaded is removed (job_stop.go).
-func (s *Server) fetchPerson(ctx context.Context, uid int64, p personRow) (personRow, map[string]string, error) {
+func (s *Server) fetchPerson(ctx context.Context, uid int64, p personRow) (personRow, map[string]string, *choiceRef, error) {
 	id := p.ID
 	kind := s.fetchKind(uid, id)
-	found, err := s.findPortrait(ctx, uid, kind, p.Name)
+	found, err := s.findPortrait(ctx, uid, kind, p.Name, &p)
 	if ctx.Err() != nil {
 		s.removeCoverFile(found.image)
-		return personRow{}, nil, errStoppedItem
+		return personRow{}, nil, nil, errStoppedItem
 	}
 	if err != nil {
-		return personRow{}, nil, &refusal{http.StatusBadGateway, errPortraitLookup}
+		return personRow{}, nil, nil, &refusal{http.StatusBadGateway, errPortraitLookup}
+	}
+	if found.choice != nil {
+		p.Kind = kind
+		return p, map[string]string{}, found.choice, nil
 	}
 	links, linksFrom := found.links, fetchedLinksSupplier(kind, found.source)
-	if len(links) == 0 {
+	if len(links) == 0 && !found.settled {
 		// Logged where it failed; the fetch goes on without links.
 		links, _ = s.lookupLinks(ctx, kind, p.Name)
 		linksFrom = linkSupplierFor(kind)
@@ -76,22 +83,22 @@ func (s *Server) fetchPerson(ctx context.Context, uid int64, p personRow) (perso
 	}
 	if ctx.Err() != nil {
 		s.removeCoverFile(found.image)
-		return personRow{}, nil, errStoppedItem
+		return personRow{}, nil, nil, errStoppedItem
 	}
 	// Nothing at all, from a supplier that did not answer, is a failed lookup and
 	// not "nothing new found" (W-281).
 	if !found.pinned() && len(links) == 0 && found.unanswered != nil {
-		return personRow{}, nil, &refusal{http.StatusBadGateway, errPortraitLookup}
+		return personRow{}, nil, nil, &refusal{http.StatusBadGateway, errPortraitLookup}
 	}
 	if err := s.saveFetchedPerson(uid, id, kind, found, links, linksFrom); err != nil {
-		return personRow{}, nil, err
+		return personRow{}, nil, nil, err
 	}
 	p, err = s.personByID(uid, id)
 	if err != nil {
-		return personRow{}, nil, err
+		return personRow{}, nil, nil, err
 	}
 	p.Kind = kind
-	return p, links, nil
+	return p, links, nil, nil
 }
 
 // personByID reads record id of uid's with its roles as person_kinds files them;
@@ -219,8 +226,9 @@ func writeAgain(write func() error) error {
 // runPeople is the people job: a record's Fetch, for each record the job names,
 // one at a time, with a line in its log for each saying what the fetch found or
 // why it failed. Its counts are what the People screen's flash says: how many
-// were fetched, how many failed, and why the first one did, in the sentence the
-// row's own Fetch would have shown. A Stop leaves the record in hand as it was
+// were fetched, how many failed, how many wait for the reader to say which person
+// is meant (ADR-0995), and why the first one failed, in the sentence the row's own
+// Fetch would have shown. A Stop leaves the record in hand as it was
 // (fetchPerson), and it is counted neither way.
 func runPeople(s *Server, ctx context.Context, j *jobs.Job) error {
 	var p struct {
@@ -239,15 +247,16 @@ func runPeople(s *Server, ctx context.Context, j *jobs.Job) error {
 		}
 	}
 	uid := j.Owner().UserID
-	ok, failed, nothing, firstErr := 0, 0, 0, ""
+	ok, failed, nothing, choose, firstErr := 0, 0, 0, 0, ""
 	for i, id := range p.IDs {
 		if !s.goOn(j, i) {
 			break
 		}
 		before, err := s.personByID(uid, id)
 		var after personRow
+		var choice *choiceRef
 		if err == nil {
-			after, _, err = s.fetchPerson(ctx, uid, before)
+			after, _, choice, err = s.fetchPerson(ctx, uid, before)
 		}
 		name := itemName("person", id, before.Name)
 		if errors.Is(err, errStoppedItem) {
@@ -261,6 +270,9 @@ func runPeople(s *Server, ctx context.Context, j *jobs.Job) error {
 				firstErr = said
 			}
 			j.Log(jobs.LevelWarn, "%s — failed: %s", name, cause)
+		} else if choice != nil && choice.State == choiceWaiting {
+			choose++
+			j.Log(jobs.LevelInfo, "%s — needs you to choose between %d people, in Checks", name, choice.Options)
 		} else {
 			ok++
 			got := personFetchFound(before, after)
@@ -274,6 +286,9 @@ func runPeople(s *Server, ctx context.Context, j *jobs.Job) error {
 	res := map[string]any{"ok": ok, "failed": failed, "first_error": firstErr}
 	if nothing > 0 {
 		res["nothing"] = nothing
+	}
+	if choose > 0 {
+		res["choose"] = choose
 	}
 	return j.SetResult(res)
 }
@@ -321,7 +336,8 @@ func personFetchFound(before, after personRow) string {
 	return "found " + strings.Join(got, ", ")
 }
 
-// handlePersonFetch: POST /people/id/{id}/fetch, no body → {person, links}.
+// handlePersonFetch: POST /people/id/{id}/fetch, no body → {person, links}, and
+// {choice} where the name needs one.
 func (s *Server) handlePersonFetch(w http.ResponseWriter, r *http.Request) {
 	id, ok := pathID(r)
 	if !ok {
@@ -331,11 +347,14 @@ func (s *Server) handlePersonFetch(w http.ResponseWriter, r *http.Request) {
 	uid := userID(r)
 	p, err := s.personByID(uid, id)
 	var links map[string]string
+	var choice *choiceRef
 	if err == nil {
 		jobSubject(r.Context(), p.Name)
-		p, links, err = s.fetchPerson(r.Context(), uid, p)
+		p, links, choice, err = s.fetchPerson(r.Context(), uid, p)
 	}
 	switch ref, refused := asRefusal(err); {
+	case err == nil && choice != nil:
+		writeJSON(w, http.StatusOK, map[string]any{"person": p, "links": links, "choice": choice})
 	case err == nil:
 		writeJSON(w, http.StatusOK, map[string]any{"person": p, "links": links})
 	case errors.Is(err, errStoppedItem):

@@ -1101,7 +1101,11 @@ func (s *Server) handlePersonLookup(w http.ResponseWriter, r *http.Request) {
 	}
 	olog.Tracef("[people] handlePersonLookup kind=%s name=%q", req.Kind, req.Name)
 	jobSubject(r.Context(), req.Name)
-	links, err := s.lookupLinks(r.Context(), req.Kind, req.Name)
+	links, choice, err := s.linksFor(r.Context(), userID(r), req.Kind, req.Name)
+	if choice != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"links": map[string]string{}, "choice": choice})
+		return
+	}
 	if err != nil {
 		if ref, ok := asRefusal(err); ok {
 			writeErr(w, ref.status, ref.msg)
