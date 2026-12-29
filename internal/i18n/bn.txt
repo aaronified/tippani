@@ -2661,7 +2661,12 @@ checks.title = যাচাইকরণ
 checks.tab.aria = যাচাইকরণের ভাগ
 checks.tab.marks.label = বাড়তি চিহ্ন
 checks.tab.files.label = ফাইল
+checks.tab.people.label = মানুষ
 checks.files.empty = এখানে কিছু অপেক্ষায় নেই। খোঁজায় আপনার কাজের জন্য পাওয়া ফাইল, আর ফাইলের প্রস্তাব করা সময়, জায়গা ও সংশোধন এই ট্যাবে আসবে।
+checks.people.intro = এই নামগুলোয় একাধিক মানুষ আছেন, আর আপনার লাইব্রেরি থেকে বোঝা যাচ্ছে না কোনজন। আপনি বেছে না দিলে কিছু ভরা হবে না।
+checks.people.empty = কিছু অপেক্ষায় নেই।
+checks.people.possible = {n} জন হতে পারেন
+checks.people.count.word = অপেক্ষায়
 
 cleanup.title = বাড়তি চিহ্ন
 # Beside the title: how many quotes were read, so “nothing found” is
@@ -2742,6 +2747,10 @@ reverify.skipped.person.one = {name}-এর কিছু সেভ করা ছ
 reverify.skipped.person.other = {n} জনের কিছু সেভ করা ছিল না, তাই মিলিয়ে দেখা হয়নি।
 reverify.unmatched.person.one = {name}-এর জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
 reverify.unmatched.person.other = {n} জনের জন্য নিশ্চিত কোনো মিল পাওয়া যায়নি, তাই মিলিয়ে দেখা হয়নি।
+reverify.choose.person.one = {name}-এর বেলায় কোনজন, তা আপনার বলার অপেক্ষায়।
+reverify.choose.person.other = {n}টা নামের বেলায় কোনজন, তা আপনার বলার অপেক্ষায়।
+reverify.choose-none.person.one = {name} ফাঁকা থাকল: আপনি বলেছেন এঁদের কেউ নন।
+reverify.choose-none.person.other = {n}টা নাম ফাঁকা থাকল: আপনি বলেছেন এঁদের কেউ নন।
 reverify.no-source.person.one = {name}-কে মিলিয়ে দেখা হয়নি: এই ধরনের জন্য কোনও সূত্র সেট করা নেই। সেটিংস › সংযোগ-এ {source}-এর চাবি দিতে হবে।
 reverify.no-source.person.other = {n} জনকে মিলিয়ে দেখা হয়নি: তাঁদের ধরনের জন্য কোনও সূত্র সেট করা নেই। সেটিংস › সংযোগ-এ {source}-এর চাবি দিতে হবে।
 reverify.skipped.reason.one = {name} মিলিয়ে দেখা হয়নি: {reason}
@@ -2801,6 +2810,8 @@ reverify.note.cover = কভার আনা গেল না — বাকি �
 reverify.note.poster = পোস্টার আনা গেল না — বাকি ফিল্ডগুলো বসেছে
 reverify.note.portrait = মুখের ছবি আনা গেল না — বাকি ফিল্ডগুলো বসেছে
 reverify.note.month-day = মাস ও দিন বসানো হয়নি: রাখা বছরটা আলাদা, বা তারিখ আগে থেকেই আছে
+reverify.why.choose = এই নামে একাধিক মানুষ আছেন: যাচাইকরণে বেছে নিন
+reverify.why.none-of-these = এই নামের জন্য আপনি বলেছেন এঁদের কেউ নন
 reverify.note.changed = মিলিয়ে দেখার পরে বদলে গেছে, তাই যেমন ছিল রাখা হল: {fields}
 # Closing the dialog keeps the job running; these toasts say what became of it.
 # Five words or fewer, the house rule for a toast.
@@ -2932,6 +2943,38 @@ people.lifespan.died = মৃ. {died}
 people.form.founded.label = প্রতিষ্ঠা
 people.form.closed.label = বন্ধ
 people.form.image-search = ছবি খুঁজুন
+people.choice.title = কোন {name}?
+people.choice.born = জন্ম {year}
+people.choice.died = মৃত্যু {year}
+people.choice.founded = প্রতিষ্ঠা {year}
+people.choice.in-library = আপনার লাইব্রেরিতে · {role}
+people.choice.work.loose = রচনা ছাড়া উদ্ধৃতি
+people.choice.works.all = সব {n}টা দেখান
+people.choice.works.books = বই
+people.choice.works.known = পরিচিত কাজ
+people.choice.works.games = গেম
+people.choice.works.some = {list} · {total}টার মধ্যে {n}টা
+people.choice.none = এঁদের কেউ নন
+people.choice.nobody = এই নামে কাউকে পাওয়া যায়নি।
+people.choice.link.label = অথবা তাঁর লিংক দিন
+people.choice.link.hint = {sources}-এর লিংক চলবে।
+people.choice.blocked = আগে একজন বেছে নিন
+people.choice.use.aria = এঁকেই রাখুন
+people.choice.saved = সেভ হল।
+people.choice.saved-link = আপনার লিংক সেভ হল
+people.choice.left-blank = ফাঁকা থাকল, আর জিজ্ঞেস নয়
+people.choice.gone = প্রশ্নটা আর নেই
+people.choice.answered-none = আপনি বলেছেন, এঁদের কেউ নন
+people.choice.reopen = বিকল্পগুলো দেখান
+people.choice.not-this.label = ইনি নন?
+people.choice.asking = খোঁজা হচ্ছে…
+people.choice.panel.waiting = এই নামে একাধিক মানুষ আছেন। আপনি বেছে না দিলে কিছু ভরা হবে না।
+people.choice.panel.none = আপনি বলেছেন এঁদের কেউ নন, তাই এই নাম আর খোঁজা হয় না।
+people.choice.panel.choose = কে, বেছে নিন
+people.choice.go = যাচাইকরণে বেছে নিন
+people.choice.error.one-answer = বিকল্প, কেউ নন বা লিংক — ঠিক একটা দিন
+people.choice.error.link-kind = Wikipedia, Wikidata, Open Library বা TMDB-এর লিংক দিন
+people.choice.error.not-a-person = ওই লিংকে কোনও মানুষ নেই
 # The strip of candidates the search comes back with, when this install has a
 # picture source configured. Without one the button opens a web search in a tab
 # instead, exactly as it always did, and none of these three are shown.
@@ -3387,6 +3430,8 @@ metadata.people.fetch.flash.got.one = {n} জনের নতুন তথ্য
 metadata.people.fetch.flash.got.other = {n} জনের নতুন তথ্য মিলল
 metadata.people.fetch.flash.none.one = {n} জনের নতুন কিছু নেই
 metadata.people.fetch.flash.none.other = {n} জনের নতুন কিছু নেই
+metadata.people.fetch.flash.choose.one = {n} জনকে আপনার বেছে দিতে হবে
+metadata.people.fetch.flash.choose.other = {n} জনকে আপনার বেছে দিতে হবে
 metadata.people.fetch.flash.failed.one = {n} জনকে খোঁজা গেল না
 metadata.people.fetch.flash.failed.other = {n} জনকে খোঁজা গেল না
 # The first thing that went wrong, bracketed after the tally. The joining space
@@ -3932,6 +3977,8 @@ settings.jobs.count.applied.other = {n}টা বসেছে
 # A work with no provider id pinned, which a fill or a re-verify cannot look up.
 settings.jobs.count.unpinned.one = {n}টার বাঁধা id নেই
 settings.jobs.count.unpinned.other = {n}টার বাঁধা id নেই
+settings.jobs.count.choose.one = {n}টা বেছে দিতে হবে
+settings.jobs.count.choose.other = {n}টা বেছে দিতে হবে
 settings.jobs.count.scanned.one = {n}টি ফাইল দেখা হয়েছে
 settings.jobs.count.scanned.other = {n}টি ফাইল দেখা হয়েছে
 settings.jobs.count.found.one = {n}টি মিলেছে
@@ -4572,11 +4619,14 @@ metadata.help.bulk-edit.what = বাছা প্রতিটা সারি�
 cleanup.help.title = বাড়তি চিহ্ন
 # What the page is for.
 checks.help.what-is-here.term = এখানে কী আছে
-checks.help.what-is-here.what = আপনার দেখা বাকি যা, এক স্ক্রিনে: যেসব উদ্ধৃতিতে কিছু একটা খটকা লাগছে, আর ফাইল স্ক্যান আপনার রচনাগুলোর জন্য যা প্রস্তাব করে।
+checks.help.what-is-here.what = আপনার দেখা বাকি যা, এক স্ক্রিনে: যেসব উদ্ধৃতিতে কিছু একটা খটকা লাগছে, ফাইল স্ক্যান আপনার রচনাগুলোর জন্য যা প্রস্তাব করে, আর যেসব নামে একাধিক মানুষ আছেন।
 checks.help.what-is-here.more = সাইডবার আর ☰ মেনুর সংখ্যা জানিয়ে দেয় কিছু বাকি আছে কি না; সেগুলো সামলানো হয় এই স্ক্রিনে।
 checks.help.marks.term = চিহ্ন দেখে নিন
 checks.help.marks.what = যে উদ্ধৃতিতে লেখকের নয়, পাতার নিজের কিছু রয়ে গেছে — পাদটীকার নম্বর, সফট হাইফেন, জোড়া স্পেস।
 checks.help.marks.more = কার্ডে এগুলো দেখা যায় না, কিন্তু খোঁজের ইনডেক্সে থেকে যায় — তাই চোখের সামনের কথাও খুঁজে না পাওয়া যেতে পারে। “সম্পাদনা” চাপলে উদ্ধৃতি এখানেই খোলে।
+checks.help.people.term = কোনজন
+checks.help.people.what = যেসব নামে একাধিক মানুষ আছেন, কোনজন তা আপনার বলার অপেক্ষায়। প্রতিটায় সেই নামের কৃতিত্ব থাকা আপনার রচনা আর সম্ভাব্য মানুষেরা দেখানো হয়।
+checks.help.people.more = আপনি বেছে না দিলে কিছু ভরা হয় না। “এঁদের কেউ নন” বললে আর জিজ্ঞেস করা হয় না; মানুষটির নিজের পাতা থেকে আবার খোলা যায়, আর সেখানে “ইনি নন?” চাপলে নতুন করে খোঁজা হয়।
 
 # What the page is for.
 cleanup.help.what-is-here.term = এখানে কী আছে

@@ -10,7 +10,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { coverImgURL, errText, inReadersWords, json } from './api.js'
 import { t } from './i18n.js'
-import { isLive, jobStateLabel, jobTitle, jobWaitingText, limitJob, peopleFlash, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob, useKindJob } from './jobs.js'
+import { isLive, jobOutcome, jobStateLabel, jobTitle, jobWaitingText, limitJob, peopleFlash, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob, useKindJob } from './jobs.js'
+import { goToChoices } from './personChoice.jsx'
 import { creditNounFor } from './works.jsx'
 import { formatWorkDate } from './dateField.jsx'
 
@@ -325,29 +326,34 @@ function ReverifyItemCard({ item, open, onToggleOpen, approvals, onToggleField, 
 // ever saved for is its own group whatever the server's sentence says, because it is the one group a press can mend.
 // A person no source could be matched to has a group of their own too, with its own sentence: nothing failed, and
 // there is nothing to fetch. And those whose supplier has no key are a group per supplier: nothing was asked.
+// A name two or more people carry is a group as well: waiting for the reader, or answered "None of these".
 function uncheckedGroups(items) {
   const groups = new Map()
   for (const it of items) {
-    if (!['unpinned', 'fetch_failed', 'not_found', 'no_source'].includes(it.status)) continue
+    if (!['unpinned', 'fetch_failed', 'not_found', 'no_source', 'choose'].includes(it.status)) continue
     const unmatched = it.type === 'person' && it.status === 'not_found'
     const supplier = it.status === 'no_source' ? sourceName(it.source) : ''
-    const failed = it.status !== 'unpinned' && !unmatched && !supplier
+    const choose = it.status !== 'choose' ? '' : it.choice?.state === 'none' ? 'none' : 'waiting'
+    const failed = it.status !== 'unpinned' && !unmatched && !supplier && !choose
     const person = it.type === 'person' && it.status === 'unpinned'
     const reason = inReadersWords(it.error) || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)
     const key = person ? 'person' : unmatched ? 'unmatched' : supplier ? `no-source|${supplier}`
-      : `${failed ? 'failed' : 'skipped'}|${reason}`
-    if (!groups.has(key)) groups.set(key, { key, person, unmatched, supplier, failed, reason, items: [] })
+      : choose ? `choose|${choose}` : `${failed ? 'failed' : 'skipped'}|${reason}`
+    if (!groups.has(key)) groups.set(key, { key, person, unmatched, supplier, failed, choose, reason, items: [] })
     groups.get(key).items.push(it)
   }
   return [...groups.values()]
 }
+
+const CHOOSE_SENTENCES = { waiting: 'reverify.choose.person', none: 'reverify.choose-none.person' }
 
 // UncheckedGroup — one sentence with the count, and the names behind it folded. It was one line per item, so sixty
 // people with nothing saved were sixty copies of one sentence with Cancel and Apply three screens below.
 function UncheckedGroup({ group, open, onToggle, children }) {
   const names = group.items.map((it) => it.title || it.name)
   const n = names.length
-  const key = group.person ? 'reverify.skipped.person' : group.unmatched ? 'reverify.unmatched.person'
+  const key = group.choose ? CHOOSE_SENTENCES[group.choose]
+    : group.person ? 'reverify.skipped.person' : group.unmatched ? 'reverify.unmatched.person'
     : group.supplier ? 'reverify.no-source.person' : group.failed ? 'reverify.failed.reason' : 'reverify.skipped.reason'
   const sentence = t(key, { count: n, n, name: names[0], reason: group.reason, source: group.supplier })
   const toggle = t(open ? 'reverify.skipped.names.hide' : 'reverify.skipped.names.show')
@@ -439,12 +445,12 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
   const [namesOpen, setNamesOpen] = useState(null) // the unchecked group unfolded
   // The Fetch on the people nothing was saved for: the People console's own job, so it outlives this dialog.
   const [asking, setAsking] = useState(false)
-  const [fetched, setFetched] = useState('')
+  const [fetched, setFetched] = useState(null)
   const peopleJob = useKindJob('people', {
     discover: false,
     onSettled: (job) => {
       if (job.state === 'failed') setErr(job.error || t('error.generic'))
-      else setFetched(peopleFlash(job))
+      else setFetched({ line: peopleFlash(job), choose: jobOutcome(job).choose })
       onDone?.()
     },
   })
@@ -587,6 +593,13 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
   const changed = items.filter((it) => it.status === 'ok' && (it.diffs || []).length > 0)
   const clean = items.filter((it) => it.status === 'ok' && (it.diffs || []).length === 0).length
   const unchecked = uncheckedGroups(items)
+
+  // To the questions waiting. The review closes first, and the address changes once its history entry has gone, or
+  // the Back that takes that entry would take the new address with it.
+  function toChoices() {
+    window.addEventListener('popstate', () => goToChoices(), { once: true })
+    close()
+  }
 
   // A check names people and the fetch job takes record ids, so the records are read first. A reader reviewing a job
   // from Settings has no console underneath to hand the ids over.
@@ -821,9 +834,17 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
             open={namesOpen === g.key}
             onToggle={() => setNamesOpen((k) => (k === g.key ? null : g.key))}
           >
+            {g.choose === 'waiting' && (
+              <button type="button" className="tp-link" onClick={toChoices}>{t('people.choice.go')}</button>
+            )}
             {g.person &&
               (fetched ? (
-                <p className="microcopy" role="status">{fetched}</p>
+                <>
+                  <p className="microcopy" role="status">{fetched.line}</p>
+                  {fetched.choose > 0 && (
+                    <button type="button" className="tp-link" onClick={toChoices}>{t('people.choice.go')}</button>
+                  )}
+                </>
               ) : peopleJob.live ? (
                 <div className="w-full">
                   <ProgressBar

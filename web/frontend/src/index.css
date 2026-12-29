@@ -3425,7 +3425,8 @@
      for every round face; a square picture (a framed one) is not moved by it. FACE_CROP_Y in frames.js is the same
      figure, for the framing dialog and the share picture. */
   :is(.person-portrait-round, .person-chip-face, .person-face-btn, .person-dup-face, .cast-face, .cred-face, .cs-face,
-      .cs-choose-face, .cs-pick-face, .cs-credit-face, .cs-tile-chip, .cs-face-round, .tp-media-pic.is-round, .user-chip) img {
+      .cs-choose-face, .cs-pick-face, .cs-credit-face, .cs-tile-chip, .cs-face-round, .tp-media-pic.is-round, .user-chip,
+      .choice-row-face, .choice-face) img {
     object-position: 50% 20%;
   }
 
@@ -11654,6 +11655,68 @@ button.credit-pill-person:hover, button.credit-pill-work:hover { color: var(--in
 /* A sweep's list: each outcome under its own name and count. */
 .date-sweep-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0; }
 .meta-found { color: var(--soft); }
+/* ---- which person a name means (personChoice.jsx, ADR-0995) ------------------------------------ */
+.choice-list-wrap { display: flex; flex-direction: column; gap: var(--row); }
+.choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--row); }
+.choice-row {
+  display: flex; align-items: center; gap: var(--row); width: 100%; text-align: start; color: var(--ink);
+  background: var(--card); border: 1px solid var(--hairline); border-radius: 0.9em; padding: var(--row); min-height: 4.5em;
+  cursor: pointer;
+}
+.choice-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.choice-row-name { font-size: var(--type-ui-15); font-weight: 600; overflow-wrap: anywhere; }
+.choice-row-sub, .choice-row-count { font-size: var(--type-ui-13); color: var(--soft); }
+.choice-row-count { flex: none; }
+/* FACES ARE CIRCLES, the reader's works rectangles. */
+.choice-row-face, .choice-face {
+  flex: none; aspect-ratio: 1; border-radius: 999px; overflow: hidden; border: 1px solid var(--ink-border);
+  background: var(--raised); color: var(--faint); display: flex; align-items: flex-end; justify-content: center;
+}
+.choice-row-face { width: max(44px, 3em); }
+.choice-face { width: max(56px, 4em); }
+.choice-row-face img, .choice-face img { width: 100%; height: 100%; object-fit: cover; }
+.choice-row-face svg, .choice-face svg { width: 100%; height: 100%; }
+/* THE FORM IS THE SCROLLER in all three frames it opens in (a phone's screen, a desk's card, a panel). */
+.choice-form {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: var(--row); padding-block-end: var(--row);
+}
+.choice-form > * { flex: none; }
+.choice-works { display: flex; flex-direction: column; gap: var(--row); background: var(--raised); border-radius: 0.9em; padding: var(--row); }
+.choice-works > .tp-btn { align-self: flex-start; }
+.choice-work { display: flex; gap: var(--row); align-items: flex-start; }
+.choice-work-art {
+  flex: none; width: max(44px, 3em); aspect-ratio: 2 / 3; border-radius: 0.4em; overflow: hidden;
+  background: var(--card); border: 1px solid var(--hairline); color: var(--soft);
+  display: flex; align-items: center; justify-content: center;
+}
+.choice-work-art img { width: 100%; height: 100%; object-fit: cover; }
+.choice-work-text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.choice-work-text > .tally { font-size: var(--type-ui-13); color: var(--soft); }
+.choice-work-kicker { font-size: var(--type-ui-12); color: var(--soft); }
+.choice-work-title { font-weight: 600; font-size: var(--type-ui-15); overflow-wrap: anywhere; }
+.choice-quote { font-family: var(--font-quote); font-size: var(--type-ui-15); line-height: 1.45; margin-block-start: 4px; }
+.choice-card {
+  display: flex; flex-direction: column; gap: var(--row); background: var(--card); border: 1px solid var(--hairline);
+  border-radius: 0.9em; padding: var(--row); cursor: pointer;
+}
+/* A second ring rather than a thicker border, which would move every card below by a pixel. */
+.choice-card.is-picked { border-color: var(--accent-ui); box-shadow: inset 0 0 0 1px var(--accent-ui); }
+.choice-card-head { display: flex; gap: var(--row); align-items: flex-start; }
+.choice-card-head > .tp-radio { align-self: flex-start; }
+.choice-card-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.choice-name { font-size: var(--type-ui-17); font-weight: 600; overflow-wrap: anywhere; }
+.choice-years { font-size: var(--type-ui-13); }
+.choice-about { font-size: var(--type-ui-13); color: var(--soft); }
+.choice-sig { display: block; }
+.choice-card-works { display: flex; flex-direction: column; gap: 2px; }
+.choice-card-work { font-size: var(--type-ui-13); line-height: 1.45; overflow-wrap: anywhere; }
+.choice-source { font-size: var(--type-ui-11); color: var(--faint); }
+.choice-link-hint { margin-block-start: 4px; }
+/* Under the portrait on a person's record: the way to say this is the wrong person. It wears the
+   signature slot's inset, so the note and the button start where its label does. */
+.choice-door { display: flex; flex-direction: column; align-items: flex-start; gap: var(--row); padding-inline: 10px; }
+.choice-door:empty { display: none; }
 .console-verbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .console-verbs:empty { display: none; }
 /* A verb in words can be longer than a phone is wide (W-248): it wraps. The

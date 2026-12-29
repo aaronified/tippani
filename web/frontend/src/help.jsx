@@ -273,6 +273,7 @@ export const HELP = {
   checks: section('checks.title', [
     entry('checks.help.what-is-here', { more: true }),
     entry('checks.help.marks', { more: true }),
+    entry('checks.help.people', { more: true }),
   ]),
   settings: section('nav.tab.settings.label', [
     entry('settings.help.find'),

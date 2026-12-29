@@ -1228,6 +1228,8 @@ export function route(method, path, params, body) {
         movies: MOVIES.map((m) => ({ key: String(m.id), name: m.title })),
         colours: ['yellow', 'blue', 'pink', 'orange', 'green', 'purple'].map((k) => ({ key: k, name: k })),
       }]
+    // No name in the hand-written library belongs to two people.
+    case path === '/people/choices': return [200, { choices: [], count: 0 }]
     case path === '/people/names': {
       const kind = params.get('kind')
       // DIRECTOR AND STUDIO SPLIT ON media_type, the same way the server's

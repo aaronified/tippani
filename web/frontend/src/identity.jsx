@@ -43,6 +43,7 @@ import { buildProviderLink, creditKind, detectProviderLink, linkLine, organisati
 // the dynamic import. It stays a leaf; this is allowed to lean on it.
 import { useSearchDoor, useWorkDoor } from './personOpen.jsx'
 import { SignatureSlot } from './signature.jsx'
+import { usePersonChooser } from './personChoice.jsx'
 import {
   ConfirmDialog,
   FormModal,
@@ -1009,6 +1010,9 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
   // its own rows. null = closed.
   const [picker, setPicker] = useState(null)
   const [merging, setMerging] = useState(false)
+  // Which person this record is, where the name alone does not settle it.
+  const chooser = usePersonChooser({ onClosed: load })
+  const [asking, setAsking] = useState(false)
 
   useEffect(() => {
     if (!data) return
@@ -1050,7 +1054,9 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
   const enriched = useRef(false)
   useEffect(() => {
     if (!data || enriched.current) return
-    if (data.image_path && data.bio) return
+    // A question about who this is, asked or answered "None of these", is not
+    // looked up again by opening the record.
+    if (data.choice || (data.image_path && data.bio)) return
     enriched.current = true
     ;(async () => {
       const r = await json('POST', '/people/portrait', { kind: (data.kinds || [])[0] || 'author', name: data.name })
@@ -1090,7 +1096,9 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
     search: () => ({ kind: 'portrait', name: data?.name || '', person_id: id }),
   })
 
-  if (err) return <ErrorText>{err}</ErrorText>
+  // ONLY WHERE THERE IS NOTHING TO SHOW. A lookup that failed is a line above the record, not
+  // a reason to take the record away.
+  if (err && !data) return <ErrorText>{err}</ErrorText>
   if (!data || !form) return <EmptyState>{t('common.state.loading')}</EmptyState>
 
   // A STUDIO, A COMPANY OR A PERSON, decided once and read below — the headings,
@@ -1191,6 +1199,18 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
   // work's own credit list and the tile on the person's record that already
   // prints "as Harry". It is the owner's call, not a thing to guess at.
 
+  // ASKED AFRESH, for a record that is the wrong person: the sources are searched
+  // again and the chooser opens with what they said today.
+  const askWho = async () => {
+    setAsking(true)
+    const r = await json('POST', `/people/id/${id}/choices`)
+    setAsking(false)
+    if (!r.ok) return setErr(errText(r))
+    setErr('')
+    chooser.open(r.data.id, r.data)
+    load()
+  }
+
   // APPENDED TO THE FREE-TEXT FIELD, not written to a column of its own. `links`
   // has been one whitespace-separated list since the table had the column, and
   // parseLinks reads it that way — so a link built from an id and a link pasted
@@ -1264,7 +1284,26 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
               busy={busy}
               onChanged={load}
               onError={setErr}
+              onChoice={chooser.offer}
             />
+          )}
+          which={(
+            <div className="choice-door">
+              {data.choice ? (
+                <>
+                  <p className="microcopy">
+                    {t(data.choice.state === 'none' ? 'people.choice.panel.none' : 'people.choice.panel.waiting')}
+                  </p>
+                  <GhostButton type="button" onClick={() => chooser.open(data.choice.id)}>
+                    {t(data.choice.state === 'none' ? 'people.choice.reopen' : 'people.choice.panel.choose')}
+                  </GhostButton>
+                </>
+              ) : (
+                <GhostButton type="button" onClick={askWho} disabled={asking}>
+                  {t(asking ? 'people.choice.asking' : 'people.choice.not-this.label')}
+                </GhostButton>
+              )}
+            </div>
           )}
           onNames={() => setPicker(recordNamesPicker({
             table: 'people', id, name: data.name, aliases: data.aliases,
@@ -1389,6 +1428,7 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
           // answer — one predicate, so the popup and the heading cannot disagree.
           credits={data.credits || []}
         />
+        {chooser.node}
       </div>
     )
 

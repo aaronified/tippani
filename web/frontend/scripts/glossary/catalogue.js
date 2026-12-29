@@ -570,6 +570,16 @@ export const SECTIONS = [
     ],
   },
   {
+    title: "Which person",
+    lede: "When two or more different people carry a name and nothing in the reader&rsquo;s library says which is meant, the app asks instead of picking. Nothing about that person is filled in until the reader answers.",
+    entries: [
+      { name: "waiting name row", src: "PeopleChoices &mdash; personChoice.jsx (ChecksPage.jsx) &middot; person_choice.go", wide: true,
+        desc: "The <em>People</em> tab of Checks (<code>/checks/people</code>), with its count on the tab. One row a name: the name, the role and the work it was met in, and how many people it could be. <b>Fetch missing people</b> and the re-check count the names they leave here and offer <b>Choose in Checks</b>. When none is waiting the tab says <em>Nothing waiting.</em>" },
+      { name: "person chooser", src: "PersonChooser / usePersonChooser &mdash; personChoice.jsx", wide: true,
+        desc: "<b>Which <i>name</i>?</b> A screen of its own on a phone. On top, the reader&rsquo;s own works crediting the name, with their role, quote count and one line. Below, one card a candidate: a round picture, the full name, the years (a studio&rsquo;s founding year), a line about them, their signature, up to five works and where it came from. Then <b>None of these</b>, and a field for a Wikipedia, Wikidata, Open Library or TMDB link. The tick saves the choice; the cross leaves the question waiting. <b>Not this person?</b> on a person&rsquo;s record asks afresh, and replaces what was fetched for the old choice without touching anything the reader uploaded or typed. A <b>Fetch</b> button on a shared name opens it straight away." },
+    ],
+  },
+  {
     title: "Saying which field you meant <span class=\"g-tlabel\">1.14.0</span>",
     lede: "A colon in the search box turns the words before it into a <em>field</em>. The syntax lives entirely on the client &mdash; the server has never heard of a colon &mdash; because a grammar both halves parse is a grammar that drifts, and the drift shows up as a query that renders one way and matches another.",
     entries: [

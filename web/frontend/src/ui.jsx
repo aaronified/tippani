@@ -6189,7 +6189,10 @@ export const backdropClose = (onClose, when = true) => (e) => {
 // round. On a desk it is the same centred card; on a phone it is the whole screen,
 // with a back key where a page has one, and no drag and no strip of page above —
 // see `.tp-screen`.
-export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip, saveLabel = t("common.action.save.label"), dirty, backTo = null, screen = false, children }) {
+// `cross` ADDS THE RED ✕ BESIDE THE ✓ on that phone screen, for one that asks a
+// question the reader may leave unanswered (choosing a person): the back key alone
+// does not say that leaving keeps the question waiting.
+export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip, saveLabel = t("common.action.save.label"), dirty, backTo = null, screen = false, cross = false, children }) {
   const mobile = useIsMobileScreen();
   // A FORM OPENED FROM INSIDE A PANEL DOES NOT ESCALATE TO A SCREEN.
   //
@@ -6305,7 +6308,19 @@ export function FormModal({ open = true, onClose, title, maxWidth = 560, saveTip
             </button>
           </div>
           <h2 className="tp-panel-title">{title}</h2>
-          <div className="tp-panel-slot tp-panel-slot-r">{save}</div>
+          <div className="tp-panel-slot tp-panel-slot-r">
+            {save}
+            {cross && (
+              <IconButton
+                icon={<IconClose plain={!paired} />}
+                ariaLabel={t("common.action.close.label")}
+                tooltip={t("common.form.close.tip")}
+                onClick={onClose}
+                style={paired ? { color: 'var(--error)' } : undefined}
+                wrapClassName="shrink-0"
+              />
+            )}
+          </div>
         </div>
         {/* NOT A SCROLLER: a round's own body scrolls the question and keeps its
             controls in place (the quiz's `.quiz-round`), so this is only the frame. */}

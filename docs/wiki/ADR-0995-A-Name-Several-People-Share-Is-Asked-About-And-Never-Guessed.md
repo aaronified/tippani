@@ -3,8 +3,8 @@
 Source of truth: this wiki page.
 
 - **Area:** [Later decisions, in the order they were made](ADR-Index.md#later-decisions)
-- **Status:** Accepted and built as the server half (feature `person-choices`, API revision 35); the web and Android screens
-  are separate changes. It replaces the "most-published namesake" fallback of the author lookup, and narrows
+- **Status:** Accepted and built in the server (feature `person-choices`, API revision 35) and on the web; the Android screens
+  are a separate change. It replaces the "most-published namesake" fallback of the author lookup, and narrows
   [ADR-0990](ADR-0990-A-Speaker-Is-Looked-Up-By-Name-And-Only-One-Clear-Person-Answers.md): Wikipedia's one article at a name
   no longer settles it when other people carry the name too. Of a signature the app could not find, I said: "This exists, but
   the lookup is inable to find this." Then: "Then just let the user select, no? The pending choices can live somewhere in the
@@ -43,6 +43,11 @@ from each, and a supplier that does not answer fails the whole lookup: a list bu
 everybody. Famous names are asked about too. Where Open Library holds two records of one person and neither names the other
 or a Wikidata item, they are offered as two. Without a TMDB or IGDB key an actor, director or studio gets nothing by name,
 as before, and so is not asked about.
+
+**On the web** the waiting names are a third tab of Checks with their count, and one chooser answers all of them. The
+person's record has "Not this person?", every Fetch a reader presses on a shared name opens the chooser, and the bulk fill
+and the re-check count the names they leave and lead to the tab. On a phone the chooser is a screen of its own even from
+inside a record's panel, because eight cards of portraits and signatures do not fit a sheet over half of it.
 
 **The options are a cache.** An account's bin keeps the questions and what was answered, not the options or their pictures;
 a waiting question with nothing to offer is neither listed nor in the way, and the next lookup asks again.

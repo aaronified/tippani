@@ -473,6 +473,9 @@ export function PersonGlobal({
   // A person's signature slot, drawn under the portrait: a node, because the screen
   // that owns the record owns its reload and its error line. Null for a company.
   signature = null,
+  // WHICH PERSON THIS IS, where that can be asked again: "Not this person?", or
+  // the question still waiting. A node, for the signature's reason.
+  which = null,
   // THE FACTS THE FORM UNDER THIS SCREEN USED TO CARRY. They were on screen
   // twice — once as a row, once as a field in a form below it — and the row
   // "edited" by scrolling you down to its twin. Each is a row with its own sheet
@@ -522,6 +525,7 @@ export function PersonGlobal({
         editor={portraitEditor}
       />
       {signature}
+      {which}
 
       {/* THE NOTE IS A DEPARTURE, and the pack is the thing being departed from:
           `char-global` carries "Edits here reach every work." over exactly these

@@ -216,6 +216,12 @@ export const LOOKUP_SENTENCES = {
   'poster: fetch failed — other fields applied': 'reverify.note.poster',
   'portrait: fetch failed — other fields applied': 'reverify.note.portrait',
   'month and day left: the year kept is another, or the date is already there': 'reverify.note.month-day',
+  // Choosing which person a name means (ADR-0995).
+  'more than one person has this name: choose in Checks': 'reverify.why.choose',
+  'you answered None of these for this name': 'reverify.why.none-of-these',
+  'answer with exactly one of option, none or link': 'people.choice.error.one-answer',
+  'paste a Wikipedia, Wikidata, Open Library or TMDB link': 'people.choice.error.link-kind',
+  'that link does not lead to a person': 'people.choice.error.not-a-person',
 }
 // The server's sentences with a name or a supplier's own error in the middle: the shape, the key, and what goes in it.
 const LOOKUP_SHAPES = [

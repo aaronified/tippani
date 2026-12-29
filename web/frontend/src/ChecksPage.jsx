@@ -1,6 +1,7 @@
 // Checks — one screen for the lists that are waiting on YOU: quotes carrying
-// something the page left in them (CleanupPage) and the files in your library
-// folders (FoundFilesPage, LocatorsPage, CorrectionsPage, AttachedFilesPage).
+// something the page left in them (CleanupPage), the files in your library
+// folders (FoundFilesPage, LocatorsPage, CorrectionsPage, AttachedFilesPage), and
+// the names two or more people carry (personChoice).
 //
 // NOT CALLED "REVIEW". That word is already the daily quiz and the
 // spaced-repetition deck, and the deck is gone from the web app (ADR-0945).
@@ -11,8 +12,9 @@
 // keep when it stops being a screen.
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { t } from './i18n.js'
-import { IconHighlight, IconSourceFile, PageHeader } from './ui.jsx'
+import { IconHighlight, IconPerson, IconSourceFile, PageHeader } from './ui.jsx'
 import { SectionRail } from './sectionRail.jsx'
+import { PeopleChoices, useWaitingChoices } from './personChoice.jsx'
 
 const CleanupPage = lazy(() => import('./CleanupPage.jsx'))
 const LocatorsPage = lazy(() => import('./LocatorsPage.jsx'))
@@ -20,16 +22,20 @@ const CorrectionsPage = lazy(() => import('./CorrectionsPage.jsx'))
 const FoundFilesPage = lazy(() => import('./FoundFilesPage.jsx'))
 const AttachedFilesPage = lazy(() => import('./AttachedFilesPage.jsx'))
 
-// TWO TABS, the same rail Settings and Metadata draw (a row of tabs on a desk, an index
+// THREE TABS, the same rail Settings and Metadata draw (a row of tabs on a desk, an index
 // list on a phone). The imports queue left this screen with the file import (ADR-0945).
 //
 //   Stray marks  quotes carrying something the page left in them.
 //   Files        what the files in your library folders have to say: files found for works,
 //                times and places they propose, and where a quote differs from the file's
 //                own words. Each section folds away and filters the same way.
+//   People       names more than one person carries, waiting for you to say which. The
+//                only tab with a count, because it is the only one that knows it
+//                without reading everything it would draw.
 const TABS = [
   ['marks', 'checks.tab.marks.label', <IconHighlight />],
   ['files', 'checks.tab.files.label', <IconSourceFile />],
+  ['people', 'checks.tab.people.label', <IconPerson />],
 ]
 
 // The Files tab's sections, each folded or open by itself. All open to begin with: what is
@@ -83,6 +89,9 @@ export default function ChecksPage({ onOpenBook, onOpenMovie, onOpenQuotes, sect
   // With an address, the address alone says which tab: a bare /checks is Stray marks, or Back from
   // /checks/files would leave Files drawn under it.
   const tab = onSection ? routed || 'marks' : picked
+  const waiting = useWaitingChoices()
+  // No number where there is nothing waiting: a count on a tab says work is there.
+  const count = waiting.list?.length || null
   return (
     <section className="space-y-8" data-screen-label="checks">
       {/* Title only, and it is not drawn — see .page-header h1. The screen is
@@ -90,7 +99,10 @@ export default function ChecksPage({ onOpenBook, onOpenMovie, onOpenQuotes, sect
           is the document's heading, which nothing else supplies. */}
       <PageHeader title={t('checks.title')} />
       <SectionRail
-        sections={TABS.map(([id, label, icon]) => ({ id, label: t(label), icon }))}
+        sections={TABS.map(([id, label, icon]) => ({
+          id, label: t(label), icon,
+          ...(id === 'people' ? { count, countWord: t('checks.people.count.word') } : {}),
+        }))}
         value={tab}
         // As Metadata's rail: controlled only where there is an address to control it with.
         open={onSection ? !!routed : undefined}
@@ -103,6 +115,7 @@ export default function ChecksPage({ onOpenBook, onOpenMovie, onOpenQuotes, sect
           )}
         </Suspense>
         {tab === 'files' && <FilesTab onOpenBook={onOpenBook} onOpenMovie={onOpenMovie} />}
+        {tab === 'people' && <PeopleChoices list={waiting.list} error={waiting.error} onChanged={waiting.reload} />}
       </SectionRail>
     </section>
   )
