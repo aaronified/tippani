@@ -430,4 +430,4 @@ Server release is needed too for #243; the app release goes first or together (g
 
 - Fields hidden behind the keyboard (Status sheet); popup without borders; Audiobookshelf Connect gives no sign; hints look like typed text.
 - Root cause of the borders: dynamic_color 1.8.1 names no surface-container roles (app-wide with wallpaper colours).
-- Fixed on tippani-app branch claude/ui-sheet-keyboard (commit b6fe14a, ADR-0163): gates green, being rated; then PR, CI, owner's say on merge and release.
+- Fixed on tippani-app branch claude/ui-sheet-keyboard (ADR-0163): rated 8/10, every finding fixed, 3762 tests pass; PR tippani-app#465 (head ef26e04) in CI. Waiting for the owner to say merge and release (0.30.1).
