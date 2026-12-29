@@ -432,3 +432,8 @@ Server release is needed too for #243; the app release goes first or together (g
 - Root cause of the borders: dynamic_color 1.8.1 names no surface-container roles (app-wide with wallpaper colours).
 - Fixed on tippani-app branch claude/ui-sheet-keyboard (ADR-0163): rated 8/10, every finding fixed, 3762 tests pass; PR tippani-app#465 (head ef26e04) in CI. Waiting for the owner to say merge and release (0.30.1).
 - Added to tippani-app#465 (head 488621d): include chips back on the share Picture, board quotes offer source and date, share pictures work offline. Rated 6/10, scored findings fixed, 3767 tests pass. The owner approved reversing one test in share_layout_test.dart. Merged and released as app-v0.30.1 on the owner's say (first build failed on a Gradle plugin server download; the re-run passed). Web share dialog unchanged. Web app not changed.
+
+## Choosing the right person (29 December)
+- Report: signature lookup misses Bhagat Singh. Cause: several Open Library authors share the name; the most-works record wins (a mixed record, no Wikidata link). Wikidata Q377808 has the signature.
+- Owner's ruling: when several people share a name and nothing in the library picks one, the reader chooses, in Checks; all person kinds. Each option: full name, years, image, signature, up to 5 works, plus the reader's work.
+- Mockup (awaiting approval): https://claude.ai/artifact/KZCXrA7inEgcYVzNsmH7uq . Nothing built yet.
