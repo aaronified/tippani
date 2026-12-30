@@ -11,6 +11,7 @@ import { ShareDialog, bookShare } from './share.jsx'
 import { deleteWithUndo } from './undo.jsx'
 import { ActionRow, actionsFor } from './actions.jsx'
 import { QuoteContext, contextKind, useInContext } from './sources.jsx'
+import { useAttachToWork } from './attach.jsx'
 import { PeopleChips, SpeakerChips, chipRows, parseCreditSeps, splitCredits, usePeople } from './people.jsx'
 import { useTextOrder } from './textOrderHost.jsx'
 import { BoardHead } from './boardHead.jsx'
@@ -783,7 +784,7 @@ import { quoteBody, quoteTexts } from './text.js'
 // colour dots are keyed to the same two selectors. A bespoke wrapper would look
 // right on a desktop screenshot and silently lose the aesthetic toggle, the
 // hover affordances and the 320px layout all at once.
-export function AnnotationCard({ a, variant, tagMap, stickerMap = {}, stickers = [], reloadStickers, editing, setEditingId, save, patch, remove, onShare, quoteLines = 6, tagSuggestions = [], actionsAlwaysVisible = false, editInline = false, expanded, onToggleExpand, meta, form: Form = AnnotationForm, selectKind = 'annotation', textOrder = null, onOpenCharacter, people = {}, onOpenPerson = null, seps }) {
+export function AnnotationCard({ a, variant, tagMap, stickerMap = {}, stickers = [], reloadStickers, editing, setEditingId, save, patch, remove, onShare, quoteLines = 6, tagSuggestions = [], actionsAlwaysVisible = false, editInline = false, expanded, onToggleExpand, meta, form: Form = AnnotationForm, selectKind = 'annotation', textOrder = null, onOpenCharacter, people = {}, onOpenPerson = null, seps, onAttached }) {
   const sticker = a.sticker_id != null ? stickerMap[a.sticker_id] : null
   // PROVIDED, NOT THREADED — see textOrderHost.jsx. The board's own text menu
   // reached a card by being handed down two components that did nothing but pass
@@ -903,6 +904,8 @@ export function AnnotationCard({ a, variant, tagMap, stickerMap = {}, stickers =
   // THE QUOTE IN ITS FILE. A highlight is a book's and a standalone quote is not, and
   // this card draws both (`selectKind` says which), so the kind decides which list to ask.
   const inContext = useInContext(contextKind(selectKind), a.book_id, a.id)
+  // ONLY A QUOTE WITH NO WORK can be given one, and this card draws both kinds.
+  const attach = useAttachToWork({ onAttached })
   const editForm = (
     <Form initial={a} onSubmit={(fields) => save(a.id, fields)} onCancel={() => setEditingId(null)} submitLabel={t('common.action.save.label')} tagSuggestions={tagSuggestions} stickers={stickers} reloadStickers={reloadStickers} bookId={a.book_id ?? null} />
   )
@@ -918,6 +921,7 @@ export function AnnotationCard({ a, variant, tagMap, stickerMap = {}, stickers =
     favourited: !!a.favorite,
     // Absent unless this quote has stored context: nothing to show is nothing to offer.
     inContext: inContext.open,
+    attach: selectKind === 'quote' ? attach.open : undefined,
     remove,
   })
   const { cardProps, menuClass, menu } = useCardMenu(acts.map((x) => ({ ...x, onClick: x.run })))
@@ -1048,6 +1052,7 @@ export function AnnotationCard({ a, variant, tagMap, stickerMap = {}, stickers =
         </div>
       {menu}
       {inContext.node}
+      {attach.node}
     </HandCard>
   )
 }

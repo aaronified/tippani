@@ -1357,6 +1357,9 @@ export function QuoteModal({ kind, hit, authorMap = {}, actorMap = {}, speakerMa
             save={save}
             patch={patch}
             remove={remove}
+            // The quote this pop-up is showing has become another row, so the
+            // results are searched again and the pop-up closes.
+            onAttached={() => { onChanged && onChanged(); onClose() }}
             onShare={() => setShareOpen(true)}
             quoteLines={40}
             tagSuggestions={Object.keys(tagMap)}

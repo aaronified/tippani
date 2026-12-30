@@ -212,6 +212,7 @@ The route groups themselves, so you can find the noun you want:
 | --- | --- |
 | `auth_handlers.go` | Login, logout, signup and first-run, password change, `/auth/me` and preferences. |
 | `annotation_handlers.go` · `dialogue_handlers.go` · `utterance_handlers.go` | The three kinds of quote: book highlight, screen line, and standalone. |
+| `quote_attach.go` | Moving a standalone quote onto a work: the column-by-column mapping, and every table that names a quote by its id ([ADR-0996](ADR-0996-A-Loose-Quote-Is-Moved-Onto-A-Work-And-What-Has-No-Field-Goes-Into-Its-Note.md)). |
 | `book_handlers.go` · `movie_handlers.go` | The two kinds of work. Films and shows share one table, split by `media_type`. |
 | `people_handlers.go` · `portrait_handlers.go` · `person_choice.go` | Credited people — bios, external links, and pinning a person to a stable external id so a re-fetch cannot drift to a namesake. A name several people share is a question the reader answers, and every by-name lookup passes it first ([ADR-0995](ADR-0995-A-Name-Several-People-Share-Is-Asked-About-And-Never-Guessed.md)). |
 | `search_handler.go` | The FTS5 search across all five content tables, with facets and the zero-hit fuzzy pass. |
@@ -333,6 +334,7 @@ The shared modules do:
 | `undo.jsx` | One delete-with-Undo helper, so the seven screens that delete something cannot each forget the offer. |
 | `update.js` | Waiting for the box to come back after an in-app update: poll the server's own record of the apply until the version changes or it says it stopped. Bounded three ways, because a `fetch` with no timeout is what left the page stuck. |
 | `actions.jsx` | The one list of what can be done to a quote, per kind, and where each action sits. Read by the card row, the ⋯ overflow and the bulk bar, so they cannot offer different sets. |
+| `attach.jsx` | The panel that attaches a standalone quote to a work, opened from the quote's card. |
 | `epigraphs.js` | The pool of bundled copy for the login screen's epigraph, with a rule about what may go in it. |
 | `secret.js` | Password and passphrase rules, plus the backup header layout — **parsed by fixed byte offset against a Go-defined struct**, so the two must change together. |
 | `index.css` | The whole stylesheet: tokens, the paper/film material system, every component recipe the JSX names by class, and the mobile layout. |

@@ -1194,5 +1194,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0993](ADR-0993-A-Date-Is-Picked-On-Wheels-And-A-Work-Keeps-Its-Month-And-Day.md): A date is picked on wheels, and a work keeps its month and day beside its year
 - [ADR-0994](ADR-0994-Settings-Is-Grouped-By-What-A-Reader-Comes-About-And-Searched-On-The-Server-In-Both-Languages.md): Settings is grouped by what a reader comes about, and searched on the server in both languages
 - [ADR-0995](ADR-0995-A-Name-Several-People-Share-Is-Asked-About-And-Never-Guessed.md): A name several people share is asked about, and never guessed
+- [ADR-0996](ADR-0996-A-Loose-Quote-Is-Moved-Onto-A-Work-And-What-Has-No-Field-Goes-Into-Its-Note.md): A loose quote is moved onto a work, and what has no field goes into its note
 
 See also: [Design decisions](Design-decisions.md) · [Home](Home.md)

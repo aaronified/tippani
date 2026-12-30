@@ -278,7 +278,12 @@ import (
 // question says so as `choice: {id, state, options}` on POST /people/portrait, /people/lookup, /people/id/{id}/fetch and
 // /people/id/{id}/signature/fetch, on GET /people/id/{id}, and on a re-verify item whose status is `choose`; the people job
 // counts them as `choose`. Feature `person-choices`. An older client sees a lookup that found nothing.
-const apiRevision = 35
+//
+// 36: a standalone quote is moved onto a work (ADR-0996). POST /quotes/{id}/attach takes exactly one of {book_id} or
+// {movie_id} (a film, a show or a game), honours Idempotency-Key, and answers {kind, id, work, annotation|dialogue}; 409
+// {error, work, existing} where the work already holds the line, which changes nothing. Feature `quote-attach`. A client
+// hides the action on a server without it.
+const apiRevision = 36
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -404,6 +409,7 @@ var apiFeatures = []string{
 	"grimmory-limits",         // grimmory_limited on a book: the fields Grimmory holds only in a nearest form, for an info dot (ADR-0978)
 	"metadata-key-values",     // GET /admin/metadata-keys/values: an admin's client reads the supplier keys to look things up itself (ADR-0991)
 	"person-choices",          // /people/choices: a name several people share is asked about instead of guessed (ADR-0995)
+	"quote-attach",            // POST /quotes/{id}/attach: a standalone quote moves onto a book, film, show or game (ADR-0996)
 }
 
 // minClientRevision is the oldest client API revision this server still serves
