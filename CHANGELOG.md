@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.27.0] - 2026-12-30
+
 ### Added
 
 - **A quote with no work can be attached to one later.** A standalone quote's menu has **Attach
