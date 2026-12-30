@@ -455,3 +455,5 @@ Server release is needed too for #243; the app release goes first or together (g
 - App 0.31.0 RELEASED. Server undo fix: review 7/10, fixing (attach-brief/bin-fixes-3.md, no re-rating) -> PR, CI, merge, release server (3.27.0), stop.
 - Undo fix: PR tippani#271 (head e9639d66) in CI. Green -> squash-merge, release server 3.27.0 via sonnet agent, report, STOP.
 - Undo fix MERGED (main a0a1bddd). Server 3.27.0 release delegated to a sonnet agent. After it: report and STOP (owner: "Ok stop after the release").
+- DONE, STOPPED. Released: server v3.27.0, app app-v0.31.0. Demo site redeployed (run 52695146956). No PR watches or agents left.
+  Not done, by the stop: Roadmap.md and Releasing.md name old releases; Undo still answers 500 if the same book/title/words were re-added after the delete.
