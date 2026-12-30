@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An actor's page opens when one of their lines names no character.** It failed with an internal
+  error, which a quote attached to a film could cause.
+
 - **Undo after a delete gives back everything the delete took.** A restored book has its
   bookmarks, reading position, saved words, KOReader shelf and file link, and its Grimmory and
   Audiobookshelf links, formats and ratings again. The people the delete removed come back with
