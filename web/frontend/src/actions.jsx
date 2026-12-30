@@ -2,7 +2,7 @@ import {
   ColorSwatches,
   Hearts,
   IconAnthology,
-  IconDelete,
+  IconDelete, IconMoveTo,
   IconEdit,
   IconHeart,
   IconOpen,
@@ -152,6 +152,17 @@ export function actionsFor(kind, item, ctx = {}) {
       // and silently missing on another.
       available: isWork && !!ctx.addToAnthology,
       run: () => ctx.addToAnthology(item),
+    },
+    {
+      id: 'attach',
+      label: t('common.action.attach.label'),
+      where: OVERFLOW,
+      icon: <IconMoveTo />,
+      tooltip: t('common.action.attach.tip'),
+      // A STANDALONE QUOTE, moved onto a book, film, show or game. Gated on the
+      // callback: the card passes it only for a quote that has no work.
+      available: !!ctx.attach,
+      run: () => ctx.attach(item),
     },
     {
       id: 'delete',

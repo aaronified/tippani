@@ -24,7 +24,7 @@
 // add anything.
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { json, errText, inReadersWords } from './api.js'
+import { json, errText, inReadersWords, coverImgURL } from './api.js'
 import { CastCombo, LanguageCombo, OfferChip, SuggestCombo, useTagNames, useWorkSuggestions } from './suggest.jsx'
 import { QUOTE_TEXT, languageClass } from './fonts.js'
 import { t } from './i18n.js'
@@ -41,6 +41,8 @@ import { BookDuplicateConfirm } from './bookDuplicate.jsx'
 import { ManualMovie, sourceRef, candSourceID, DuplicateConfirm, countOrNull } from './Movies.jsx'
 import { PageHelp } from './help.jsx'
 import { DateField, HISTORY_DATE, SEARCH_YEAR, readDate } from './dateField.jsx'
+import { mediumOf } from './identityScope.js'
+import { GLYPH_NAME } from './identityLocal.jsx'
 import {
   useEscape,
   ColorSwatches,
@@ -56,6 +58,7 @@ import {
   MobileSheet,
   MonoLabel,
   NameScroll,
+  NavIcon,
   Select,
   Toggle,
   toast,
@@ -122,7 +125,7 @@ export function kindsFor(sections) {
 // happen to coincide; on a film they do not, and collapsing them would have put a
 // release year where a director was asked for.
 export function workFromBook(b) {
-  return { kind: 'book', id: b.id, title: b.title, sub: b.author || '', credit: b.author || '', badgeKey: specFor('book', b).kindBadge }
+  return { kind: 'book', id: b.id, title: b.title, sub: b.author || '', credit: b.author || '', cover: b.cover_path || '', badgeKey: specFor('book', b).kindBadge }
 }
 export function workFromMovie(m) {
   // media_type rides along beside the badge: capture needs the fact (a show
@@ -134,7 +137,7 @@ export function workFromMovie(m) {
   // creator, a game's studio — which is how the schema stores it and how every
   // other screen labels it. The header prints the value and not the noun, so the
   // ambiguity never reaches the reader here.
-  return { kind: 'screen', id: m.id, title: m.title, sub: m.release_year ? String(m.release_year) : '', credit: m.director || '', media_type: mt, badgeKey: specFor('movie', { media_type: mt }).kindBadge }
+  return { kind: 'screen', id: m.id, title: m.title, sub: m.release_year ? String(m.release_year) : '', credit: m.director || '', media_type: mt, cover: m.poster_path || '', badgeKey: specFor('movie', { media_type: mt }).kindBadge }
 }
 
 // AddLookup — the canonical "look up / add a Book, Film, Show or Game" card: a kind
@@ -588,12 +591,27 @@ function matchRank(w, q) {
   return title.includes(q) ? 1 : 2
 }
 
+// A work's cover in the picker, or the glyph of its medium where it has none.
+function PickArt({ work }) {
+  return (
+    <span className="pick-art">
+      {work.cover
+        ? <img src={coverImgURL(work.cover)} alt="" />
+        : <NavIcon name={GLYPH_NAME[mediumOf(work)] || 'library'} />}
+    </span>
+  )
+}
+
 // WorkPicker — the capture-target picker: type to filter across every book and
 // film/show in the library (rows carry their medium's word), with a pinned
 // last row that quick-creates a new work from the typed title. Keyboard nav +
 // outside-click close follow TokenInput; the dropdown reuses its .token-menu
 // skin. A picked work renders as a chip with a "change" link.
-export function WorkPicker({ works, value, onChange, onCreate }) {
+//
+// `covers` puts each work's cover beside its row, and a picker with no `onCreate`
+// offers only what is already in the library: attaching a quote moves it to a
+// work the reader has, and making one is the Add surface's job.
+export function WorkPicker({ works, value, onChange, onCreate, covers = false }) {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const [hi, setHi] = useState(0)
@@ -621,7 +639,7 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
       if (g[n] && matches.length < WORK_PICKER_MAX) matches.push(g[n])
     }
   }
-  const rows = matches.length + 1 // + the pinned create row
+  const rows = matches.length + (onCreate ? 1 : 0) // + the pinned create row
 
   const pick = (w) => {
     onChange(w)
@@ -646,20 +664,41 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
       e.preventDefault()
       if (!open) return
       if (hi < matches.length) pick(matches[hi])
-      else create()
+      else if (onCreate) create()
     } else if (e.key === 'Escape') {
       setOpen(false)
     }
   }
 
   if (value) {
-    return (
-      <div className="mt-1 flex flex-wrap items-center gap-2">
-        <span className="font-semibold" style={{ fontFamily: 'var(--font-quote-base)', fontWeight: 'var(--font-quote-base-weight)', fontStyle: 'var(--font-quote-base-style)', fontVariantCaps: 'var(--font-quote-base-caps)', textTransform: 'var(--font-quote-base-case)', fontVariantNumeric: 'var(--font-quote-base-figures)', fontSize: 'var(--type-display-17)' }}>{value.title}</span>
+    const name = (
+      <span className="font-semibold" style={{ fontFamily: 'var(--font-quote-base)', fontWeight: 'var(--font-quote-base-weight)', fontStyle: 'var(--font-quote-base-style)', fontVariantCaps: 'var(--font-quote-base-caps)', textTransform: 'var(--font-quote-base-case)', fontVariantNumeric: 'var(--font-quote-base-figures)', fontSize: 'var(--type-display-17)' }}>{value.title}</span>
+    )
+    const about = (
+      <>
         {value.sub && <span className="microcopy">{value.sub}</span>}
         <span className="mono-label" style={{ fontSize: 'var(--type-display-9)', color: value.kind === 'book' ? 'var(--accent-ui)' : 'var(--amber)' }}>
           {t(value.badgeKey)}
         </span>
+      </>
+    )
+    return (
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        {/* With a cover the words stand beside it, so the picture is never left on a line of its own. */}
+        {covers ? (
+          <>
+            <PickArt work={value} />
+            <span className="pick-chosen">
+              {name}
+              <span className="flex flex-wrap items-center gap-2">{about}</span>
+            </span>
+          </>
+        ) : (
+          <>
+            {name}
+            {about}
+          </>
+        )}
         <button type="button" className="tp-link ml-auto" onClick={() => onChange(null)}>{t('capture.picker.change.label')}</button>
       </div>
     )
@@ -687,7 +726,8 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
                 onClick={() => pick(w)}
               >
                 <span className="flex items-center justify-between gap-3">
-                  <NameScroll>
+                  {covers && <PickArt work={w} />}
+                  <NameScroll className="flex-1">
                     {w.title}
                     {w.sub && <span style={{ color: 'var(--soft)' }}> · {w.sub}</span>}
                   </NameScroll>
@@ -698,7 +738,7 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
               </button>
             </li>
           ))}
-          <li>
+          {onCreate && <li>
             <button
               type="button"
               className={'token-opt' + (hi === matches.length ? ' hi' : '')}
@@ -709,7 +749,7 @@ export function WorkPicker({ works, value, onChange, onCreate }) {
                 ? t('capture.picker.create.label', { title: `“${text.trim()}”` })
                 : t('capture.picker.create.blank.label')}
             </button>
-          </li>
+          </li>}
         </ul>,
         document.body,
       )}

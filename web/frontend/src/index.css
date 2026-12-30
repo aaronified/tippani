@@ -10071,6 +10071,21 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
    and where sit under it a tier down. */
 .identity-line { display: grid; gap: 2px; min-width: 0; }
 .identity-line-text { font-size: var(--type-ui-13); line-height: 1.5; }
+/* A work's cover beside its row in the work picker, where the picker shows them:
+   a rectangle, as every cover is, with the medium's glyph where there is none. */
+.pick-art {
+  flex: none; display: flex; align-items: center; justify-content: center; width: max(28px, 2em); aspect-ratio: 2 / 3;
+  overflow: hidden; border-radius: 4px; border: 1px solid var(--ink-border); color: var(--soft);
+}
+.pick-art img { width: 100%; height: 100%; object-fit: cover; }
+.pick-chosen { flex: 1 1 10em; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+/* Attaching a standalone quote to a work (ADR-0996). */
+.attach-form {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: var(--row); padding-block-end: var(--row);
+}
+.attach-form > * { flex: none; }
+
 /* The work's own cover beside its row in the metadata catalogue. This is the one
    list in the app where a MISSING picture is the finding rather than a shrug —
    two of its filters are about exactly that — so the empty slot keeps its space
