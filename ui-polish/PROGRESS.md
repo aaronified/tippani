@@ -452,3 +452,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - Owner: "Ok stop after the release". Finish the app attach PR and the undo fix, release server and app, then start nothing new.
 - App attach MERGED: tippani-app#467 -> main ad23f282. App release 0.31.0 delegated to a sonnet agent. Waiting on the undo fix (claude/fix-bin-recall), then rate, PR, merge, server release; then stop.
 - Undo fix built (claude/fix-bin-recall, d80e8443, not pushed); rater running on it (worktree scratchpad/rate-bin). Next: fix findings, PR, CI, merge, server release, report, stop.
+- App 0.31.0 RELEASED. Server undo fix: review 7/10, fixing (attach-brief/bin-fixes-3.md, no re-rating) -> PR, CI, merge, release server (3.27.0), stop.
