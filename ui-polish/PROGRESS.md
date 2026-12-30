@@ -449,3 +449,4 @@ Server release is needed too for #243; the app release goes first or together (g
 - All attach findings fixed (server 9fd5baf8 + 50de4497 bn words; app 81285a1; bin fix 878857dd on claude/fix-bin-recall). Second raters running. Then: move attach commits onto origin/main, PRs, CI, merge; bin PR; extend bin fix to bookmarks/reading_progress/KOReader shelf/saved_words lost on book delete+undo; release both.
 - Server attach PR tippani#270 open (reviewed 9/10); merge when green. Bin fix extension running (attach-brief/bin-fixes-2.md) -> own PR. App re-rater running -> app PR (stack on main). Then release both.
 - Server attach MERGED: tippani#270 -> main 927a89f9. App attach fixing the second review (attach-brief/app-fixes-2.md, no further rating needed), then its PR. Bin fix extension running -> its PR. Then release both.
+- Owner: "Ok stop after the release". Finish the app attach PR and the undo fix, release server and app, then start nothing new.
