@@ -230,6 +230,25 @@ func TestUndoGivesBackThePeopleADeleteRemoved(t *testing.T) {
 	}
 }
 
+// Both entries hold the one portrait, and throwing one away must not take it from the other.
+func TestEmptyingOneEntryLeavesAPortraitAnotherStillHolds(t *testing.T) {
+	srv := newTestServer(t)
+	c := signupAdmin(t, srv.Handler())
+	book := func(title string) int64 {
+		return idOf(t, c.mustDo("POST", "/books", map[string]any{"title": title, "author": "Herbert"}, http.StatusCreated).Body.Bytes())
+	}
+	first, second := book("Dune"), book("Messiah")
+	image := decodeText[savedPerson](t, writePerson(t, c, "author", "Herbert")).Person.ImagePath
+	c.mustDo("DELETE", "/books/"+itoa(first), nil, http.StatusOK)
+	older := binOf(t, c).Trash[0].ID
+	c.mustDo("DELETE", "/books/"+itoa(second), nil, http.StatusOK)
+	c.mustDo("DELETE", "/trash/"+itoa(older), nil, http.StatusOK)
+	undoLast(t, c)
+	if _, err := os.Stat(filepath.Join(srv.coversDir(), image)); err != nil {
+		t.Errorf("the portrait did not come back: %v", err)
+	}
+}
+
 // A record made again under the same name while the work waited takes back what it lacks, and keeps
 // what it was given.
 func TestUndoFillsARecordMadeAgainSince(t *testing.T) {
