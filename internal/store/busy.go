@@ -117,3 +117,11 @@ func (s *Store) GiveWay() {
 	case <-t.C:
 	}
 }
+
+// IsConstraint reports whether err is a constraint refusing a row: a unique key already taken, or a
+// foreign key with no parent. The bin's restore leaves such a row out; see IsBusy for why the
+// question is asked here.
+func IsConstraint(err error) bool {
+	var se *sqlite.Error
+	return errors.As(err, &se) && se.Code()&0xff == sqlite3.SQLITE_CONSTRAINT
+}

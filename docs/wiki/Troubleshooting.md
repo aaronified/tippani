@@ -253,8 +253,17 @@ a feature whose whole purpose is not losing things.
 | --- | --- | --- | --- |
 | `TIP-TRASH-001` | A delete could not be binned, so the delete was refused and nothing was removed. | A database write failed (disk full, or corruption — check for `TIP-STORE-002`). | Free disk space and retry. The item is still there; nothing is half-deleted. |
 | `TIP-TRASH-002` | A binned cover/poster could not be parked, restored or purged. | The `MediaCover` volume is not writable, or the file was already removed by hand. | Cosmetic: the row is unaffected. Parking fails towards KEEPING the file, so a stale image may sit in `MediaCover/` or `MediaCover/trash/`; both are collected by a later sweep. |
-| `TIP-TRASH-003` | A restore failed and rolled back; the bin entry is still there. | An id collision (should be impossible — see `id_floor`), a username already taken when restoring an account, or a write failure. | Read the full `[error]` line. The entry is intact, so retrying is safe. |
+| `TIP-TRASH-003` | A restore failed and rolled back; the bin entry is still there. | The same book (by ISBN or ASIN), title (by its TMDB, TheTVDB or IGDB id) or words have been added again since the delete; an id collision (should be impossible — see `id_floor`); or a write failure. | Read the full `[error]` line. The entry is intact, so retrying is safe. |
 | `TIP-TRASH-004` | The bin's retention sweep failed; expired entries and their files are still on disk. | A database or filesystem error during the sweep. | Harmless to data; the sweep runs again on the next start and once a day after. Disk use stays higher than the retention setting implies until it succeeds. |
+
+Two answers to Undo are not faults and log nothing. **"Restore «title» from the bin
+first"** means the quote's book or film is waiting in the bin too: restore that entry, then
+the quote. **"… has been deleted for good"** means there is no book or film left to hold it.
+
+Undo leaves out, without saying so, what no longer fits: a passage whose source file has
+been replaced, what a Grimmory server said of a book when a different server is connected
+now, a seal that has since been removed (the quote comes back without it), and a word or
+KOReader file you have since linked to another book.
 
 ## BACKUP — backup & restore
 

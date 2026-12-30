@@ -58,9 +58,10 @@ var vocabularyTables = map[string]bool{"tags": true, "genres": true}
 // review schedule is keyed by it). Nothing references a cast row's id, nothing
 // exports one, and the row's real identity is (kind, work_id, character_key,
 // actor_key), which the restore preserves exactly.
-// item_recalls and cleanup_ignores are the same case: plain rowids that nothing references, so
-// an answer given or a finding dismissed while an entry waits can take a binned row's number.
-var idNotIdentity = map[string]bool{"work_cast": true, "item_recalls": true, "cleanup_ignores": true}
+// item_recalls, cleanup_ignores, work_reads and grimmory_formats are the same case: plain rowids
+// that nothing references, so a row written while an entry waits can take a binned row's number.
+var idNotIdentity = map[string]bool{"work_cast": true, "item_recalls": true, "cleanup_ignores": true,
+	"work_reads": true, "grimmory_formats": true}
 
 // relinkOnRestore names the tables whose person link is DROPPED on the way back
 // in and re-derived from the name the row still carries (0059).
@@ -75,11 +76,10 @@ var idNotIdentity = map[string]bool{"work_cast": true, "item_recalls": true, "cl
 // over.
 //
 // RE-DERIVING IS ALSO THE RIGHT ANSWER, not merely the safe one. The name is
-// still printed on the row, SyncQuotePerson resolves it exactly as a fresh write
-// would — creating the person again if the GC took them, which is precisely what
-// gcOrphanPeople's own comment says a person row is for ("a reference row that
-// re-fetches, not part of the quote") — and an entry binned BEFORE 0059 carries
-// no such column at all and comes back linked rather than bare.
+// still printed on the row and SyncQuotePerson resolves it exactly as a fresh
+// write would, so an entry binned BEFORE 0059 carries no such column at all and
+// comes back linked rather than bare. A record the cleanup removed has been put
+// back by then (prepareRestore), so the name finds it.
 // THE CAST LINK IS THE SAME HAZARD AND THE SAME ANSWER. `speaker_cast_id` is a
 // real foreign key into work_cast, and a work_cast row can be gone by the time a
 // quote comes back — 0048's triggers reap a work's whole cast when the work is
@@ -327,6 +327,11 @@ func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err := s.restoreSnapshot(tx, owner, snap); err != nil {
+		var refused restoreRefused
+		if errors.As(err, &refused) {
+			writeErr(w, http.StatusConflict, refused.words)
+			return
+		}
 		olog.Warnf(olog.CodeTrashRestore, "[trash] restoring entry %d for user %d failed: %v", id, uid, err)
 		internalError(w, r, "restore", err)
 		return
@@ -398,19 +403,28 @@ func anthologyStillThere(tx *sql.Tx, row map[string]any) bool {
 	return n == 1
 }
 
-// contextHasAHome reports whether a binned passage can go back: its source file's row is still
-// there (the reader can remove a file, or delete the work it belongs to, while a quote waits, and
-// the foreign key would roll the whole restore back) and the quote has not been given another one.
-func contextHasAHome(tx *sql.Tx, uid int64, row map[string]any) bool {
+// contextHasAHome reports whether a binned passage can go back: its source is still the FILE it
+// was cut from, and the quote has not been given another one. The reader can remove a file, delete
+// its work, or replace it while a quote waits. A replacement keeps the row's id and is another
+// edition (sources.go), so the old file's words are not put against it: they would be used for
+// corrections and never read again.
+func contextHasAHome(tx *sql.Tx, uid int64, snap snapshot, row map[string]any) bool {
 	source, ok := intOf(row["source_id"])
 	item, ok2 := intOf(row["item_id"])
 	if !ok || !ok2 {
 		return false
 	}
+	file := rowByID(snap["link:sources"], source)
+	if file == nil {
+		// An entry holding the whole work holds its source row too.
+		if file = rowByID(snap["work_sources"], source); file == nil {
+			return false
+		}
+	}
 	var fits bool
-	err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM work_sources WHERE id = ? AND user_id = ?)
+	err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM work_sources WHERE id = ? AND user_id = ? AND sha256 = ?)
 		AND NOT EXISTS(SELECT 1 FROM source_context WHERE user_id = ? AND subject = ? AND item_id = ?)`,
-		source, uid, uid, stringOf(row["subject"]), item).Scan(&fits)
+		source, uid, stringOf(file["sha256"]), uid, stringOf(row["subject"]), item).Scan(&fits)
 	return err == nil && fits
 }
 
@@ -445,6 +459,17 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 	// library, and loading a preferences document per row would be the same answer
 	// fetched thousands of times.
 	seps := s.creditSeps(tx, uid)
+	// An account's payload holds everything it points at, under ids nobody else can have
+	// taken. Anything smaller has to be fitted into a library that has moved on.
+	var into *restoring
+	if len(snap["users"]) == 0 {
+		if err := parentsAreThere(tx, uid, snap); err != nil {
+			return err
+		}
+		if into, err = prepareRestore(tx, uid, snap); err != nil {
+			return err
+		}
+	}
 	for _, table := range restoreOrder {
 		rows := snap[table]
 		if len(rows) == 0 || table == "users" || vocabularyTables[table] {
@@ -465,9 +490,6 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 			if (table == "anthology_entries" || table == "anthology_removed" || table == "anthology_sections") && !anthologyStillThere(tx, row) {
 				continue
 			}
-			if table == "source_context" && !contextHasAHome(tx, uid, row) {
-				continue
-			}
 			if hasRemap {
 				if old, ok := intOf(row[remap.col]); ok {
 					if now, ok := vocab[remap.kind][old]; ok {
@@ -486,7 +508,21 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 					delete(row, rl.castCol)
 				}
 			}
+			if into != nil {
+				goes, err := into.fit(table, row)
+				if err != nil {
+					return fmt.Errorf("%s: %w", table, err)
+				}
+				if !goes {
+					continue
+				}
+			}
 			if err := insertRow(tx, table, cols, row); err != nil {
+				// Something about an item, whose place was taken or whose parent went
+				// while it waited, is left out. It never costs the reader the item.
+				if into != nil && !itemTables[table] && store.IsConstraint(err) {
+					continue
+				}
 				return fmt.Errorf("%s: %w", table, err)
 			}
 			if rl, ok := relinkOnRestore[table]; ok {
@@ -511,6 +547,9 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 				}
 			}
 		}
+	}
+	if into != nil {
+		return into.finish()
 	}
 	return nil
 }

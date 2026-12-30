@@ -1254,6 +1254,9 @@ common.toast.deleted = {n}টা মোছা হয়েছে
 
 error.delete.generic = মোছা গেল না
 error.undo.generic = আনডু করা গেল না
+error.undo.work-first = আগে বিন থেকে «{title}» ফিরিয়ে আনুন: উদ্ধৃতিটি সেটিরই
+error.undo.book-gone = উদ্ধৃতিটি যে বইয়ের, সেটি চিরতরে মোছা হয়ে গেছে, তাই এটি আর ফিরিয়ে আনা যাবে না
+error.undo.screen-gone = উদ্ধৃতিটি যে সিনেমা বা সিরিজের, সেটি চিরতরে মোছা হয়ে গেছে, তাই এটি আর ফিরিয়ে আনা যাবে না
 
 # ---------------------------------------------------------------------------
 # THE CARD AND SELECTION ACTIONS (actions.jsx, selection.jsx, SelectionBar.jsx)

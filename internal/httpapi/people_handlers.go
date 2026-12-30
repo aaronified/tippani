@@ -547,6 +547,14 @@ func (s *Server) gcOrphanPeople(uid int64, kind string) {
 	}
 	placeholders := `(?` + strings.Repeat(",?", len(ids)-1) + `)`
 
+	// What a bin entry points at is written into it first: Undo of the delete that
+	// orphaned these names gives them back.
+	heldImages, heldSignatures, err := s.keepPeopleForUndo(uid, kind, ids)
+	if err != nil {
+		olog.Errorf(olog.CodePeopleOrphanGC, "[people] orphan GC could not keep them for Undo, so kept them: %v", err)
+		return
+	}
+
 	// Drop the role first. Everything after this is about the rows that role was
 	// the last reason to keep.
 	if _, err := s.Store.DB.Exec(
@@ -584,7 +592,14 @@ func (s *Server) gcOrphanPeople(uid int64, kind string) {
 		return
 	}
 	for _, img := range images {
+		if heldImages[img] {
+			s.parkFiles([]string{img})
+			continue
+		}
 		s.removeCoverFile(img)
+	}
+	for sig := range heldSignatures {
+		s.parkSignature(sig)
 	}
 }
 

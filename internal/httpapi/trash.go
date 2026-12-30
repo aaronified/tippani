@@ -199,15 +199,20 @@ type collected struct {
 // STATEMENT as the read. A row belonging to somebody else is not found, which is
 // the house rule: 404, never 403.
 func collect(tx *sql.Tx, uid int64, kind string, id int64) (*collected, error) {
+	var out *collected
+	var err error
 	switch kind {
-	case "book":
-		return collectWork(tx, uid, "book", id)
-	case "movie":
-		return collectWork(tx, uid, "movie", id)
+	case "book", "movie":
+		out, err = collectWork(tx, uid, kind, id)
 	case "annotation", "dialogue", "quote":
-		return collectQuote(tx, uid, kind, id)
+		out, err = collectQuote(tx, uid, kind, id)
+	default:
+		return nil, fmt.Errorf("trash: unknown kind %q", kind)
 	}
-	return nil, fmt.Errorf("trash: unknown kind %q", kind)
+	if err != nil {
+		return nil, err
+	}
+	return out, collectLinks(tx, uid, kind, id, out)
 }
 
 // collectWork gathers a book or a film: the work, its genre joins, every quote
@@ -311,7 +316,7 @@ func collectWork(tx *sql.Tx, uid int64, kind string, id int64) (*collected, erro
 			}
 		}
 		if ph, args, ok := inList(ids(srcs, "id")); ok {
-			ctxRows, err := queryMaps(tx, `SELECT * FROM source_context WHERE source_id IN (`+ph+`)`, args...)
+			ctxRows, err := queryMaps(tx, `SELECT * FROM source_context WHERE source_id IN `+ph, args...)
 			if err != nil {
 				return nil, err
 			}
@@ -704,11 +709,21 @@ func (s *Server) unparkFiles(names []string) {
 func (s *Server) removeParked(names []string) {
 	s.removeParkedSources(names)
 	for _, n := range names {
-		if coverFile.MatchString(n) {
+		// Two entries can hold one picture (a person both a binned book and a binned film
+		// named), and throwing one away must not take it from the other.
+		if coverFile.MatchString(n) && !s.binLists(n) {
 			_ = os.Remove(filepath.Join(s.trashDir(), n))
 			s.removeCoverThumbs(n) // its small copies go with it (cover_thumbs.go)
 		}
 	}
+}
+
+// binLists is whether any bin entry still lists a picture. A query that fails says yes: keeping a
+// file is the safe answer, and the sweep collects it later.
+func (s *Server) binLists(name string) bool {
+	var listed bool
+	err := s.Store.DB.QueryRow(`SELECT EXISTS(SELECT 1 FROM trash WHERE instr(files, ?) > 0)`, `"`+name+`"`).Scan(&listed)
+	return err != nil || listed
 }
 
 // fileList decodes a trash row's `files` column.

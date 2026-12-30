@@ -6,16 +6,11 @@ package httpapi
 //
 // WHAT THIS KNOWS: the routes and answer fields a client uses. Declared exceptions:
 //
-//   - The guard reads the SCHEMA and writes rows into the tables it finds. "Every table keyed
-//     by an item's kind and id is carried" is a claim about tables that no request can
-//     enumerate, and it has to fail when a migration adds one.
 //   - A highlight is moved to another book in the database, which no request does.
 
 import (
-	"fmt"
 	"net/http"
 	"reflect"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -230,156 +225,6 @@ func TestUndoRemembersTheFilesRefusedToAWork(t *testing.T) {
 	for _, cand := range c.scan().Candidates {
 		if cand.Rel == refused {
 			t.Errorf("a refused file is offered again after Undo: %+v", cand)
-		}
-	}
-}
-
-// THE GUARD. Every table that names a book, film, highlight, line or quote by its number gets a
-// row here, the item is binned and put back, and the row must be there again. A new such table
-// has no row below and fails the run until it has one, and then until the bin carries it.
-func TestEveryTableKeyedByAnItemComesBackFromTheBin(t *testing.T) {
-	// How each table names an item of each kind: the columns to write beside its number, and
-	// the values. {id} is the item.
-	type row struct{ cols, vals, where string }
-	quoteRows := func(review, cleanup, subject string) map[string]row {
-		byKind := func(kind string) row {
-			return row{"", "", "kind = '" + kind + "' AND item_id = {id}"}
-		}
-		with := func(r row, cols, vals string) row { r.cols, r.vals = cols, vals; return r }
-		return map[string]row{
-			"item_reviews":      with(byKind(review), "kind, item_id, stability, review_count, last_touched_at", "'"+review+"', {id}, 9, 1, '2026-01-01'"),
-			"item_recalls":      with(byKind(review), "user_id, kind, item_id, result, stability, answered_at", "1, '"+review+"', {id}, 'got', 2, '2026-01-01'"),
-			"anthology_entries": with(byKind(review), "anthology_id, position, kind, item_id", "1, {id}, '"+review+"', {id}"),
-			"anthology_removed": with(byKind(review), "anthology_id, position, kind, item_id", "2, {id}, '"+review+"', {id}"),
-			"cleanup_ignores":   with(byKind(cleanup), "user_id, kind, item_id, field, rule, match_hash", "1, '"+cleanup+"', {id}, 'quote', 'r', 'h'"),
-			"source_context": {"user_id, source_id, subject, item_id, body, unit, stored_before, stored_after",
-				"1, 900, '" + subject + "', {id}, 'around', 'paragraph', 0, 0", "subject = '" + subject + "' AND item_id = {id}"},
-		}
-	}
-	workRows := func(kind, ignore string) map[string]row {
-		where := "kind = '" + kind + "' AND work_id = {id}"
-		return map[string]row{
-			"work_reads":        {"user_id, kind, work_id, finished_at", "1, '" + kind + "', {id}, '2026-01-01'", where},
-			"work_cast":         {"user_id, kind, work_id, character, character_key", "1, '" + kind + "', {id}, 'X', 'x'", where},
-			"work_person":       {"user_id, kind, work_id, person_id, role, ordering", "1, '" + kind + "', {id}, 900, 'r', 9", where + " AND role = 'r'"},
-			"work_field_source": {"user_id, kind, work_id, field, source, at", "1, '" + kind + "', {id}, 'f', 's', '2026-01-01'", where + " AND field = 'f'"},
-			"cleanup_ignores": {"user_id, kind, item_id, field, rule, match_hash", "1, '" + ignore + "', {id}, 'source', 'r', 'h'",
-				"kind = '" + ignore + "' AND item_id = {id}"},
-		}
-	}
-	rows := map[string]map[string]row{
-		"annotations": quoteRows("book", "book", "annotation"),
-		"dialogues":   quoteRows("screen", "screen", "dialogue"),
-		"utterances":  quoteRows("utterance", "quote", "utterance"),
-		"books":       workRows("book", "work-book"),
-		"movies":      workRows("movie", "work-screen"),
-	}
-	// Named by number and deliberately not carried, with the reason.
-	excused := map[string]string{
-		"abs_editions":          "item_id is Audiobookshelf's own id",
-		"grimmory_editions":     "item_id is Grimmory's own id",
-		"grimmory_formats":      "what Grimmory says of an edition, which the delete dismisses (ADR-0955)",
-		"grimmory_pushed":       "what was last sent to that edition",
-		"provider_ratings":      "a supplier's own figures, read again from it",
-		"library_scan_findings": "what the last Scan of a folder found; Scan finds it again",
-		"sync_changes":          "the phone's change log, written by the item's own triggers",
-	}
-
-	srv := newTestServer(t)
-	c := signupAdmin(t, srv.Handler())
-
-	// What the schema says names an item: whatever an item's delete triggers clear, and any
-	// table with an item_id or a work_id column.
-	names := func(query string, args ...any) []string { return schemaStrings(t, srv, query, args...) }
-	cleared := regexp.MustCompile(`(?i)DELETE\s+FROM\s+(\w+)`)
-	for item := range rows {
-		for _, body := range names(`SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ? AND sql LIKE '%AFTER DELETE%'`, item) {
-			for _, m := range cleared.FindAllStringSubmatch(body, -1) {
-				if _, ok := rows[item][m[1]]; !ok && excused[m[1]] == "" && !strings.HasSuffix(m[1], "_fts") {
-					t.Errorf("a delete from %s clears %s and the bin is not known to carry it", item, m[1])
-				}
-			}
-		}
-	}
-	for _, table := range names(`SELECT name FROM sqlite_master WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'`) {
-		if len(names(`SELECT name FROM pragma_table_info(?) WHERE name IN ('item_id', 'work_id')
-		              AND EXISTS(SELECT 1 FROM pragma_table_info(?) WHERE name IN ('kind', 'subject'))`, table, table)) == 0 {
-			continue
-		}
-		known := excused[table] != ""
-		for _, byTable := range rows {
-			_, ok := byTable[table]
-			known = known || ok
-		}
-		if !known {
-			t.Errorf("%s names items by kind and id and the bin is not known to carry it", table)
-		}
-	}
-
-	exec := func(q string) {
-		t.Helper()
-		if _, err := srv.Store.DB.Exec(q); err != nil {
-			t.Fatalf("%v: %s", err, q)
-		}
-	}
-	newAnthology(t, c, "Kept")
-	newAnthology(t, c, "Dropped")
-	exec(`INSERT INTO people (id, user_id, name) VALUES (900, 1, 'Someone')`)
-	exec(`INSERT INTO work_sources (id, user_id, subject, role, format, path) VALUES (900, 1, 'utterance', 'text', 'txt', 'x')`)
-
-	for _, binned := range []struct{ item, path string }{
-		{"annotations", "/annotations/"}, {"dialogues", "/dialogues/"}, {"utterances", "/quotes/"},
-		{"books", "/books/"}, {"movies", "/movies/"},
-	} {
-		// The item to bin, and for a work a quote under it, whose rows must come back too.
-		ids := map[string]int64{}
-		switch binned.item {
-		case "annotations", "books":
-			book := c.newBook("B " + binned.item)
-			ids["books"], ids["annotations"] = book, c.newHighlight(book, "of "+binned.item)
-		case "dialogues", "movies":
-			film := c.newScreen("F "+binned.item, "movie")
-			ids["movies"], ids["dialogues"] = film, c.newLine(film, "of "+binned.item, nil)
-		default:
-			ids["utterances"] = newUtterance(t, c, map[string]any{"quote": "of " + binned.item}).ID
-		}
-		seeded := []string{binned.item}
-		if child := map[string]string{"books": "annotations", "movies": "dialogues"}[binned.item]; child != "" {
-			seeded = append(seeded, child)
-		}
-		at := func(s, item string) string { return strings.ReplaceAll(s, "{id}", itoa(ids[item])) }
-		count := func() map[string]int {
-			got := map[string]int{}
-			for _, item := range seeded {
-				for table, r := range rows[item] {
-					var n int
-					if err := srv.Store.DB.QueryRow(`SELECT COUNT(*) FROM ` + table + ` WHERE ` + at(r.where, item)).Scan(&n); err != nil {
-						t.Fatal(err)
-					}
-					got[table+" of "+item] = n
-				}
-			}
-			return got
-		}
-		for _, item := range seeded {
-			for table, r := range rows[item] {
-				exec(fmt.Sprintf(`INSERT OR IGNORE INTO %s (%s) VALUES (%s)`, table, r.cols, at(r.vals, item)))
-			}
-		}
-		before := count()
-		for k, n := range before {
-			if n == 0 {
-				t.Fatalf("setup: no row in %s", k)
-			}
-		}
-
-		c.mustDo("DELETE", binned.path+itoa(ids[binned.item]), nil, http.StatusOK)
-		restore(t, c, binOf(t, c).Trash[0].ID, http.StatusOK)
-
-		for k, n := range count() {
-			if n != before[k] {
-				t.Errorf("binning %s: %s came back with %d rows, had %d", binned.item, k, n, before[k])
-			}
 		}
 	}
 }

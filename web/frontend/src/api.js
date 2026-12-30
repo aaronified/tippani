@@ -224,9 +224,13 @@ export const LOOKUP_SENTENCES = {
   'that link does not lead to a person': 'people.choice.error.not-a-person',
   'paste a Wikipedia or Wikidata link': 'people.choice.error.link-kind-company',
   'that link does not lead to a company': 'people.choice.error.not-a-company',
+  // Why Undo could not put a quote back (trash_undo.go).
+  'the book this quote belongs to has been deleted for good, so it cannot be restored': 'error.undo.book-gone',
+  'the film or show this quote belongs to has been deleted for good, so it cannot be restored': 'error.undo.screen-gone',
 }
 // The server's sentences with a name or a supplier's own error in the middle: the shape, the key, and what goes in it.
 const LOOKUP_SHAPES = [
+  [/^restore «(.*)» from the bin first: this quote belongs to it$/s, 'error.undo.work-first', ([title]) => ({ title })],
   [/^IGDB's game by this title is already «(.*)» in your library — use Look up to choose another$/s,
     'reverify.why.game-taken', ([title]) => ({ title })],
   [/^TheTVDB refused: (.*)$/s, 'cast.picture.tried.tvdb-refused', ([why]) => ({ why })],
