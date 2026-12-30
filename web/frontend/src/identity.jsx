@@ -1292,15 +1292,18 @@ function PersonBody({ stack, id, work, onOpenWork: given = null }) {
               {data.choice ? (
                 <>
                   <p className="microcopy">
-                    {t(data.choice.state === 'none' ? 'people.choice.panel.none' : 'people.choice.panel.waiting')}
+                    {t(data.choice.state === 'none' ? 'people.choice.panel.none'
+                      : org ? 'people.choice.panel.waiting-company' : 'people.choice.panel.waiting')}
                   </p>
                   <GhostButton type="button" onClick={() => chooser.open(data.choice.id)}>
-                    {t(data.choice.state === 'none' ? 'people.choice.reopen' : 'people.choice.panel.choose')}
+                    {t(data.choice.state === 'none' ? 'people.choice.reopen'
+                      : org ? 'people.choice.panel.choose-company' : 'people.choice.panel.choose')}
                   </GhostButton>
                 </>
               ) : (
                 <GhostButton type="button" onClick={askWho} disabled={asking}>
-                  {t(asking ? 'people.choice.asking' : 'people.choice.not-this.label')}
+                  {t(asking ? 'people.choice.asking'
+                    : org ? 'people.choice.not-this-company.label' : 'people.choice.not-this.label')}
                 </GhostButton>
               )}
             </div>

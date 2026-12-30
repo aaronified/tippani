@@ -288,6 +288,9 @@ func (s *Server) linksFor(ctx context.Context, uid int64, kind, name string) (ma
 	}
 	people, err := s.findPeople(ctx, kind, name, s.personSources())
 	s.recordPeopleAsk(ctx, kind, len(people), err)
+	if errors.Is(err, metadata.ErrTMDBAuth) {
+		return nil, nil, &refusal{http.StatusBadGateway, errTMDBKeyForLinks}
+	}
 	if err != nil {
 		return nil, nil, &refusal{http.StatusBadGateway, errPortraitLookup}
 	}
@@ -316,6 +319,11 @@ func (s *Server) recordPeopleAsk(ctx context.Context, kind string, found int, er
 		who = "igdb"
 	case "speaker":
 		who = "wikidata"
+		// TMDB is asked too where the others know nobody, and a key it rejects
+		// is its fault and not theirs.
+		if errors.Is(err, metadata.ErrTMDBAuth) {
+			who = "tmdb"
+		}
 	}
 	s.recordAsk(ctx, faultAreaPeople, who, found, "", err)
 	if err != nil {
@@ -1172,7 +1180,9 @@ func (s *Server) handleAskPersonChoice(w http.ResponseWriter, r *http.Request) {
 
 // ---- answering ----
 
+// A studio or a publisher is a company, and only two of the links name one.
 const errPersonLink = "paste a Wikipedia, Wikidata, Open Library or TMDB link"
+const errCompanyLink = "paste a Wikipedia or Wikidata link"
 
 // handleAnswerPersonChoice: POST /people/choices/{id}/answer with exactly one of
 // {"option": id}, {"none": true} or {"link": url}.
@@ -1234,10 +1244,15 @@ func (s *Server) handleAnswerPersonChoice(w http.ResponseWriter, r *http.Request
 		picked = options[i]
 	} else {
 		answered = "linked"
+		company := c.Kind == "studio" || c.Kind == "publisher"
 		ref, ok := metadata.ParsePersonLink(req.Link)
 		kinds := metadata.PersonLinkKinds(c.Kind, s.personSources())
 		if !ok || !slices.Contains(kinds, ref.Source) {
-			writeErr(w, http.StatusBadRequest, errPersonLink)
+			if company {
+				writeErr(w, http.StatusBadRequest, errCompanyLink)
+			} else {
+				writeErr(w, http.StatusBadRequest, errPersonLink)
+			}
 			return
 		}
 		p, err := s.personByRef(r.Context(), c.Kind, ref, s.personSources())
@@ -1247,6 +1262,10 @@ func (s *Server) handleAnswerPersonChoice(w http.ResponseWriter, r *http.Request
 			return
 		}
 		if p == nil {
+			if company {
+				writeErr(w, http.StatusBadRequest, "that link does not lead to a company")
+				return
+			}
 			writeErr(w, http.StatusBadRequest, "that link does not lead to a person")
 			return
 		}

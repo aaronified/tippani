@@ -12,6 +12,9 @@ package metadata
 // or the Wikipedia article IGDB lists for a company. One thing more is read as
 // saying so: a record with no Wikidata id whose years are exactly one namesake's
 // (absorbDatedCopies). Nothing else is guessed.
+//
+// A speaker is asked of Open Library and Wikidata, and of TMDB only where
+// neither calls anybody exactly that.
 
 import (
 	"context"
@@ -40,7 +43,8 @@ type PersonOption struct {
 	Bio     string `json:"bio,omitempty"`
 	// Works is every title the sources listed, the fuller list the library is
 	// checked against; a screen shows the first few. WorksTotal is how many the
-	// person has, which can be more than were listed.
+	// person has, which can be more than were listed (joinedTotal where several
+	// sources count them).
 	Works      []string `json:"works,omitempty"`
 	WorksTotal int      `json:"works_total,omitempty"`
 	// Sources are slugs: tmdb, igdb, wikipedia or wikidata, openlibrary.
@@ -217,7 +221,7 @@ func SearchPeople(ctx context.Context, kind, name string, src PersonSources) ([]
 		nodes, err = searchOpenLibraryPeople(ctx, name, key)
 	case screenPeople:
 		if src.TMDB != nil {
-			nodes, err = src.TMDB.searchPeople(ctx, name, key)
+			nodes, err = src.TMDB.searchPeople(ctx, name, key, false)
 		}
 	case companies:
 		if src.IGDB != nil {
@@ -237,7 +241,15 @@ func SearchPeople(ctx context.Context, kind, name string, src PersonSources) ([]
 	if err != nil {
 		return nil, err
 	}
-	out := mergePeople(append(nodes, wd...), fam)
+	nodes = append(nodes, wd...)
+	if fam == speakerPeople && src.TMDB != nil && !slices.ContainsFunc(nodes, func(n *personNode) bool { return n.opt.Exact }) {
+		screen, err := screenSpeakers(ctx, src.TMDB, name, key, refs)
+		if err != nil {
+			return nil, err
+		}
+		nodes = append(nodes, screen...)
+	}
+	out := mergePeople(nodes, fam)
 	if slices.ContainsFunc(out, func(p PersonOption) bool { return p.Exact }) {
 		out = slices.DeleteFunc(out, func(p PersonOption) bool { return !p.Exact })
 	}
@@ -245,6 +257,40 @@ func SearchPeople(ctx context.Context, kind, name string, src PersonSources) ([]
 	addWikipediaBios(ctx, out, fam)
 	rankPeople(out)
 	return out, nil
+}
+
+// screenSpeakers is who TMDB calls exactly name, with the Wikidata items it
+// names for them that asked does not already hold.
+//
+// EXACTLY, AND ONLY EXACTLY. TMDB's search answers with whoever is nearest, and
+// the first of those was taken for a speaker without a word. One person of the
+// name is them; several are the reader's to tell apart; a near name is nobody.
+func screenSpeakers(ctx context.Context, t *TMDB, name, key string, asked []string) ([]*personNode, error) {
+	nodes, err := t.searchPeople(ctx, name, key, true)
+	if err != nil {
+		return nil, err
+	}
+	var refs []string
+	for _, n := range nodes {
+		if q := n.opt.Wikidata; wikidataID.MatchString(q) && !slices.Contains(asked, q) && !slices.Contains(refs, q) {
+			refs = append(refs, q)
+		}
+	}
+	if len(refs) == 0 {
+		return nodes, nil
+	}
+	items, err := wikidataEntities(ctx, refs, "labels|aliases|descriptions|claims|sitelinks")
+	if err != nil {
+		return nil, err
+	}
+	var more []*personNode
+	for _, id := range refs {
+		if e, ok := items[id]; ok {
+			more = append(more, wikidataPerson(id, e, key))
+		}
+	}
+	addWikidataWorks(ctx, more, items)
+	return append(nodes, more...), nil
 }
 
 // ---- merging ----
@@ -337,7 +383,7 @@ func combine(g []*personNode) PersonOption {
 	}
 	works := map[string]bool{}
 	var sources []string
-	total := 0
+	var counts []worksCount
 	for _, n := range g {
 		o := n.opt
 		p.Exact = p.Exact || o.Exact
@@ -358,10 +404,10 @@ func combine(g []*personNode) PersonOption {
 				p.Works = append(p.Works, w)
 			}
 		}
-		total += o.WorksTotal
+		counts = append(counts, worksCount{total: o.WorksTotal, listed: len(o.Works), selection: n.source == "wikidata"})
 		sources = append(sources, n.source)
 	}
-	p.WorksTotal = max(total, len(p.Works))
+	p.WorksTotal = joinedTotal(len(p.Works), counts...)
 	if p.Links["wikipedia"] != "" {
 		for i, s := range sources {
 			if s == "wikidata" {
@@ -371,6 +417,39 @@ func combine(g []*personNode) PersonOption {
 	}
 	p.Sources = orderedSources(sources)
 	return p
+}
+
+// worksCount is one record's word on a person's works: how many it counts and
+// how many titles it listed. selection marks a list that was never all of them,
+// which is what Wikidata's "notable works" are.
+type worksCount struct {
+	total, listed int
+	selection     bool
+}
+
+// joinedTotal is how many works a person has where several records count them,
+// union being the different titles all of them listed.
+//
+// ADDING THE COUNTS COUNTS A WORK TWICE, and Wikidata's two notable works are two
+// of Open Library's twenty-five. The union is the number only where every record
+// listed all it counts; otherwise the largest count is what is known.
+func joinedTotal(union int, counts ...worksCount) int {
+	counts = slices.DeleteFunc(counts, func(c worksCount) bool { return c.total == 0 })
+	if len(counts) < 2 {
+		if len(counts) == 1 {
+			return max(counts[0].total, union)
+		}
+		return union
+	}
+	largest, whole := 0, true
+	for _, c := range counts {
+		largest = max(largest, c.total)
+		whole = whole && !c.selection && c.listed >= c.total
+	}
+	if whole {
+		return union
+	}
+	return largest
 }
 
 // absorbDatedCopies folds a record with no Wikidata id into the one namesake
@@ -424,6 +503,12 @@ func absorb(p, other PersonOption) PersonOption {
 	p.TMDB = firstNonEmpty(p.TMDB, other.TMDB)
 	p.IGDB = firstNonEmpty(p.IGDB, other.IGDB)
 	p.Exact = p.Exact || other.Exact
+	// Read before the two lists are joined.
+	countOf := func(o PersonOption) worksCount {
+		onlyWikidata := !slices.ContainsFunc(o.Sources, func(s string) bool { return s != "wikidata" && s != "wikipedia" })
+		return worksCount{total: o.WorksTotal, listed: len(o.Works), selection: onlyWikidata}
+	}
+	counts := []worksCount{countOf(p), countOf(other)}
 	for slug, address := range other.Links {
 		if p.Links[slug] == "" {
 			p.Links[slug] = address
@@ -439,7 +524,7 @@ func absorb(p, other PersonOption) PersonOption {
 			p.Works = append(p.Works, w)
 		}
 	}
-	p.WorksTotal = max(p.WorksTotal+other.WorksTotal, len(p.Works))
+	p.WorksTotal = joinedTotal(len(p.Works), counts...)
 	p.Sources = orderedSources(append(slices.Clone(p.Sources), other.Sources...))
 	return p
 }
@@ -919,7 +1004,9 @@ func addWikipediaBios(ctx context.Context, people []PersonOption, fam personFami
 
 // ---- TMDB ----
 
-func (t *TMDB) searchPeople(ctx context.Context, name, key string) ([]*personNode, error) {
+// searchPeople is who TMDB calls name, or, where it calls nobody that and
+// exactOnly is not asked for, whoever its search returned.
+func (t *TMDB) searchPeople(ctx context.Context, name, key string, exactOnly bool) ([]*personNode, error) {
 	body, err := t.get(ctx, "/search/person", url.Values{"query": {name}})
 	if err != nil {
 		return nil, err
@@ -941,7 +1028,7 @@ func (t *TMDB) searchPeople(ctx context.Context, name, key string) ([]*personNod
 		}
 	}
 	picks := exact
-	if len(picks) == 0 {
+	if len(picks) == 0 && !exactOnly {
 		picks = r.Results
 	}
 	if len(picks) > maxPerSource {

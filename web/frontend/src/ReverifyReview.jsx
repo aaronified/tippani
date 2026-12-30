@@ -12,6 +12,8 @@ import { coverImgURL, errText, inReadersWords, json } from './api.js'
 import { t } from './i18n.js'
 import { isLive, jobOutcome, jobStateLabel, jobTitle, jobWaitingText, limitJob, peopleFlash, readJobResult, startJob, STOP_WATCH_MS, stopJob, useJob, useKindJob } from './jobs.js'
 import { goToChoices } from './personChoice.jsx'
+import { peopleChanged } from './credits.jsx'
+import { isOrganisationKind } from './people.jsx'
 import { creditNounFor } from './works.jsx'
 import { formatWorkDate } from './dateField.jsx'
 
@@ -334,12 +336,14 @@ function uncheckedGroups(items) {
     const unmatched = it.type === 'person' && it.status === 'not_found'
     const supplier = it.status === 'no_source' ? sourceName(it.source) : ''
     const choose = it.status !== 'choose' ? '' : it.choice?.state === 'none' ? 'none' : 'waiting'
+    // A company waiting to be chosen is said in its own words, so it is its own group.
+    const company = choose === 'waiting' && isOrganisationKind(it.kind)
     const failed = it.status !== 'unpinned' && !unmatched && !supplier && !choose
     const person = it.type === 'person' && it.status === 'unpinned'
     const reason = inReadersWords(it.error) || (STATUS_KEYS[it.status] ? t(STATUS_KEYS[it.status]) : it.status)
     const key = person ? 'person' : unmatched ? 'unmatched' : supplier ? `no-source|${supplier}`
-      : choose ? `choose|${choose}` : `${failed ? 'failed' : 'skipped'}|${reason}`
-    if (!groups.has(key)) groups.set(key, { key, person, unmatched, supplier, failed, choose, reason, items: [] })
+      : choose ? `choose|${choose}|${company}` : `${failed ? 'failed' : 'skipped'}|${reason}`
+    if (!groups.has(key)) groups.set(key, { key, person, unmatched, supplier, failed, choose, company, reason, items: [] })
     groups.get(key).items.push(it)
   }
   return [...groups.values()]
@@ -352,7 +356,7 @@ const CHOOSE_SENTENCES = { waiting: 'reverify.choose.person', none: 'reverify.ch
 function UncheckedGroup({ group, open, onToggle, children }) {
   const names = group.items.map((it) => it.title || it.name)
   const n = names.length
-  const key = group.choose ? CHOOSE_SENTENCES[group.choose]
+  const key = group.company ? 'reverify.choose.company' : group.choose ? CHOOSE_SENTENCES[group.choose]
     : group.person ? 'reverify.skipped.person' : group.unmatched ? 'reverify.unmatched.person'
     : group.supplier ? 'reverify.no-source.person' : group.failed ? 'reverify.failed.reason' : 'reverify.skipped.reason'
   const sentence = t(key, { count: n, n, name: names[0], reason: group.reason, source: group.supplier })
@@ -451,6 +455,7 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
     onSettled: (job) => {
       if (job.state === 'failed') setErr(job.error || t('error.generic'))
       else setFetched({ line: peopleFlash(job), choose: jobOutcome(job).choose })
+      peopleChanged()
       onDone?.()
     },
   })
@@ -575,6 +580,8 @@ export function ReverifyFlow({ selection = null, fillsOnly: fillsOnlyProp = fals
         setPhase('failed')
         return
       }
+      // A check that met a shared name raised its question: Checks and its count re-read.
+      if (found.result.some((it) => it.status === 'choose')) peopleChanged()
       review(found.result.map((it) => ({ ...it, diffs: it.diffs || [] })))
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps

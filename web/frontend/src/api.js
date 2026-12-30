@@ -222,6 +222,8 @@ export const LOOKUP_SENTENCES = {
   'answer with exactly one of option, none or link': 'people.choice.error.one-answer',
   'paste a Wikipedia, Wikidata, Open Library or TMDB link': 'people.choice.error.link-kind',
   'that link does not lead to a person': 'people.choice.error.not-a-person',
+  'paste a Wikipedia or Wikidata link': 'people.choice.error.link-kind-company',
+  'that link does not lead to a company': 'people.choice.error.not-a-company',
 }
 // The server's sentences with a name or a supplier's own error in the middle: the shape, the key, and what goes in it.
 const LOOKUP_SHAPES = [

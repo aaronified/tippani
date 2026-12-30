@@ -39,11 +39,20 @@ Then:
 4. Otherwise a question is kept (migration 0114) with up to eight people, those the library knows something of first, then
    those with the most to show. Nothing about that name is filled from a by-name lookup while it waits.
 
-A supplier that answers the people search with 429 or 503 is asked again, twice at most, after the wait its `Retry-After`
-names (one second where it names none, five at most), within the request.
+**A speaker** is asked of Open Library and Wikidata. Where neither has anybody of exactly that name and a TMDB key is set,
+TMDB is asked too, for people of exactly that name only: one is filled in, two or more are offered in the same question, and
+a near name is nobody. Its search answers with whoever is nearest, so the first of its answers is never taken for a speaker,
+by this lookup or by the link lookup.
 
-Each option keeps the name, years, a line of description, a picture, a signature, up to five works and the suppliers it came
-from; the question shows the reader's own works crediting the name. It is answered by picking one, by "None of these", which
+A supplier that answers the people search with 429 or 503 is asked again, twice at most, after the wait its `Retry-After`
+names (one second where it names none), within the request. One that asks for more than five seconds is not asked again:
+asking sooner than it said would spend both retries on two more refusals.
+
+Each option keeps the name, years, a line of description, a picture, a signature, up to five works, how many works the
+person has and the suppliers it came from. That count is never the suppliers' counts added up, which would count a work two of
+them list twice: it is the number of different titles where every record listed all it counts, and otherwise the largest
+count (Wikidata's notable works are never all of them). The list is headed by what it holds (books, games, or "Known for"),
+and a studio's or a publisher's record and question say company where a person's say person; the question shows the reader's own works crediting the name. It is answered by picking one, by "None of these", which
 is not asked again, or by pasting a Wikipedia, Wikidata, Open Library or TMDB link. Waiting questions are listed by
 `GET /people/choices`. "Not this person?" (`POST /people/id/{id}/choices`) asks afresh for a record that already has an
 identity, which is how a wrong one is put right. Nothing is re-asked on upgrade: a record with an identity keeps it, and a
@@ -64,9 +73,11 @@ blank (`filled`).
 **What it costs.** A lookup of a new name now searches Wikidata beside the role's own supplier and reads up to twelve people
 from each, and a supplier that does not answer fails the whole lookup: a list built from the rest would be offered as
 everybody. Famous names are asked about too. Without a TMDB or IGDB key an actor, director or studio gets nothing by name,
-as before, and so is not asked about. Two records of one person that state no year and name no Wikidata item are one bare
-record beside an identified one, and are dropped; two that each state the same years and nothing else are still offered as
-two. Two different people with the same name and the same years, one of them with no Wikidata item, would be read as one.
+as before, and so is not asked about. Records of one person that state no year and name no Wikidata item are bare beside an
+identified one, and are dropped. A record with years and no Wikidata item is merged only where exactly one other record of
+the name states all those years: two that state the same years and nothing else are read as one, while a person with two such
+copies beside their own record can still be offered more than once. Two different people with the same name and the same
+years, one of them with no Wikidata item, would be read as one.
 
 **On the web** the waiting names are a third tab of Checks with their count, which the Checks row of the sidebar and the ☰
 menu carries too, beside the stray marks' own, and one chooser answers all of them. The

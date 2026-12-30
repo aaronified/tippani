@@ -17,6 +17,7 @@ import { SectionRail } from './sectionRail.jsx'
 import { ReverifyFlow } from './ReverifyReview.jsx'
 import { jobOutcome, jobStateLabel, jobWaitingText, peopleFlash, useKindJob } from './jobs.js'
 import { goToChoices, usePersonChooser } from './personChoice.jsx'
+import { peopleChanged } from './credits.jsx'
 import { deleteWithUndo, offerUndo } from './undo.jsx'
 import { CreditPills, IssuePills, RowCounts } from './issuePills.jsx'
 import { workDetailsPanel } from './WorkDetails.jsx'
@@ -3000,6 +3001,8 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
     onSettled: (job) => {
       if (job.state === 'failed') setErr(job.error || t('error.generic'))
       else setFound({ line: peopleFlash(job), choose: jobOutcome(job).choose })
+      // The job may have left names waiting, which Checks and its count re-read.
+      peopleChanged()
       load()
     },
   })

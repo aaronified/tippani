@@ -15,6 +15,7 @@ import { localeActive, t } from './i18n.js'
 import { Face } from './characterRows.jsx'
 import { SignatureInk } from './signature.jsx'
 import { mediumOf } from './identityScope.js'
+import { isOrganisationKind } from './people.jsx'
 import { GLYPH_NAME } from './identityLocal.jsx'
 import { goTo } from './sources.jsx'
 import {
@@ -37,11 +38,13 @@ export function choiceYears(o) {
   return ''
 }
 
-// What the list under an option is a list of.
-function worksHeading(kind) {
-  if (kind === 'actor' || kind === 'director') return t('people.choice.works.known')
-  if (kind === 'studio') return t('people.choice.works.games')
-  return t('people.choice.works.books')
+// What the list under an option is a list of: what its source lists, before what the role
+// suggests. IGDB lists a publisher's games, TMDB a speaker's films.
+function worksHeading(kind, sources) {
+  if (kind === 'studio' || sources.includes('igdb')) return t('people.choice.works.games')
+  if (sources.includes('openlibrary')) return t('people.choice.works.books')
+  const filmOrCompany = ['actor', 'director', 'publisher', 'speaker'].includes(kind) || sources.includes('tmdb')
+  return t(filmOrCompany ? 'people.choice.works.known' : 'people.choice.works.books')
 }
 
 // Several names as one phrase, in the reader's language.
@@ -102,9 +105,10 @@ function OptionCard({ option: o, kind, picked, onPick }) {
   // THE NAME OF THE RADIO CARRIES WHAT TELLS THE NAMESAKES APART, or four of them
   // are four controls called the same thing.
   const label = [o.name, years, o.about].filter(Boolean).join(', ')
+  const list = worksHeading(kind, o.sources)
   const heading = o.works_total > o.works.length
-    ? t('people.choice.works.some', { list: worksHeading(kind), n: o.works.length, total: o.works_total })
-    : worksHeading(kind)
+    ? t('people.choice.works.some', { list, n: o.works.length, total: o.works_total })
+    : list
   return (
     <label className={'choice-card' + (picked ? ' is-picked' : '')}>
       <span className="choice-card-head">
@@ -138,6 +142,8 @@ const answerFrom = (pick, link) =>
   link.trim() ? { link: link.trim() } : pick === 'none' ? { none: true } : pick != null ? { option: pick } : null
 
 function ChooserForm({ detail, pick, link, onPick, onLink, busy, error, onAnswer }) {
+  // A studio or a publisher is a company, and the words say so.
+  const company = isOrganisationKind(detail.kind)
   const answer = answerFrom(pick, link)
   const host = useFormHost(busy ? t('common.action.save.busy') : answer ? '' : t('people.choice.blocked'))
   return (
@@ -155,7 +161,7 @@ function ChooserForm({ detail, pick, link, onPick, onLink, busy, error, onAnswer
       {/* NOTHING RECORDS WHO WROTE A BIOGRAPHY OR A YEAR, so they cannot be kept
           as the reader's own: said before the tick, not after it. */}
       {detail.replaces && <p className="microcopy">{t('people.choice.replaces')}</p>}
-      {detail.options.length === 0 && <EmptyState>{t('people.choice.nobody')}</EmptyState>}
+      {detail.options.length === 0 && <EmptyState>{t(company ? 'people.choice.nobody-company' : 'people.choice.nobody')}</EmptyState>}
       {detail.options.map((o) => (
         <OptionCard key={o.id} option={o} kind={detail.kind} picked={pick === o.id && !link.trim()} onPick={() => onPick(o.id)} />
       ))}
@@ -172,7 +178,7 @@ function ChooserForm({ detail, pick, link, onPick, onLink, busy, error, onAnswer
       </label>
       <div>
         <Field
-          label={t('people.choice.link.label')}
+          label={t(company ? 'people.choice.link-company.label' : 'people.choice.link.label')}
           value={link}
           onChange={(e) => onLink(e.target.value)}
           placeholder="https://…"
@@ -256,7 +262,7 @@ export function PersonChooser({ id, detail: given = null, onClose, onAnswered })
         maxWidth={640}
         dirty={answerFrom(pick, link) ? 1 : 0}
         title={detail ? t('people.choice.title', { name: detail.name }) : t('common.state.loading')}
-        saveLabel={t('people.choice.use.aria')}
+        saveLabel={t(isOrganisationKind(detail?.kind) ? 'people.choice.use-company.aria' : 'people.choice.use.aria')}
       >
         {detail
           ? (
@@ -285,6 +291,8 @@ export function usePersonChooser({ onAnswered, onClosed } = {}) {
   const show = useCallback((id, detail = null) => setOpen({ id, detail }), [])
   const offer = useCallback((ref) => {
     if (!ref) return false
+    // A press that raised a question has one more waiting: the lists and the count re-read.
+    peopleChanged()
     // ANSWERED "NONE OF THESE" ONCE IS NOT ASKED AGAIN UNASKED, and a press that
     // found nothing to do has to say why and offer the way back in.
     if (ref.state === 'none') {

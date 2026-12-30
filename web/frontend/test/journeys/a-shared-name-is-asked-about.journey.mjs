@@ -12,6 +12,8 @@
 //
 // SETUP KNOWS POST /books (`title`, `author`) and POST /annotations (`book_id`, `quote`), with
 // the `id` the first answers with. A record is opened at /books/{id} by the author's name.
+// And POST /movies (`title`, `media_type`, `director`, which on a game is its studio), with
+// its `id`: the studio's record is opened at /movies/{id} by the studio's name.
 //
 // THE MUTATIONS, built and run and put back:
 //   - the chooser's answer not sent (personChoice.jsx `answer` returning before its POST):
@@ -33,7 +35,11 @@
 //   - "None of these" saying it left a filled record blank (`filled` not passed to the toast):
 //     the first case fails at "Kept, never asked about again";
 //   - a failed lookup taking the record away (identity.jsx's `err && !data` put back to `err`):
-//     the first case fails at "Indian revolutionary" after "lookup failed".
+//     the first case fails at "Indian revolutionary" after "lookup failed";
+//   - the finished fetch telling nobody (MetadataPage.jsx's `peopleChanged()` removed): the
+//     second case fails at "Checks 1 quote 1 person";
+//   - a studio's record asking about a person (identity.jsx's `org` taken out of the button's
+//     words): the third case fails at "Not this company?".
 
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -266,6 +272,8 @@ it.skipIf(!linux)('every button that looks a shared name up asks, and None of th
   await app.goto('/metadata/people')
   await app.press('Fetch missing')
   await app.see('needs you to choose')
+  // THE CHECKS ROW COUNTS IT THERE AND THEN, with nothing reloaded.
+  expect(await app.inReach('Checks 1 quote 1 person')).toBe(true)
   await app.press('Choose in Checks')
   await app.see('2 possible')
 
@@ -297,6 +305,16 @@ it.skipIf(!linux)('every button that looks a shared name up asks, and None of th
   await app.press('Use this person')
   await app.see('Saved your link')
   await app.see('1969')
+
+  expect(app.pageErrors(), 'the page threw on the way').toEqual([])
+}, 120000)
+
+it.skipIf(!linux)('a studio’s record asks about a company', async () => {
+  const game = await app.setup('POST', '/movies', { title: 'Night Shift', media_type: 'game', director: 'Monolith' })
+  await app.goto(`/movies/${game.id}`)
+  await app.press('Monolith')
+  await app.see('Not this company?')
+  await app.gone('Not this person?')
 
   expect(app.pageErrors(), 'the page threw on the way').toEqual([])
 }, 120000)

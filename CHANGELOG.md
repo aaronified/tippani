@@ -23,8 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A speaker is no longer given the first TMDB person of their name.** Where Open Library and
+  Wikidata know nobody by a speaker's name, TMDB is asked for people of exactly that name: one
+  is filled in, two or more are yours to choose between, and a near name is left alone. The link
+  lookup took TMDB's first answer, whoever it was.
+
 - **A supplier that is briefly busy no longer fails a search for a person.** It is asked
-  again after the wait it names, twice at most.
+  again after the wait it names, twice at most. One that asks for more than five seconds is
+  not asked again.
 - **A lookup that fails on a person's record no longer empties it.** A portrait, signature or
   link lookup that could not reach its supplier replaced the whole record with the error line.
   The line now sits above the record, which stays.

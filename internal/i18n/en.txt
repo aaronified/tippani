@@ -2840,6 +2840,8 @@ reverify.unmatched.person.other = No confident match was found for {n} people, s
 # A name two or more people carry: waiting for the reader, or left blank by them.
 reverify.choose.person.one = {name} waits for you to say which person is meant.
 reverify.choose.person.other = {n} names wait for you to say which person is meant.
+reverify.choose.company.one = {name} waits for you to say which company is meant.
+reverify.choose.company.other = {n} names wait for you to say which company is meant.
 reverify.choose-none.person.one = {name} was not looked up: you answered None of these.
 reverify.choose-none.person.other = {n} names were not looked up: you answered None of these.
 reverify.no-source.person.one = {name} was not checked: no source is set up for this kind. {source} needs its key in Settings › Connections.
@@ -3055,13 +3057,16 @@ people.choice.works.games = Games
 people.choice.works.some = {list} · {n} of {total}
 people.choice.none = None of these
 people.choice.nobody = Nobody found by this name.
+people.choice.nobody-company = No company found by this name.
 # Above the choices, where picking would write over what nobody can say who wrote.
 people.choice.replaces = Choosing replaces the biography and years on this page.
 people.choice.link.label = Or paste their link
+people.choice.link-company.label = Or paste its link
 # {sources} is a list such as "Wikipedia, Wikidata, or Open Library".
 people.choice.link.hint = A {sources} link works.
 people.choice.blocked = Choose one first
 people.choice.use.aria = Use this person
+people.choice.use-company.aria = Use this company
 people.choice.saved = Saved.
 people.choice.saved-link = Saved your link
 people.choice.left-blank = Left blank, never asked again
@@ -3071,14 +3076,20 @@ people.choice.gone = No longer asked
 people.choice.answered-none = You answered None of these
 people.choice.reopen = Show the choices
 people.choice.not-this.label = Not this person?
+# A studio's or a publisher's record says company where a person's says person.
+people.choice.not-this-company.label = Not this company?
 people.choice.asking = Looking them up…
 people.choice.panel.waiting = More than one person has this name. Nothing is filled in until you choose.
+people.choice.panel.waiting-company = More than one company has this name. Nothing is filled in until you choose.
 people.choice.panel.none = You answered None of these, so this name is not looked up.
 people.choice.panel.choose = Choose who
+people.choice.panel.choose-company = Choose which
 people.choice.go = Choose in Checks
 people.choice.error.one-answer = answer with exactly one of option, none or link
 people.choice.error.link-kind = paste a Wikipedia, Wikidata, Open Library or TMDB link
+people.choice.error.link-kind-company = paste a Wikipedia or Wikidata link
 people.choice.error.not-a-person = that link does not lead to a person
+people.choice.error.not-a-company = that link does not lead to a company
 # The strip of candidates the search comes back with, when this install has a
 # picture source configured. Without one the button opens a web search in a tab
 # instead, exactly as it always did, and none of these three are shown.

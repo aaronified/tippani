@@ -46,6 +46,8 @@ type wdItem struct {
 	id, label, about, born, died, image, signature, article string
 	openLibrary                                             []string
 	aliases                                                 []string
+	// notable is the items of the works Wikidata calls notable.
+	notable []string
 }
 
 func (it wdItem) entity() map[string]any {
@@ -74,6 +76,13 @@ func (it wdItem) entity() map[string]any {
 	}
 	if len(ol) > 0 {
 		claims["P648"] = ol
+	}
+	var notable []any
+	for _, id := range it.notable {
+		notable = append(notable, claim(map[string]any{"id": id})...)
+	}
+	if len(notable) > 0 {
+		claims["P800"] = notable
 	}
 	var aliases []any
 	for _, a := range it.aliases {

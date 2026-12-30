@@ -57,8 +57,10 @@ func Settle(ctx context.Context, err error) {
 // with `Retry-After: 1`, and a search for everybody of a name asks it several
 // things in a row, so one busy second failed the whole lookup. Under
 // retryingBusy a 429 or a 503 is asked again, twice at most, after the wait the
-// supplier named: one second where it named none, five at most, and never past
-// the request's own context.
+// supplier named: one second where it named none, and never past the request's
+// own context. A wait of more than five seconds is not waited for and the
+// answer stands: asking sooner than asked spends both retries on two more
+// refusals.
 const (
 	busyRetries = 2
 	busyWait    = time.Second
@@ -71,15 +73,17 @@ func retryingBusy(ctx context.Context) context.Context {
 	return context.WithValue(ctx, retryBusyKey{}, true)
 }
 
-// retryAfter reads a Retry-After header, which is seconds or an HTTP date.
+// retryAfter reads the wait a Retry-After header asks for, which is seconds or
+// an HTTP date.
 func retryAfter(header string) time.Duration {
-	wait := busyWait
 	if n, err := strconv.Atoi(strings.TrimSpace(header)); err == nil && n >= 0 {
-		wait = time.Duration(min(n, int(busyWaitMax/time.Second))) * time.Second
-	} else if at, err := http.ParseTime(header); err == nil {
-		wait = max(time.Until(at), 0)
+		// Bounded so that no number of seconds overflows a Duration.
+		return time.Duration(min(n, 24*60*60)) * time.Second
 	}
-	return min(wait, busyWaitMax)
+	if at, err := http.ParseTime(header); err == nil {
+		return max(time.Until(at), 0)
+	}
+	return busyWait
 }
 
 // do is httpClient.Do, asked again while the supplier says it is busy.
@@ -92,7 +96,11 @@ func do(req *http.Request) (*http.Response, error) {
 			(resp.StatusCode != http.StatusTooManyRequests && resp.StatusCode != http.StatusServiceUnavailable) {
 			return resp, err
 		}
-		wait := time.NewTimer(retryAfter(resp.Header.Get("Retry-After")))
+		asked := retryAfter(resp.Header.Get("Retry-After"))
+		if asked > busyWaitMax {
+			return resp, nil
+		}
+		wait := time.NewTimer(asked)
 		resp.Body.Close()
 		select {
 		case <-ctx.Done():
