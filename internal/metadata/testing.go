@@ -18,6 +18,16 @@ func SetWikidataBaseForTest(t *testing.T, base string) {
 	t.Cleanup(func() { wikidataBase = orig })
 }
 
+// SetOpenLibraryBaseForTest points the Open Library client at a stub server for
+// one test: httpapi's person-choice tests reach Open Library through this
+// package.
+func SetOpenLibraryBaseForTest(t *testing.T, base string) {
+	t.Helper()
+	orig := openLibraryBase
+	openLibraryBase = base
+	t.Cleanup(func() { openLibraryBase = orig })
+}
+
 // SetAmazonBaseForTest points the Amazon marketplace at a stub server for one
 // test. Same reasoning as SetWikidataBaseForTest: httpapi's own tests reach it
 // through this package.

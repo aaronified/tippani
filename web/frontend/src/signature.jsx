@@ -40,7 +40,7 @@ export function SignatureInk({ src, alt }) {
   )
 }
 
-export function SignatureSlot({ id, name, path, busy, onChanged, onError }) {
+export function SignatureSlot({ id, name, path, busy, onChanged, onError, onChoice }) {
   const [pending, setPending] = useState(null) // { blob, source } while the dialog is open
   const [fetching, setFetching] = useState(false)
   const pick = useFilePick({
@@ -55,6 +55,8 @@ export function SignatureSlot({ id, name, path, busy, onChanged, onError }) {
     setFetching(false)
     if (!r.ok) return onError(errText(r))
     onError('')
+    // Several people carry the name: which of them signs is asked first.
+    if (r.data?.choice && onChoice?.(r.data.choice)) return onChanged()
     // Nothing to offer is an answer and not a fault, so it is a note and not the
     // red line a failure gets.
     if (!r.data?.found) return toast(t('identity.signature.fetch.none'))

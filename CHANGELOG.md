@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A name several people share is asked about instead of guessed.** Where more than one author,
+  speaker, actor, director or studio has a name and nothing in your library settles which, the
+  server now keeps the question and fills nothing until you answer: it took the namesake with
+  the most works, so an author could get another person's life and no signature. A book that
+  only one of them wrote still settles it, and the empty copies a catalogue keeps of a
+  well-known author are not counted as other people. You answer on a new **People** tab in Checks, where each
+  name shows your own work and the candidates with their years, portrait, signature and works:
+  pick one, say none of them, paste a link, or leave it waiting. The Checks row counts the
+  names waiting. **Not this person?** on a person's record asks again, says first where
+  choosing would replace the biography and years, and leaves no trace if you cross it out.
+  A Fetch on a shared name opens the same chooser.
+
+### Fixed
+
+- **A speaker is no longer given the first TMDB person of their name.** Where Open Library and
+  Wikidata know nobody by a speaker's name, TMDB is asked for people of exactly that name: one
+  is filled in, two or more are yours to choose between, and a near name is left alone. The link
+  lookup took TMDB's first answer, whoever it was.
+
+- **A supplier that is briefly busy no longer fails a search for a person.** It is asked
+  again after the wait it names, twice at most. One that asks for more than five seconds is
+  not asked again.
+- **A lookup that fails on a person's record no longer empties it.** A portrait, signature or
+  link lookup that could not reach its supplier replaced the whole record with the error line.
+  The line now sits above the record, which stays.
+
 ## [3.26.0] - 2026-12-28
 
 ### Changed

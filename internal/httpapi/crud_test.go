@@ -85,6 +85,9 @@ func newTestServer(t *testing.T) *Server {
 	// ordinary case for a guessed slug, so that is the honest silent stub here
 	// rather than an empty-but-200 one.
 	metadata.SetLetterboxdBaseForTest(t, notFoundServer(t))
+	// THE PEOPLE SEARCH IS KEYLESS TOO (Open Library and Wikidata, ADR-0995), so
+	// it finds nobody unless a test stands its own suppliers in (choiceWorld).
+	srv.findPeople, srv.personByRef = findNobody, refNobody
 
 	// EVERY TEST SERVER HAS THE QUEUE serve() GIVES THE REAL ONE: a logbook, a
 	// runner on it, and the built-in kinds. From 3.1.0 an import is a queued job,

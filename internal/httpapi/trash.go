@@ -976,6 +976,9 @@ var accountTables = []string{
 	// credit write, because resolving a name is what consults the alias table.
 	"genres", "tags", "stickers", "people", "person_kinds", "characters",
 	"person_alias", "character_alias",
+	// person_choices (0114) after the people it points at. It is the reader's "None of these", which nothing else holds;
+	// what a waiting question offered is in accountSkipTables below.
+	"person_choices",
 	"books", "movies",
 	// What the app's ebook reader keeps (0108, ADR-0970), after the books they point at. The reader's own words, marks and
 	// places: nothing else holds them.
@@ -1126,6 +1129,9 @@ var accountSkipTables = map[string]bool{
 	// write the log afresh through its triggers, and a restored account must get a NEW epoch, so any cursor a phone
 	// held before the deletion is answered "reset" rather than read against a log it was never counted in.
 	"sync_changes": true, "sync_state": true,
+	// What a waiting question about a person offers (0114): what the suppliers said, and pictures. A restored question
+	// with nothing to offer blocks nothing, and the next lookup asks the suppliers again.
+	"person_choice_options": true,
 }
 
 // binAccount snapshots an entire account and its library into ONE bin entry,

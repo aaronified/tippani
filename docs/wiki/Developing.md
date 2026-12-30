@@ -213,7 +213,7 @@ The route groups themselves, so you can find the noun you want:
 | `auth_handlers.go` | Login, logout, signup and first-run, password change, `/auth/me` and preferences. |
 | `annotation_handlers.go` · `dialogue_handlers.go` · `utterance_handlers.go` | The three kinds of quote: book highlight, screen line, and standalone. |
 | `book_handlers.go` · `movie_handlers.go` | The two kinds of work. Films and shows share one table, split by `media_type`. |
-| `people_handlers.go` · `portrait_handlers.go` | Credited people — bios, external links, and pinning a person to a stable external id so a re-fetch cannot drift to a namesake. |
+| `people_handlers.go` · `portrait_handlers.go` · `person_choice.go` | Credited people — bios, external links, and pinning a person to a stable external id so a re-fetch cannot drift to a namesake. A name several people share is a question the reader answers, and every by-name lookup passes it first ([ADR-0995](ADR-0995-A-Name-Several-People-Share-Is-Asked-About-And-Never-Guessed.md)). |
 | `search_handler.go` | The FTS5 search across all five content tables, with facets and the zero-hit fuzzy pass. |
 | `review_handlers.go` | The spaced-repetition engine: both decks, the grading path, the interval ladder. |
 | `names.go` | A record's name and every other spelling of it, as ONE field whose first line prints — so promoting an alias is a line move rather than a two-box dance that can fail halfway. Whole-list in one transaction; 0063's `seq` is what makes the order the reader's. |

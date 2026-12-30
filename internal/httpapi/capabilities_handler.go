@@ -271,7 +271,14 @@ import (
 // igdb_client_id, igdb_secret, google_scrape, default:{tmdb_key, tvdb_key, igdb_client_id, igdb_secret}}, every field always
 // present and "" where there is nothing: the top fields are what is saved, `default` what the server falls back to. 403 for a
 // reader who is not an admin. Writing stays with PUT /admin/metadata-keys. Feature `metadata-key-values`.
-const apiRevision = 34
+//
+// 35: which person is meant, where several share a name (ADR-0995). GET /people/choices lists the questions waiting as
+// {choices, count}; GET /people/choices/{id} reads one with its options; POST /people/choices/{id}/answer takes exactly one of
+// {option}, {none:true} or {link}; POST /people/id/{id}/choices asks the suppliers afresh. A by-name lookup that stops at a
+// question says so as `choice: {id, state, options}` on POST /people/portrait, /people/lookup, /people/id/{id}/fetch and
+// /people/id/{id}/signature/fetch, on GET /people/id/{id}, and on a re-verify item whose status is `choose`; the people job
+// counts them as `choose`. Feature `person-choices`. An older client sees a lookup that found nothing.
+const apiRevision = 35
 
 // syncProtocol is the version of GET /sync/changes's contract (ADR-0950), sent as
 // `incremental_sync`. It rises only when the feed changes in a way a client built
@@ -396,6 +403,7 @@ var apiFeatures = []string{
 	"opds",                    // /opds/: an OPDS 1.2 catalogue of the reader's ebooks, basic auth with a KOReader-scope credential (ADR-0973)
 	"grimmory-limits",         // grimmory_limited on a book: the fields Grimmory holds only in a nearest form, for an info dot (ADR-0978)
 	"metadata-key-values",     // GET /admin/metadata-keys/values: an admin's client reads the supplier keys to look things up itself (ADR-0991)
+	"person-choices",          // /people/choices: a name several people share is asked about instead of guessed (ADR-0995)
 }
 
 // minClientRevision is the oldest client API revision this server still serves

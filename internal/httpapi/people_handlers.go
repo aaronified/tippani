@@ -1101,7 +1101,11 @@ func (s *Server) handlePersonLookup(w http.ResponseWriter, r *http.Request) {
 	}
 	olog.Tracef("[people] handlePersonLookup kind=%s name=%q", req.Kind, req.Name)
 	jobSubject(r.Context(), req.Name)
-	links, err := s.lookupLinks(r.Context(), req.Kind, req.Name)
+	links, choice, err := s.linksFor(r.Context(), userID(r), req.Kind, req.Name)
+	if choice != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"links": map[string]string{}, "choice": choice})
+		return
+	}
 	if err != nil {
 		if ref, ok := asRefusal(err); ok {
 			writeErr(w, ref.status, ref.msg)
@@ -1112,6 +1116,12 @@ func (s *Server) handlePersonLookup(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"links": links})
 }
+
+// The two things a TMDB link lookup says about its key.
+const (
+	errNoTMDBForLinks  = "these links come from TMDB — add a TMDB key in Settings › Connections first"
+	errTMDBKeyForLinks = "TMDB rejected the key — re-check it in Settings › Connections."
+)
 
 // lookupLinks resolves kind name's reference pages (slug → address), never nil.
 // Its error is a *refusal carrying what the reader is told — no supplier for
@@ -1165,12 +1175,19 @@ func (s *Server) lookupLinks(ctx context.Context, kind, name string) (map[string
 			}
 			links["logo_url"] = metadata.IGDBCoverURL(logo)
 		}
+	case "speaker":
+		// A SPEAKER ON TMDB IS FOUND BY THE PEOPLE SEARCH, by exact name and only
+		// where one person has it (metadata.SearchPeople). This lookup would take
+		// TMDB's first answer to the name, whoever that is, so it gives nothing.
+		if tmdb, _ := s.resolveTMDB(); tmdb == nil {
+			return nil, &refusal{http.StatusServiceUnavailable, errNoTMDBForLinks}
+		}
+		return map[string]string{}, nil
 	default:
-		// Actors, directors and speakers are TMDB people, resolved by name.
+		// Actors and directors are TMDB people, resolved by name.
 		tmdb, _ := s.resolveTMDB()
 		if tmdb == nil {
-			return nil, &refusal{http.StatusServiceUnavailable,
-				"these links come from TMDB — add a TMDB key in Settings › Connections first"}
+			return nil, &refusal{http.StatusServiceUnavailable, errNoTMDBForLinks}
 		}
 		who = linkSupplierFor(kind)
 		links, err = s.actorLinks(ctx, tmdb, name)
@@ -1183,7 +1200,7 @@ func (s *Server) lookupLinks(ctx context.Context, kind, name string) (map[string
 		if errors.Is(err, metadata.ErrTMDBAuth) {
 			// A rejected key never fixes itself on retry — say so, don't tell the
 			// user to "try again in a moment".
-			return nil, &refusal{http.StatusBadGateway, "TMDB rejected the key — re-check it in Settings › Connections."}
+			return nil, &refusal{http.StatusBadGateway, errTMDBKeyForLinks}
 		}
 		return nil, &refusal{http.StatusBadGateway, "lookup failed — try again in a moment"}
 	}

@@ -117,6 +117,11 @@ type Server struct {
 	actorLinks     func(ctx context.Context, t *metadata.TMDB, name string) (map[string]string, error)
 	resolveAuthor  func(ctx context.Context, name string, bookTitles []string) (metadata.AuthorResolution, error)
 	resolveFigure  func(ctx context.Context, name string) (metadata.AuthorResolution, error) // a speaker, by name
+	// findPeople answers everybody a role's suppliers know by a name, and
+	// personByRef one of them by id: what a question about a person is made of
+	// (ADR-0995).
+	findPeople  func(ctx context.Context, kind, name string, src metadata.PersonSources) ([]metadata.PersonOption, error)
+	personByRef func(ctx context.Context, kind string, ref metadata.PersonRef, src metadata.PersonSources) (*metadata.PersonOption, error)
 
 	// booksLookup remembers the most recent POST /books/lookup outcome for
 	// GET /metadata/status; nil = never tried. In-memory by design (§10).
@@ -269,6 +274,8 @@ func New(st *store.Store, static fs.FS, dataDir string, cookieSecure, trustedPro
 		},
 		resolveAuthor: metadata.ResolveAuthor,
 		resolveFigure: metadata.ResolvePublicFigure,
+		findPeople:    metadata.SearchPeople,
+		personByRef:   metadata.PersonByRef,
 		GitHubAPI:     updater.DefaultGitHubAPI,
 		absHTTP:       abs.NewHTTPClient(),
 		grimHTTP:      abs.NewHTTPClient(),
@@ -503,6 +510,11 @@ func (s *Server) Handler() http.Handler {
 	// The People row's Fetch: portrait, identity, facts and links, onto this
 	// record (person_fetch.go). No body; in its request, never queued.
 	mux.Handle("POST /people/id/{id}/fetch", s.requireAuth(s.handlePersonFetch))
+	// Which person is meant, where several share a name (person_choice.go).
+	mux.Handle("GET /people/choices", s.requireAuth(s.handlePersonChoices))
+	mux.Handle("GET /people/choices/{id}", s.requireAuth(s.handlePersonChoice))
+	mux.Handle("POST /people/choices/{id}/answer", s.requireAuth(s.idempotent(s.handleAnswerPersonChoice)))
+	mux.Handle("POST /people/id/{id}/choices", s.requireAuth(s.handleAskPersonChoice))
 	mux.Handle("DELETE /people/id/{id}/aliases", s.requireAuth(s.handlePersonAliasDelete))
 	mux.Handle("GET /characters", s.requireAuth(s.handleCharacters))
 	mux.Handle("POST /characters", s.requireAuth(s.handleCreateCharacter))

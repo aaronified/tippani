@@ -82,6 +82,19 @@ func (s *Server) handlePersonPortrait(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// More than one person has this name (ADR-0995): nothing was written, and the
+	// reader is shown the question.
+	if found.choice != nil {
+		p, ok := s.getPerson(uid, req.Kind, req.Name)
+		var person any = p
+		if !ok {
+			person = map[string]any{"kind": req.Kind, "name": req.Name}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"resolved": false, "image": ok && p.ImagePath != "",
+			"person": person, "links": map[string]string{}, "choice": found.choice})
+		return
+	}
+
 	// Nothing pinned (no identity, no image, no bio/born/died): report it and hand
 	// back the current row (or a shell) so the UI can offer manual entry, writing nothing.
 	if !found.pinned() {
@@ -105,7 +118,8 @@ func (s *Server) handlePersonPortrait(w http.ResponseWriter, r *http.Request) {
 
 // portraitByName resolves kind name's portrait and writes what it found onto the
 // record of that name, as POST /people/portrait does, and answers what it found;
-// nothing is written when nothing was pinned. Its error is a *refusal saying
+// nothing is written when nothing was pinned, or while a question about the name
+// stands (found.choice). Its error is a *refusal saying
 // errPortraitLookup (the lookup failed) or a failed write.
 //
 // Find-or-create, because 0056 dropped UNIQUE(user_id, name) and with it the ON
@@ -115,9 +129,12 @@ func (s *Server) handlePersonPortrait(w http.ResponseWriter, r *http.Request) {
 // two namesakes. A work page's headshots (POST /{books|movies}/{id}/cast/art)
 // take this path too, name by name.
 func (s *Server) portraitByName(ctx context.Context, uid int64, kind, name string) (portraitFind, error) {
-	found, err := s.findPortrait(ctx, uid, kind, name)
+	found, err := s.findPortrait(ctx, uid, kind, name, nil)
 	if err != nil {
 		return portraitFind{}, &refusal{http.StatusBadGateway, errPortraitLookup}
+	}
+	if found.choice != nil {
+		return found, nil
 	}
 	if !found.pinned() {
 		// A supplier that did not answer has not said there is nobody (W-281).
@@ -160,6 +177,10 @@ type portraitFind struct {
 	// unanswered is set when an actor's, director's or company's supplier was
 	// asked and did not answer: what is here is then only what the library held.
 	unanswered error
+	// choice and settled are resolveRecord's: a question stands, or who this is
+	// was decided.
+	choice  *choiceRef
+	settled bool
 }
 
 // pinned is whether the resolve found anything to write on a record. Links alone
@@ -170,13 +191,15 @@ func (f portraitFind) pinned() bool {
 
 // findPortrait resolves kind name's portrait, identity and facts, and downloads
 // the portrait. It writes no row: POST /people/portrait and a record's own Fetch
-// write what it found onto different records (persistPortrait). An error is a
-// failed lookup, already logged; the caller says errPortraitLookup.
-func (s *Server) findPortrait(ctx context.Context, uid int64, kind, name string) (portraitFind, error) {
+// write what it found onto different records (persistPortrait), and rec says
+// which (nil: the one the name writes to). An error is a failed lookup, already
+// logged; the caller says errPortraitLookup.
+func (s *Server) findPortrait(ctx context.Context, uid int64, kind, name string, rec *personRow) (portraitFind, error) {
 	var f portraitFind
-	var imageURL, signatureURL string
-	var err error
-	f.source, f.sourceID, imageURL, f.bio, f.born, f.died, f.links, signatureURL, f.unanswered, err = s.resolvePersonPortrait(ctx, uid, kind, name)
+	a, err := s.resolveRecord(ctx, uid, kind, name, rec)
+	f.source, f.sourceID, f.bio, f.born, f.died, f.links, f.unanswered = a.source, a.sourceID, a.bio, a.born, a.died, a.links, a.unanswered
+	f.choice, f.settled = a.choice, a.settled
+	imageURL, signatureURL := a.imageURL, a.signatureURL
 	if err != nil {
 		// Only the author (Open Library) path returns a hard error here — the
 		// actor/director paths degrade to best-effort. The client sees a generic

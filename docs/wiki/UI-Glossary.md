@@ -7,7 +7,7 @@ It is generated from the glossary catalogue, `web/frontend/scripts/glossary/cata
 when a component has no entry, so a rename or a new control updates this page or fails the build. Each entry names the file
 that defines it.
 
-212 entries in 19 sections.
+214 entries in 20 sections.
 
 ## Shell
 
@@ -1323,7 +1323,23 @@ Finds are grouped **by work**: one card each, two abreast on a wide screen. The 
  
 **Two buckets, one scan.** *To answer* and *Ignored (n)* are two partitions of one server-side walk, so the counts cannot disagree; the Ignored bucket offers *Offer it again* and no Accept. **Look again** reruns the scan, the rule chips narrow the list to one rule, and the search field narrows it by words. A rule with no safe rewrite shows its find with no Accept at all: `reference-mark` and `pronunciation` are in that state on purpose, because a letter followed by digits is a footnote index in `conscience12` and a name in `Apollo11`, and two slashes with text between them are a fraction or a URL as often as they are IPA. 
  
-**The badge.** The Checks row, on the rail and in the phone's drawer, carries the number of quotes with a find still to answer (a quote with two finds is one), counted once when the app loads.
+**The badge.** The Checks row, on the rail and in the phone's drawer, carries two figures, each with its own glyph, and draws neither where it is nothing: the quotes with a find still to answer (a quote with two finds is one), counted when the app loads, and the names waiting on the *People* tab, counted again whenever a person changes or a fetch or re-check ends.
+
+## Which person
+
+When two or more different people carry a name and nothing in the reader’s library says which is meant, the app asks instead of picking. Nothing about that person is filled in until the reader answers.
+
+### waiting name row
+
+*Defined in:* PeopleChoices — personChoice.jsx (ChecksPage.jsx) · person_choice.go
+
+The *People* tab of Checks (`/checks/people`), with its count on the tab. One row a name: the name, the role and the work it was met in, and how many people it could be. **Fetch missing people** and the re-check count the names they leave here and offer **Choose in Checks**. When none is waiting the tab says *Nothing waiting.*
+
+### person chooser
+
+*Defined in:* PersonChooser / usePersonChooser — personChoice.jsx
+
+**Which *name*?** A screen of its own on a phone. On top, the reader’s own works crediting the name, with their role, quote count and one line. Below, one card a candidate: a round picture, the full name, the years (a studio’s founding year), a line about them, their signature, up to five works and where it came from. Then **None of these**, and a field for a Wikipedia, Wikidata, Open Library or TMDB link. The tick saves the choice; the cross leaves the question waiting. **Not this person?** on a person’s record (**Not this company?** on a studio’s or a publisher’s) asks afresh. Choosing somebody else replaces what was fetched for the old choice, and the biography, birth year and death year even where the reader typed them: nothing records who wrote those, so the chooser says so first. A portrait or signature the reader uploaded or picked stays, and so does a link they typed. A **Fetch** button on a shared name opens it straight away.
 
 ## Saying which field you meant (1.14.0)
 

@@ -90,6 +90,8 @@ export const COUNT_KEYS = [
   ['changes', 'settings.jobs.count.changes'],
   ['applied', 'settings.jobs.count.applied'],
   ['unpinned', 'settings.jobs.count.unpinned'],
+  // People a fetch left as questions for the reader (Checks › People).
+  ['choose', 'settings.jobs.count.choose'],
   ['skipped', 'settings.jobs.count.skipped'],
   ['failed', 'settings.jobs.count.failed'],
 ]
@@ -198,6 +200,8 @@ export function jobOutcome(job) {
     unpinned: num(c.unpinned),
     // People fetched with no error that got nothing new (absent when none did).
     nothing: num(c.nothing),
+    // Names two or more people carry, left for the reader (absent when none were).
+    choose: num(c.choose),
     skipped: num(c.skipped),
     failed: num(c.failed),
     firstError: typeof c.first_error === 'string' ? c.first_error : '',
@@ -1070,12 +1074,13 @@ export async function jobAnswer(r, { alive = () => true, onJob = null } = {}) {
 
 // peopleFlash — what a finished people job found, counting only what it really got.
 export function peopleFlash(job) {
-  const { ok, failed, nothing, firstError } = jobOutcome(job)
+  const { ok, failed, nothing, choose, firstError } = jobOutcome(job)
   const got = ok - nothing
   const parts = []
   if (job.state !== 'succeeded') parts.push(jobStateLabel(job.state))
   if (got > 0) parts.push(t('metadata.people.fetch.flash.got', { count: got, n: got }))
   if (nothing > 0) parts.push(t('metadata.people.fetch.flash.none', { count: nothing, n: nothing }))
+  if (choose > 0) parts.push(t('metadata.people.fetch.flash.choose', { count: choose, n: choose }))
   if (failed > 0) {
     // The joining space is CODE: the parser trims a value that starts with one.
     parts.push(t('metadata.people.fetch.flash.failed', { count: failed, n: failed }) +

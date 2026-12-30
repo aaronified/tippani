@@ -16,6 +16,8 @@ import { RecordRow, RowArt } from './recordRow.jsx'
 import { SectionRail } from './sectionRail.jsx'
 import { ReverifyFlow } from './ReverifyReview.jsx'
 import { jobOutcome, jobStateLabel, jobWaitingText, peopleFlash, useKindJob } from './jobs.js'
+import { goToChoices, usePersonChooser } from './personChoice.jsx'
+import { peopleChanged } from './credits.jsx'
 import { deleteWithUndo, offerUndo } from './undo.jsx'
 import { CreditPills, IssuePills, RowCounts } from './issuePills.jsx'
 import { workDetailsPanel } from './WorkDetails.jsx'
@@ -2964,6 +2966,9 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   // IT RUNS IN ITS REQUEST, NOT IN THE QUEUE: a single manual lookup is as fast as
   // it always was and never waits behind somebody's two-hour fill, and it is still
   // kept in Settings › Jobs with its log.
+  //
+  // WHERE SEVERAL PEOPLE CARRY THE NAME, the press opens the chooser over them.
+  const chooser = usePersonChooser({ onClosed: () => load() })
   async function fetchRow(p) {
     setBusyID(p.id)
     setErr('')
@@ -2972,6 +2977,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
     setBusyID(0)
     // ON THE ROW PRESSED, not at the head of a list it may be a screen below.
     if (!r.ok) setRowErr({ id: p.id, message: errText(r) })
+    else chooser.offer(r.data?.choice)
     load()
   }
 
@@ -2988,12 +2994,15 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   // MORE THAN ONE JOB'S WORTH (2,000 records) IS SEVERAL JOBS, drawn as one run —
   // one bar over every row, one line at the end. A cast-heavy library has that
   // many people missing a portrait, and the loop this replaced had no ceiling.
-  // WHAT THE LAST RUN FOUND, said above the list it was about.
-  const [found, setFound] = useState('')
+  // WHAT THE LAST RUN FOUND, said above the list it was about, with a door to
+  // whatever it left for the reader to choose.
+  const [found, setFound] = useState(null)
   const peopleJob = useKindJob('people', {
     onSettled: (job) => {
       if (job.state === 'failed') setErr(job.error || t('error.generic'))
-      else setFound(peopleFlash(job))
+      else setFound({ line: peopleFlash(job), choose: jobOutcome(job).choose })
+      // The job may have left names waiting, which Checks and its count re-read.
+      peopleChanged()
       load()
     },
   })
@@ -3002,7 +3011,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
   async function fetchMissing() {
     if (fetchingAll) return
     setErr('')
-    setFound('')
+    setFound(null)
     setAsking(true)
     const r = await peopleJob.start({ ids: missing.map((p) => p.id) })
     setAsking(false)
@@ -3131,7 +3140,17 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
       </ConsoleToolbar>
       {mobile && <div className="console-verbs">{verbs}</div>}
       <ErrorText>{err}</ErrorText>
-      {found && !fetchingAll && <p className="microcopy meta-found" role="status">{found}</p>}
+      {found && !fetchingAll && (
+        <p className="microcopy meta-found" role="status">
+          {found.line}
+          {found.choose > 0 && (
+            <>
+              {' '}
+              <button type="button" className="tp-link" onClick={goToChoices}>{t('people.choice.go')}</button>
+            </>
+          )}
+        </p>
+      )}
       {/* THE JOB'S PROGRESS, from the server: the same bar whether this console
           started the fetch or found it running. A job still in the queue says
           where it stands. */}
@@ -3197,6 +3216,7 @@ export function PeopleConsole({ onFlash, onReverify, onSearch, onOpenWork = null
       )}
       <PanelHost stack={stack} />
       <PanelReload stack={stack} onEmpty={load} />
+      {chooser.node}
       {/* ── THE PICTURE, AND NOTHING ELSE ──────────────────────────────────────
           A `PersonModal` stood here, opened by the row's portrait, and the owner
           retired it: "your person modal just crops up randomly instead of the

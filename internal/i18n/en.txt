@@ -2749,7 +2749,16 @@ checks.title = Checks
 checks.tab.aria = Checks sections
 checks.tab.marks.label = Stray marks
 checks.tab.files.label = Files
+checks.tab.people.label = People
 checks.files.empty = Nothing is waiting here. Files a scan finds for your works, and the times, places and corrections a file proposes, appear on this tab.
+# The People tab: names two or more people carry. Choosing is the reader's, so the
+# words ask rather than report a fault.
+checks.people.intro = More than one person has these names, and nothing in your library settles which. Nothing is filled in until you choose.
+checks.people.empty = Nothing waiting.
+# How many people a row's name could mean.
+checks.people.possible = {n} possible
+# Beside the tab's number, read out: "People — 2 waiting".
+checks.people.count.word = waiting
 cleanup.title = Stray marks
 # Beside the title: how many quotes were read, so “nothing found” is
 # distinguishable from “nothing looked at”.
@@ -2828,6 +2837,13 @@ reverify.skipped.person.one = {name} had nothing saved, so was not checked.
 reverify.skipped.person.other = {n} people had nothing saved, so they were not checked.
 reverify.unmatched.person.one = No confident match was found for {name}, so it was not checked.
 reverify.unmatched.person.other = No confident match was found for {n} people, so they were not checked.
+# A name two or more people carry: waiting for the reader, or left blank by them.
+reverify.choose.person.one = {name} waits for you to say which person is meant.
+reverify.choose.person.other = {n} names wait for you to say which person is meant.
+reverify.choose.company.one = {name} waits for you to say which company is meant.
+reverify.choose.company.other = {n} names wait for you to say which company is meant.
+reverify.choose-none.person.one = {name} was not looked up: you answered None of these.
+reverify.choose-none.person.other = {n} names were not looked up: you answered None of these.
 reverify.no-source.person.one = {name} was not checked: no source is set up for this kind. {source} needs its key in Settings › Connections.
 reverify.no-source.person.other = {n} people were not checked: no source is set up for their kind. {source} needs its key in Settings › Connections.
 reverify.skipped.reason.one = {name} was not checked: {reason}
@@ -2887,6 +2903,8 @@ reverify.note.cover = cover: fetch failed — other fields applied
 reverify.note.poster = poster: fetch failed — other fields applied
 reverify.note.portrait = portrait: fetch failed — other fields applied
 reverify.note.month-day = month and day left: the year kept is another, or the date is already there
+reverify.why.choose = more than one person has this name: choose in Checks
+reverify.why.none-of-these = you answered None of these for this name
 reverify.note.changed = changed since the check, so left as it is: {fields}
 # Closing the dialog keeps the job running; these toasts say what became of it.
 # Five words or fewer, the house rule for a toast.
@@ -3019,6 +3037,59 @@ people.lifespan.died = d. {died}
 people.form.founded.label = Founded
 people.form.closed.label = Closed
 people.form.image-search = search images
+# ---------------------------------------------------------------------------
+# Choosing which person a name means, when two or more carry it (ADR-0995).
+# The chooser, the Checks tab and the person panel share these.
+# ---------------------------------------------------------------------------
+people.choice.title = Which {name}?
+people.choice.born = born {year}
+people.choice.died = died {year}
+people.choice.founded = founded {year}
+# Over one of the reader's own works crediting the name.
+people.choice.in-library = In your library · {role}
+# A quote with no work behind it.
+people.choice.work.loose = Quotes without a work
+people.choice.works.all = Show all {n}
+people.choice.works.books = Books
+people.choice.works.known = Known for
+people.choice.works.games = Games
+# The heading where only some of a candidate's works are listed.
+people.choice.works.some = {list} · {n} of {total}
+people.choice.none = None of these
+people.choice.nobody = Nobody found by this name.
+people.choice.nobody-company = No company found by this name.
+# Above the choices, where picking would write over what nobody can say who wrote.
+people.choice.replaces = Choosing replaces the biography and years on this page.
+people.choice.link.label = Or paste their link
+people.choice.link-company.label = Or paste its link
+# {sources} is a list such as "Wikipedia, Wikidata, or Open Library".
+people.choice.link.hint = A {sources} link works.
+people.choice.blocked = Choose one first
+people.choice.use.aria = Use this person
+people.choice.use-company.aria = Use this company
+people.choice.saved = Saved.
+people.choice.saved-link = Saved your link
+people.choice.left-blank = Left blank, never asked again
+# The same answer over a record that already holds something.
+people.choice.kept = Kept, never asked about again
+people.choice.gone = No longer asked
+people.choice.answered-none = You answered None of these
+people.choice.reopen = Show the choices
+people.choice.not-this.label = Not this person?
+# A studio's or a publisher's record says company where a person's says person.
+people.choice.not-this-company.label = Not this company?
+people.choice.asking = Looking them up…
+people.choice.panel.waiting = More than one person has this name. Nothing is filled in until you choose.
+people.choice.panel.waiting-company = More than one company has this name. Nothing is filled in until you choose.
+people.choice.panel.none = You answered None of these, so this name is not looked up.
+people.choice.panel.choose = Choose who
+people.choice.panel.choose-company = Choose which
+people.choice.go = Choose in Checks
+people.choice.error.one-answer = answer with exactly one of option, none or link
+people.choice.error.link-kind = paste a Wikipedia, Wikidata, Open Library or TMDB link
+people.choice.error.link-kind-company = paste a Wikipedia or Wikidata link
+people.choice.error.not-a-person = that link does not lead to a person
+people.choice.error.not-a-company = that link does not lead to a company
 # The strip of candidates the search comes back with, when this install has a
 # picture source configured. Without one the button opens a web search in a tab
 # instead, exactly as it always did, and none of these three are shown.
@@ -3507,6 +3578,8 @@ metadata.people.fetch.flash.got.one = new details for {n} person
 metadata.people.fetch.flash.got.other = new details for {n} people
 metadata.people.fetch.flash.none.one = nothing new for {n} person
 metadata.people.fetch.flash.none.other = nothing new for {n} people
+metadata.people.fetch.flash.choose.one = {n} needs you to choose
+metadata.people.fetch.flash.choose.other = {n} need you to choose
 metadata.people.fetch.flash.failed.one = {n} person could not be looked up
 metadata.people.fetch.flash.failed.other = {n} people could not be looked up
 # The first thing that went wrong, bracketed after the tally. The joining space
@@ -4106,6 +4179,8 @@ settings.jobs.count.applied.other = {n} applied
 # A work with no provider id pinned, which a fill or a re-verify cannot look up.
 settings.jobs.count.unpinned.one = {n} unpinned
 settings.jobs.count.unpinned.other = {n} unpinned
+settings.jobs.count.choose.one = {n} to choose
+settings.jobs.count.choose.other = {n} to choose
 settings.jobs.count.scanned.one = {n} file scanned
 settings.jobs.count.scanned.other = {n} files scanned
 settings.jobs.count.found.one = {n} found
@@ -4757,11 +4832,14 @@ cleanup.help.title = Stray marks
 
 # What the page is for.
 checks.help.what-is-here.term = What is here
-checks.help.what-is-here.what = What is waiting on you, on one screen: quotes something looks odd in, and what a file scan proposes for your works.
+checks.help.what-is-here.what = What is waiting on you, on one screen: quotes something looks odd in, what a file scan proposes for your works, and names more than one person carries.
 checks.help.what-is-here.more = The count in the sidebar and the ☰ menu tells you when something is waiting; this screen is where you deal with it.
 checks.help.marks.term = Marks to look at
 checks.help.marks.what = Quotes carrying something that came from the page rather than the writer — a footnote number, a soft hyphen, a doubled space.
 checks.help.marks.more = They are invisible on a card but still in the search index, so a phrase you can see may not be found. Edit opens the quote here.
+checks.help.people.term = Which person
+checks.help.people.what = Names more than one person carries, waiting for you to say who is meant. Each shows the works of yours that credit the name, and who it could be.
+checks.help.people.more = Nothing is filled in until you choose. “None of these” stops the question; the person’s own page can reopen it, and “Not this person?” there asks again.
 cleanup.help.what-is-here.term = What is here
 cleanup.help.what-is-here.what = Every quote read once for anything that looks like it came from the page rather than the writer.
 cleanup.help.what-is-here.more = Text copied from an ebook, PDF or web page can bring footnote marks, pronunciation guides, double spaces or soft hyphens. They don't show on a card but do affect search, which is why a visible phrase sometimes can't be found.

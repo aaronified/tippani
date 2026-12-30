@@ -40,6 +40,9 @@ type personDetail struct {
 	// Who supplied the signature beside the portrait (0082); its file is on the
 	// embedded row, where a share card reads it.
 	SignatureSource string `json:"signature_source,omitempty"`
+	// Choice is the question standing about this record's name, waiting or
+	// answered "None of these" (ADR-0995).
+	Choice *choiceRef `json:"choice,omitempty"`
 	// Aliases are the other spellings that RESOLVE to this record. Not decoration:
 	// each one is why a credit string somewhere lands here instead of making a
 	// second person.
@@ -156,6 +159,10 @@ func (s *Server) handlePersonByID(w http.ResponseWriter, r *http.Request) {
 		out.LinkSources = ls
 	}
 	out.Kinds = s.personKindsOf(id)
+	if out.Choice, err = s.standingChoice(uid, s.fetchKind(uid, id), p.Name); err != nil {
+		internalError(w, r, "read person choice", err)
+		return
+	}
 	if out.Aliases, err = store.PersonAliases(s.Store.DB, uid, id); err != nil {
 		internalError(w, r, "read aliases", err)
 		return
