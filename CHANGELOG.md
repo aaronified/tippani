@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Undo after a delete gives back the recall history.** A quote, highlight, line or work put
+  back from the bin kept its review schedule but had lost every answer behind it, the cleanup
+  findings dismissed on it, the passage stored around it from a file and, for a work, the files
+  refused to it. All of these now come back. Entries already in the bin were saved without them
+  and cannot regain them.
+
 - **A speaker is no longer given the first TMDB person of their name.** Where Open Library and
   Wikidata know nobody by a speaker's name, TMDB is asked for people of exactly that name: one
   is filled in, two or more are yours to choose between, and a near name is left alone. The link

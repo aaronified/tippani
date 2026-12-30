@@ -58,7 +58,9 @@ var vocabularyTables = map[string]bool{"tags": true, "genres": true}
 // review schedule is keyed by it). Nothing references a cast row's id, nothing
 // exports one, and the row's real identity is (kind, work_id, character_key,
 // actor_key), which the restore preserves exactly.
-var idNotIdentity = map[string]bool{"work_cast": true}
+// item_recalls and cleanup_ignores are the same case: plain rowids that nothing references, so
+// an answer given or a finding dismissed while an entry waits can take a binned row's number.
+var idNotIdentity = map[string]bool{"work_cast": true, "item_recalls": true, "cleanup_ignores": true}
 
 // relinkOnRestore names the tables whose person link is DROPPED on the way back
 // in and re-derived from the name the row still carries (0059).
@@ -396,6 +398,22 @@ func anthologyStillThere(tx *sql.Tx, row map[string]any) bool {
 	return n == 1
 }
 
+// contextHasAHome reports whether a binned passage can go back: its source file's row is still
+// there (the reader can remove a file, or delete the work it belongs to, while a quote waits, and
+// the foreign key would roll the whole restore back) and the quote has not been given another one.
+func contextHasAHome(tx *sql.Tx, uid int64, row map[string]any) bool {
+	source, ok := intOf(row["source_id"])
+	item, ok2 := intOf(row["item_id"])
+	if !ok || !ok2 {
+		return false
+	}
+	var fits bool
+	err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM work_sources WHERE id = ? AND user_id = ?)
+		AND NOT EXISTS(SELECT 1 FROM source_context WHERE user_id = ? AND subject = ? AND item_id = ?)`,
+		source, uid, uid, stringOf(row["subject"]), item).Scan(&fits)
+	return err == nil && fits
+}
+
 // restoreSnapshot re-inserts a payload in foreign-key order.
 //
 // Ids are the ORIGINAL ids, always. Nothing has to be renumbered because no id was
@@ -445,6 +463,9 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 			// that. Dropped silently, because there is nothing they could do about it
 			// and nothing left to tell them about.
 			if (table == "anthology_entries" || table == "anthology_removed" || table == "anthology_sections") && !anthologyStillThere(tx, row) {
+				continue
+			}
+			if table == "source_context" && !contextHasAHome(tx, uid, row) {
 				continue
 			}
 			if hasRemap {

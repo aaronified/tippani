@@ -269,6 +269,24 @@ func collectWork(tx *sql.Tx, uid int64, kind string, id int64) (*collected, erro
 		if err := collectAnthologyEntries(tx, out, reviewKind, ids(qs, "id")); err != nil {
 			return nil, err
 		}
+		itemKind := "annotation"
+		if kind == "movie" {
+			itemKind = "dialogue"
+		}
+		if err := collectKeyedByItem(tx, uid, out, itemKind, ids(qs, "id")); err != nil {
+			return nil, err
+		}
+	}
+
+	// The files the reader refused to have attached to this work (0084): a mounted scan would
+	// offer them again otherwise.
+	refused, err := queryMaps(tx, `SELECT * FROM cleanup_ignores WHERE user_id = ? AND kind = ? AND item_id = ? ORDER BY id`,
+		uid, "work-"+sourceSubjectForKind(kind), id)
+	if err != nil {
+		return nil, err
+	}
+	if len(refused) > 0 {
+		out.Payload["cleanup_ignores"] = mergeRows(out.Payload["cleanup_ignores"], refused)
 	}
 
 	// THE FILE THE WORK'S QUOTES CAME FROM, and what was read from it. A delete the bin can take
@@ -297,8 +315,9 @@ func collectWork(tx *sql.Tx, uid int64, kind string, id int64) (*collected, erro
 			if err != nil {
 				return nil, err
 			}
+			// Merged, not assigned: a quote's own context is already there.
 			if len(ctxRows) > 0 {
-				out.Payload["source_context"] = ctxRows
+				out.Payload["source_context"] = mergeRows(out.Payload["source_context"], ctxRows)
 			}
 		}
 	}
@@ -370,7 +389,47 @@ func collectQuote(tx *sql.Tx, uid int64, kind string, id int64) (*collected, err
 	if err := collectAnthologyEntries(tx, out, reviewKindFor[kind], []int64{id}); err != nil {
 		return nil, err
 	}
+	if err := collectKeyedByItem(tx, uid, out, kind, []int64{id}); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// keyedByItem is every table that names a quote by (kind, id), carries the reader's user_id and
+// is cleared by an AFTER DELETE trigger, with the word each quote kind goes by in it. No foreign
+// key leads to any of them, so what is not listed here is lost by a delete and its Undo.
+// item_reviews and the two anthology tables have the same shape and their own collectors.
+// TestEveryTableKeyedByAnItemComesBackFromTheBin reads the schema for one that is missing.
+var keyedByItem = []struct {
+	table, kindCol string
+	words          map[string]string // bin kind -> the table's word for it
+}{
+	// Every answer a card has been given (0064).
+	{"item_recalls", "kind", map[string]string{"annotation": "book", "dialogue": "screen", "quote": "utterance"}},
+	// The cleanup findings the reader dismissed (0052); it calls a standalone quote "quote".
+	{"cleanup_ignores", "kind", map[string]string{"annotation": "book", "dialogue": "screen", "quote": "quote"}},
+	// The passage around the quote in the file it came from (0084).
+	{"source_context", "subject", map[string]string{"annotation": "annotation", "dialogue": "dialogue", "quote": "utterance"}},
+}
+
+// collectKeyedByItem carries the rows of keyedByItem for quotes of one bin kind. In id order, so
+// two answers given in the same second keep their order when they are given new ids.
+func collectKeyedByItem(tx *sql.Tx, uid int64, out *collected, kind string, itemIDs []int64) error {
+	marks, args, ok := inList(itemIDs)
+	if !ok {
+		return nil
+	}
+	for _, t := range keyedByItem {
+		rows, err := queryMaps(tx, `SELECT * FROM `+t.table+` WHERE user_id = ? AND `+t.kindCol+
+			` = ? AND item_id IN `+marks+` ORDER BY id`, append([]any{uid, t.words[kind]}, args...)...)
+		if err != nil {
+			return err
+		}
+		if len(rows) > 0 {
+			out.Payload[t.table] = mergeRows(out.Payload[t.table], rows)
+		}
+	}
+	return nil
 }
 
 // collectTagJoins carries the join rows AND the tags they name.
