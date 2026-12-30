@@ -58,7 +58,10 @@ var vocabularyTables = map[string]bool{"tags": true, "genres": true}
 // review schedule is keyed by it). Nothing references a cast row's id, nothing
 // exports one, and the row's real identity is (kind, work_id, character_key,
 // actor_key), which the restore preserves exactly.
-var idNotIdentity = map[string]bool{"work_cast": true}
+// item_recalls, cleanup_ignores, work_reads and grimmory_formats are the same case: plain rowids
+// that nothing references, so a row written while an entry waits can take a binned row's number.
+var idNotIdentity = map[string]bool{"work_cast": true, "item_recalls": true, "cleanup_ignores": true,
+	"work_reads": true, "grimmory_formats": true}
 
 // relinkOnRestore names the tables whose person link is DROPPED on the way back
 // in and re-derived from the name the row still carries (0059).
@@ -73,11 +76,10 @@ var idNotIdentity = map[string]bool{"work_cast": true}
 // over.
 //
 // RE-DERIVING IS ALSO THE RIGHT ANSWER, not merely the safe one. The name is
-// still printed on the row, SyncQuotePerson resolves it exactly as a fresh write
-// would — creating the person again if the GC took them, which is precisely what
-// gcOrphanPeople's own comment says a person row is for ("a reference row that
-// re-fetches, not part of the quote") — and an entry binned BEFORE 0059 carries
-// no such column at all and comes back linked rather than bare.
+// still printed on the row and SyncQuotePerson resolves it exactly as a fresh
+// write would, so an entry binned BEFORE 0059 carries no such column at all and
+// comes back linked rather than bare. A record the cleanup removed has been put
+// back by then (prepareRestore), so the name finds it.
 // THE CAST LINK IS THE SAME HAZARD AND THE SAME ANSWER. `speaker_cast_id` is a
 // real foreign key into work_cast, and a work_cast row can be gone by the time a
 // quote comes back — 0048's triggers reap a work's whole cast when the work is
@@ -324,7 +326,13 @@ func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if err := s.restoreSnapshot(tx, owner, snap); err != nil {
+	spent, err := s.restoreSnapshot(tx, owner, snap)
+	if err != nil {
+		var refused restoreRefused
+		if errors.As(err, &refused) {
+			writeErr(w, http.StatusConflict, refused.words)
+			return
+		}
 		olog.Warnf(olog.CodeTrashRestore, "[trash] restoring entry %d for user %d failed: %v", id, uid, err)
 		internalError(w, r, "restore", err)
 		return
@@ -346,6 +354,7 @@ func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 	// Files last, after the rows are safely back: a picture that fails to come out
 	// of the bin is a missing cover, which is recoverable by hand. Rows are not.
 	s.unparkFiles(fileList(files))
+	s.dropSpent(spent)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "kind": kind})
 }
 
@@ -396,6 +405,31 @@ func anthologyStillThere(tx *sql.Tx, row map[string]any) bool {
 	return n == 1
 }
 
+// contextHasAHome reports whether a binned passage can go back: its source is still the FILE it
+// was cut from, and the quote has not been given another one. The reader can remove a file, delete
+// its work, or replace it while a quote waits. A replacement keeps the row's id and is another
+// edition (sources.go), so the old file's words are not put against it: they would be used for
+// corrections and never read again.
+func contextHasAHome(tx *sql.Tx, uid int64, snap snapshot, row map[string]any) bool {
+	source, ok := intOf(row["source_id"])
+	item, ok2 := intOf(row["item_id"])
+	if !ok || !ok2 {
+		return false
+	}
+	file := rowByID(snap["link:sources"], source)
+	if file == nil {
+		// An entry holding the whole work holds its source row too.
+		if file = rowByID(snap["work_sources"], source); file == nil {
+			return false
+		}
+	}
+	var fits bool
+	err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM work_sources WHERE id = ? AND user_id = ? AND sha256 = ?)
+		AND NOT EXISTS(SELECT 1 FROM source_context WHERE user_id = ? AND subject = ? AND item_id = ?)`,
+		source, uid, stringOf(file["sha256"]), uid, stringOf(row["subject"]), item).Scan(&fits)
+	return err == nil && fits
+}
+
 // restoreSnapshot re-inserts a payload in foreign-key order.
 //
 // Ids are the ORIGINAL ids, always. Nothing has to be renumbered because no id was
@@ -404,7 +438,7 @@ func anthologyStillThere(tx *sql.Tx, row map[string]any) bool {
 // land on top of it either. If an id somehow IS taken, the insert fails the
 // primary key and the whole restore rolls back; that is the honest outcome, and it
 // is asserted rather than assumed.
-func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
+func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) (spent spentFiles, err error) {
 	// THE USER ROW GOES IN FIRST, before anything else including the vocabulary.
 	// Every other table in an account payload has a foreign key to it — directly or
 	// through a parent — and the tags re-created in the next step are the first
@@ -413,20 +447,31 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 	for _, row := range snap["users"] {
 		cols, err := tableColumns(tx, "users")
 		if err != nil {
-			return err
+			return spent, err
 		}
 		if err := insertRow(tx, "users", cols, row); err != nil {
-			return fmt.Errorf("users: %w", err)
+			return spent, fmt.Errorf("users: %w", err)
 		}
 	}
 	vocab, err := resolveVocabulary(tx, uid, snap)
 	if err != nil {
-		return err
+		return spent, err
 	}
 	// Read once for the walk: a whole-account restore visits every quote in the
 	// library, and loading a preferences document per row would be the same answer
 	// fetched thousands of times.
 	seps := s.creditSeps(tx, uid)
+	// An account's payload holds everything it points at, under ids nobody else can have
+	// taken. Anything smaller has to be fitted into a library that has moved on.
+	var into *restoring
+	if len(snap["users"]) == 0 {
+		if err := parentsAreThere(tx, uid, snap); err != nil {
+			return spent, err
+		}
+		if into, err = prepareRestore(tx, uid, snap, s.pictureThere); err != nil {
+			return spent, err
+		}
+	}
 	for _, table := range restoreOrder {
 		rows := snap[table]
 		if len(rows) == 0 || table == "users" || vocabularyTables[table] {
@@ -434,7 +479,7 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 		}
 		cols, err := tableColumns(tx, table)
 		if err != nil {
-			return err
+			return spent, err
 		}
 		remap, hasRemap := remapColumn[table]
 		for _, row := range rows {
@@ -465,19 +510,33 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 					delete(row, rl.castCol)
 				}
 			}
+			if into != nil {
+				goes, err := into.fit(table, row)
+				if err != nil {
+					return spent, fmt.Errorf("%s: %w", table, err)
+				}
+				if !goes {
+					continue
+				}
+			}
 			if err := insertRow(tx, table, cols, row); err != nil {
-				return fmt.Errorf("%s: %w", table, err)
+				// Something about an item, whose place was taken or whose parent went
+				// while it waited, is left out. It never costs the reader the item.
+				if into != nil && !itemTables[table] && store.IsConstraint(err) {
+					continue
+				}
+				return spent, fmt.Errorf("%s: %w", table, err)
 			}
 			if rl, ok := relinkOnRestore[table]; ok {
 				if id, ok := intOf(row["id"]); ok {
 					if rl.kind != "" {
 						if err := store.SyncQuotePerson(tx, uid, rl.kind, id, seps); err != nil {
-							return fmt.Errorf("%s: relink person: %w", table, err)
+							return spent, fmt.Errorf("%s: relink person: %w", table, err)
 						}
 					}
 					if rl.castKind != "" {
 						if err := store.SyncQuoteCast(tx, uid, rl.castKind, id, seps); err != nil {
-							return fmt.Errorf("%s: relink speaker: %w", table, err)
+							return spent, fmt.Errorf("%s: relink speaker: %w", table, err)
 						}
 					}
 				}
@@ -485,13 +544,17 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 			if idFloorTables[table] {
 				if n, ok := intOf(row["id"]); ok {
 					if err := reserveAbove(tx, table, n); err != nil {
-						return err
+						return spent, err
 					}
 				}
 			}
 		}
 	}
-	return nil
+	if into != nil {
+		err = into.finish()
+		return into.spent, err
+	}
+	return spent, nil
 }
 
 // resolveVocabulary puts the tags and genres a payload names back, BY NAME, and

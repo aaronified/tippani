@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"tippani/internal/olog"
+	"tippani/internal/store"
 )
 
 // The bin: a delete that can be taken back.
@@ -98,8 +99,8 @@ type snapshot map[string][]map[string]any
 // hand back as a string that no longer matches — so bytes are converted on the
 // way in. No table in this schema stores a BLOB; if one ever does, this line is
 // the thing that was wrong.
-func queryMaps(tx *sql.Tx, query string, args ...any) ([]map[string]any, error) {
-	rows, err := tx.Query(query, args...)
+func queryMaps(q store.Queryer, query string, args ...any) ([]map[string]any, error) {
+	rows, err := q.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -199,15 +200,20 @@ type collected struct {
 // STATEMENT as the read. A row belonging to somebody else is not found, which is
 // the house rule: 404, never 403.
 func collect(tx *sql.Tx, uid int64, kind string, id int64) (*collected, error) {
+	var out *collected
+	var err error
 	switch kind {
-	case "book":
-		return collectWork(tx, uid, "book", id)
-	case "movie":
-		return collectWork(tx, uid, "movie", id)
+	case "book", "movie":
+		out, err = collectWork(tx, uid, kind, id)
 	case "annotation", "dialogue", "quote":
-		return collectQuote(tx, uid, kind, id)
+		out, err = collectQuote(tx, uid, kind, id)
+	default:
+		return nil, fmt.Errorf("trash: unknown kind %q", kind)
 	}
-	return nil, fmt.Errorf("trash: unknown kind %q", kind)
+	if err != nil {
+		return nil, err
+	}
+	return out, collectLinks(tx, uid, kind, id, out)
 }
 
 // collectWork gathers a book or a film: the work, its genre joins, every quote
@@ -269,6 +275,24 @@ func collectWork(tx *sql.Tx, uid int64, kind string, id int64) (*collected, erro
 		if err := collectAnthologyEntries(tx, out, reviewKind, ids(qs, "id")); err != nil {
 			return nil, err
 		}
+		itemKind := "annotation"
+		if kind == "movie" {
+			itemKind = "dialogue"
+		}
+		if err := collectKeyedByItem(tx, uid, out, itemKind, ids(qs, "id")); err != nil {
+			return nil, err
+		}
+	}
+
+	// The files the reader refused to have attached to this work (0084): a mounted scan would
+	// offer them again otherwise.
+	refused, err := queryMaps(tx, `SELECT * FROM cleanup_ignores WHERE user_id = ? AND kind = ? AND item_id = ? ORDER BY id`,
+		uid, "work-"+sourceSubjectForKind(kind), id)
+	if err != nil {
+		return nil, err
+	}
+	if len(refused) > 0 {
+		out.Payload["cleanup_ignores"] = mergeRows(out.Payload["cleanup_ignores"], refused)
 	}
 
 	// THE FILE THE WORK'S QUOTES CAME FROM, and what was read from it. A delete the bin can take
@@ -293,12 +317,13 @@ func collectWork(tx *sql.Tx, uid int64, kind string, id int64) (*collected, erro
 			}
 		}
 		if ph, args, ok := inList(ids(srcs, "id")); ok {
-			ctxRows, err := queryMaps(tx, `SELECT * FROM source_context WHERE source_id IN (`+ph+`)`, args...)
+			ctxRows, err := queryMaps(tx, `SELECT * FROM source_context WHERE source_id IN `+ph, args...)
 			if err != nil {
 				return nil, err
 			}
+			// Merged, not assigned: a quote's own context is already there.
 			if len(ctxRows) > 0 {
-				out.Payload["source_context"] = ctxRows
+				out.Payload["source_context"] = mergeRows(out.Payload["source_context"], ctxRows)
 			}
 		}
 	}
@@ -370,7 +395,47 @@ func collectQuote(tx *sql.Tx, uid int64, kind string, id int64) (*collected, err
 	if err := collectAnthologyEntries(tx, out, reviewKindFor[kind], []int64{id}); err != nil {
 		return nil, err
 	}
+	if err := collectKeyedByItem(tx, uid, out, kind, []int64{id}); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// keyedByItem is every table that names a quote by (kind, id), carries the reader's user_id and
+// is cleared by an AFTER DELETE trigger, with the word each quote kind goes by in it. No foreign
+// key leads to any of them, so what is not listed here is lost by a delete and its Undo.
+// item_reviews and the two anthology tables have the same shape and their own collectors.
+// TestEveryTableKeyedByAnItemComesBackFromTheBin reads the schema for one that is missing.
+var keyedByItem = []struct {
+	table, kindCol string
+	words          map[string]string // bin kind -> the table's word for it
+}{
+	// Every answer a card has been given (0064).
+	{"item_recalls", "kind", map[string]string{"annotation": "book", "dialogue": "screen", "quote": "utterance"}},
+	// The cleanup findings the reader dismissed (0052); it calls a standalone quote "quote".
+	{"cleanup_ignores", "kind", map[string]string{"annotation": "book", "dialogue": "screen", "quote": "quote"}},
+	// The passage around the quote in the file it came from (0084).
+	{"source_context", "subject", map[string]string{"annotation": "annotation", "dialogue": "dialogue", "quote": "utterance"}},
+}
+
+// collectKeyedByItem carries the rows of keyedByItem for quotes of one bin kind. In id order, so
+// two answers given in the same second keep their order when they are given new ids.
+func collectKeyedByItem(tx *sql.Tx, uid int64, out *collected, kind string, itemIDs []int64) error {
+	marks, args, ok := inList(itemIDs)
+	if !ok {
+		return nil
+	}
+	for _, t := range keyedByItem {
+		rows, err := queryMaps(tx, `SELECT * FROM `+t.table+` WHERE user_id = ? AND `+t.kindCol+
+			` = ? AND item_id IN `+marks+` ORDER BY id`, append([]any{uid, t.words[kind]}, args...)...)
+		if err != nil {
+			return err
+		}
+		if len(rows) > 0 {
+			out.Payload[t.table] = mergeRows(out.Payload[t.table], rows)
+		}
+	}
+	return nil
 }
 
 // collectTagJoins carries the join rows AND the tags they name.
@@ -645,11 +710,21 @@ func (s *Server) unparkFiles(names []string) {
 func (s *Server) removeParked(names []string) {
 	s.removeParkedSources(names)
 	for _, n := range names {
-		if coverFile.MatchString(n) {
+		// Two entries can hold one picture (a person both a binned book and a binned film
+		// named), and throwing one away must not take it from the other.
+		if coverFile.MatchString(n) && !s.binLists(n) {
 			_ = os.Remove(filepath.Join(s.trashDir(), n))
 			s.removeCoverThumbs(n) // its small copies go with it (cover_thumbs.go)
 		}
 	}
+}
+
+// binLists is whether any bin entry still lists a picture. A query that fails says yes: keeping a
+// file is the safe answer, and the sweep collects it later.
+func (s *Server) binLists(name string) bool {
+	var listed bool
+	err := s.Store.DB.QueryRow(`SELECT EXISTS(SELECT 1 FROM trash WHERE instr(files, ?) > 0)`, `"`+name+`"`).Scan(&listed)
+	return err != nil || listed
 }
 
 // fileList decodes a trash row's `files` column.

@@ -265,6 +265,7 @@ func (s *Server) handleUpdatePersonByID(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	defer s.watchClears(uid, id)()
 	var req struct {
 		Name     *string `json:"name"`
 		SortName *string `json:"sort_name"`
@@ -498,6 +499,7 @@ func (s *Server) handlePersonAliasDelete(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
+	defer s.watchClears(uid, id)()
 	alias := r.URL.Query().Get("alias")
 	s.aliasWrite204(w, r, func(tx *sql.Tx) error {
 		return store.RemovePersonAlias(tx, uid, id, alias)
@@ -559,6 +561,7 @@ func (s *Server) handlePersonNames(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	defer s.watchClears(uid, id)()
 	lines, ok := decodeNameLines(w, r)
 	if !ok {
 		return
@@ -1538,6 +1541,7 @@ func (s *Server) handleSplitAlias(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	defer s.watchClears(uid, id)()
 	var req struct {
 		Alias string `json:"alias"`
 	}

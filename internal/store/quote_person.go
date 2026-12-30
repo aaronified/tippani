@@ -652,7 +652,7 @@ func PersonLines(db Queryer, uid, personID int64, seps metadata.CreditSeps, limi
 
 	// ---- the linked ones -----------------------------------------------------
 	rows, err := db.Query(
-		`SELECT d.id, d.quote, d.actor, m.id, m.title, d.character, COALESCE(d.favorite, 0)
+		`SELECT d.id, d.quote, COALESCE(d.actor, ''), m.id, m.title, COALESCE(d.character, ''), COALESCE(d.favorite, 0)
 		   FROM dialogues d JOIN movies m ON m.id = d.movie_id
 		  WHERE m.user_id = ? AND d.actor_id = ?
 		  ORDER BY d.id DESC`, uid, personID)

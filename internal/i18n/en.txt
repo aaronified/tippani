@@ -1264,6 +1264,9 @@ common.toast.deleted = deleted {n}
 
 error.delete.generic = could not delete
 error.undo.generic = could not undo
+error.undo.work-first = restore «{title}» from the bin first: this quote belongs to it
+error.undo.book-gone = the book this quote belongs to has been deleted for good, so it cannot be restored
+error.undo.screen-gone = the film or show this quote belongs to has been deleted for good, so it cannot be restored
 
 # ---------------------------------------------------------------------------
 # THE CARD AND SELECTION ACTIONS (actions.jsx, selection.jsx, SelectionBar.jsx)

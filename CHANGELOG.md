@@ -31,6 +31,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An actor's page opens when one of their lines names no character.** It failed with an internal
+  error, which a quote attached to a film could cause.
+
+- **Undo after a delete gives back everything the delete took.** A restored book has its
+  bookmarks, reading position, saved words, KOReader shelf and file link, and its Grimmory and
+  Audiobookshelf links, formats and ratings again. The people the delete removed come back with
+  their biography, portrait and links, but not with anything you have removed from them since,
+  and a person you have since deleted stays deleted. A film or quote whose person, character,
+  sticker or board had gone could not be restored at all, and now can. A show with subtitle files
+  for two episodes can be deleted, and restoring a quote whose book is still in the bin says to
+  restore the book first. Entries already in the bin were saved without these and cannot regain
+  them.
+
+- **Undo after a delete gives back the recall history.** A quote, highlight, line or work put
+  back from the bin kept its review schedule but had lost every answer behind it, the cleanup
+  findings dismissed on it, the passage stored around it from a file and, for a work, the files
+  refused to it. All of these now come back. Entries already in the bin were saved without them
+  and cannot regain them.
+
 - **A speaker is no longer given the first TMDB person of their name.** Where Open Library and
   Wikidata know nobody by a speaker's name, TMDB is asked for people of exactly that name: one
   is filled in, two or more are yours to choose between, and a near name is left alone. The link
