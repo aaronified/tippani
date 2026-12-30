@@ -511,6 +511,12 @@ func TestAttachLinksThePerformerOfACharacter(t *testing.T) {
 		got.ID).Scan(&name); err != nil || name != "Amjad Khan" {
 		t.Errorf("the line's actor link: %q, %v", name, err)
 	}
+	// And the role on this film, which the character's picture hangs off.
+	var cast int64
+	if err := s.Store.DB.QueryRow(`SELECT COALESCE(speaker_cast_id, 0) FROM dialogues WHERE id = ?`,
+		got.ID).Scan(&cast); err != nil || cast == 0 {
+		t.Errorf("the line's cast link: %d, %v", cast, err)
+	}
 }
 
 // A field the quote did not have is absent on the new row, so a file that holds
