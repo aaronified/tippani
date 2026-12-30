@@ -38,7 +38,12 @@ recipient, region, source title, source author, kind, board, category. A date is
 zeros of the year dropped, ` BCE` after a year before the common era and `c. ` before an approximate one. Names are matched
 without case or spacing differences, split on the reader's own credit separators, and take the cast list's spelling.
 
-**A work that already holds the line** (the same words by the dedupe hash) changes nothing, and the answer names the work.
+**A field the quote did not have stays empty on the new row**, so a file imported later can still fill it, and a screen line
+with no time sorts after the timed ones.
+
+**A work that already holds the line** changes nothing, and the answer names the work. The words are compared as the dedupe
+hash reads them, against every line of the work: a show's or a game's line is filed under an episode or a quest, and a
+standalone quote has neither.
 
 **Rejected.** Copying and leaving the loose quote, which doubles the line in the review deck and on the next export. Doing the
 move as a delete and a create, which the bin and every side table would record as losing one quote and gaining an unrelated

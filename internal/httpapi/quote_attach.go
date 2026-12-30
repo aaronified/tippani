@@ -356,18 +356,16 @@ func (s *Server) handleAttachUtterance(w http.ResponseWriter, r *http.Request) {
 
 	// A work that already holds the line keeps its copy and the loose one stays.
 	hash := store.DedupeHash(q.Text)
-	var existing int64
-	err = tx.QueryRow(`SELECT id FROM `+table+` WHERE `+column+` = ? AND dedupe_hash = ?`,
-		work.ID, hash).Scan(&existing)
-	switch {
-	case err == nil:
+	existing, err := lineOnWork(tx, table, column, work.ID, hash)
+	if err != nil {
+		internalError(w, r, "attach quote: duplicate check", err)
+		return
+	}
+	if existing != 0 {
 		// Released before reading it back: the pool is small and this handler
 		// still holds one of its connections.
 		tx.Rollback()
 		s.writeAttachDuplicate(w, r, uid, work, existing)
-		return
-	case !errors.Is(err, sql.ErrNoRows):
-		internalError(w, r, "attach quote: duplicate check", err)
 		return
 	}
 
@@ -393,7 +391,9 @@ func (s *Server) handleAttachUtterance(w http.ResponseWriter, r *http.Request) {
 			(id, book_id, dedupe_hash, note, location, character, updated_at, `+carried+`)
 			SELECT ?, ?, ?, ?, ?, ?, datetime('now'), `+carried+`
 			  FROM utterances WHERE id = ? AND user_id = ?`,
-			newID, work.ID, hash, p.note, p.location, p.character, id, uid)
+			// NOTHING IS NULL, NOT '': a later import fills what is missing with
+			// COALESCE, and '' is a value to it. `character` here is NOT NULL.
+			newID, work.ID, hash, nullable(p.note), nullable(p.location), p.character, id, uid)
 	} else {
 		if p.actor == "" {
 			p.actor = autofillActor(tx, "movie", work.ID, p.character, "")
@@ -405,7 +405,9 @@ func (s *Server) handleAttachUtterance(w http.ResponseWriter, r *http.Request) {
 			(id, movie_id, dedupe_hash, note, timestamp, character, actor, actor_id, updated_at, `+carried+`)
 			SELECT ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), `+carried+`
 			  FROM utterances WHERE id = ? AND user_id = ?`,
-			newID, work.ID, hash, p.note, p.timestamp, p.character, p.actor, p.actorID, id, uid)
+			// NULL for the same reason, and a line with no time sorts after the timed ones.
+			newID, work.ID, hash, nullable(p.note), nullable(p.timestamp), nullable(p.character), nullable(p.actor),
+			p.actorID, id, uid)
 	}
 	if err != nil {
 		internalError(w, r, "attach quote: insert", err)
@@ -447,6 +449,31 @@ func (s *Server) handleAttachUtterance(w http.ResponseWriter, r *http.Request) {
 	}
 	body[target] = row
 	writeJSON(w, http.StatusOK, body)
+}
+
+// lineOnWork answers with the work's own row holding these words, or 0.
+//
+// THE WORDS ARE COMPARED, NOT ONLY THE STORED HASH: a show's or a game's line is
+// hashed with its episode or quest (store.DialogueDedupeHash), and a standalone
+// quote has neither to match it with.
+func lineOnWork(tx *sql.Tx, table, column string, workID int64, hash string) (int64, error) {
+	rows, err := tx.Query(`SELECT id, COALESCE(quote, ''), dedupe_hash FROM `+table+
+		` WHERE `+column+` = ? ORDER BY id`, workID)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var text, stored string
+		if err := rows.Scan(&id, &text, &stored); err != nil {
+			return 0, err
+		}
+		if stored == hash || store.DedupeHash(text) == hash {
+			return id, nil
+		}
+	}
+	return 0, rows.Err()
 }
 
 // writeAttachDuplicate is the refusal: nothing was changed, and the answer names

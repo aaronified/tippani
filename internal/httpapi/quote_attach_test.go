@@ -11,6 +11,10 @@ package httpapi
 //   - The move test reads and writes the side tables directly where no route does:
 //     a source_context row comes from a parsed file and a cleanup_ignores row from
 //     a sweep, and what a moved row looks like in item_recalls has no endpoint.
+//   - Three things are set on the loose quote in the database because no request
+//     sets them on a quote that has a history: an old created_at, exclusion from
+//     the quiz, and which of two namesakes its speaker is. dialogues.actor_id,
+//     which no answer carries, is read back there too.
 
 import (
 	"bytes"
@@ -171,6 +175,10 @@ func TestAttachToABookMovesEverything(t *testing.T) {
 	exec(`INSERT INTO source_context (user_id, source_id, subject, item_id, body, unit, stored_before, stored_after)
 	      VALUES (1, 1, 'utterance', ?, 'around it', 'paragraph', 0, 0)`, u.ID)
 	exec(`INSERT INTO cleanup_ignores (user_id, kind, item_id, field, rule, match_hash) VALUES (1, 'quote', ?, 'quote', 'r', 'h')`, u.ID)
+	// Dated long ago and kept out of the quiz, so that a move which forgot either shows.
+	const noted = "2020-01-02 03:04:05"
+	exec(`UPDATE utterances SET created_at = ?, review_excluded = 1 WHERE id = ?`, noted, u.ID)
+	u.CreatedAt = noted
 
 	got := attach(t, c, u.ID, map[string]any{"book_id": book})
 	if got.Kind != "annotation" || got.Annotation == nil || got.Annotation.ID != got.ID || got.Work.Kind != "book" ||
@@ -190,6 +198,9 @@ func TestAttachToABookMovesEverything(t *testing.T) {
 	}
 	if a.StickerID == nil || *a.StickerID != seal.ID || a.StickerX == nil || *a.StickerX != 0.25 {
 		t.Errorf("sticker: %v %v", a.StickerID, a.StickerX)
+	}
+	if a.StickerY == nil || *a.StickerY != 0.5 || !a.ReviewExcluded || a.CreatedAt != noted {
+		t.Errorf("sticker y %v, excluded %v, created %q", a.StickerY, a.ReviewExcluded, a.CreatedAt)
 	}
 	if !slices.Equal(a.Tags, []string{"light", "science"}) && !slices.Equal(a.Tags, []string{"science", "light"}) {
 		t.Errorf("tags: %v", a.Tags)
@@ -385,5 +396,197 @@ func TestAttachReachesThePhone(t *testing.T) {
 	}
 	if !strings.Contains(p.rows["annotations"][got.ID], "seen twice") {
 		t.Errorf("the phone never got the highlight: %v", p.rows["annotations"])
+	}
+}
+
+// THE SAME MOVE ONTO A FILM, with every destination written out here: read from
+// attachMoves, a wrong kind word there would be asked for and found.
+func TestAttachToAFilmMovesEverything(t *testing.T) {
+	s := newTestServer(t)
+	c := signupAdmin(t, s.Handler())
+	film := newScreen(t, c, "Sholay", "movie", "Ramesh Sippy")
+	c.mustDo("POST", "/movies/"+itoa(film)+"/cast", map[string]any{"character": "Gabbar", "actor": "Amjad Khan"}, http.StatusCreated)
+	seal := uploadSticker(t, c, "seal.png", "Seal", tinyPNG(t))
+	u := newUtterance(t, c, map[string]any{
+		"quote": "Kitne aadmi the?", "note": "The cave.", "speaker": "Amjad Khan", "locator": "0:41:10",
+		"color": "blue", "favorite": true, "tags": []string{"menace"}, "translation": "How many men were there?",
+		"language": "Hindi", "noted_at": "2024-02-03", "source": "ocr",
+		"sticker_id": seal.ID, "sticker_x": 0.25, "sticker_y": 0.5,
+	})
+
+	c.mustDo("POST", "/review/answer", map[string]any{"kind": kindUtterance, "id": u.ID, "result": "got", "mode": "daily"}, http.StatusOK)
+	kept := newAnthology(t, c, "Kept")
+	dropped := newAnthology(t, c, "Dropped")
+	addEntries(t, c, kept.ID, []map[string]any{{"kind": "utterance", "item_id": u.ID}})
+	addEntries(t, c, dropped.ID, []map[string]any{{"kind": "utterance", "item_id": u.ID}})
+	c.mustDo("DELETE", "/anthologies/"+itoa(dropped.ID)+"/entries/utterance/"+itoa(u.ID), nil, http.StatusNoContent)
+	exec := func(q string, args ...any) int64 {
+		t.Helper()
+		res, err := s.Store.DB.Exec(q, args...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		id, _ := res.LastInsertId()
+		return id
+	}
+	exec(`INSERT INTO work_sources (id, user_id, subject, role, format, path) VALUES (1, 1, 'utterance', 'text', 'txt', 'x')`)
+	exec(`INSERT INTO source_context (user_id, source_id, subject, item_id, body, unit, stored_before, stored_after)
+	      VALUES (1, 1, 'utterance', ?, 'around it', 'paragraph', 0, 0)`, u.ID)
+	exec(`INSERT INTO cleanup_ignores (user_id, kind, item_id, field, rule, match_hash) VALUES (1, 'quote', ?, 'quote', 'r', 'h')`, u.ID)
+	const noted = "2020-01-02 03:04:05"
+	exec(`UPDATE utterances SET created_at = ?, review_excluded = 1 WHERE id = ?`, noted, u.ID)
+	// Two records under one name, and the reader meant the second: resolving the
+	// name again would take the first.
+	meant := exec(`INSERT INTO people (user_id, name) VALUES (1, 'Amjad Khan')`)
+	exec(`UPDATE utterances SET speaker_id = ? WHERE id = ?`, meant, u.ID)
+
+	got := attach(t, c, u.ID, map[string]any{"movie_id": film})
+	d := got.Dialogue
+	if got.Kind != "dialogue" || d == nil || d.ID != got.ID || got.Work.Kind != "movie" || got.Work.MediaType != "movie" {
+		t.Fatalf("answer: %+v", got)
+	}
+	if d.Quote != u.Quote || d.Note != "The cave." || d.Timestamp != "0:41:10" || d.Actor != "Amjad Khan" ||
+		d.Character != "Gabbar" || d.Color != "blue" || !d.Favorite || d.Translation != u.Translation ||
+		d.Language != "Hindi" || d.NotedAt != u.NotedAt || d.MovieID != film || d.CreatedAt != noted || !d.ReviewExcluded {
+		t.Errorf("carried fields: %+v", d)
+	}
+	if d.StickerID == nil || *d.StickerID != seal.ID || d.StickerX == nil || *d.StickerX != 0.25 ||
+		d.StickerY == nil || *d.StickerY != 0.5 {
+		t.Errorf("sticker: %v %v %v", d.StickerID, d.StickerX, d.StickerY)
+	}
+	if !slices.Equal(d.Tags, []string{"menace"}) {
+		t.Errorf("tags: %v", d.Tags)
+	}
+	var source string
+	var actorID int64
+	if err := s.Store.DB.QueryRow(`SELECT source, COALESCE(actor_id, 0) FROM dialogues WHERE id = ?`, got.ID).
+		Scan(&source, &actorID); err != nil {
+		t.Fatal(err)
+	}
+	if source != "ocr" || actorID != meant {
+		t.Errorf("source %q, actor_id %d, want the person the quote named, %d", source, actorID, meant)
+	}
+
+	for _, m := range []struct{ table, kindCol, was, is string }{
+		{"item_reviews", "kind", "utterance", "screen"},
+		{"item_recalls", "kind", "utterance", "screen"},
+		{"anthology_entries", "kind", "utterance", "screen"},
+		{"anthology_removed", "kind", "utterance", "screen"},
+		{"source_context", "subject", "utterance", "dialogue"},
+		{"cleanup_ignores", "kind", "quote", "screen"},
+	} {
+		var arrived, left int
+		if err := s.Store.DB.QueryRow(`SELECT COUNT(*) FROM `+m.table+` WHERE `+m.kindCol+` = ? AND item_id = ?`,
+			m.is, got.ID).Scan(&arrived); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Store.DB.QueryRow(`SELECT COUNT(*) FROM `+m.table+` WHERE `+m.kindCol+` = ?`, m.was).Scan(&left); err != nil {
+			t.Fatal(err)
+		}
+		if arrived == 0 || left != 0 {
+			t.Errorf("%s: %d rows at %s %d, %d left under %q", m.table, arrived, m.is, got.ID, left, m.was)
+		}
+	}
+	entries := getAnthology(t, c, kept.ID).Entries
+	if len(entries) != 1 || entries[0].Kind != "screen" || entries[0].ItemID != got.ID {
+		t.Errorf("anthology entries: %+v", entries)
+	}
+	if quoteCount(t, c) != 0 || len(binOf(t, c).Trash) != 0 {
+		t.Error("the loose quote should be gone, and not to the bin")
+	}
+}
+
+// Named by the character, the quote brought no person with it: the line's actor
+// comes from the cast, and has to be linked to a record like any other.
+func TestAttachLinksThePerformerOfACharacter(t *testing.T) {
+	s := newTestServer(t)
+	c := signupAdmin(t, s.Handler())
+	film := newScreen(t, c, "Sholay", "movie", "")
+	c.mustDo("POST", "/movies/"+itoa(film)+"/cast", map[string]any{"character": "Gabbar", "actor": "Amjad Khan"}, http.StatusCreated)
+	u := newUtterance(t, c, map[string]any{"quote": "Holi kab hai?", "speaker": "Gabbar"})
+
+	got := attach(t, c, u.ID, map[string]any{"movie_id": film})
+	var name string
+	if err := s.Store.DB.QueryRow(`SELECT p.name FROM dialogues d JOIN people p ON p.id = d.actor_id WHERE d.id = ?`,
+		got.ID).Scan(&name); err != nil || name != "Amjad Khan" {
+		t.Errorf("the line's actor link: %q, %v", name, err)
+	}
+}
+
+// A field the quote did not have is absent on the new row, so a file that holds
+// the same line later still fills it in.
+func TestAnImportFillsWhatAnAttachedQuoteLacked(t *testing.T) {
+	s := newTestServer(t)
+	c := signupAdmin(t, s.Handler())
+	book := newBook(t, c, "Emma", "Jane Austen")
+	film := newScreen(t, c, "Sholay", "movie", "")
+	a := attach(t, c, newUtterance(t, c, map[string]any{"quote": "Badly done, Emma!"}).ID, map[string]any{"book_id": book})
+	d := attach(t, c, newUtterance(t, c, map[string]any{"quote": "Kitne aadmi the?"}).ID, map[string]any{"movie_id": film})
+
+	for name, md := range map[string]string{
+		"emma.md":   "---\ntitle: Emma\nauthor: Jane Austen\ntype: book\n---\n\n> Badly done, Emma!\n- page: 26\n- note: From the file.\n",
+		"sholay.md": "---\ntitle: Sholay\ntype: movie\n---\n\n> Kitne aadmi the?\n- time: 0:41:10\n- character: Gabbar\n- actor: Amjad Khan\n- note: From the file.\n",
+	} {
+		if rec := c.importApprove("/import/markdown", name, []byte(md)); rec.Code != http.StatusOK {
+			t.Fatalf("import %s: %d %s", name, rec.Code, rec.Body)
+		}
+	}
+
+	anns := annotationsOf(t, c)
+	if len(anns) != 1 || anns[0].ID != a.ID || anns[0].Location != "26" || anns[0].Note != "From the file." {
+		t.Errorf("the highlight was not filled: %+v", anns)
+	}
+	lines := decode[struct {
+		Dialogues []dialogueRow `json:"dialogues"`
+	}](t, c.mustDo("GET", "/dialogues?movie_id="+itoa(film), nil, http.StatusOK)).Dialogues
+	if len(lines) != 1 || lines[0].ID != d.ID || lines[0].Timestamp != "0:41:10" || lines[0].Character != "Gabbar" ||
+		lines[0].Actor != "Amjad Khan" || lines[0].Note != "From the file." {
+		t.Errorf("the screen line was not filled: %+v", lines)
+	}
+}
+
+func TestAnAttachedLineWithNoTimeSortsAfterTheTimedOnes(t *testing.T) {
+	s := newTestServer(t)
+	c := signupAdmin(t, s.Handler())
+	film := newScreen(t, c, "Sholay", "movie", "")
+	c.mustDo("POST", "/dialogues", map[string]any{"movie_id": film, "quote": "timed", "timestamp": "0:10:00"}, http.StatusCreated)
+	attach(t, c, newUtterance(t, c, map[string]any{"quote": "untimed"}).ID, map[string]any{"movie_id": film})
+
+	lines := decode[struct {
+		Dialogues []dialogueRow `json:"dialogues"`
+	}](t, c.mustDo("GET", "/dialogues?movie_id="+itoa(film), nil, http.StatusOK)).Dialogues
+	if len(lines) != 2 || lines[0].Quote != "timed" || lines[1].Quote != "untimed" {
+		t.Errorf("film order: %+v", lines)
+	}
+}
+
+// A loose quote has no episode and no quest, so the words are what the work is
+// asked for: a line filed under one still counts as holding them.
+func TestAttachSeesALineFiledUnderAnEpisodeOrAQuest(t *testing.T) {
+	s := newTestServer(t)
+	c := signupAdmin(t, s.Handler())
+	for _, w := range []struct {
+		title, media string
+		at           map[string]any
+	}{
+		{"Friends", "show", map[string]any{"season": 2, "episode": 3}},
+		{"Portal", "game", map[string]any{"act": "I", "quest": "Cake"}},
+	} {
+		id := newScreen(t, c, w.title, w.media, "")
+		line := map[string]any{"movie_id": id, "quote": "We were on a break!"}
+		for k, v := range w.at {
+			line[k] = v
+		}
+		held := decode[dialogueRow](t, c.mustDo("POST", "/dialogues", line, http.StatusCreated))
+		u := newUtterance(t, c, map[string]any{"quote": "we were  on a break!", "occasion": w.media})
+
+		rec := c.mustDo("POST", "/quotes/"+itoa(u.ID)+"/attach", map[string]any{"movie_id": id}, http.StatusConflict)
+		got := decode[attachResp](t, rec)
+		if got.Work.ID != id || got.Existing == nil || int64((*got.Existing)["id"].(float64)) != held.ID {
+			t.Fatalf("%s: the refusal does not name the copy: %s", w.media, rec.Body)
+		}
+	}
+	if n := quoteCount(t, c); n != 2 {
+		t.Errorf("%d loose quotes, want both still there", n)
 	}
 }

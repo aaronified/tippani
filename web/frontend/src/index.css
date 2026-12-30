@@ -10083,6 +10083,9 @@ html[data-theme="dark"] .has-sticky-rail .meta-rail-row.is-stuck {
 .attach-form {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: var(--row); padding-block-end: var(--row);
+  /* A box that scrolls clips sideways too, so the search field's focus ring (2px,
+     2px off) is given its room inside and the fields stay where they were. */
+  padding-inline: 4px; margin-inline: -4px;
 }
 .attach-form > * { flex: none; }
 
