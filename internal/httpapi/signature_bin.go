@@ -1,6 +1,10 @@
 package httpapi
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+)
 
 // ---- the bin ----------------------------------------------------------------
 //
@@ -37,7 +41,8 @@ func (s *Server) parkSignature(name string) {
 }
 
 // binSignatures are the signature files a bin row's payload holds, by the row's
-// kind: a person's snapshot has one, an account's has one per person. Only these are
+// kind: a person's snapshot has one, an account's has one per person, and a deleted
+// work's or quote's has one per person the cleanup removed with it. Only these are
 // ever released by releaseSignatures: a name in `files` in general may be a cover
 // or a portrait that other rows share, and nothing here may delete one of those.
 func binSignatures(kind, payload string) []string {
@@ -61,8 +66,28 @@ func binSignatures(kind, payload string) []string {
 				}
 			}
 		}
+	case "person-merge", "character-merge", "character-delete":
+	default:
+		var snap map[string][]map[string]any
+		if json.Unmarshal([]byte(payload), &snap) == nil {
+			for _, row := range snap["kept:people"] {
+				if n := binnedSignature(row); n != "" {
+					out = append(out, n)
+				}
+			}
+		}
 	}
 	return out
+}
+
+// pictureThere is whether a picture's file can still come back: in the store, or parked.
+func (s *Server) pictureThere(name string) bool {
+	for _, dir := range []string{s.coversDir(), s.trashDir()} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+			return true
+		}
+	}
+	return false
 }
 
 // releaseSignatures is what emptying a bin row owes a signature that stayed in the

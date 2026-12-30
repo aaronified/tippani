@@ -13,6 +13,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	"tippani/internal/olog"
@@ -193,12 +197,15 @@ type restoring struct {
 	snap  snapshot
 	found map[int64]int64 // a binned person id -> the record that is them now
 	stale map[int64]bool  // grimmory editions that belong to another server than the one connected
+	there func(string) bool
+	used  []map[string]any // the copies of removed people this restore has spent
+	spent spentFiles       // what only those copies listed in other entries
 }
 
 // prepareRestore does what has to happen before the walk: the people a cleanup removed come back,
 // and the connected servers' books are linked again.
-func prepareRestore(tx *sql.Tx, uid int64, snap snapshot) (*restoring, error) {
-	r := &restoring{tx: tx, uid: uid, snap: snap, found: map[int64]int64{}, stale: map[int64]bool{}}
+func prepareRestore(tx *sql.Tx, uid int64, snap snapshot, there func(string) bool) (*restoring, error) {
+	r := &restoring{tx: tx, uid: uid, snap: snap, there: there, found: map[int64]int64{}, stale: map[int64]bool{}}
 	for _, stamp := range snap["link:people"] {
 		if err := r.person(stamp); err != nil {
 			return nil, fmt.Errorf("people: %w", err)
@@ -235,7 +242,8 @@ func prepareRestore(tx *sql.Tx, uid int64, snap snapshot) (*restoring, error) {
 }
 
 // finish sets back the pointers on rows that outlived their book. It runs after the walk, because
-// they are foreign keys to it. A row pointed somewhere else since is left there.
+// they are foreign keys to it. A row pointed somewhere else since is left there. Then the copies
+// this restore used are taken out of the other entries: a person is brought back once.
 func (r *restoring) finish() error {
 	for _, l := range bookLinks {
 		for _, row := range r.snap["link:"+l.table] {
@@ -246,7 +254,29 @@ func (r *restoring) finish() error {
 			}
 		}
 	}
-	return nil
+	if len(r.used) == 0 {
+		return nil
+	}
+	spent, err := spendKept(r.tx, r.uid, func(k map[string]any) bool {
+		return slices.ContainsFunc(r.used, func(u map[string]any) bool { return sameRemoved(k, u) })
+	})
+	r.spent = spent
+	return err
+}
+
+// sameRemoved is whether two kept copies are of one record. Entries can file it under different
+// numbers ("id" is the one the entry's rows point at, "record" the one the cleanup removed).
+func sameRemoved(a, b map[string]any) bool {
+	if !strings.EqualFold(stringOf(a["name"]), stringOf(b["name"])) {
+		return false
+	}
+	for _, col := range []string{"id", "record"} {
+		x, ok := intOf(a[col])
+		if y, also := intOf(b[col]); ok && also && x == y {
+			return true
+		}
+	}
+	return false
 }
 
 // fit repairs a row's pointers to records that may have gone while it waited, and answers false
@@ -316,58 +346,67 @@ func (r *restoring) personNow(id int64) int64 {
 // ONLY WHAT A CLEANUP REMOVED IS MADE AGAIN ("kept:people"). A record the reader deleted or merged
 // by hand is theirs to have done: the name or an alias finds the merged one, and otherwise the row
 // comes back without a record.
+//
+// AND THE COPY IS WRITTEN ONLY ONTO A RECORD THAT IS NEW: one Undo makes here, or one made again
+// under the name since the cleanup. A record that was there all along is somebody else or already
+// has what it had, and one reached by an alias is the record the reader folded this one into. What
+// the reader has removed or deleted since is not in a copy any more (spendKept).
 func (r *restoring) person(stamp map[string]any) error {
 	old, ok := intOf(stamp["id"])
 	if !ok || r.found[old] != 0 {
 		return nil
 	}
 	name, made := stringOf(stamp["name"]), stringOf(stamp["created_at"])
-	now, err := r.first(`SELECT id FROM people WHERE id = ? AND user_id = ? AND (name = ? OR created_at = ?)`, old, r.uid, name, made)
-	if err != nil {
-		return err
+	was := rowByID(r.snap["kept:people"], old)
+	// People can share a name. A record this restore has already given to another of them is
+	// not this one.
+	var taken []any
+	for _, id := range r.found {
+		taken = append(taken, id)
 	}
-	var kept []map[string]any // newest first
-	for _, row := range r.snap["kept:people"] {
-		if id, ok := intOf(row["id"]); ok && id == old {
-			kept = append([]map[string]any{row}, kept...)
+	var now int64
+	var err error
+	if was == nil {
+		if now, err = r.first(`SELECT id FROM people WHERE id = ? AND user_id = ? AND (name = ? OR created_at = ?)`, old, r.uid, name, made); err != nil {
+			return err
 		}
-	}
-	if len(kept) > 0 {
-		name = stringOf(kept[0]["name"])
+	} else {
+		// The record itself is gone, so only the name can say who has been made again, and
+		// those who shared it at the time are not them.
+		name = stringOf(was["name"])
+		others, _ := was["namesakes"].([]any)
+		for _, o := range others {
+			if id, ok := intOf(o); ok {
+				taken = append(taken, id)
+			}
+		}
 	}
 	if now == 0 {
-		// People can share a name. A record this restore has already given to another of
-		// them is not this one.
-		claimed := []any{r.uid, name}
-		for _, id := range r.found {
-			claimed = append(claimed, id)
-		}
+		args := append(append([]any{r.uid, name}, taken...), old, made)
 		if now, err = r.first(`SELECT id FROM people WHERE user_id = ? AND name = ? COLLATE NOCASE AND id NOT IN (0`+
-			strings.Repeat(",?", len(r.found))+`) ORDER BY created_at = ? DESC, id LIMIT 1`, append(claimed, made)...); err != nil {
+			strings.Repeat(",?", len(taken))+`) ORDER BY id = ? DESC, created_at = ? DESC, id LIMIT 1`, args...); err != nil {
 			return err
 		}
 	}
+	isNew := was != nil && now != 0
 	if now == 0 {
 		if now, err = r.first(`SELECT person_id FROM person_alias WHERE user_id = ? AND alias_key = ?`, r.uid, store.CastKey(name)); err != nil {
 			return err
 		}
 	}
-	if len(kept) > 0 {
+	if was != nil {
 		cols, err := tableColumns(r.tx, "people")
 		if err != nil {
 			return err
 		}
+		row := r.copyOf(was)
 		if now == 0 {
-			row := map[string]any{}
-			for k, v := range kept[0] {
-				row[k] = v
-			}
 			row["user_id"] = r.uid
-			taken, err := r.has(`SELECT 1 FROM people WHERE id = ?`, old)
+			inUse, err := r.has(`SELECT 1 FROM people WHERE id = ?`, old)
 			if err != nil {
 				return err
 			}
-			if taken {
+			if inUse {
 				delete(row, "id")
 			}
 			if err := insertRow(r.tx, "people", cols, row); err != nil {
@@ -376,17 +415,15 @@ func (r *restoring) person(stamp map[string]any) error {
 			if now, err = r.first(`SELECT last_insert_rowid()`); err != nil {
 				return err
 			}
+			isNew = true
+		} else if isNew {
+			if err := r.fill(now, cols, row); err != nil {
+				return err
+			}
 		}
-		// A record made again since takes back what it lacks and keeps what it was given.
-		for _, was := range kept {
-			for _, c := range cols {
-				v, ok := was[c]
-				if !ok || c == "id" || c == "user_id" || c == "name" || c == "created_at" {
-					continue
-				}
-				if _, err := r.tx.Exec(`UPDATE people SET `+c+` = ? WHERE id = ? AND user_id = ? AND `+c+` IN ('', 0)`, v, now, r.uid); err != nil {
-					return err
-				}
+		if isNew {
+			if err := r.aliases(old, now); err != nil {
+				return err
 			}
 		}
 		if err := r.hangOn(old, now); err != nil {
@@ -395,6 +432,9 @@ func (r *restoring) person(stamp map[string]any) error {
 	}
 	if now == 0 {
 		return nil
+	}
+	if was != nil {
+		r.used = append(r.used, was)
 	}
 	r.found[old] = now
 	for _, k := range r.snap["kept:person_kinds"] {
@@ -407,9 +447,51 @@ func (r *restoring) person(stamp map[string]any) error {
 	return nil
 }
 
-// hangOn gives a remade record its other names, and its place on the rows of other works and the
-// waiting questions that lost it.
-func (r *restoring) hangOn(old, now int64) error {
+// copyOf is a kept record as it can go back: a picture whose file has gone is not named.
+func (r *restoring) copyOf(was map[string]any) map[string]any {
+	row := maps.Clone(was)
+	for path, source := range map[string]string{"image_path": "image_source", "signature_path": "signature_source"} {
+		if name := stringOf(row[path]); name != "" && !r.there(name) {
+			row[path], row[source] = "", ""
+		}
+	}
+	return row
+}
+
+// fill gives a record made again what it lacks and keeps what it was given. A picture and the links
+// go with where they came from, and a signature removed from either stays removed.
+func (r *restoring) fill(now int64, cols []string, was map[string]any) error {
+	goesWith := map[string]string{"image_path": "image_source", "signature_path": "signature_source", "links": "link_sources"}
+	for _, c := range cols {
+		v, ok := was[c]
+		switch c {
+		case "id", "user_id", "name", "created_at", "image_source", "signature_source", "link_sources":
+			continue
+		}
+		if !ok {
+			continue
+		}
+		set, args := c+" = ?", []any{v}
+		if with := goesWith[c]; with != "" {
+			set, args = set+", "+with+" = ?", append(args, stringOf(was[with]))
+		}
+		where := c + ` IN ('', 0)`
+		switch c {
+		case "signature_path":
+			where += ` AND signature_removed = 0`
+		case "signature_removed":
+			where += ` AND signature_path = ''`
+		}
+		if _, err := r.tx.Exec(`UPDATE people SET `+set+` WHERE id = ? AND user_id = ? AND `+where,
+			append(args, now, r.uid)...); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// aliases gives a record that is new its other names.
+func (r *restoring) aliases(old, now int64) error {
 	cols, err := tableColumns(r.tx, "person_alias")
 	if err != nil {
 		return err
@@ -418,15 +500,18 @@ func (r *restoring) hangOn(old, now int64) error {
 		if id, ok := intOf(a["person_id"]); !ok || id != old {
 			continue
 		}
-		row := map[string]any{}
-		for k, v := range a {
-			row[k] = v
-		}
+		row := maps.Clone(a)
 		row["person_id"], row["user_id"] = now, r.uid
 		if err := insertRow(r.tx, "person_alias", cols, row); err != nil && !store.IsConstraint(err) {
 			return err
 		}
 	}
+	return nil
+}
+
+// hangOn gives a returned record its place on the rows of other works and the waiting questions
+// that lost it.
+func (r *restoring) hangOn(old, now int64) error {
 	for _, c := range r.snap["kept:person_cast"] {
 		if id, ok := intOf(c["actor_id"]); ok && id == old {
 			if _, err := r.tx.Exec(`UPDATE work_cast SET actor_id = ? WHERE id = ? AND user_id = ? AND actor_id IS NULL AND actor = ?`,
@@ -527,6 +612,9 @@ func (r *restoring) board(row map[string]any) error {
 //
 // BY THE CLEANUP AND NOT BY THE DELETE, because the record is still in use when the delete reads
 // it, can be edited while the entry waits, and goes with a later cleanup as often as with its own.
+//
+// ONE COPY AN ENTRY: the record as the first cleanup after its delete took it. One made again and
+// removed again is not what that delete took.
 func (s *Server) keepPeopleForUndo(uid int64, kind string, personIDs []any) (images, signatures map[string]bool, err error) {
 	images, signatures = map[string]bool{}, map[string]bool{}
 	tx, err := s.Store.DB.Begin()
@@ -540,9 +628,17 @@ func (s *Server) keepPeopleForUndo(uid int64, kind string, personIDs []any) (ima
 		return images, signatures, err
 	}
 	marks := `(?` + strings.Repeat(",?", len(personIDs)-1) + `)`
-	people, err := queryMaps(tx, `SELECT * FROM people WHERE user_id = ? AND id IN `+marks, append([]any{uid}, personIDs...)...)
+	people, err := queryMaps(tx, `SELECT p.*, EXISTS(SELECT 1 FROM person_kinds k WHERE k.person_id = p.id AND k.kind <> ?) AS stays
+		FROM people p WHERE p.user_id = ? AND p.id IN `+marks, append([]any{kind, uid}, personIDs...)...)
 	if err != nil {
 		return nil, nil, err
+	}
+	going := map[int64]bool{}
+	for _, p := range people {
+		if stays, _ := intOf(p["stays"]); stays == 0 {
+			id, _ := intOf(p["id"])
+			going[id] = true
+		}
 	}
 	for _, e := range entries {
 		var snap snapshot
@@ -553,30 +649,46 @@ func (s *Server) keepPeopleForUndo(uid int64, kind string, personIDs []any) (ima
 		changed := false
 		for _, p := range people {
 			id, _ := intOf(p["id"])
-			stamp := rowByID(snap["link:people"], id)
-			if stamp == nil || (stringOf(stamp["name"]) != stringOf(p["name"]) && stringOf(stamp["created_at"]) != stringOf(p["created_at"])) {
+			as, err := pointedAtAs(tx, snap, p)
+			if err != nil {
+				return nil, nil, err
+			}
+			if as == 0 {
 				continue
 			}
 			changed = true
-			snap["kept:person_kinds"] = append(snap["kept:person_kinds"], map[string]any{"person_id": id, "kind": kind})
-			var stays bool
-			if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM person_kinds WHERE person_id = ? AND kind <> ?)`, id, kind).Scan(&stays); err != nil {
-				return nil, nil, err
-			}
-			if stays {
+			snap["kept:person_kinds"] = append(snap["kept:person_kinds"], map[string]any{"person_id": as, "kind": kind})
+			if !going[id] || rowByID(snap["kept:people"], as) != nil {
 				continue
 			}
-			snap["kept:people"] = append(snap["kept:people"], p)
-			for key, query := range map[string]string{
-				"kept:person_alias":   `SELECT * FROM person_alias WHERE user_id = ? AND person_id = ?`,
-				"kept:person_cast":    `SELECT id, actor_id, actor FROM work_cast WHERE user_id = ? AND actor_id = ?`,
-				"kept:person_choices": `SELECT id, person_id, name_key FROM person_choices WHERE user_id = ? AND person_id = ?`,
+			row := maps.Clone(p)
+			delete(row, "stays")
+			row["id"], row["record"] = as, id
+			same, err := queryMaps(tx, `SELECT id FROM people WHERE user_id = ? AND name = ? COLLATE NOCASE`, uid, p["name"])
+			if err != nil {
+				return nil, nil, err
+			}
+			var namesakes []int64
+			for _, o := range ids(same, "id") {
+				if !going[o] {
+					namesakes = append(namesakes, o)
+				}
+			}
+			row["namesakes"] = namesakes
+			snap["kept:people"] = append(snap["kept:people"], row)
+			for _, t := range []struct{ key, col, query string }{
+				{"kept:person_alias", "person_id", `SELECT * FROM person_alias WHERE user_id = ? AND person_id = ?`},
+				{"kept:person_cast", "actor_id", `SELECT id, actor_id, actor FROM work_cast WHERE user_id = ? AND actor_id = ?`},
+				{"kept:person_choices", "person_id", `SELECT id, person_id, name_key FROM person_choices WHERE user_id = ? AND person_id = ?`},
 			} {
-				rows, err := queryMaps(tx, query, uid, id)
+				rows, err := queryMaps(tx, t.query, uid, id)
 				if err != nil {
 					return nil, nil, err
 				}
-				snap[key] = append(snap[key], rows...)
+				for _, r := range rows {
+					r[t.col] = as
+				}
+				snap[t.key] = append(snap[t.key], rows...)
 			}
 			if img := stringOf(p["image_path"]); coverFile.MatchString(img) {
 				images[img], files = true, append(files, img)
@@ -588,18 +700,190 @@ func (s *Server) keepPeopleForUndo(uid int64, kind string, personIDs []any) (ima
 		if !changed {
 			continue
 		}
-		payload, err := json.Marshal(snap)
-		if err != nil {
-			return nil, nil, err
-		}
-		list, err := json.Marshal(files)
-		if err != nil {
-			return nil, nil, err
-		}
-		if _, err := tx.Exec(`UPDATE trash SET payload = ?, files = ? WHERE id = ? AND user_id = ?`,
-			string(payload), string(list), e["id"], uid); err != nil {
+		if err := writeEntry(tx, uid, e["id"], snap, files); err != nil {
 			return nil, nil, err
 		}
 	}
 	return images, signatures, tx.Commit()
+}
+
+// pointedAtAs is the number an entry's rows know a person by, 0 when they do not point at them.
+// A number is reissued and a date is only to the second, so the name comes first.
+func pointedAtAs(tx *sql.Tx, snap snapshot, p map[string]any) (int64, error) {
+	id, _ := intOf(p["id"])
+	name, made := stringOf(p["name"]), stringOf(p["created_at"])
+	has := func(query string, args ...any) (there bool, err error) {
+		err = tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM people WHERE `+query+`)`, args...).Scan(&there)
+		return there, err
+	}
+	if stamp := rowByID(snap["link:people"], id); stamp != nil {
+		if stringOf(stamp["name"]) == name {
+			return id, nil
+		}
+		// Renamed since, unless somebody still goes by that name and was made then.
+		if stringOf(stamp["created_at"]) == made {
+			other, err := has(`name = ? AND created_at = ?`, stamp["name"], made)
+			if err != nil || !other {
+				return id, err
+			}
+		}
+	}
+	// An earlier Undo can have brought the record back under another number, its old one taken.
+	for _, stamp := range snap["link:people"] {
+		was, ok := intOf(stamp["id"])
+		if !ok || stringOf(stamp["name"]) != name || stringOf(stamp["created_at"]) != made {
+			continue
+		}
+		held, err := has(`id = ? AND name = ?`, was, name)
+		if err != nil || !held {
+			return was, err
+		}
+	}
+	return 0, nil
+}
+
+func writeEntry(tx *sql.Tx, uid int64, id any, snap snapshot, files []string) error {
+	payload, err := json.Marshal(snap)
+	if err != nil {
+		return err
+	}
+	list, err := json.Marshal(files)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(`UPDATE trash SET payload = ?, files = ? WHERE id = ? AND user_id = ?`,
+		string(payload), string(list), id, uid)
+	return err
+}
+
+// ---- spending a kept copy ---------------------------------------------------
+
+// spentFiles are the pictures bin entries listed only for copies that have just been dropped.
+type spentFiles struct{ images, signatures []string }
+
+// dropSpent removes them where nothing else names them. After the commit, and after a restore has
+// taken its own files back out of the bin.
+func (s *Server) dropSpent(f spentFiles) {
+	// Only what is still in the bin's corner: a restore has put its own back, small copies and all.
+	s.removeParked(slices.DeleteFunc(append(f.images, f.signatures...), func(n string) bool {
+		_, err := os.Stat(filepath.Join(s.trashDir(), n))
+		return err != nil
+	}))
+	s.releaseSignatures(f.signatures)
+}
+
+// spendKept takes the copy of a removed person out of every entry of this reader's that holds one
+// spent answers true for: once it has been brought back, or the reader has since removed something
+// from that person or deleted them, no entry may write the old copy again.
+func spendKept(tx *sql.Tx, uid int64, spent func(map[string]any) bool) (spentFiles, error) {
+	var out spentFiles
+	entries, err := queryMaps(tx, `SELECT id, payload, files FROM trash WHERE user_id = ? AND kind <> 'account'
+		AND instr(payload, '"kept:people"') > 0`, uid)
+	if err != nil {
+		return out, err
+	}
+	for _, e := range entries {
+		var snap snapshot
+		if json.Unmarshal([]byte(stringOf(e["payload"])), &snap) != nil {
+			continue
+		}
+		var keep []map[string]any
+		gone := map[int64]bool{}
+		names := map[string]bool{}
+		for _, row := range snap["kept:people"] {
+			if !spent(row) {
+				keep = append(keep, row)
+				continue
+			}
+			id, _ := intOf(row["id"])
+			gone[id] = true
+			if img := stringOf(row["image_path"]); img != "" {
+				names[img], out.images = true, append(out.images, img)
+			}
+			if sig := binnedSignature(row); sig != "" {
+				names[sig], out.signatures = true, append(out.signatures, sig)
+			}
+		}
+		if len(gone) == 0 {
+			continue
+		}
+		snap["kept:people"] = keep
+		for key, col := range map[string]string{"kept:person_alias": "person_id", "kept:person_cast": "actor_id", "kept:person_choices": "person_id"} {
+			snap[key] = slices.DeleteFunc(snap[key], func(r map[string]any) bool {
+				id, ok := intOf(r[col])
+				return ok && gone[id]
+			})
+		}
+		files := slices.DeleteFunc(fileList(stringOf(e["files"])), func(n string) bool { return names[n] })
+		if err := writeEntry(tx, uid, e["id"], snap, files); err != nil {
+			return out, err
+		}
+	}
+	return out, nil
+}
+
+// watchClears reads what a person's record holds before a write of the reader's, and answers what
+// to run after it: if the write took something off the record, or the record itself, the bin's
+// copies of that person are spent, so no later Undo puts it back.
+func (s *Server) watchClears(uid, id int64) func() {
+	before, err := s.personHolds(uid, id)
+	return func() {
+		if err != nil || before == nil {
+			return
+		}
+		after, aerr := s.personHolds(uid, id)
+		if aerr != nil || !tookOff(before, after) {
+			return
+		}
+		s.spendKeptOf(uid, before)
+	}
+}
+
+// spendKeptOf spends the copies that would have been written onto this record: of its name, made
+// before it was.
+func (s *Server) spendKeptOf(uid int64, record map[string]any) {
+	tx, err := s.Store.DB.Begin()
+	if err == nil {
+		defer tx.Rollback()
+		id, _ := intOf(record["id"])
+		var files spentFiles
+		files, err = spendKept(tx, uid, func(k map[string]any) bool {
+			others, _ := k["namesakes"].([]any)
+			return strings.EqualFold(stringOf(k["name"]), stringOf(record["name"])) &&
+				!slices.ContainsFunc(others, func(o any) bool { n, ok := intOf(o); return ok && n == id })
+		})
+		if err == nil {
+			if err = tx.Commit(); err == nil {
+				s.dropSpent(files)
+				return
+			}
+		}
+	}
+	olog.Warnf(olog.CodeTrashWrite, "[trash] could not drop the bin's copy of a person of user %d: %v", uid, err)
+}
+
+// personHolds is a person's row with their other names under "aliases", nil for no such record.
+func (s *Server) personHolds(uid, id int64) (map[string]any, error) {
+	rows, err := queryMaps(s.Store.DB, `SELECT p.*, (SELECT json_group_array(alias_key) FROM person_alias a
+		WHERE a.person_id = p.id) AS aliases FROM people p WHERE p.id = ? AND p.user_id = ?`, id, uid)
+	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	return rows[0], nil
+}
+
+// tookOff is whether a record lost something a reader can see between two reads.
+func tookOff(before, after map[string]any) bool {
+	if after == nil {
+		return true
+	}
+	for _, c := range []string{"bio", "image_path", "signature_path", "born", "died", "links", "sort_name", "note"} {
+		if stringOf(before[c]) != "" && stringOf(after[c]) == "" {
+			return true
+		}
+	}
+	var had, has []string
+	_ = json.Unmarshal([]byte(stringOf(before["aliases"])), &had)
+	_ = json.Unmarshal([]byte(stringOf(after["aliases"])), &has)
+	return slices.ContainsFunc(had, func(a string) bool { return !slices.Contains(has, a) })
 }

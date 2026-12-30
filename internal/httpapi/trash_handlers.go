@@ -326,7 +326,8 @@ func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if err := s.restoreSnapshot(tx, owner, snap); err != nil {
+	spent, err := s.restoreSnapshot(tx, owner, snap)
+	if err != nil {
 		var refused restoreRefused
 		if errors.As(err, &refused) {
 			writeErr(w, http.StatusConflict, refused.words)
@@ -353,6 +354,7 @@ func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 	// Files last, after the rows are safely back: a picture that fails to come out
 	// of the bin is a missing cover, which is recoverable by hand. Rows are not.
 	s.unparkFiles(fileList(files))
+	s.dropSpent(spent)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "kind": kind})
 }
 
@@ -436,7 +438,7 @@ func contextHasAHome(tx *sql.Tx, uid int64, snap snapshot, row map[string]any) b
 // land on top of it either. If an id somehow IS taken, the insert fails the
 // primary key and the whole restore rolls back; that is the honest outcome, and it
 // is asserted rather than assumed.
-func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
+func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) (spent spentFiles, err error) {
 	// THE USER ROW GOES IN FIRST, before anything else including the vocabulary.
 	// Every other table in an account payload has a foreign key to it — directly or
 	// through a parent — and the tags re-created in the next step are the first
@@ -445,15 +447,15 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 	for _, row := range snap["users"] {
 		cols, err := tableColumns(tx, "users")
 		if err != nil {
-			return err
+			return spent, err
 		}
 		if err := insertRow(tx, "users", cols, row); err != nil {
-			return fmt.Errorf("users: %w", err)
+			return spent, fmt.Errorf("users: %w", err)
 		}
 	}
 	vocab, err := resolveVocabulary(tx, uid, snap)
 	if err != nil {
-		return err
+		return spent, err
 	}
 	// Read once for the walk: a whole-account restore visits every quote in the
 	// library, and loading a preferences document per row would be the same answer
@@ -464,10 +466,10 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 	var into *restoring
 	if len(snap["users"]) == 0 {
 		if err := parentsAreThere(tx, uid, snap); err != nil {
-			return err
+			return spent, err
 		}
-		if into, err = prepareRestore(tx, uid, snap); err != nil {
-			return err
+		if into, err = prepareRestore(tx, uid, snap, s.pictureThere); err != nil {
+			return spent, err
 		}
 	}
 	for _, table := range restoreOrder {
@@ -477,7 +479,7 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 		}
 		cols, err := tableColumns(tx, table)
 		if err != nil {
-			return err
+			return spent, err
 		}
 		remap, hasRemap := remapColumn[table]
 		for _, row := range rows {
@@ -511,7 +513,7 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 			if into != nil {
 				goes, err := into.fit(table, row)
 				if err != nil {
-					return fmt.Errorf("%s: %w", table, err)
+					return spent, fmt.Errorf("%s: %w", table, err)
 				}
 				if !goes {
 					continue
@@ -523,18 +525,18 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 				if into != nil && !itemTables[table] && store.IsConstraint(err) {
 					continue
 				}
-				return fmt.Errorf("%s: %w", table, err)
+				return spent, fmt.Errorf("%s: %w", table, err)
 			}
 			if rl, ok := relinkOnRestore[table]; ok {
 				if id, ok := intOf(row["id"]); ok {
 					if rl.kind != "" {
 						if err := store.SyncQuotePerson(tx, uid, rl.kind, id, seps); err != nil {
-							return fmt.Errorf("%s: relink person: %w", table, err)
+							return spent, fmt.Errorf("%s: relink person: %w", table, err)
 						}
 					}
 					if rl.castKind != "" {
 						if err := store.SyncQuoteCast(tx, uid, rl.castKind, id, seps); err != nil {
-							return fmt.Errorf("%s: relink speaker: %w", table, err)
+							return spent, fmt.Errorf("%s: relink speaker: %w", table, err)
 						}
 					}
 				}
@@ -542,16 +544,17 @@ func (s *Server) restoreSnapshot(tx *sql.Tx, uid int64, snap snapshot) error {
 			if idFloorTables[table] {
 				if n, ok := intOf(row["id"]); ok {
 					if err := reserveAbove(tx, table, n); err != nil {
-						return err
+						return spent, err
 					}
 				}
 			}
 		}
 	}
 	if into != nil {
-		return into.finish()
+		err = into.finish()
+		return into.spent, err
 	}
-	return nil
+	return spent, nil
 }
 
 // resolveVocabulary puts the tags and genres a payload names back, BY NAME, and

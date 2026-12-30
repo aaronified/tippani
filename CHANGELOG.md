@@ -34,10 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Undo after a delete gives back everything the delete took.** A restored book has its
   bookmarks, reading position, saved words, KOReader shelf and file link, and its Grimmory and
   Audiobookshelf links, formats and ratings again. The people the delete removed come back with
-  their biography, portrait and links. A film or quote whose person, character, sticker or board
-  had gone could not be restored at all, and now can. A book with two source files can be
-  deleted, and restoring a quote whose book is still in the bin says to restore the book first.
-  Entries already in the bin were saved without these and cannot regain them.
+  their biography, portrait and links, but not with anything you have removed from them since,
+  and a person you have since deleted stays deleted. A film or quote whose person, character,
+  sticker or board had gone could not be restored at all, and now can. A show with subtitle files
+  for two episodes can be deleted, and restoring a quote whose book is still in the bin says to
+  restore the book first. Entries already in the bin were saved without these and cannot regain
+  them.
 
 - **Undo after a delete gives back the recall history.** A quote, highlight, line or work put
   back from the bin kept its review schedule but had lost every answer behind it, the cleanup

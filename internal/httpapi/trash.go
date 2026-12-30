@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"tippani/internal/olog"
+	"tippani/internal/store"
 )
 
 // The bin: a delete that can be taken back.
@@ -98,8 +99,8 @@ type snapshot map[string][]map[string]any
 // hand back as a string that no longer matches — so bytes are converted on the
 // way in. No table in this schema stores a BLOB; if one ever does, this line is
 // the thing that was wrong.
-func queryMaps(tx *sql.Tx, query string, args ...any) ([]map[string]any, error) {
-	rows, err := tx.Query(query, args...)
+func queryMaps(q store.Queryer, query string, args ...any) ([]map[string]any, error) {
+	rows, err := q.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}

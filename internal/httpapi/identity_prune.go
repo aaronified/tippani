@@ -135,6 +135,7 @@ func (s *Server) handlePrune(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var files, signatures []string
+	var deleted []map[string]any // the people pruned: their bin copies are spent
 	// The bin entries this writes, so the press that pruned can put them all back (the web page has no bin screen).
 	trashIDs := []int64{}
 	for _, kind := range []string{"person", "character"} {
@@ -179,6 +180,9 @@ func (s *Server) handlePrune(w http.ResponseWriter, r *http.Request) {
 			if signature != "" {
 				signatures = append(signatures, signature)
 			}
+			if kind == "person" {
+				deleted = append(deleted, undo.Row)
+			}
 			children := len(undo.Aliases) + len(undo.Cast) + len(undo.Screen) + len(undo.Utterance)
 			res, err := tx.Exec(
 				`INSERT INTO trash (user_id, kind, label, child_count, payload, files)
@@ -205,6 +209,9 @@ func (s *Server) handlePrune(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, sig := range signatures {
 		s.parkSignature(sig)
+	}
+	for _, rec := range deleted {
+		s.spendKeptOf(uid, rec)
 	}
 	olog.Printf("[identity] pruned %d people and %d characters for user %d", len(people), len(characters), uid)
 	writeJSON(w, http.StatusOK, map[string]any{

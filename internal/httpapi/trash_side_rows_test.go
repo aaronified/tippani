@@ -290,8 +290,8 @@ func TestUndoAfterWhatItPointedAtWasRemoved(t *testing.T) {
 		srv := newTestServer(t)
 		c := signupAdmin(t, srv.Handler())
 		film := c.newScreen("Heat", "movie")
-		c.newLine(film, "hello", map[string]any{"actor": "Pacino", "character": "Vincent"})
-		c.mustDo("GET", "/movies/"+itoa(film)+"/cast", nil, http.StatusOK)
+		// A cast row with no line under it: nothing but the restore can write it again.
+		c.mustDo("POST", "/movies/"+itoa(film)+"/cast", map[string]any{"character": "Vincent", "actor": "Pacino"}, http.StatusCreated)
 		var character string
 		if err := srv.Store.DB.QueryRow(`SELECT character_id FROM work_cast`).Scan(&character); err != nil {
 			t.Fatal(err)
@@ -299,7 +299,9 @@ func TestUndoAfterWhatItPointedAtWasRemoved(t *testing.T) {
 		c.mustDo("DELETE", "/movies/"+itoa(film), nil, http.StatusOK)
 		c.mustDo("DELETE", "/characters/"+character, nil, http.StatusOK)
 		restore(t, c, filmEntry(t, c), http.StatusOK)
-		c.mustDo("GET", "/movies/"+itoa(film), nil, http.StatusOK)
+		if got := c.mustDo("GET", "/movies/"+itoa(film)+"/cast", nil, http.StatusOK).Body.String(); !strings.Contains(got, "Vincent") {
+			t.Errorf("the cast row did not come back without its character record: %s", got)
+		}
 	})
 	t.Run("a sticker", func(t *testing.T) {
 		srv := newTestServer(t)

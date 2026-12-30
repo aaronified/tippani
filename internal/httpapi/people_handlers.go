@@ -792,6 +792,7 @@ func (s *Server) handleUpsertPerson(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if existing != 0 {
+		defer s.watchClears(uid, existing)()
 		_, err = s.Store.DB.Exec(`
 			UPDATE people SET bio = ?, image_path = ?, born = ?, died = ?,
 			                  links = ?, source = ?, source_id = ?
@@ -1518,6 +1519,7 @@ func (s *Server) handleDeletePerson(w http.ResponseWriter, r *http.Request) {
 		internalError(w, r, "load person", err)
 		return
 	}
+	defer s.watchClears(uid, id)()
 	trashID, err := s.binRecord(w, r, "person", uid, id, name)
 	if err != nil {
 		return // binRecord has answered

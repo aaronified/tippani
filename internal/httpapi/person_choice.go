@@ -1282,6 +1282,9 @@ func (s *Server) handleAnswerPersonChoice(w http.ResponseWriter, r *http.Request
 		}
 	}
 
+	if c.PersonID.Valid {
+		defer s.watchClears(uid, c.PersonID.Int64)()
+	}
 	person, changed, unsigned, err := s.applyChoice(uid, c, picked)
 	release()
 	release = func() {}
