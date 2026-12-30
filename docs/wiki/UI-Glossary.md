@@ -273,7 +273,7 @@ The annotation card on a book's detail page — a `hand-card` with a `color-bar`
 
 *Defined in:* Library.jsx annotation list · HandCard + QUOTE_STYLE + HandNote + TagChip
 
-Anatomy: **quote** (display italic, flowing around an optional **sticker seal** — see FlowQuote), **chapter/location** mono line, **hand-note**, **tag-chips**, and the action row — ♥, **copy**, **share**, the colour quick-pick, then a ⋯ overflow holding edit and delete (see Marks & Buttons). Inline editing swaps the card body via **EditReveal**.
+Anatomy: **quote** (display italic, flowing around an optional **sticker seal** — see FlowQuote), **chapter/location** mono line, **hand-note**, **tag-chips**, and the action row — ♥, **copy**, **share**, the colour quick-pick, then a ⋯ overflow holding edit and delete (see Marks & Buttons). Inline editing swaps the card body via **EditReveal**. A standalone quote’s overflow also holds **Attach to a work**: a full-screen form with the work search, each work drawn with its cover, whose tick moves the quote to a book, film, show or game.
 
 ### board (1.14.0)
 

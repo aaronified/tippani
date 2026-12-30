@@ -983,6 +983,8 @@ function BoardQuotes({ boardId, boards, reloadBoards, creditSeparators, onClose 
       save={save}
       patch={patch}
       remove={remove}
+      // Gone from this board: the list and every board's count are read again.
+      onAttached={() => { load(); reloadBoards() }}
       onShare={() => setShareFor(u)}
       tagSuggestions={Object.keys(tagMap)}
       expanded={expanded === u.id}

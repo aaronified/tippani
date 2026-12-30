@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A quote with no work can be attached to one later.** A standalone quote's menu has **Attach
+  to a work**: pick a book, film, show or game from your library and it moves there, with its
+  tags, colour, translation, review history and places in anthologies. A page or a time goes to
+  the line's own place, a speaker who is a character or performer of the work to its character
+  and actor, and everything else is added to the end of the note, so nothing you typed is lost.
+  A work that already holds the line is left as it was, and you are told which. A server with
+  this advertises the `quote-attach` feature (API revision 36).
+
 - **A name several people share is asked about instead of guessed.** Where more than one author,
   speaker, actor, director or studio has a name and nothing in your library settles which, the
   server now keeps the question and fills nothing until you answer: it took the namesake with

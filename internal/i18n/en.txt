@@ -1295,6 +1295,16 @@ common.action.favourite.menu.off.label = Unfavourite
 common.action.favourite.tip = Favourite {subject}
 common.action.anthology.label = Add to anthology
 common.action.anthology.tip = Gather {subject} into an anthology
+common.action.attach.label = Attach to a work
+common.action.attach.tip = Move this quote to a book, film, show or game
+# Moving a standalone quote onto a work (ADR-0996).
+quote.attach.title = Attach to a work
+quote.attach.save = Attach
+quote.attach.blocked = Choose a work first
+quote.attach.note = Anything that does not fit is added to the note.
+quote.attach.done = Attached to {title}
+quote.attach.open = Open
+quote.attach.duplicate = {title} already has this quote. Nothing was changed.
 
 
 common.selection.count.aria = Deselect all, {n} {noun} selected
