@@ -496,3 +496,14 @@ pictures identical before and after (with the clock fixed). Measurement and what
 
 Next: one Fable agent applies the four approved patches with their test edits; then one rater; then report with pictures.
 No PR, merge or release without the owner asking.
+
+## Stage 4 done: the four approved fixes, and rating
+
+App branch head `b13cc91`, pushed. Two ratings (7/10 on the whole work, then 8/10 on the fixes, no high or medium findings);
+every finding fixed or answered in `findings/app-2.md`. No PR, merge or release without the owner asking.
+
+Waiting on the owner (each needs an existing test changed):
+- A-13: quote card's work title and line under it written whole (`test/screens/boards_cards_test.dart:170-177` wants two lines).
+- A-01 rest: cast row, IMDb link, board, password and date-wheel dialogs on the tick and cross.
+- A-14: "Date" in place of "Year", and an error instead of silently dropped letters.
+- A-12: no grey pencil beside Author. A-22: drop "No description yet.". A-16: "not said" and the two-line search hint.
