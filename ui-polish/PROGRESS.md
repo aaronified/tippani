@@ -457,3 +457,12 @@ Server release is needed too for #243; the app release goes first or together (g
 - Undo fix MERGED (main a0a1bddd). Server 3.27.0 release delegated to a sonnet agent. After it: report and STOP (owner: "Ok stop after the release").
 - DONE, STOPPED. Released: server v3.27.0, app app-v0.31.0. Demo site redeployed (run 52695146956). No PR watches or agents left.
   Not done, by the stop: Roadmap.md and Releasing.md name old releases; Undo still answers 500 if the same book/title/words were re-added after the delete.
+
+## New request (2027-01-01), verbatim
+
+> Use fable agents to review every app screen (and fix all UI UX issues) and refactor the code. One agent max at a time.
+
+- "App" read as the Android app (tippani-app). One agent at a time, model fable; replaces the earlier two-agent rule.
+- Work on `claude/relaxed-hopper-15k6h7` in tippani-app (main merged in; harness in `ui-polish/`, which must not go into a PR to main).
+- No existing test line changes without the owner's approval. No PR, merge or release unless asked.
+- Stages: 1 capture + review (findings/app-2.md) -> 2 fix all -> 3 refactor (behaviour unchanged) -> 4 rate, report.
