@@ -466,3 +466,10 @@ Server release is needed too for #243; the app release goes first or together (g
 - Work on `claude/relaxed-hopper-15k6h7` in tippani-app (main merged in; harness in `ui-polish/`, which must not go into a PR to main).
 - No existing test line changes without the owner's approval. No PR, merge or release unless asked.
 - Stages: 1 capture + review (findings/app-2.md) -> 2 fix all -> 3 refactor (behaviour unchanged) -> 4 rate, report.
+
+### Stage 1 done (1 January 2027)
+
+- Review by one Fable agent: 105 of 115 screens captured, 18 findings (0 high, 8 medium, 10 low) in `findings/app-2.md`.
+- Harness commit on the app branch: fc89f6a (ui-polish/ only). Main was merged in first (b0c5436).
+- Contact sheets were in the session scratchpad only; pictures are rebuilt from the harness.
+- Stage 2 next: capture the 10 missed screens, fix every finding (one Fable agent).

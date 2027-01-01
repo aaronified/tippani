@@ -1,0 +1,265 @@
+# App screens, second review
+
+Reviewed on 1 January 2027 against `/home/user/ui-polish-app`, branch `claude/relaxed-hopper-15k6h7`, harness commit
+`fc89f6a`. Review only: nothing under `lib/` was changed.
+
+## Where the pictures are
+
+- Pictures: `/home/user/ui-polish-app/build/review/gallery1` to `gallery5`. A picture's file name starts with its
+  number: 1 to 1003 are in `gallery1` (the whole gallery), 2001 to 2330 in `gallery2` (Settings pages, conflicts, person
+  chooser, attach, date wheel), 4000 on in `gallery3` (screens that need a fake server that answers), 5000 on in
+  `gallery4` (Reading and review, Dictionaries), 6000 on in `gallery5` (person chooser again, work details form).
+  `gallery2` also holds old files numbered under 2000: ignore them.
+- Contact sheets, 8 pictures each: `/tmp/claude-0/s/516029722916/scratchpad/app-ui/sheets/light` (95 sheets) and
+  `.../sheets/dark` (39 sheets). `.../sheets/INDEX.tsv` gives, for every picture number, its sheet, screen, state,
+  variant and full file path.
+- 1,450 pictures were taken; 1,064 are distinct and are on the sheets (753 light, 311 dark).
+- Variants: every scenario in light and in dark; the main screens also on a small phone (360 wide), in dark at 150%
+  text, and in Bengali.
+
+In the findings, `#2034` means the picture whose file name starts with `2034`.
+
+## Findings
+
+Severity: high = a person cannot finish a task or is misled; medium = a visible fault on a screen people use often, or a
+house rule broken; low = polish. No high findings were found. 8 medium, 10 low (A-18 added by the main session).
+
+### A-01 (medium) Three ways to confirm and discard
+
+- Screens: inline edits, Frame dialog, Which person, Attach to a work; quote form, work form, work details form; text
+  prompts, date wheel, password and Pushover dialogs.
+- What a person sees: a tick beside a red cross on some screens (#930, #1000, #2245, #2286); the word "Save" in the top
+  bar on forms, with no cross (#2284, #2288, #6040); and Cancel / OK / Save / "Use 1897" text buttons in dialogs (#2297,
+  #2307, #2136). On Account and alerts the Pushover "Save" looks ready to press with nothing typed (#2098). "Remove" is
+  brown in Library folders (#773) while "Unpair" and "Forget" are red (#2092).
+- Cause: `lib/screens/quote_form_screen.dart:752-758` (bar "Save"), `lib/widgets/text_prompt.dart:137-146` and
+  `lib/widgets/dialogs.dart:102-108` (dialog buttons), `lib/screens/account_screen.dart:292-293` (Save enabled whenever
+  not busy), `lib/screens/admin_folders_screen.dart:203-218` (Remove).
+- Fix: the house rule is one tick and cross pair, the tick lit only when something changed. Give the forms and the
+  dialogs the pair the chooser screens already use, arm Pushover's save only on a change, and colour every discarding
+  or deleting action with the danger colour.
+
+### A-02 (medium) A Settings row and the page it opens have different names
+
+- Screens: Settings pages.
+- What a person sees: they press one name and land on another. "Bottom tabs / Which sections show" opens "Sections"
+  (#2063); "Missing details" opens "Details and duplicates" (#2025); "Duplicates" and "Checks" open "Import and checks"
+  (#2026, #2027); "What it asks and when" opens "Daily review" (#2052, #5002); "Conflicts" opens "Sync conflicts"
+  (#2234); "Send what is only on this phone" opens "Send library to server" (#2083); "Server address" opens "Your
+  Tippani server" (#2084); "E-readers" opens "KOReader and Readest" (#2073); "Restore" opens "Backup and restore"
+  (#2106); "Server" opens "Server updates" (#2107); "About and licences" opens "Licenses" (#2109).
+- Cause: the hub rows have their own strings, `lib/l10n/english.g.dart:1403` and `1476-1477` (`app.hub.*`), while the
+  screens keep their older titles, for example `english.g.dart:875`, `967`, `989`, `1565`, `2562`, `2574`, `7002`.
+- Fix: one name per destination. Take the row's name for the page title (or the reverse) from the same string key, and
+  add a check that a hub row's label equals its screen's title.
+
+### A-03 (medium) "About and licences" is the stock licence page
+
+- Screen: Settings, Backup, updates and help.
+- What a person sees: a white page in the framework's own look, with none of the app's bar, paper or type, in the light
+  and the dark theme alike, and the American spelling "Licenses" under a row spelled "licences" (#572, #593, #2109).
+- Cause: `lib/screens/settings/help_page.dart:129` calls `showLicensePage`.
+- Fix: an app page with `ShellAppBar` that lists `LicenseRegistry.licenses` in the app's own rows, with the row's own
+  title.
+
+### A-04 (medium) The same keys are drawn two ways, with a gap in each card
+
+- Screens: Book and film lookups; Metadata sources; Library folders.
+- What a person sees: on Book and film lookups each key is a card with "Saved" or "Not set", an empty band, then "Add"
+  or "Replace" and "Clear" as text (#2075, #2076, #2190, #2295). On Metadata sources the same keys are rows with a
+  pencil (#791, #2169). Library folders has the same empty band above a lone "Remove" (#578, #2119). The "Add" button
+  is indented further than "Replace" in the card above it (#2190).
+- Cause: `lib/screens/supplier_keys_screen.dart:150-170` builds its own card; `lib/screens/admin_sources_screen.dart:291`
+  uses a row with `Ti.pencil`; `lib/screens/admin_folders_screen.dart:203-218`.
+- Fix: one key row widget (name, state, pencil; clearing inside the edit) used by both screens, which also removes the
+  band. This is the repo rule "one template per kind of field or control".
+
+### A-05 (medium) Which person: the name is said twice and the choices start below the fold
+
+- Screen: Which person is it.
+- What a person sees: with a long name the bar shows it cut with "…" and the page repeats it in full as a heading
+  (#2251, #2268, #2275). Three "In your library" cards come first, so on a normal phone the first person to choose
+  starts two thirds down (#2241, #2266) and on a small phone or at 150% none is fully on screen (#2271, #2274, #2275).
+- Cause: `lib/screens/choose_person_screen.dart:320-325` (bar title plus `onTitleCut`), `373-377` (the repeated
+  heading), `167` and `378` (`_worksShown = 3` evidence cards before the list).
+- Fix: put the short question "Which person?" in the bar and the name once, in full, on the page. Fold the library
+  evidence into one compact line or a single card that opens, so the first candidate is on the first screen.
+
+### A-06 (medium) Statistics: a long name beside a face wraps a word per line
+
+- Screen: Statistics, "Most favourited person" tile.
+- What a person sees: the face takes the left of the tile and a long name runs down the right one word to a line, about
+  nine lines tall, stretching the row (#2034).
+- Cause: `lib/screens/stats_screen.dart:1029-1032`: the picture goes above the name only when the longest word does not
+  fit beside it.
+- Fix: also stack when the name would take more than three lines beside the picture.
+
+### A-07 (medium) Bengali screens carry English words
+
+- Screens: Missing details, Daily quiz, KOReader setup, Settings headings.
+- What a person sees: "নেই author (1)" and "অনুপস্থিত: Cover, Synopsis, Year" (#2330); the quiz asks about a "BOOK"
+  (#363); "KOREADER সেটআপ" in capitals beside Bengali (#834); section headings that rely on capitals in English are
+  12sp small print in Bengali, which has no capitals (#2196, #2199).
+- Cause: `lib/screens/metadata_tools_screen.dart:425-429` and `492-493` print the server's gap names as they arrive;
+  `lib/screens/quiz_screen.dart:322-323` and `380` upper-case the server's noun; `lib/widgets/section_heading.dart:5-12`
+  (used at `lib/screens/prefs_widgets.dart:93`).
+- Fix: map gap names and the quiz's kind through the string table; give the section heading a larger size or a weight
+  change when the script has no capitals. The thin Bengali weight in the pictures may be the harness font, so check the
+  weight on a phone.
+
+### A-08 (medium) Library on a small phone shows about one card
+
+- Screens: Library, Home search, catalogue lists.
+- What a person sees: bar, search box, two chip rows and the count row fill the screen and leave one card, less at 150%
+  (#030, #040, #031, #041). The "+" button sits over the cards' chevrons and right-hand controls (#002, #027, #401,
+  #402, #657).
+- Cause: `lib/screens/library_screen.dart:945-960` (`_pinned`, used at 753 and 922) keeps every filter row pinned;
+  `lib/screens/library_screen.dart:906` and `lib/app.dart:554` place the button with `FloatingButton.location`.
+- Fix: let the chip rows scroll away with the list and keep only the search box pinned; give list rows end padding
+  equal to the button's width, or move the row's control to the start side where the button floats.
+
+### A-09 (low) "Needs a newer server" is a dead end
+
+- Screens: KOReader setup, Audiobookshelf, Grimmory, Speech models, Offer translation row.
+- What a person sees: one sentence on an empty page and no way on (#830); in Server admin the "Offer translation" row
+  is grey with "Update your Tippani server to 3.14 or newer" (#2217).
+- Cause: `lib/screens/koreader_setup_screen.dart:121-134`, `lib/screens/abs_gateway_screen.dart:429`,
+  `lib/screens/grimmory_gateway_screen.dart:563`, `lib/screens/speech_models_admin_screen.dart:268`.
+- Fix: one shared "needs a newer server" state with a button to Server updates for an admin, and the plain sentence
+  for everyone else.
+
+### A-10 (low) Work page: icon-only format tiles, one of them dead
+
+- Screen: Work page, beside Status.
+- What a person sees: small tiles with a glyph and a tick badge and no words; pressing the quotes tile does nothing,
+  and its name shows only on a long press (#100, #922, #950).
+- Cause: `lib/screens/listen/work_formats.dart:203-211`.
+- Fix: make the quotes tile jump to the quotes list, or draw it as a fact (a `Tally`) and not as a button.
+
+### A-11 (low) Continue listening: a long title runs eight lines under the cover
+
+- Screen: Home.
+- What a person sees: a long title set in a narrow column under a 96px cover, about eight lines, with empty space to
+  its right (#001, #399, #640).
+- Cause: `lib/screens/listen/continue_row.dart:127-153` (`_tileWidth`).
+- Fix: when only one or two books are in the row, lay the tile out cover left and title right at full width.
+
+### A-12 (low) Quote sheet: the author's pencil is always grey
+
+- Screen: Quote sheet.
+- What a person sees: a greyed pencil beside Author that never edits and only explains why when pressed (#194, #659).
+- Cause: `lib/screens/quote_screen.dart:584-588`.
+- Fix: drop the pencil and put the reason in the row's sub-line, or make the press open the work's author field.
+
+### A-13 (low) Text cut with "…" where the reader reads
+
+- Screens: Home and board quote cards, player, Which person.
+- What a person sees: the work and meta line under a quote ends in "…" (#002, #057); the player's author line ends in
+  "…" (#380); the chooser's bar title (see A-05).
+- Cause: `lib/screens/quote_card.dart:130-131`; the player's author text in `lib/screens/player_screen.dart` (line not
+  traced).
+- Fix: wrap to a second line or use the edge-fade scroller the chips use.
+
+### A-14 (low) Date field: a label of "Year" and silent loss of what was typed
+
+- Screens: quote form, work form.
+- What a person sees: a field called "Year" whose hint asks for "DD/MM/YYYY, MM/YYYY or YYYY" (#2303). Typing
+  "31 2 1897" leaves "3121897" with no error; "May 1897" and "sometime" lose their letters without a word (#2305,
+  #2306).
+- Cause: `lib/widgets/date_field.dart:320-332` (`_dateInput` keeps digits and `/ - .` only).
+- Fix: call the field "Date", treat a space as a divider, and show the field's error line when what is left is not a
+  date.
+
+### A-15 (low) Labels sit in two places inside one form
+
+- Screens: Audiobookshelf and Grimmory sign-in, Account and alerts.
+- What a person sees: "Username" rests inside its box while "Password" below it sits on the border (#4017, #4020); the
+  Pushover user key uses a placeholder while the token beside it uses a label on the border (#2098).
+- Cause: `lib/widgets/dialogs.dart:66-68` (`PasswordField` sets `FloatingLabelBehavior.always`, for the eye button);
+  other fields take the default in `lib/widgets/app_field.dart:125`.
+- Fix: one behaviour for all fields in a form: label on the border always, as the password field needs it.
+
+### A-16 (low) Small wording and empty-value faults
+
+- Sync conflicts prints "Phone:" with nothing after it when the phone's value is empty (#2230, #2234);
+  `lib/screens/conflicts_screen.dart:162`. Print "(empty)", as What the web says does.
+- Settings search: "my car forgets where I was" finds nothing, while "Car buttons" is one of the suggested problems
+  (#2009). Add the synonyms to that entry's search terms.
+- Search placeholders wrap to two lines at 150% text (#638, #639). Shorten the placeholder or let it clip with a fade.
+- Work sheet: a three-line note "Anything without a pencil…" and a "Description / not said" row (#950). The house rule
+  says the absence of a thing is not worth a sentence.
+
+### A-17 (low) Offline pages differ in how they say it
+
+- Screens: Paired devices, Server log.
+- What a person sees: Paired devices prints a red sentence at the top left of an empty page (#2218); Server log prints
+  a red sentence centred under its filters (#2219); neither offers "Try again", while Connections and Server and sync
+  have a "Check again" row (#2215).
+- Cause: `lib/screens/devices_screen.dart:145`, `lib/harness/server_log_screen.dart:253` (both a bare `ErrorLine`).
+- Fix: one error state widget with the sentence and a retry button, used by both.
+
+### A-18 (low) Text characters used as glyphs (added by the main session)
+
+- Screens: Home.
+- What a person sees: "All caught up ✓" and "★ 2" beside Favourites: a character from the font stands where the app's
+  own icon belongs (#002, #003).
+- Cause: `lib/l10n/english.g.dart:1056` (`app.dashboard.all_caught_up`), `lib/screens/dashboard_screen.dart:487`.
+- Fix: draw the app's icon (a count uses the shared tally), and drop the character from the app's own strings. Strings
+  shared with the web stay as they are.
+
+## Checked and dropped (harness, fixture or by design)
+
+- Blank cover slots, and "Could not read…" on Audiobookshelf, Grimmory and Speech models in `gallery1`: the first fake
+  server has no such routes. `gallery3` has those screens with answers.
+- Red error pictures for Dictionaries and "What it asks and when" in `gallery2` (#2054 and neighbours): the rig had no
+  dictionary service. Fixed in the rig; use #5002, #5004, #5011.
+- Work details form showing "not synced" in `gallery2` (#2317 to #2321): the fixture work had no server id. Fixed; use
+  #6040 to #6044.
+- Picture viewer, share and link presses: no image or platform plugin in a widget test.
+- Grimmory's second "1,204 books linked, 37 missing" line and the English note on What the web says in Bengali: text
+  the fixture supplies.
+- Frame dialog tick lit on opening: a new picture is a change (`lib/people/frame_dialog.dart:113`).
+- Right-to-left quotes with the bar and pencil on the other side: intended (`lib/screens/quote_screen.dart:441-443`).
+- Dark theme: no contrast fault found that the light theme does not share.
+
+## Coverage
+
+115 screens, sheets and dialogs were listed from `lib/`: 97 public screen, page and tab classes and 18 private sheets,
+dialogs and inner screens. 105 were captured.
+
+| Screen | Captured | Note |
+|---|---|---|
+| HomeScreen, DashboardScreen, LibraryScreen, FilteredQuotesScreen, WorkFilterSheet | yes | light, dark, small, 150%, Bengali; empty library too |
+| WorkScreen, WorkStackScreen, WorkReadScreen, WorkSourceScreen, WorkFormScreen, WorkDetailsFormScreen | yes | details form in `gallery5` |
+| QuoteScreen, QuoteFormScreen, QuoteContextScreen, CaptureScreen, VoiceScreen, ShareScreen, AttachQuoteScreen | yes | |
+| CharacterScreen, PersonScreen, PeopleConsoleScreen, PeopleTab, ChoosePersonScreen, FrameDialog, AdjustScreen, _FaceDialog | yes | chooser: loading, one, three, eight namesakes, long names, none, failure |
+| BoardsScreen, BoardsTab, BoardScreen, AnthologiesScreen, AnthologyScreen, RemovedScreen | yes | |
+| QuizScreen, ReviewPrefsScreen, HistoryScreen, StatsScreen, SavedWordsScreen, DictionariesScreen, DictionarySheet | yes | |
+| PlayerScreen and _BookmarksSheet, _ChaptersSheet, _SleepSheet, _SpeedSheet, _SettingsSheet, _QuoteSheet | yes | |
+| AbsBrowseScreen, AbsBookScreen, BookmarkPortionScreen, ClipsPage, DownloadsTab, ListenSettingsScreen, ReadAloudSettingsScreen | yes | |
+| SettingsScreen (hub, search), PrefPage and the 22 settings pages (LibraryToolsPage, ReadingReviewPage, LookPage, ConnectionsPage, ServerSyncPage, DisconnectPage, BackupHelpPage, SectionsScreen, CreditNamesScreen, TypefacesScreen, ColoursScreen, MaterialsScreen) | yes | paired, not paired, not an admin, offline |
+| ConnectScreen, PairScreen, SyncScreen, ConflictsScreen, DevicesScreen, AccountScreen, _PasswordDialog | yes | conflicts empty and with three |
+| StagingScreen, ImportsTab, ChecksScreen, CorrectionsTab, DuplicatesTab, LocatorsTab, SeriesTab, MetadataToolsScreen, FillScreen, TagsScreen, BinScreen, SourceFilesScreen | yes | |
+| CoverSearchScreen, ReverifyReviewScreen, "Which one is it" | yes | `gallery3` |
+| AbsGatewayScreen, GrimmoryGatewayScreen, SpeechModelsAdminScreen, KoreaderSetupScreen, SupplierKeysScreen | yes | connected and not, `gallery3` |
+| AdminScreen, AdminUsersScreen, AdminFoldersScreen, AdminJobsScreen, AdminSourcesScreen, AdminBackupScreen, AdminUpdateScreen, _UpdateDialog, BackupScreen, ServerLogScreen, LogScreen, SpeechCheckScreen, ChangelogScreen, LicensePage | yes | |
+| Date wheel and date field | yes | |
+| ThemeColoursScreen | no | opened from a colour choice on Look and language; no scenario presses one |
+| _TrimSheet, _FieldsSheet, _ShiftSheet, _MoveSheet (staging) | no | need a staged row's own menu; no scenario opens it |
+| _CharacterSheet (quote context) | no | needs a quote in a work with characters and a press on one |
+| _CastRowDialog, _ImdbDialog (work details) | no | need a screen work with an editable cast |
+| _BrowseScreen (source files) | no | needs the fake server's file listing |
+| _TurnOffSheet (Grimmory) | no | one press from #4012; not scripted |
+| Picture viewer with a picture | no | a widget test loads no network image |
+
+## Not checked
+
+- Anything with the keyboard up: the test binding draws no soft keyboard, so "hidden behind the keyboard" is unchecked.
+- Motion, haptics, snackbar timing, pull to refresh, and real loading spinners beyond the chooser's.
+- Real covers and portraits: the gallery uses a handful of local images, so cover crops and face circles on real art
+  are unchecked.
+- Adjust photo's "Use this" looked unreadable in #445 and #449; the picture is probably taken mid-press, and it needs a
+  look on a phone.
+- Whether the row a Settings search lands on is lit: the picture is taken after any flash.
+- Bengali font weight: the harness merges Bengali glyphs into Inter, so weight and line height may differ on a phone.
+- Tablet and landscape sizes.
