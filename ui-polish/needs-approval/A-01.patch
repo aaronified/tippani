@@ -1,0 +1,249 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -14,6 +14,7 @@
+ - Keys look the same everywhere: on Book and film lookups and on Metadata sources a key is one row with Add, or Replace and Clear, at its end. The empty band in each card is gone, the server's keys can be cleared with a button that asks first, and a library folder's Remove is on its row, in red.
+ - Choosing a person starts with the people: the bar asks "Choose who", the name is written once and in full on the page, and your own works that name the person are short rows on one card, so the first person to choose is on the first screen.
+ - A page that needs a newer server shows the way on: where KOReader setup, Audiobookshelf, Grimmory or the speech models need a newer Tippani server, an admin now gets a Server updates button under the sentence. Everyone else reads the sentence as before.
++- One way to confirm: a box that asks for a value (a name, a key, a link) and the forms for a quote, a work and a work's details end in the tick and the red cross that inline edits have. The tick lights when there is something to keep. Yes-or-no questions keep their worded buttons.
+ 
+ 
+ ### Fixed
+diff --git a/lib/screens/quote_form_screen.dart b/lib/screens/quote_form_screen.dart
+index 7bd2ae4..1e9118f 100644
+--- a/lib/screens/quote_form_screen.dart
++++ b/lib/screens/quote_form_screen.dart
+@@ -1,3 +1,5 @@
++import '../widgets/form_keys.dart';
++
+ import 'dart:convert';
+ 
+ import 'package:flutter/material.dart';
+@@ -752,9 +754,10 @@ class _QuoteFormScreenState extends State<QuoteFormScreen> {
+         actions: [
+           ListenableBuilder(
+             listenable: _typed,
+-            builder: (context, _) => TextButton(
+-              onPressed: _saving || !_savable ? null : _save,
+-              child: Text(context.tr('common.action.save.label')),
++            builder: (context, _) => FormKeys(
++              label: context.tr('common.action.save.label'),
++              armed: !_saving && _savable,
++              onSave: _saving || !_savable ? null : _save,
+             ),
+           ),
+         ],
+diff --git a/lib/screens/work_details_form_screen.dart b/lib/screens/work_details_form_screen.dart
+index cb8c42c..dc5c62e 100644
+--- a/lib/screens/work_details_form_screen.dart
++++ b/lib/screens/work_details_form_screen.dart
+@@ -1,3 +1,5 @@
++import '../widgets/form_keys.dart';
++
+ import 'package:flutter/material.dart';
+ 
+ import '../api/server_call.dart';
+@@ -162,9 +164,10 @@ class _WorkDetailsFormScreenState extends State<WorkDetailsFormScreen> {
+       appBar: ShellAppBar(
+         title: Text(context.tr('app.work.edit_details')),
+         actions: [
+-          TextButton(
+-            onPressed: _saving || !_loaded ? null : _save,
+-            child: Text(context.tr('common.action.save.label')),
++          FormKeys(
++            label: context.tr('common.action.save.label'),
++            armed: !_saving && _loaded,
++            onSave: _saving || !_loaded ? null : _save,
+           ),
+         ],
+       ),
+diff --git a/lib/screens/work_form_screen.dart b/lib/screens/work_form_screen.dart
+index 8fbdf38..77a4822 100644
+--- a/lib/screens/work_form_screen.dart
++++ b/lib/screens/work_form_screen.dart
+@@ -1,3 +1,5 @@
++import '../widgets/form_keys.dart';
++
+ import 'package:flutter/material.dart';
+ 
+ import '../library/library_store.dart';
+@@ -306,9 +308,10 @@ class _WorkFormScreenState extends State<WorkFormScreen> {
+         actions: [
+           ListenableBuilder(
+             listenable: _typed,
+-            builder: (context, _) => TextButton(
+-              onPressed: _saving || !_savable ? null : _save,
+-              child: Text(context.tr('common.action.save.label')),
++            builder: (context, _) => FormKeys(
++              label: context.tr('common.action.save.label'),
++              armed: !_saving && _savable,
++              onSave: _saving || !_savable ? null : _save,
+             ),
+           ),
+         ],
+diff --git a/lib/widgets/form_keys.dart b/lib/widgets/form_keys.dart
+new file mode 100644
+index 0000000..2111c00
+--- /dev/null
++++ b/lib/widgets/form_keys.dart
+@@ -0,0 +1,35 @@
++import 'package:flutter/material.dart';
++
++import '../detail/inline_edit.dart';
++import '../l10n/l10n.dart';
++
++/// The tick and the cross at the end of a form's bar: the tick saves and is lit once the form can be saved, the cross
++/// leaves without saving. The pair an inline edit and a dialog wear, so a form is confirmed the way they are.
++class FormKeys extends StatelessWidget {
++  const FormKeys({
++    super.key,
++    required this.label,
++    required this.armed,
++    required this.onSave,
++  });
++
++  /// What the form edits, for the buttons' names.
++  final String label;
++  final bool armed;
++
++  /// Null while the form cannot be saved: the tick is then plain and does nothing.
++  final VoidCallback? onSave;
++
++  @override
++  Widget build(BuildContext context) => Padding(
++    padding: const EdgeInsetsDirectional.only(end: 8),
++    child: EditKeys(
++      label: label,
++      saveTip: context.tr('common.action.save.label'),
++      discardTip: context.tr('common.action.cancel.label'),
++      armed: armed && onSave != null,
++      onSave: onSave ?? () {},
++      onDiscard: () => Navigator.of(context).maybePop(),
++    ),
++  );
++}
+diff --git a/lib/widgets/text_prompt.dart b/lib/widgets/text_prompt.dart
+index 4a2949c..75ee640 100644
+--- a/lib/widgets/text_prompt.dart
++++ b/lib/widgets/text_prompt.dart
+@@ -1,3 +1,5 @@
++import '../detail/inline_edit.dart';
++
+ import 'package:flutter/material.dart';
+ 
+ import '../l10n/l10n.dart';
+@@ -134,14 +136,16 @@ class _TextPromptState extends State<_TextPrompt> {
+             onChanged: (_) => setState(() {}),
+             onSubmitted: (_) => _done(),
+           ),
++    // the pair every edit wears: the tick named for the action and lit once what is typed can be kept and differs
++    // from what was there, the cross the way out
+     actions: [
+-      TextButton(
+-        onPressed: () => Navigator.of(context).pop(),
+-        child: Text(context.tr('common.action.cancel.label')),
+-      ),
+-      FilledButton(
+-        onPressed: _ready ? _done : null,
+-        child: Text(widget.action),
++      EditKeys(
++        label: widget.title,
++        saveTip: widget.action,
++        discardTip: context.tr('common.action.cancel.label'),
++        armed: _ready && _value != widget.initial,
++        onSave: _done,
++        onDiscard: () => Navigator.of(context).pop(),
+       ),
+     ],
+   );
+diff --git a/test/screens/tick_and_cross_test.dart b/test/screens/tick_and_cross_test.dart
+new file mode 100644
+index 0000000..b1e43e7
+--- /dev/null
++++ b/test/screens/tick_and_cross_test.dart
+@@ -0,0 +1,85 @@
++// One way to confirm and discard (finding A-01): a reader who is asked for a value in a dialog, or fills in a form,
++// confirms with the tick and leaves with the cross, as on an inline edit; the tick is lit only once there is
++// something to keep. This knows the buttons by the names a screen reader says.
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:tippani/screens/work_form_screen.dart';
++import 'package:tippani/widgets/text_prompt.dart';
++
++import '../support/memory_library.dart';
++
++bool _lit(WidgetTester t, Finder tick) {
++  final button = t.widget<IconButton>(
++    find.ancestor(of: tick, matching: find.byType(IconButton)).first,
++  );
++  final context = t.element(tick);
++  return button.style?.backgroundColor?.resolve(const {}) ==
++      Theme.of(context).colorScheme.primary;
++}
++
++void main() {
++  testWidgets(
++    'a dialog that asks for a value ends in the tick and the cross; '
++    'the tick lights when what is typed differs, and the cross keeps nothing',
++    (t) async {
++      String? answer = 'unasked';
++      await t.pumpWidget(
++        MaterialApp(
++          home: Builder(
++            builder: (context) => TextButton(
++              onPressed: () async => answer = await askText(
++                context,
++                title: 'Name this colour',
++                action: 'Save',
++                initial: 'Fact',
++              ),
++              child: const Text('Ask'),
++            ),
++          ),
++        ),
++      );
++      await t.tap(find.text('Ask'));
++      await t.pumpAndSettle();
++      final tick = find.byTooltip('Save');
++      final cross = find.byTooltip('Cancel');
++      expect(find.text('Save'), findsNothing, reason: 'no worded button');
++      expect(find.text('Cancel'), findsNothing);
++      expect(_lit(t, tick), isFalse, reason: 'nothing has changed yet');
++      await t.enterText(find.byType(TextField), 'Doubt');
++      await t.pump();
++      expect(_lit(t, tick), isTrue);
++      await t.enterText(find.byType(TextField), 'Fact');
++      await t.pump();
++      expect(_lit(t, tick), isFalse, reason: 'the same value again');
++
++      await t.tap(cross);
++      await t.pumpAndSettle();
++      expect(answer, isNull);
++
++      await t.tap(find.text('Ask'));
++      await t.pumpAndSettle();
++      await t.enterText(find.byType(TextField), 'Doubt');
++      await t.pump();
++      await t.tap(tick);
++      await t.pumpAndSettle();
++      expect(answer, 'Doubt');
++    },
++  );
++
++  testWidgets('the work form is saved with the tick in its bar, lit once it '
++      'has a title', (t) async {
++    final library = MemoryLibrary();
++    await t.pumpWidget(MaterialApp(home: WorkFormScreen(store: library)));
++    await t.pumpAndSettle();
++    final tick = find.byTooltip('Save');
++    expect(find.text('Save'), findsNothing);
++    expect(find.byTooltip('Cancel'), findsOneWidget);
++    expect(_lit(t, tick), isFalse);
++    await t.enterText(find.widgetWithText(TextField, 'Title'), 'Walden');
++    await t.pump();
++    expect(_lit(t, tick), isTrue);
++    await t.tap(tick);
++    await t.pumpAndSettle();
++    expect((await library.works()).single.title, 'Walden');
++  });
++}

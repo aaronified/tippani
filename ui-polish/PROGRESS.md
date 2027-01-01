@@ -473,3 +473,13 @@ Server release is needed too for #243; the app release goes first or together (g
 - Harness commit on the app branch: fc89f6a (ui-polish/ only). Main was merged in first (b0c5436).
 - Contact sheets were in the session scratchpad only; pictures are rebuilt from the harness.
 - Stage 2 next: capture the 10 missed screens, fix every finding (one Fable agent).
+
+### Stage 2 done (1 January 2027)
+
+- All findings handled by one Fable agent (stopped by the usage limit after its last commit). App branch head 59ae076, pushed.
+- Main session checks at 59ae076: format, analyze, tool tests, wiki check, full `flutter test` (3941 passed, 28 skipped).
+  No existing test file differs from origin/main.
+- Waiting for the owner: four patches in `needs-approval/` (A-01, A-02, A-08, A-17 paired devices). Each changes existing
+  tests. A-01 makes 57 existing tests fail until they find the tick and cross by name.
+- Status per finding: the table at the foot of `findings/app-2.md`.
+- Stage 3 next: refactor (one Fable agent), behaviour unchanged, notes in `findings/refactor.md`.

@@ -22,7 +22,8 @@ In the findings, `#2034` means the picture whose file name starts with `2034`.
 ## Findings
 
 Severity: high = a person cannot finish a task or is misled; medium = a visible fault on a screen people use often, or a
-house rule broken; low = polish. No high findings were found. 8 medium, 10 low (A-18 added by the main session).
+house rule broken; low = polish. No high findings were found. 8 medium, 14 low (A-18 added by the main session; A-19 to A-22 added by the fixing
+stage from the screens captured last).
 
 ### A-01 (medium) Three ways to confirm and discard
 
@@ -207,6 +208,41 @@ house rule broken; low = polish. No high findings were found. 8 medium, 10 low (
 - Fix: draw the app's icon (a count uses the shared tally), and drop the character from the app's own strings. Strings
   shared with the web stay as they are.
 
+### A-19 (low) Grimmory "Turn off" sheet is built unlike the other sheets
+
+- Screen: Grimmory, Turn off (faster reading).
+- What a person sees: no drag handle, a small title, and the filled "Turn off" on the left with "Cancel" to its right;
+  every other sheet has the handle, a large title, and Cancel then the action at the end (#7201, against #7010).
+  "Turn off and remove the login" deletes a database login and its button is the ordinary accent colour.
+- Cause: `lib/screens/grimmory_gateway_screen.dart:400-407` (no `showDragHandle`), `971-973` (`titleMedium`),
+  `1021-1043` (the buttons in a `Wrap`, action first).
+- Fix: the handle, the large title, and the foot the other sheets use; the danger colour while the login is removed.
+
+### A-20 (low) Import review: the selection bar hides its worded actions off the edge
+
+- Screen: Pending import, with rows ticked.
+- What a person sees: six colour dots and two hearts fill the row; "Edit fields", "Locations" and "Move to..." are
+  off the right edge (#7009, #7101, #7124). On a small phone a sliver of them shows (#7022).
+- Cause: `lib/screens/staging_screen.dart:988-1027`: one sideways scroller, colours first.
+- Fix: put the three worded actions first, so the run of dots is what meets the fade.
+
+### A-21 (low) Import review, Move to: the library list stops mid-line
+
+- Screen: Pending import, Move to.
+- What a person sees: the list of works ends in the middle of a row, with a rule and "Or merge into another group"
+  straight under it and no fade; at 150% text one and a half works show (#7014, #7106, #7122).
+- Cause: `lib/screens/staging_screen.dart:1639-1664`: a fixed-height `ListView` inside the sheet's own scroller, with
+  no `VerticalEdgeFade`.
+- Fix: wrap the list in the vertical edge fade the sheet itself uses.
+
+### A-22 (low) Small wording faults on the newly captured screens
+
+- The character sheet over a passage prints "No description yet." (#7035, #7041); the absence of a thing is not worth
+  a sentence. `lib/screens/quote_context_screen.dart` (`app.context.no_description`).
+- Shift locations: the six operations are lower case ("add", "subtract", "set to") while every other chip in the app
+  starts with a capital (#7012). `lib/screens/staging_screen.dart:1497-1535`.
+- The cast row and IMDb dialogs end in worded Cancel / Save / Fetch (#7127, #7129): part of A-01.
+
 ## Checked and dropped (harness, fixture or by design)
 
 - Blank cover slots, and "Could not read…" on Audiobookshelf, Grimmory and Speech models in `gallery1`: the first fake
@@ -221,11 +257,14 @@ house rule broken; low = polish. No high findings were found. 8 medium, 10 low (
 - Frame dialog tick lit on opening: a new picture is a change (`lib/people/frame_dialog.dart:113`).
 - Right-to-left quotes with the bar and pencil on the other side: intended (`lib/screens/quote_screen.dart:441-443`).
 - Dark theme: no contrast fault found that the light theme does not share.
+- App colours, the folder browser, the staged quote's Trim sheet, and the picture viewer with a picture (#7001 to
+  #7008, #7054 to #7056, #7152): nothing found. A 200-character title is cut with "…" in the viewer's bar (#7148),
+  where the picture, not the name, is what the reader came for.
 
 ## Coverage
 
 115 screens, sheets and dialogs were listed from `lib/`: 97 public screen, page and tab classes and 18 private sheets,
-dialogs and inner screens. 105 were captured.
+dialogs and inner screens. 114 were captured (105 in the review, 9 more in the fixing stage).
 
 | Screen | Captured | Note |
 |---|---|---|
@@ -244,13 +283,17 @@ dialogs and inner screens. 105 were captured.
 | AbsGatewayScreen, GrimmoryGatewayScreen, SpeechModelsAdminScreen, KoreaderSetupScreen, SupplierKeysScreen | yes | connected and not, `gallery3` |
 | AdminScreen, AdminUsersScreen, AdminFoldersScreen, AdminJobsScreen, AdminSourcesScreen, AdminBackupScreen, AdminUpdateScreen, _UpdateDialog, BackupScreen, ServerLogScreen, LogScreen, SpeechCheckScreen, ChangelogScreen, LicensePage | yes | |
 | Date wheel and date field | yes | |
-| ThemeColoursScreen | no | opened from a colour choice on Look and language; no scenario presses one |
-| _TrimSheet, _FieldsSheet, _ShiftSheet, _MoveSheet (staging) | no | need a staged row's own menu; no scenario opens it |
-| _CharacterSheet (quote context) | no | needs a quote in a work with characters and a press on one |
-| _CastRowDialog, _ImdbDialog (work details) | no | need a screen work with an editable cast |
-| _BrowseScreen (source files) | no | needs the fake server's file listing |
-| _TurnOffSheet (Grimmory) | no | one press from #4012; not scripted |
-| Picture viewer with a picture | no | a widget test loads no network image |
+| ThemeColoursScreen | yes | `gallery6`, #7001 to #7008 |
+| _FieldsSheet, _ShiftSheet, _MoveSheet (staging) | yes | `gallery6`, #7101 to #7124, from the selection bar |
+| _TrimSheet (staging) | no | the staged quote's sheet opened (#7033, #7118) but the fixture quote on screen has one sentence, so "Trim to sentences" is not offered; covered by `test/library/checks_screens_test.dart` |
+| _CharacterSheet (quote context) | yes | #7035, #7036, #7041, #7045, over a passage the scenario supplies |
+| _CastRowDialog, _ImdbDialog (work details) | yes | #7127 to #7140 |
+| _BrowseScreen (source files) | yes | #7054 to #7056 |
+| _TurnOffSheet (Grimmory) | yes | #7201, #7205 |
+| Picture viewer with a picture | yes | #7152, #7154: a local file; the other sizes were photographed before the decode finished |
+
+The pictures numbered 7000 on are in `build/review/gallery6`; their sheets are in
+`/tmp/claude-0/s/516029722916/scratchpad/app-ui/sheets6` and `sheets6b`.
 
 ## Not checked
 
@@ -263,3 +306,29 @@ dialogs and inner screens. 105 were captured.
 - Whether the row a Settings search lands on is lit: the picture is taken after any flash.
 - Bengali font weight: the harness merges Bengali glyphs into Inter, so weight and line height may differ on a phone.
 - Tablet and landscape sizes.
+
+## Status after the fix pass
+
+| Finding | Outcome |
+|---|---|
+| A-01 | Pushover Save fixed (9229720). The tick and cross pair for forms and value dialogs is a patch awaiting approval: 68 existing test lines press "Save" or "Cancel" by their words. |
+| A-02 | Fixed (ca4581c) except three pairs whose old words existing tests find; patch awaiting approval. |
+| A-03 | Fixed (ca4581c). |
+| A-04 | Fixed (4b5142e). |
+| A-05 | Fixed (1deba5a). |
+| A-06 | Fixed (4a10f82). |
+| A-07 | Fixed (f71841b). The gap-name claim was wrong: `lib/metadata/metadata_service.dart:232-244` reads the string table. |
+| A-08 | Patch awaiting approval: `test/screens/one_unit_top_test.dart` pins the quote filters as not scrolling. The + button over rows is by design (`PageFoot.of(withButton:)`). |
+| A-09 | Fixed (522df86). |
+| A-10 | Fixed (3be73a4): the quotes tile is flat. It was not dead: a tap shows its tooltip. |
+| A-11 | Fixed (83b4b8e), for a row of one book. |
+| A-12 | Not a fault: the grey pencil with its reason is pinned by `test/library/quote_screen_test.dart:374-386`. |
+| A-13 | Fixed (3808263). |
+| A-14 | Space as a divider fixed (59ae076). The label "Year" and the dropped letters are pinned by existing tests. |
+| A-15 | Fixed (87f712b). |
+| A-16 | Nothing changed. Real conflicts print "(none)" for an empty side (`lib/sync/pull_sync.dart:1754-1755`); the empty "Phone:" was the gallery's fake. Settings search matches every word typed, so a sentence finds nothing by design. "not said" and the two-line hint at large text are pinned or deliberate. |
+| A-17 | Server log fixed (49642d6). Paired devices is pinned as a page with no Try again (`test/api/cache_first_test.dart:249`); patch awaiting approval. |
+| A-18 | Fixed (f09d3d5). |
+| A-19 | Fixed (2599f84). |
+| A-20, A-21 | Fixed (aed003f). |
+| A-22 | Shift chips fixed (aed003f). "No description yet." stays: the sheet would be blank without it and `test/library/quote_context_test.dart:622` expects it. |

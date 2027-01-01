@@ -1,0 +1,15 @@
+  testWidgets('Paired devices: a failed read offers Try again, which reads '
+      'the devices once the server is back', (t) async {
+    final (server, c) = await _paired();
+    server.unreachable = true;
+    await t.pumpWidget(MaterialApp(home: DevicesScreen(controller: c)));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Could not load the devices'), findsOneWidget);
+    expect(find.text('My phone'), findsNothing);
+    server.unreachable = false;
+    await t.tap(find.text('Try again'));
+    await t.pumpAndSettle();
+    expect(find.text('My phone'), findsOneWidget);
+    expect(find.textContaining('Could not load the devices'), findsNothing);
+  });
+

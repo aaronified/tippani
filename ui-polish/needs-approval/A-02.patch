@@ -1,0 +1,105 @@
+diff --git a/lib/harness/log_screen.dart b/lib/harness/log_screen.dart
+index 1622d3c..eb8a1c8 100644
+--- a/lib/harness/log_screen.dart
++++ b/lib/harness/log_screen.dart
+@@ -102,7 +102,7 @@ class _LogScreenState extends State<LogScreen> {
+     return Scaffold(
+       appBar: ShellAppBar(
+         // the name of the row that opens it
+-        title: Text(context.tr('app.settings.app_log')),
++        title: Text(context.tr('app.hub.phone_log')),
+         actions: [
+           IconButton(
+             tooltip: context.tr('common.action.copy.label'),
+diff --git a/lib/screens/koreader_setup_screen.dart b/lib/screens/koreader_setup_screen.dart
+index 14352d2..0bc7792 100644
+--- a/lib/screens/koreader_setup_screen.dart
++++ b/lib/screens/koreader_setup_screen.dart
+@@ -114,7 +114,7 @@ class _KoreaderSetupScreenState extends State<KoreaderSetupScreen> {
+   Widget build(BuildContext context) {
+     return Scaffold(
+       extendBodyBehindAppBar: true,
+-      appBar: ShellAppBar(title: Text(context.tr('app.koreader.setup_title'))),
++      appBar: ShellAppBar(title: Text(context.tr('app.hub.ereaders'))),
+       body: UnderTheBar(
+         builder: (context) => !widget.service.setupAvailable
+             ? ListView(
+diff --git a/lib/screens/settings/catalogue.dart b/lib/screens/settings/catalogue.dart
+index 85e1a37..8e8e8d0 100644
+--- a/lib/screens/settings/catalogue.dart
++++ b/lib/screens/settings/catalogue.dart
+@@ -94,7 +94,7 @@ List<SettingsEntry> settingsCatalogue(
+       if (doors.hasImport)
+         ('import', 'app.hub.import_file', ['import'], ['app.hub.import_note']),
+       if (h.imports != null)
+-        ('approve', 'app.hub.waiting', ['approve'], ['app.hub.waiting_note']),
++        ('approve', 'staging.title', ['approve'], ['app.hub.waiting_note']),
+       if (h.admin != null)
+         (
+           'jobs',
+diff --git a/lib/screens/settings/library_page.dart b/lib/screens/settings/library_page.dart
+index 6872850..42155ca 100644
+--- a/lib/screens/settings/library_page.dart
++++ b/lib/screens/settings/library_page.dart
+@@ -46,7 +46,7 @@ class LibraryToolsPage extends StatelessWidget {
+                       imports: h.imports,
+                       builder: (context, pending, refresh) => SettingsRow(
+                         icon: Ti.listCheck,
+-                        title: context.tr('app.hub.waiting'),
++                        title: context.tr('staging.title'),
+                         subtitle: pending > 0
+                             ? trn('app.checks_entry.waiting', pending)
+                             : context.tr('app.hub.waiting_note'),
+diff --git a/test/screens/settings_names_test.dart b/test/screens/settings_names_test.dart
+index 5b5ff2f..ed00115 100644
+--- a/test/screens/settings_names_test.dart
++++ b/test/screens/settings_names_test.dart
+@@ -44,11 +44,7 @@ const _parts = {
+ 
+ /// Rows whose page still has another name, because a line of an older test holds each name where it is: the owner is
+ /// asked about those lines (ADR-0166).
+-const _waiting = {
+-  'Waiting for approval': 'Pending import',
+-  'E-readers': 'KOReader and Readest',
+-  'This phone’s log': 'App log',
+-};
++const _waiting = <String, String>{};
+ 
+ const _pages = [
+   <String>[],
+diff --git a/test/koreader/koreader_setup_test.dart b/test/koreader/koreader_setup_test.dart
+--- a/test/koreader/koreader_setup_test.dart
++++ b/test/koreader/koreader_setup_test.dart
+@@ -60,7 +60,7 @@
+       'the address and the menu path', (t) async {
+     await open(t);
+     await openSettingsEntry(t, 'E-readers');
+-    expect(find.text('KOReader and Readest'), findsWidgets);
++    expect(find.text('E-readers'), findsWidgets);
+     expect(find.text('https://q.example.org'), findsOneWidget);
+     expect(find.text('Tools > Tippani > Pair with Tippani'), findsOneWidget);
+     expect(find.byKey(const ValueKey('koreader-code')), findsNothing);
+diff --git a/test/library/checks_entry_test.dart b/test/library/checks_entry_test.dart
+--- a/test/library/checks_entry_test.dart
++++ b/test/library/checks_entry_test.dart
+@@ -63,7 +63,7 @@
+     await _open(tester, imports: imports, checks: FakeChecks());
+ 
+     expect(find.text('Import a file'), findsOneWidget);
+-    expect(find.text('Waiting for approval'), findsOneWidget);
++    expect(find.text('Pending import'), findsOneWidget);
+     expect(find.text('Quotes to approve'), findsOneWidget);
+     expect(find.widgetWithText(Badge, '5'), findsOneWidget);
+   });
+diff --git a/test/harness_screens_test.dart b/test/harness_screens_test.dart
+--- a/test/harness_screens_test.dart
++++ b/test/harness_screens_test.dart
+@@ -496,7 +496,7 @@
+       expect(
+         find.descendant(
+           of: find.byType(ShellAppBar),
+-          matching: find.text('App log'),
++          matching: find.text('This phone’s log'),
+         ),
+         findsOneWidget,
+       );

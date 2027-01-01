@@ -1,0 +1,365 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -30,6 +30,7 @@
+ - Home, Continue listening: with one book in the row, a long title is set beside the cover and uses the width of the row, where it ran down a column as narrow as the cover.
+ - Quote cards and the player: a long work title on a quote card takes a second line before it is cut, and a long author line on the player scrolls as the title over it does. Both ended in "…" after one line.
+ - Date boxes: a space typed between the parts of a date is taken as a divider, so "7 11 1897" is 7/11/1897. The spaces were dropped and the figures ran together.
++- The filters over your quotes scroll away: Favourites, Tag, Board and Group by board are now the first row of the list of quotes and leave with it, so a small phone shows quotes. Only the board's name and the search stay put. While a filter finds nothing, the filters stay in reach so it can be taken off.
+ 
+ ## [0.31.0] - 2026-12-30
+ 
+diff --git a/lib/screens/library_screen.dart b/lib/screens/library_screen.dart
+index 7073f9f..2cca775 100644
+--- a/lib/screens/library_screen.dart
++++ b/lib/screens/library_screen.dart
+@@ -940,6 +940,82 @@ class _LibraryScreenState extends State<LibraryScreen>
+         : {for (final w in on) creatorLabel(w.kind)}.join(', ');
+   }
+ 
++  /// [_filters] as the first row of the list: as wide as the top over it, so the row ends where the search box does
++  /// and its fade falls on a chip as it did there.
++  Widget _filtersRow(BuildContext context) => Padding(
++    padding: EdgeInsets.symmetric(horizontal: TopBarUnit.margin.left),
++    child: _filters(context),
++  );
++
++  /// The filters over the quotes: favourites, a tag, a board, grouping. The first row of the list of quotes, which
++  /// scrolls away with it; a row of the top only where no quote is found, so a filter can still be taken off.
++  Widget _filters(BuildContext context) => EdgeFadeRow(
++    // a chip keeps a thumb's height round itself, which is room enough for its shadow
++    padding: const EdgeInsets.symmetric(horizontal: 12),
++    // wide enough to reach into the chip before the edge: where the next one starts just past it, the usual
++    // fade lay on the gap and a chip's round end, and nothing said there was more
++    fade: 2 * edgeFadeX,
++    children: [
++      AppChip.filter(
++        label: Text(context.tr('stats.overview.favourites.label')),
++        selected: _favourites,
++        onSelected: (v) {
++          setState(() => _favourites = v);
++          _load();
++        },
++      ),
++      AppChip.input(
++        label: Text(
++          _tag == null ? context.tr('common.field.tag.label') : '#$_tag',
++        ),
++        selected: _tag != null,
++        onPressed: _pickTag,
++        onDeleted: _tag == null
++            ? null
++            : () {
++                setState(() => _tag = null);
++                _load();
++              },
++      ),
++      AppChip.input(
++        label: Text(
++          _boardFilter == null
++              ? context.tr('common.field.board.label')
++              : _boardFilter == _noBoard
++              ? context.tr('app.bulk_bar.no_board')
++              : _boards
++                        .where((b) => b.id == _boardFilter)
++                        .map((b) => b.name)
++                        .firstOrNull ??
++                    context.tr('common.field.board.label'),
++        ),
++        selected: _boardFilter != null,
++        onPressed: _pickBoard,
++        onDeleted: _boardFilter == null
++            ? null
++            : () {
++                setState(() => _boardFilter = null);
++                _load();
++              },
++      ),
++      AppChip.filter(
++        label: Text(context.tr('app.library.group_by_board')),
++        selected: _groupByBoard,
++        onSelected: (v) {
++          // grouped, every quote is read: each board's heading counts its own
++          setState(() => _groupByBoard = v);
++          _load();
++        },
++      ),
++      if (widget.embedded)
++        AppChip.action(
++          avatar: const Icon(Ti.layoutBoard, size: IconSizes.inline),
++          label: Text(context.tr('app.library.manage_boards')),
++          onPressed: _manageBoards,
++        ),
++    ],
++  );
++
+   /// What stays put over the shelf while it scrolls, under the search: the people and tags the words found, and the
+   /// choices. Rows of the top's one surface, which draw no surface of their own.
+   List<Widget> _pinned(BuildContext context, LibraryCounts? counts) {
+@@ -1009,73 +1085,9 @@ class _LibraryScreenState extends State<LibraryScreen>
+             ],
+           ),
+         ),
+-      if (_mode == _Mode.quotes)
+-        EdgeFadeRow(
+-          // a chip keeps a thumb's height round itself, which is room enough for its shadow
+-          padding: const EdgeInsets.symmetric(horizontal: 12),
+-          // wide enough to reach into the chip before the edge: where the next one starts just past it, the usual
+-          // fade lay on the gap and a chip's round end, and nothing said there was more
+-          fade: 2 * edgeFadeX,
+-          children: [
+-            AppChip.filter(
+-              label: Text(context.tr('stats.overview.favourites.label')),
+-              selected: _favourites,
+-              onSelected: (v) {
+-                setState(() => _favourites = v);
+-                _load();
+-              },
+-            ),
+-            AppChip.input(
+-              label: Text(
+-                _tag == null ? context.tr('common.field.tag.label') : '#$_tag',
+-              ),
+-              selected: _tag != null,
+-              onPressed: _pickTag,
+-              onDeleted: _tag == null
+-                  ? null
+-                  : () {
+-                      setState(() => _tag = null);
+-                      _load();
+-                    },
+-            ),
+-            AppChip.input(
+-              label: Text(
+-                _boardFilter == null
+-                    ? context.tr('common.field.board.label')
+-                    : _boardFilter == _noBoard
+-                    ? context.tr('app.bulk_bar.no_board')
+-                    : _boards
+-                              .where((b) => b.id == _boardFilter)
+-                              .map((b) => b.name)
+-                              .firstOrNull ??
+-                          context.tr('common.field.board.label'),
+-              ),
+-              selected: _boardFilter != null,
+-              onPressed: _pickBoard,
+-              onDeleted: _boardFilter == null
+-                  ? null
+-                  : () {
+-                      setState(() => _boardFilter = null);
+-                      _load();
+-                    },
+-            ),
+-            AppChip.filter(
+-              label: Text(context.tr('app.library.group_by_board')),
+-              selected: _groupByBoard,
+-              onSelected: (v) {
+-                // grouped, every quote is read: each board's heading counts its own
+-                setState(() => _groupByBoard = v);
+-                _load();
+-              },
+-            ),
+-            if (widget.embedded)
+-              AppChip.action(
+-                avatar: const Icon(Ti.layoutBoard, size: IconSizes.inline),
+-                label: Text(context.tr('app.library.manage_boards')),
+-                onPressed: _manageBoards,
+-              ),
+-          ],
+-        ),
++      // the filters stay put only while there is nothing under them to scroll: over quotes they are the list's first
++      // row and leave with it, so a small phone shows quotes and not a screen of controls
++      if (_mode == _Mode.quotes && _quotes.isEmpty) _filters(context),
+       // a mended search says so over the list, and stays put with the search
+       if (_corrected.isNotEmpty &&
+           _loaded &&
+@@ -1165,30 +1177,36 @@ class _LibraryScreenState extends State<LibraryScreen>
+         top: PageHead.of(context),
+         bottom: PageFoot.of(context, withButton: !_selecting && !_addInTop),
+       ),
+-      itemCount: rows.length,
+-      itemBuilder: (context, i) => switch (rows[i]) {
+-        final Quote q => _quoteTile(q),
+-        (text: final String text, n: final int n, dot: final Color? dot) =>
+-          Padding(
+-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+-            child: Row(
+-              children: [
+-                if (dot != null) ...[
+-                  CircleAvatar(radius: 6, backgroundColor: dot),
+-                  const SizedBox(width: 8),
+-                ],
+-                Expanded(
+-                  child: Text(
+-                    text,
+-                    style: Theme.of(context).textTheme.titleMedium,
++      itemCount: 1 + rows.length,
++      itemBuilder: (context, at) => at == 0
++          ? _filtersRow(context)
++          : switch (rows[at - 1]) {
++              final Quote q => _quoteTile(q),
++              (
++                text: final String text,
++                n: final int n,
++                dot: final Color? dot,
++              ) =>
++                Padding(
++                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
++                  child: Row(
++                    children: [
++                      if (dot != null) ...[
++                        CircleAvatar(radius: 6, backgroundColor: dot),
++                        const SizedBox(width: 8),
++                      ],
++                      Expanded(
++                        child: Text(
++                          text,
++                          style: Theme.of(context).textTheme.titleMedium,
++                        ),
++                      ),
++                      Text(countText(n)),
++                    ],
+                   ),
+                 ),
+-                Text(countText(n)),
+-              ],
+-            ),
+-          ),
+-        _ => const SizedBox.shrink(),
+-      },
++              _ => const SizedBox.shrink(),
++            },
+     );
+   }
+ 
+@@ -1331,8 +1349,10 @@ class _LibraryScreenState extends State<LibraryScreen>
+         top: PageHead.of(context),
+         bottom: PageFoot.of(context, withButton: !_selecting && !_addInTop),
+       ),
+-      itemCount: _quotes.length + (more ? 1 : 0),
+-      itemBuilder: (context, i) {
++      itemCount: 1 + _quotes.length + (more ? 1 : 0),
++      itemBuilder: (context, at) {
++        if (at == 0) return _filtersRow(context);
++        final i = at - 1;
+         if (more && i >= _quotes.length - _pageSize ~/ 3) _readMore();
+         if (i >= _quotes.length) {
+           return const Padding(
+diff --git a/test/library/quotes_filters_scroll_test.dart b/test/library/quotes_filters_scroll_test.dart
+new file mode 100644
+index 0000000..c432165
+--- /dev/null
++++ b/test/library/quotes_filters_scroll_test.dart
+@@ -0,0 +1,80 @@
++// The filters over the quotes on a small phone (finding A-08). The owner: "Only the board name slider and search will
++// remain hovering. In quotes, the pills are hovering as well." A reader opens the boards, goes to Quotes and scrolls:
++// the filters leave with the quotes, the search stays, and a filter that finds nothing can still be taken off.
++// Setup saves quotes through the library, as a reader's phone would hold them.
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++import 'package:tippani/app.dart';
++import 'package:tippani/app_controller.dart';
++import 'package:tippani/harness/harness.dart';
++import 'package:tippani/library/models.dart';
++import 'package:tippani/settings/settings_store.dart';
++
++import '../support/memory_library.dart';
++
++void main() {
++  testWidgets('on a small phone the filters scroll away with the quotes and '
++      'the search stays; a filter that finds nothing stays in reach', (
++    t,
++  ) async {
++    t.view.physicalSize = const Size(360, 640);
++    t.view.devicePixelRatio = 1;
++    addTearDown(t.view.reset);
++    SharedPreferences.setMockInitialValues({});
++    final library = MemoryLibrary();
++    for (var i = 0; i < 12; i++) {
++      await library.addQuote(
++        QuoteDraft(text: 'A line worth keeping, number $i of them all.'),
++      );
++    }
++    final store = SettingsStore(
++      await SharedPreferences.getInstance(),
++      MemoryTokenVault(),
++    );
++    final c = AppController(store);
++    await c.load();
++    await t.pumpWidget(
++      TippaniApp(
++        controller: c,
++        harness: Harness.fake(store, controller: c, library: library),
++      ),
++    );
++    await t.pumpAndSettle();
++    await t.tap(
++      find.descendant(
++        of: find.byType(NavigationBar),
++        matching: find.text('Boards'),
++      ),
++    );
++    await t.pumpAndSettle();
++    final favourites = find.text('Favourites');
++    for (var i = 0; i < 3 && favourites.evaluate().isEmpty; i++) {
++      await t.tap(find.byTooltip('Next board'));
++      await t.pumpAndSettle();
++    }
++    final search = find.text('Search words and names');
++    expect(favourites.hitTestable(), findsOneWidget);
++    final box = t.getRect(search);
++
++    await t.dragFrom(const Offset(180, 500), const Offset(0, -300));
++    await t.pumpAndSettle();
++    expect(
++      favourites.hitTestable(),
++      findsNothing,
++      reason: 'gone with the list',
++    );
++    expect(t.getRect(search), box, reason: 'the search stays where it was');
++
++    // back at the top, a filter that finds nothing leaves the filters in reach to take it off
++    await t.dragFrom(const Offset(180, 300), const Offset(0, 600));
++    await t.pumpAndSettle();
++    await t.tap(favourites);
++    await t.pumpAndSettle();
++    expect(find.textContaining('A line worth keeping'), findsNothing);
++    expect(favourites.hitTestable(), findsOneWidget);
++    await t.tap(favourites);
++    await t.pumpAndSettle();
++    expect(find.textContaining('A line worth keeping'), findsWidgets);
++  });
++}
+diff --git a/test/screens/one_unit_top_test.dart b/test/screens/one_unit_top_test.dart
+--- a/test/screens/one_unit_top_test.dart
++++ b/test/screens/one_unit_top_test.dart
+@@ -153,8 +153,8 @@
+     },
+   );
+ 
+-  testWidgets('on Quotes the name, the search and the filters are one surface: no quote can be pressed between them, '
+-      'and scrolling the quotes moves none of them', (t) async {
++  testWidgets('on Quotes the name and the search are one surface: no quote can be pressed between them, and scrolling '
++      'the quotes moves neither; the filters are the first row of the quotes and leave with them', (t) async {
+     await open(t);
+     await next(t);
+     await next(t);
+@@ -162,13 +162,14 @@
+     final search = t.getRect(find.text('Search words and names'));
+     await t.dragFrom(const Offset(200, 600), const Offset(0, -400));
+     await t.pumpAndSettle();
+-    expect(t.getRect(find.text('Favourites')), favourites);
++    expect(find.text('Favourites').hitTestable(), findsNothing);
++    expect(favourites.top, greaterThan(search.bottom));
+     expect(t.getRect(find.text('Search words and names')), search);
+-    // the quotes now run under the top; from the board's name to the foot of the filters, across the width less
++    // the quotes now run under the top; from the board's name to the foot of the search, across the width less
+     // the surface's round ends, every press lands on the top
+     final name = t.getRect(find.text('Quotes').first);
+     final width = t.view.physicalSize.width;
+-    for (var y = name.top; y <= favourites.bottom; y += 4) {
++    for (var y = name.top; y <= search.bottom; y += 4) {
+       for (var x = 40.0; x <= width - 40; x += 12) {
+         expect(
+           reachesPage(t, Offset(x, y)),
