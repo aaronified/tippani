@@ -311,23 +311,23 @@ The pictures numbered 7000 on are in `build/review/gallery6`; their sheets are i
 
 | Finding | Outcome |
 |---|---|
-| A-01 | Pushover Save fixed (9229720). The tick and cross pair for forms and value dialogs is a patch awaiting approval: 68 existing test lines press "Save" or "Cancel" by their words. |
-| A-02 | Fixed (ca4581c) except three pairs whose old words existing tests find; patch awaiting approval. |
+| A-01 | Pushover Save fixed (9229720). The owner approved the test lines changing; the quote, work and work details forms and every `askText` dialog end in the tick and the cross (27489e9, ADR-0170, which refines ADR-0132); the details form's tick lights only on a change. Partial: dialogs that are not `askText` (a cast row, the IMDb link, a board, a password, the date wheel) still end in words. |
+| A-02 | Fixed (ca4581c); the last three pairs after the owner approved their test lines changing (1ccb5a7): the pages are "E-readers" and "This phone’s log", and the row "Waiting for approval" is "Pending import". |
 | A-03 | Fixed (ca4581c). |
 | A-04 | Fixed (4b5142e). |
 | A-05 | Fixed (1deba5a). |
 | A-06 | Fixed (4a10f82). |
 | A-07 | Fixed (f71841b). The gap-name claim was wrong: `lib/metadata/metadata_service.dart:232-244` reads the string table. |
-| A-08 | Patch awaiting approval: `test/screens/one_unit_top_test.dart` pins the quote filters as not scrolling. The + button over rows is by design (`PageFoot.of(withButton:)`). |
+| A-08 | Quotes board fixed (630d4a6, ADR-0171, which refines ADR-0121). The Library and catalogue shelves needed nothing: their chip rows and count are rows of the list and already scroll away (picture 0034); the finding was wrong to call them pinned. At the top of a list they still stand above the first card. The + button over rows is by design (`PageFoot.of(withButton:)`). |
 | A-09 | Fixed (522df86). |
 | A-10 | Fixed (3be73a4): the quotes tile is flat. It was not dead: a tap shows its tooltip. |
-| A-11 | Fixed (83b4b8e), for a row of one book. |
+| A-11 | Fixed (83b4b8e) for a row of one book. With two or more, a long title's tile already widens to twice the cover (`continue_row.dart`, `_tileWidth`). |
 | A-12 | Not a fault: the grey pencil with its reason is pinned by `test/library/quote_screen_test.dart:374-386`. |
-| A-13 | Fixed (3808263). |
+| A-13 | Fixed (3808263), and after the rating the quote card's title and the line under it are written whole. |
 | A-14 | Space as a divider fixed (59ae076). The label "Year" and the dropped letters are pinned by existing tests. |
 | A-15 | Fixed (87f712b). |
 | A-16 | Nothing changed. Real conflicts print "(none)" for an empty side (`lib/sync/pull_sync.dart:1754-1755`); the empty "Phone:" was the gallery's fake. Settings search matches every word typed, so a sentence finds nothing by design. "not said" and the two-line hint at large text are pinned or deliberate. |
-| A-17 | Server log fixed (49642d6). Paired devices is pinned as a page with no Try again (`test/api/cache_first_test.dart:249`); patch awaiting approval. |
+| A-17 | Server log fixed (49642d6). Paired devices fixed (e9b3ed3) after the owner approved the `retries: false` flag going: a first read that fails shows the problem state with Try again. |
 | A-18 | Fixed (f09d3d5). |
 | A-19 | Fixed (2599f84). |
 | A-20, A-21 | Fixed (aed003f). |
