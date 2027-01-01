@@ -322,7 +322,7 @@ The pictures numbered 7000 on are in `build/review/gallery6`; their sheets are i
 | A-09 | Fixed (522df86). |
 | A-10 | Fixed (3be73a4): the quotes tile is flat. It was not dead: a tap shows its tooltip. |
 | A-11 | Fixed (83b4b8e) for a row of one book. With two or more, a long title's tile already widens to twice the cover (`continue_row.dart`, `_tileWidth`). |
-| A-12 | Not a fault: the grey pencil with its reason is pinned by `test/library/quote_screen_test.dart:374-386`. |
+| A-12 | Left as it is, for the owner: the grey pencil with its reason is pinned by `test/library/quote_screen_test.dart:374-386`. |
 | A-13 | Fixed (3808263): the card title takes a second line and the player's author line scrolls. The card's work title and the line under it can still end in "…" after two lines; `test/screens/boards_cards_test.dart:170-177` requires two lines for the occasion, so writing them whole waits for the owner. |
 | A-14 | Space as a divider fixed (59ae076). The label "Year" and the dropped letters are pinned by existing tests. |
 | A-15 | Fixed (87f712b). |
