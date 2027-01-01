@@ -487,3 +487,12 @@ Server release is needed too for #243; the app release goes first or together (g
 Owner's answer (1 January 2027), verbatim: "yes, change those test lines and apply all four". Covers the four patches in
 `needs-approval/` (A-01, A-02, A-08, A-17 paired devices) and the existing-test changes they need. Not A-14. To apply on
 the app branch after the refactor finishes (the refactor may leave `<id>.rebased.patch` beside them).
+
+## Stage 3 done: refactor
+
+App branch head `08218d5` (7 commits over `59ae076`), pushed. Checked by the main session: format, analyze, tools tests (44),
+check_wiki, full `flutter test` 3941 passed / 28 skipped; no test file changed. The agent reported 1,499 of 1,499 gallery
+pictures identical before and after (with the clock fixed). Measurement and what was left: `findings/refactor.md`.
+
+Next: one Fable agent applies the four approved patches with their test edits; then one rater; then report with pictures.
+No PR, merge or release without the owner asking.
