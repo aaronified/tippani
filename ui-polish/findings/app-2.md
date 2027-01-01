@@ -311,7 +311,7 @@ The pictures numbered 7000 on are in `build/review/gallery6`; their sheets are i
 
 | Finding | Outcome |
 |---|---|
-| A-01 | Pushover Save fixed (9229720). The owner approved the test lines changing; the quote, work and work details forms and every `askText` dialog end in the tick and the cross (27489e9, ADR-0170, which refines ADR-0132); the details form's tick lights only on a change. Partial: dialogs that are not `askText` (a cast row, the IMDb link, a board, a password, the date wheel) still end in words. |
+| A-01 | Pushover Save fixed (9229720). The owner approved the test lines changing; the quote, work and work details forms and every `askText` dialog end in the tick and the cross (27489e9, ADR-0170, which refines ADR-0132); the details form's tick lights only on a change. After the owner approved their test lines changing, a cast row, the IMDb link, a board, changing a password, a backup's password and the date wheel end in the pair too (c198982, `DialogKeys`): the tick keeps the button's words as its name and lights once there is something to keep. Still in words, outside the five kinds: the other dialogs and sheets that ask for a value, which ADR-0170 lists under "Not done". |
 | A-02 | Fixed (ca4581c); the last three pairs after the owner approved their test lines changing (1ccb5a7): the pages are "E-readers" and "This phone’s log", and the row "Waiting for approval" is "Pending import". |
 | A-03 | Fixed (ca4581c). |
 | A-04 | Fixed (4b5142e). |
@@ -323,8 +323,8 @@ The pictures numbered 7000 on are in `build/review/gallery6`; their sheets are i
 | A-10 | Fixed (3be73a4): the quotes tile is flat. It was not dead: a tap shows its tooltip. |
 | A-11 | Fixed (83b4b8e) for a row of one book. With two or more, a long title's tile already widens to twice the cover (`continue_row.dart`, `_tileWidth`). |
 | A-12 | Left as it is, for the owner: the grey pencil with its reason is pinned by `test/library/quote_screen_test.dart:374-386`. |
-| A-13 | Fixed (3808263): the card title takes a second line and the player's author line scrolls. The card's work title and the line under it can still end in "…" after two lines; `test/screens/boards_cards_test.dart:170-177` requires two lines for the occasion, so writing them whole waits for the owner. |
-| A-14 | Space as a divider fixed (59ae076). The label "Year" and the dropped letters are pinned by existing tests. |
+| A-13 | Fixed (3808263): the card title takes a second line and the player's author line scrolls. After the owner approved the boards test changing, the card's work title and the line under it are written whole at normal text (bbfb875); `test/screens/boards_cards_test.dart` now asks for every letter of the occasion. |
+| A-14 | Space as a divider fixed (59ae076). After the owner approved the test lines changing (a9906d7): a work's date box and its row on the work page are called "Date" (a box that takes only a year is still "Year"), and when letters are typed or pasted the box says under itself that only figures and the dividers can be typed, until something it takes is typed. Letters are still refused, as the owner asked. Found on checking: a pasted "10 November 1938" became 10/1938 and saved as October, from the space divider; where something is left out, spaces are no longer dividers (6905305). |
 | A-15 | Fixed (87f712b). |
 | A-16 | Nothing changed. Real conflicts print "(none)" for an empty side (`lib/sync/pull_sync.dart:1754-1755`); the empty "Phone:" was the gallery's fake. Settings search matches every word typed, so a sentence finds nothing by design. "not said" and the two-line hint at large text are pinned or deliberate. |
 | A-17 | Server log fixed (49642d6). Paired devices fixed (e9b3ed3) after the owner approved the `retries: false` flag going: a first read that fails shows the problem state with Try again. |

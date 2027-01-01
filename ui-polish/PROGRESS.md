@@ -519,3 +519,5 @@ letters stay refused, and the field says so.
 
 Order: finish the three fixes, verify, rate, then release the app (the server has no code change), then stop.
 `ui-polish/` on the app branch (the review harness) must not reach main.
+
+Three approved fixes applied on the app branch (bbfb875, c198982, a9906d7) plus 6905305 (date misread found on checking). Full suite at a9906d7: 3962 passed, 28 skipped. Next: full suite at 6905305, one rating, then release.
