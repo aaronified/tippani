@@ -483,3 +483,7 @@ Server release is needed too for #243; the app release goes first or together (g
   tests. A-01 makes 57 existing tests fail until they find the tick and cross by name.
 - Status per finding: the table at the foot of `findings/app-2.md`.
 - Stage 3 next: refactor (one Fable agent), behaviour unchanged, notes in `findings/refactor.md`.
+
+Owner's answer (1 January 2027), verbatim: "yes, change those test lines and apply all four". Covers the four patches in
+`needs-approval/` (A-01, A-02, A-08, A-17 paired devices) and the existing-test changes they need. Not A-14. To apply on
+the app branch after the refactor finishes (the refactor may leave `<id>.rebased.patch` beside them).
