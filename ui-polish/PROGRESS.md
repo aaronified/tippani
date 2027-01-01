@@ -507,3 +507,10 @@ Waiting on the owner (each needs an existing test changed):
 - A-01 rest: cast row, IMDb link, board, password and date-wheel dialogs on the tick and cross.
 - A-14: "Date" in place of "Year", and an error instead of silently dropped letters.
 - A-12: no grey pencil beside Author. A-22: drop "No description yet.". A-16: "not said" and the two-line search hint.
+
+## Owner's answer (1 January 2027), verbatim: "Ok"
+
+To: "Do you approve changing the existing tests needed for the first three (full quote card lines, tick and cross on the
+remaining dialogs, and the date field), so that I can apply them to the app branch?" Not A-12 or A-22.
+Constraint from the owner's earlier date-field request ("should only allow numbers and the different date dividers"):
+letters stay refused, and the field says so.
