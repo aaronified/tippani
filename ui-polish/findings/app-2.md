@@ -323,7 +323,7 @@ The pictures numbered 7000 on are in `build/review/gallery6`; their sheets are i
 | A-10 | Fixed (3be73a4): the quotes tile is flat. It was not dead: a tap shows its tooltip. |
 | A-11 | Fixed (83b4b8e) for a row of one book. With two or more, a long title's tile already widens to twice the cover (`continue_row.dart`, `_tileWidth`). |
 | A-12 | Not a fault: the grey pencil with its reason is pinned by `test/library/quote_screen_test.dart:374-386`. |
-| A-13 | Fixed (3808263), and after the rating the quote card's title and the line under it are written whole. |
+| A-13 | Fixed (3808263): the card title takes a second line and the player's author line scrolls. The card's work title and the line under it can still end in "…" after two lines; `test/screens/boards_cards_test.dart:170-177` requires two lines for the occasion, so writing them whole waits for the owner. |
 | A-14 | Space as a divider fixed (59ae076). The label "Year" and the dropped letters are pinned by existing tests. |
 | A-15 | Fixed (87f712b). |
 | A-16 | Nothing changed. Real conflicts print "(none)" for an empty side (`lib/sync/pull_sync.dart:1754-1755`); the empty "Phone:" was the gallery's fake. Settings search matches every word typed, so a sentence finds nothing by design. "not said" and the two-line hint at large text are pinned or deliberate. |
