@@ -514,3 +514,8 @@ To: "Do you approve changing the existing tests needed for the first three (full
 remaining dialogs, and the date field), so that I can apply them to the app branch?" Not A-12 or A-22.
 Constraint from the owner's earlier date-field request ("should only allow numbers and the different date dividers"):
 letters stay refused, and the field says so.
+
+## Owner, 1 January 2027, verbatim: "Once all done, release and stop"
+
+Order: finish the three fixes, verify, rate, then release the app (the server has no code change), then stop.
+`ui-polish/` on the app branch (the review harness) must not reach main.
